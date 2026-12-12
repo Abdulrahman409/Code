@@ -24,6 +24,23 @@ Standing rules for this repository. Everything else (scope, data model, requirem
 - Role checks are enforced on the server for every query and action, never only in the UI.
 - Money as integer halalas or numeric(14,2), never floats. Dates stored in Gregorian.
 - Never commit real secrets.
+- No telemetry: keep `NEXT_TELEMETRY_DISABLED=1` everywhere (Dockerfile, .env, CI). Better Auth telemetry stays off.
+
+## Architecture rules (Phase 1 amendments)
+
+- Tenancy is Organization > Owner > Asset. Every tenant-scoped table has `organizationId`.
+- App code reads and writes only through `getScopedDb(user)` (src/lib/db/scoped.ts). It scopes by organization and by owner, agent or reviewer assignment, checks every foreign key, and writes the audit log. `rootDb` is for auth internals, the audit writer, seed and tests only.
+- With the scoped client: write foreign keys as scalar fields; no nested writes; do not read child lists through `include` (query the child model).
+- Role checks sit on top in src/lib/authz (permissions.ts, guard.ts). Every page uses `pageAccess`, every server action `protectedAction`, every route handler `protectedRoute`.
+- New protected routes and actions get a Playwright test calling them with the wrong role and with another organization's IDs.
+- Next.js here is version 16 and differs from older docs: read `node_modules/next/dist/docs/` before using an unfamiliar API (see AGENTS.md). Middleware is now `proxy.ts`. Cache Components is off on purpose.
+
+## Current target
+
+- Phase 1 target is a Mac with Apple Silicon: `./scripts/up.sh` runs the whole stack, Caddy serves https://localhost (internal CA). See docs/LOCAL.md.
+- Oracle docs and scripts (docs/DEPLOY.md, scripts/vm/) are kept but are not Phase 1 exit criteria.
+- Backups: nightly pg_dump to a host folder outside the Docker volume, 14-day retention, tested with scripts/restore.sh.
+- The demo profile publishes a seed-only copy through a Cloudflare quick tunnel. Never point it at real data.
 
 ## Fixed decisions (do not reopen)
 

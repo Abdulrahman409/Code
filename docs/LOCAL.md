@@ -1,0 +1,142 @@
+# Running the platform on your Mac
+
+Phase 1 runs on a Mac with Apple Silicon. Oracle Cloud comes later (see DEPLOY.md).
+
+## The idea in brief
+
+Docker Compose starts five small containers that work together: the database,
+a one-off job that prepares the database, the web app, Caddy (which serves
+the site over HTTPS), and a backup job. Your data lives in a Docker "volume",
+which is storage that survives restarts. Backups are written to the `backups`
+folder in this repository, outside that volume, so a damaged volume does not
+take the backups with it.
+
+Caddy uses its own small certificate authority to serve `https://localhost`.
+Your browser does not know that authority yet, so you trust it once.
+
+## Before the first run
+
+1. Install Docker Desktop for Mac (Apple Silicon) and start it.
+2. Clone this repository and open a terminal in it.
+
+## Start
+
+```bash
+./scripts/up.sh
+```
+
+The first run creates `.env` with new random secrets, builds the app (a few
+minutes), applies the database migrations and loads the demo data. Later
+runs reuse `.env` and start in seconds.
+
+Open https://localhost.
+
+### Trust the local certificate (once)
+
+```bash
+docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain caddy-root.crt
+rm caddy-root.crt
+```
+
+Restart the browser. Until you do this the browser shows a warning; you can
+also click through it for a quick look.
+
+## Demo users
+
+Every role exists in two organizations, A and B, with the password from
+`SEED_PASSWORD` in `.env` (default `Demo-Pass-2027`):
+
+| Role              | Organization A          | Organization B          |
+| ----------------- | ----------------------- | ----------------------- |
+| Owner             | owner.a@example.test    | owner.b@example.test    |
+| Portfolio manager | manager.a@example.test  | manager.b@example.test  |
+| Agent             | agent.a@example.test    | agent.b@example.test    |
+| Reviewer          | reviewer.a@example.test | reviewer.b@example.test |
+| Finance           | finance.a@example.test  | finance.b@example.test  |
+| System admin      | admin.a@example.test    | admin.b@example.test    |
+
+Demo data loads only when the database is empty. Before loading real data,
+set `SEED_ON_EMPTY=false` in `.env`.
+
+## Everyday commands
+
+| What                                | Command                                         |
+| ----------------------------------- | ----------------------------------------------- |
+| Start or update after a code change | `./scripts/up.sh`                               |
+| Stop (data is kept)                 | `docker compose stop`                           |
+| See logs                            | `docker compose logs -f app`                    |
+| Status                              | `docker compose ps`                             |
+| Take a backup now                   | `docker compose exec backup /scripts/backup.sh` |
+| Delete everything, data included    | `docker compose down -v`                        |
+
+## Backups
+
+The `backup` container writes one file per night to `backups/` at 02:00
+Riyadh time (`BACKUP_HOUR`), keeps 14 days (`BACKUP_RETENTION_DAYS`), and
+writes a checksum next to each file. If the Mac was asleep at 02:00, a
+backup is taken as soon as the stack starts and the newest one is more than
+a day old. To keep backups somewhere else, such as an external disk, set
+`BACKUP_DIR` in `.env`.
+
+### Restore test (do this once a month and after any change to backups)
+
+```bash
+./scripts/restore.sh backups/<newest file>.dump
+```
+
+This restores the backup into a scratch database called `restore_check`,
+compares row counts with the live database, and leaves live data untouched.
+A passing test prints both columns with matching counts (the live side may be
+higher if work happened since the backup). Record the date and result in
+docs/PROGRESS.md.
+
+### Real restore
+
+```bash
+./scripts/restore.sh backups/<file>.dump --replace-live
+```
+
+It stops the app, replaces the live database, and starts the app again. You
+must type `RESTORE` to confirm.
+
+## Demo for others (seed data only)
+
+```bash
+./scripts/up.sh --demo
+```
+
+This starts a second copy of the app with its own database, which is wiped
+and reloaded with seed data at every start and never holds real data. A
+Cloudflare quick tunnel publishes it at a random
+`https://<words>.trycloudflare.com` address, printed at the end. No Cloudflare
+account is needed. The address changes every time. Stop the demo with:
+
+```bash
+docker compose --profile demo stop demo-tunnel demo-app demo-db
+```
+
+## Developing without Docker
+
+For quick code changes you can run the app directly on the Mac:
+
+```bash
+brew install postgresql@16 && brew services start postgresql@16
+createdb portfolio_dev
+npm install
+# In .env set DATABASE_URL=postgresql://<you>@localhost:5432/portfolio_dev
+npx prisma migrate dev
+npm run db:seed
+npm run dev          # http://localhost:3000
+```
+
+Tests:
+
+```bash
+createdb portfolio_test   # once
+npm test                  # Vitest
+npm run test:e2e          # Playwright (creates portfolio_e2e itself)
+```
+
+Set `TEST_DATABASE_URL` and `E2E_DATABASE_URL` if your PostgreSQL user or
+password differ from the defaults in `vitest.config.ts` and `playwright.config.ts`.
