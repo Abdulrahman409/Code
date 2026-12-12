@@ -49,6 +49,7 @@ The pilot can start after Phase 4.
   - GitHub Actions CI.
 - Tests: Vitest 31 passing, Playwright 30 passing.
 - Next.js telemetry turned off everywhere (it is on by default).
+- Commit history re-authored to Abdulrahman Alsharif with the GitHub no-reply address (force-pushed with your approval).
 
 **Next**
 
@@ -63,4 +64,3 @@ The pilot can start after Phase 4.
 - Technical condition is free text for now. What scale should it use (for example good, fair, poor)?
 - Owner type and agent relationship type are free text for now. Are there fixed lists?
 - Oracle home region: confirm it is `me-riyadh-1` before creating any resources (only matters when we move to Oracle).
-- The first two commits carry an automated author email. Later commits use your name and GitHub no-reply address. Rewriting the first two needs a force-push to this branch; tell me if you want it.
