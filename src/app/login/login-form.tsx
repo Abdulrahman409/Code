@@ -61,6 +61,7 @@ export function LoginForm() {
       )}
       <button
         type="submit"
+        data-testid="login-submit"
         disabled={pending}
         className="rounded bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60"
       >

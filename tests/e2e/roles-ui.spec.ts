@@ -1,0 +1,89 @@
+import { email, expect, ROLE_KEYS, signIn, test, type RoleKey } from "../support/e2e";
+
+/**
+ * Phase 1 acceptance: a test user for each role signs in and sees only what
+ * the role allows, in the menu and when typing a page address directly.
+ */
+
+const PAGES = {
+  dashboard: "/dashboard",
+  assets: "/assets",
+  census: "/census",
+  review: "/review",
+  reports: "/reports",
+  users: "/admin/users",
+  settings: "/settings",
+} as const;
+type PageKey = keyof typeof PAGES;
+
+const ALLOWED: Record<RoleKey, PageKey[]> = {
+  owner: ["dashboard", "assets", "census", "review", "reports"],
+  manager: ["dashboard", "assets", "census", "review", "reports"],
+  agent: ["assets"],
+  reviewer: ["assets", "review"],
+  finance: ["assets", "reports"],
+  admin: ["users", "settings"],
+};
+
+const VISIBLE_ASSETS: Partial<Record<RoleKey, string[]>> = {
+  owner: ["A-BLD-001", "A-LND-001", "A-WHS-001"],
+  manager: ["A-BLD-001", "A-LND-001", "A-WHS-001"],
+  agent: ["A-BLD-001", "A-LND-001"],
+  reviewer: ["A-BLD-001", "A-LND-001"],
+  finance: ["A-BLD-001", "A-LND-001", "A-WHS-001"],
+};
+
+for (const role of ROLE_KEYS) {
+  test(`${role}: menu, pages and assets match the role`, async ({ page }) => {
+    await signIn(page, email(role));
+
+    const links = await page
+      .getByTestId("main-nav")
+      .locator("a")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")!.replace("nav-", "")));
+    expect(links.sort()).toEqual([...ALLOWED[role]].sort());
+
+    for (const [key, path] of Object.entries(PAGES) as [PageKey, string][]) {
+      await page.goto(path);
+      if (ALLOWED[role].includes(key)) {
+        await expect(page.getByTestId(`page-${key}`), `${role} should open ${path}`).toBeVisible();
+      } else {
+        await expect(
+          page.getByTestId("access-denied"),
+          `${role} must be blocked from ${path}`,
+        ).toBeVisible();
+        await expect(page.getByTestId(`page-${key}`)).toHaveCount(0);
+      }
+    }
+
+    const expected = VISIBLE_ASSETS[role];
+    if (expected) {
+      await page.goto("/assets");
+      const codes = await page.getByTestId("asset-row").locator("td:first-child").allInnerTexts();
+      expect(codes.sort()).toEqual(expected);
+    }
+  });
+}
+
+test("signed-out visitors are sent to the login page", async ({ page }) => {
+  for (const path of Object.values(PAGES)) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login$/);
+  }
+});
+
+test("Arabic right-to-left by default, English on request", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await page.getByTestId("language-switch").click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("signing out ends the session", async ({ page }) => {
+  await signIn(page, email("manager"));
+  await page.getByRole("button", { name: "تسجيل الخروج" }).click();
+  await page.waitForURL(/\/login$/);
+  expect((await page.request.get("/api/assets")).status()).toBe(401);
+});
