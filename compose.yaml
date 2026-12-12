@@ -1,0 +1,173 @@
+# Local stack: one command, `docker compose up -d --build`, then open https://localhost
+#
+#   db       PostgreSQL 16, data in the named volume "pgdata"
+#   migrate  applies migrations, loads demo data if the database is empty, then exits
+#   app      the Next.js server (not published; reached through Caddy only)
+#   caddy    HTTPS on https://localhost with Caddy's internal certificate authority
+#   backup   nightly pg_dump to ./backups on your Mac (outside the Docker volume)
+#
+# Optional demo profile (`--profile demo`): a separate app and database that
+# only ever hold seed data, published through a Cloudflare quick tunnel.
+# See docs/LOCAL.md.
+
+x-db-env: &db-env
+  POSTGRES_USER: ${POSTGRES_USER:-portfolio}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  POSTGRES_DB: ${POSTGRES_DB:-portfolio}
+
+x-app-env: &app-env
+  NODE_ENV: production
+  NEXT_TELEMETRY_DISABLED: "1"
+  DATABASE_URL: postgresql://${POSTGRES_USER:-portfolio}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-portfolio}
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+  BETTER_AUTH_URL: ${PUBLIC_URL:-https://localhost}
+  AUTH_SIGNIN_RATE_MAX: ${AUTH_SIGNIN_RATE_MAX:-5}
+  AUTH_SIGNIN_RATE_WINDOW_SECONDS: ${AUTH_SIGNIN_RATE_WINDOW_SECONDS:-60}
+  TZ: Asia/Riyadh
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      <<: *db-env
+      TZ: Asia/Riyadh
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build:
+      { context: ., target: builder, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-bookworm-slim}" } }
+    image: portfolio-tools:local
+    environment:
+      <<: *app-env
+      SEED_PASSWORD: ${SEED_PASSWORD:-Demo-Pass-2027}
+    command:
+      [
+        "sh",
+        "-c",
+        'npx prisma migrate deploy && if [ "$${SEED_ON_EMPTY:-true}" = true ]; then npx tsx prisma/seed.ts --if-empty; fi',
+      ]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build:
+      { context: ., target: runner, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-bookworm-slim}" } }
+    image: portfolio-app:local
+    restart: unless-stopped
+    environment: *app-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      TLS_DIRECTIVE: ${TLS_DIRECTIVE:-tls internal}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app: { condition: service_healthy }
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/docker/backup-loop.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-portfolio}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-portfolio}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      TZ: Asia/Riyadh
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+      - ./scripts/backup.sh:/scripts/backup.sh:ro
+      - ./docker/backup-loop.sh:/docker/backup-loop.sh:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # ---------------------------------------------------------------------------
+  # Demo profile: seed data only, never real data.
+  # It has its own database and is reset to the seed every time it starts.
+  # ---------------------------------------------------------------------------
+  demo-db:
+    profiles: ["demo"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: demo
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  demo-seed:
+    profiles: ["demo"]
+    image: portfolio-tools:local
+    environment:
+      DATABASE_URL: postgresql://demo:demo@demo-db:5432/demo
+      NODE_ENV: production
+      ALLOW_DB_RESET: "true"
+      SEED_PASSWORD: ${DEMO_SEED_PASSWORD:-Demo-Pass-2027}
+    command: ["sh", "-c", "npx prisma migrate deploy && npx tsx prisma/seed.ts"]
+    depends_on:
+      demo-db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    restart: "no"
+
+  demo-app:
+    profiles: ["demo"]
+    image: portfolio-app:local
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgresql://demo:demo@demo-db:5432/demo
+      BETTER_AUTH_SECRET: ${DEMO_AUTH_SECRET:-demo-only-secret-not-for-real-data-0123456789}
+      # A quick tunnel gets a random *.trycloudflare.com address each time.
+      AUTH_TRUSTED_ORIGINS: https://*.trycloudflare.com
+      TZ: Asia/Riyadh
+    depends_on:
+      demo-seed: { condition: service_completed_successfully }
+      app: { condition: service_healthy }
+
+  demo-tunnel:
+    profiles: ["demo"]
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://demo-app:3000"]
+    depends_on:
+      - demo-app
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

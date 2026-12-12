@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+src/generated
+backups
+test-results
+playwright-report
+.env
+.env.*
+!.env.example

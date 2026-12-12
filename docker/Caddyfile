@@ -1,0 +1,20 @@
+# Local: https://localhost with Caddy's own certificate authority.
+# On the Oracle VM, set SITE_ADDRESS to the real domain and remove "tls internal"
+# (see docs/DEPLOY.md); Caddy then gets and renews a public certificate itself.
+{$SITE_ADDRESS:localhost} {
+	{$TLS_DIRECTIVE:tls internal}
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	# Caddy replaces any X-Forwarded-For sent by the client with the real
+	# address, which the sign-in rate limit relies on.
+	reverse_proxy app:3000
+}

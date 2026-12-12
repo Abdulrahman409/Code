@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# One command to run the platform locally: ./scripts/up.sh
+# First run: creates .env from .env.example with random secrets.
+# Then builds and starts the stack, and prints where to sign in.
+# Add --demo to also start the public demo (seed data only).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ ! -f .env ]; then
+  cp .env.example .env
+  secret() { openssl rand -base64 32 | tr -d '/+=' | cut -c1-40; }
+  db_password=$(secret)
+  sed -i.bak \
+    -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=${db_password}|" \
+    -e "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(secret)|" \
+    -e "s|^DEMO_AUTH_SECRET=.*|DEMO_AUTH_SECRET=$(secret)|" \
+    -e "s|CHANGE_ME|${db_password}|" \
+    .env
+  rm -f .env.bak
+  echo "Created .env with new random secrets."
+fi
+
+mkdir -p backups
+profile=()
+[ "${1:-}" = "--demo" ] && profile=(--profile demo)
+
+docker compose "${profile[@]}" up -d --build
+
+echo
+echo "Open https://localhost (accept the local certificate once, see docs/LOCAL.md)."
+echo "Demo users: <role>.a@example.test, password from SEED_PASSWORD in .env."
+if [ "${1:-}" = "--demo" ]; then
+  echo "Waiting for the demo tunnel address..."
+  for _ in $(seq 1 30); do
+    url=$(docker compose --profile demo logs demo-tunnel 2>/dev/null | grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -n 1 || true)
+    [ -n "$url" ] && { echo "Demo (seed data only): $url"; break; }
+    sleep 2
+  done
+fi
