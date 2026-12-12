@@ -1,0 +1,595 @@
+// Database schema for the property portfolio control platform.
+//
+// Tenancy: Organization > Owner > Asset > Unit > Lease > Payment.
+// Every tenant-scoped table carries organizationId. Reads and writes are
+// scoped automatically by the Prisma client extension in src/lib/db/scoped.ts.
+// Money is numeric(14,2). Dates are stored in Gregorian.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  OWNER
+  PORTFOLIO_MANAGER
+  AGENT
+  REVIEWER
+  FINANCE
+  ADMIN
+}
+
+enum AssetType {
+  LAND
+  WAREHOUSE
+  BUILDING
+}
+
+/// Review state of a record entered during the census (FR-05).
+/// Only APPROVED records feed reports, fees, classification and the dashboard.
+enum ReviewStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  RETURNED
+}
+
+/// One status per approved asset (FR-14).
+enum ClassificationStatus {
+  INCOME_PRODUCING
+  COLLECTION_DISTRESSED
+  VACANT
+  UNDEVELOPED_LAND
+  DISPUTED
+}
+
+enum UnitType {
+  APARTMENT
+  SHOP
+  OFFICE
+  SUB_WAREHOUSE
+  OTHER
+}
+
+enum Occupancy {
+  OCCUPIED
+  VACANT
+}
+
+enum PaymentFrequency {
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUAL
+  ANNUAL
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  RETURNED
+}
+
+/// Every intake source creates the same Submission record.
+enum SubmissionSource {
+  WEB_FORM
+  WHATSAPP
+  IMPORT
+}
+
+enum AttachmentKind {
+  DEED
+  LEASE
+  PHOTO
+  OTHER
+}
+
+enum FeeParameterKey {
+  /// Annual white land fee rate (percent of land value) for one priority category.
+  WHITE_LAND_RATE
+  /// Total land area in the city (m2) at which the white land fee applies.
+  WHITE_LAND_THRESHOLD_SQM
+  /// Vacant property fee rate. Not announced yet: always an estimate.
+  VACANT_FEE_RATE
+  /// Months of non-use in a year after which a building is legally vacant.
+  LEGAL_VACANCY_MONTHS
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  SIGN_IN
+  SIGN_OUT
+  SIGN_IN_FAILED
+  PASSWORD_RESET
+  PASSWORD_CHANGED
+  ACCESS_DENIED
+}
+
+// ---------------------------------------------------------------------------
+// Tenancy
+// ---------------------------------------------------------------------------
+
+model Organization {
+  id         String   @id @default(cuid())
+  name       String
+  /// Display format for dates, e.g. "dd/MM/yyyy". Stored dates stay Gregorian.
+  dateFormat String   @default("dd/MM/yyyy")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  owners              Owner[]
+  users               User[]
+  agents              Agent[]
+  assets              Asset[]
+  units               Unit[]
+  leases              Lease[]
+  payments            Payment[]
+  attachments         Attachment[]
+  submissions         Submission[]
+  aiReadingCalls      AiReadingCall[]
+  classificationRules ClassificationRule[]
+  feeParameters       FeeParameter[]
+  auditLogs           AuditLog[]
+  landDetails         LandDetails[]
+  warehouseDetails    WarehouseDetails[]
+  buildingDetails     BuildingDetails[]
+}
+
+/// The client who owns the portfolio. Several owners can sit in one organization.
+model Owner {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String
+  /// Free text for now, e.g. individual, company, endowment.
+  type           String?
+  contactPhone   String?
+  contactEmail   String?
+
+  /// Written consent for AI document reading outside the Kingdom (fixed decision 2).
+  aiReadingConsent      Boolean   @default(false)
+  aiConsentDate         DateTime?
+  aiConsentRecordedById String?
+  aiConsentRecordedBy   User?     @relation("AiConsentRecordedBy", fields: [aiConsentRecordedById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assets              Asset[]
+  users               User[]               @relation("OwnerUsers")
+  classificationRules ClassificationRule[]
+
+  @@index([organizationId])
+}
+
+// ---------------------------------------------------------------------------
+// Users and authentication (tables used by Better Auth)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id])
+  role               Role
+  /// Set for users with the OWNER role: the owner whose portfolio they see.
+  ownerId            String?
+  owner              Owner?       @relation("OwnerUsers", fields: [ownerId], references: [id])
+  /// Set for users with the AGENT role: the agent record they act as.
+  agentId            String?      @unique
+  agent              Agent?       @relation(fields: [agentId], references: [id])
+  /// True after an admin reset: the user must set a new password at next sign-in.
+  mustChangePassword Boolean      @default(false)
+  active             Boolean      @default(true)
+
+  sessions            Session[]
+  accounts            Account[]
+  reviewedAssets      Asset[]      @relation("AssetReviewer")
+  approvedAssets      Asset[]      @relation("AssetApprovedBy")
+  submissions         Submission[] @relation("SubmissionSubmittedBy")
+  reviewedSubmissions Submission[] @relation("SubmissionReviewer")
+  uploadedAttachments Attachment[]
+  aiConsentsRecorded  Owner[]      @relation("AiConsentRecordedBy")
+  auditLogs           AuditLog[]
+
+  @@index([organizationId])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  /// Password hash for email and password sign-in.
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Sign-in rate limiting counters, kept in our own database.
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+// ---------------------------------------------------------------------------
+// Register
+// ---------------------------------------------------------------------------
+
+/// A property manager who collects data and manages assets in the field.
+model Agent {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  name             String
+  /// Free text for now, e.g. employee, contractor, broker.
+  relationshipType String?
+  contactPhone     String?
+  contactEmail     String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  user   User?
+  assets Asset[]
+
+  @@index([organizationId])
+}
+
+model Asset {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  ownerId        String
+  owner          Owner        @relation(fields: [ownerId], references: [id])
+  code           String
+  type           AssetType
+  deedNumber     String?
+  district       String?
+  latitude       Decimal?     @db.Decimal(9, 6)
+  longitude      Decimal?     @db.Decimal(9, 6)
+  areaSqm        Decimal?     @db.Decimal(14, 2)
+
+  agentId    String?
+  agent      Agent?  @relation(fields: [agentId], references: [id])
+  reviewerId String?
+  reviewer   User?   @relation("AssetReviewer", fields: [reviewerId], references: [id])
+
+  /// Free text until the condition scale is agreed.
+  technicalCondition   String?
+  classificationStatus ClassificationStatus?
+  proposedAction       String?
+
+  reviewStatus ReviewStatus @default(DRAFT)
+  approvedAt   DateTime?
+  approvedById String?
+  approvedBy   User?        @relation("AssetApprovedBy", fields: [approvedById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  land        LandDetails?
+  warehouse   WarehouseDetails?
+  building    BuildingDetails?
+  units       Unit[]
+  attachments Attachment[]
+  submissions Submission[]
+  aiCalls     AiReadingCall[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, ownerId])
+  @@index([agentId])
+  @@index([reviewerId])
+}
+
+model LandDetails {
+  assetId             String       @id
+  asset               Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id])
+  use                 String?
+  insideUrbanBoundary Boolean?
+  /// Priority category under the white land regulation. The rate for each
+  /// category lives in FeeParameter, never in code.
+  priorityCategory    Int?
+  estimatedValue      Decimal?     @db.Decimal(14, 2)
+  fencing             String?
+  encroachments       String?
+
+  @@index([organizationId])
+}
+
+model WarehouseDetails {
+  assetId         String       @id
+  asset           Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  numberOfUnits   Int?
+  leasableAreaSqm Decimal?     @db.Decimal(14, 2)
+  services        String?
+
+  @@index([organizationId])
+}
+
+model BuildingDetails {
+  assetId        String       @id
+  asset          Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  floors         Int?
+  unitsCount     Int?
+  yearBuilt      Int?
+  /// Main systems, captured during the census for later facility management.
+  hvacSystem     String?
+  lifts          String?
+  fireSystems    String?
+  marketValue    Decimal?     @db.Decimal(14, 2)
+
+  @@index([organizationId])
+}
+
+model Unit {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  assetId          String
+  asset            Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  code             String
+  type             UnitType
+  areaSqm          Decimal?     @db.Decimal(14, 2)
+  occupancy        Occupancy    @default(VACANT)
+  vacancyStartDate DateTime?    @db.Date
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  leases Lease[]
+
+  @@unique([assetId, code])
+  @@index([organizationId])
+}
+
+model Lease {
+  id                 String           @id @default(cuid())
+  organizationId     String
+  organization       Organization     @relation(fields: [organizationId], references: [id])
+  unitId             String
+  unit               Unit             @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  /// Personal data: never logged, never sent to the AI model.
+  tenantName         String
+  startDate          DateTime         @db.Date
+  endDate            DateTime         @db.Date
+  annualRent         Decimal          @db.Decimal(14, 2)
+  paymentFrequency   PaymentFrequency
+  ejarContractNumber String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  payments    Payment[]
+  attachments Attachment[]
+
+  @@index([organizationId])
+  @@index([unitId])
+}
+
+model Payment {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  leaseId         String
+  lease           Lease        @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  dueDate         DateTime     @db.Date
+  amountDue       Decimal      @db.Decimal(14, 2)
+  amountCollected Decimal      @default(0) @db.Decimal(14, 2)
+  collectionDate  DateTime?    @db.Date
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([leaseId])
+}
+
+/// Deed, lease or photo. The file lives in OCI Object Storage (Riyadh);
+/// this row records where it is and who uploaded it.
+model Attachment {
+  id             String         @id @default(cuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  assetId        String?
+  asset          Asset?         @relation(fields: [assetId], references: [id])
+  leaseId        String?
+  lease          Lease?         @relation(fields: [leaseId], references: [id])
+  submissionId   String?
+  submission     Submission?    @relation(fields: [submissionId], references: [id])
+  kind           AttachmentKind
+  storageKey     String         @unique
+  fileName       String
+  mimeType       String
+  sizeBytes      Int
+  checksumSha256 String
+  uploadedById   String
+  uploadedBy     User           @relation(fields: [uploadedById], references: [id])
+  uploadedAt     DateTime       @default(now())
+
+  aiCalls AiReadingCall[]
+
+  @@index([organizationId])
+  @@index([assetId])
+  @@index([leaseId])
+}
+
+// ---------------------------------------------------------------------------
+// Census intake and review
+// ---------------------------------------------------------------------------
+
+/// An intake record from any source (web form now, WhatsApp later).
+model Submission {
+  id              String           @id @default(cuid())
+  organizationId  String
+  organization    Organization     @relation(fields: [organizationId], references: [id])
+  /// Empty when the submission proposes a new asset.
+  assetId         String?
+  asset           Asset?           @relation(fields: [assetId], references: [id])
+  source          SubmissionSource
+  /// Idempotency key from the device, so an offline retry never creates a duplicate.
+  clientRequestId String?          @unique
+  submittedById   String
+  submittedBy     User             @relation("SubmissionSubmittedBy", fields: [submittedById], references: [id])
+  /// Field values as entered by the agent.
+  enteredValues   Json?
+  /// AI suggestions per field: { field: { value, confidence } }. Only when consent is on.
+  suggestedValues Json?
+  status          SubmissionStatus @default(PENDING)
+  reviewerId      String?
+  reviewer        User?            @relation("SubmissionReviewer", fields: [reviewerId], references: [id])
+  reviewedAt      DateTime?
+  returnReason    String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  attachments Attachment[]
+
+  @@index([organizationId, status])
+  @@index([assetId])
+}
+
+/// One row per call to the AI reading provider (fixed decision 2).
+model AiReadingCall {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  assetId        String?
+  asset          Asset?       @relation(fields: [assetId], references: [id])
+  attachmentId   String
+  attachment     Attachment   @relation(fields: [attachmentId], references: [id])
+  model          String
+  calledAt       DateTime     @default(now())
+  inputTokens    Int?
+  outputTokens   Int?
+  succeeded      Boolean
+
+  @@index([organizationId])
+}
+
+// ---------------------------------------------------------------------------
+// Settings kept in data, not code
+// ---------------------------------------------------------------------------
+
+/// Plain classification rules the owner can read and edit during the pilot.
+model ClassificationRule {
+  id             String               @id @default(cuid())
+  organizationId String
+  organization   Organization         @relation(fields: [organizationId], references: [id])
+  /// Empty means the rule applies to every owner in the organization.
+  ownerId        String?
+  owner          Owner?               @relation(fields: [ownerId], references: [id])
+  /// Lower numbers are evaluated first.
+  priority       Int
+  name           String
+  /// Machine-readable condition, defined in Phase 7.
+  condition      Json
+  status         ClassificationStatus
+  proposedAction String
+  active         Boolean              @default(true)
+  effectiveFrom  DateTime             @db.Date
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([organizationId])
+}
+
+/// Fee rates and thresholds with an effective date.
+model FeeParameter {
+  id               String          @id @default(cuid())
+  organizationId   String
+  organization     Organization    @relation(fields: [organizationId], references: [id])
+  key              FeeParameterKey
+  /// Only for WHITE_LAND_RATE.
+  priorityCategory Int?
+  value            Decimal         @db.Decimal(14, 4)
+  /// True when the value is an assumption (the vacant fee rate). Screens label it as an estimate.
+  isEstimate       Boolean         @default(false)
+  effectiveFrom    DateTime        @db.Date
+  note             String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([organizationId, key, effectiveFrom])
+}
+
+// ---------------------------------------------------------------------------
+// Audit
+// ---------------------------------------------------------------------------
+
+/// Who, when, which record, value before and after (NFR-05).
+model AuditLog {
+  id             String        @id @default(cuid())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id])
+  action         AuditAction
+  entity         String?
+  entityId       String?
+  before         Json?
+  after          Json?
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([entity, entityId])
+}

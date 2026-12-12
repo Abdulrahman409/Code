@@ -1,0 +1,320 @@
+import { Prisma } from "@/generated/prisma/client";
+import { rowScope } from "@/lib/authz/scope";
+import { AccessDeniedError, type UserContext } from "@/lib/authz/types";
+import { toJson } from "./audit";
+import { rootDb } from "./client";
+
+/**
+ * Tenant isolation, enforced in one place.
+ *
+ * `getScopedDb(user)` returns a Prisma client that:
+ *  1. Adds `organizationId = user's organization` to every read, update and
+ *     delete, and stamps it on every create.
+ *  2. Adds the row scope for the user's role (owner, assigned agent,
+ *     assigned reviewer) from src/lib/authz/scope.ts.
+ *  3. Checks that every foreign key written (assetId, unitId, ...) points to
+ *     a row the user can see, so nobody can attach data to another
+ *     organization's records by guessing an ID.
+ *  4. Writes an audit entry, with the value before and after, for every change.
+ *
+ * Rules for code that uses it:
+ *  - Write foreign keys as scalar fields (`assetId: "..."`), not nested
+ *    `connect` or nested `create`. Nested writes are refused.
+ *  - `include` and `select` of related lists are not filtered. Query the
+ *    child model directly instead of reading it through a parent.
+ *
+ * Role checks ("may an agent assign assets at all") are separate and live in
+ * src/lib/authz/guard.ts, which sits on top of this client.
+ */
+
+/** Models whose rows carry organizationId. */
+const TENANT_MODELS = new Set([
+  "Owner",
+  "User",
+  "Agent",
+  "Asset",
+  "LandDetails",
+  "WarehouseDetails",
+  "BuildingDetails",
+  "Unit",
+  "Lease",
+  "Payment",
+  "Attachment",
+  "Submission",
+  "AiReadingCall",
+  "ClassificationRule",
+  "FeeParameter",
+  "AuditLog",
+]);
+
+/** Authentication tables: only Better Auth may touch them, through rootDb. */
+const BLOCKED_MODELS = new Set(["Session", "Account", "Verification", "RateLimit"]);
+
+/** Read-only through the scoped client. */
+const READ_ONLY_MODELS = new Set(["AuditLog"]);
+
+/** Not audited: logs of their own. */
+const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall"]);
+
+/** Foreign keys that must point to a row the user can see. */
+const PARENT_KEYS: Record<string, Record<string, string>> = {
+  Owner: { aiConsentRecordedById: "User" },
+  User: { ownerId: "Owner", agentId: "Agent" },
+  Asset: { ownerId: "Owner", agentId: "Agent", reviewerId: "User", approvedById: "User" },
+  LandDetails: { assetId: "Asset" },
+  WarehouseDetails: { assetId: "Asset" },
+  BuildingDetails: { assetId: "Asset" },
+  Unit: { assetId: "Asset" },
+  Lease: { unitId: "Unit" },
+  Payment: { leaseId: "Lease" },
+  Attachment: {
+    assetId: "Asset",
+    leaseId: "Lease",
+    submissionId: "Submission",
+    uploadedById: "User",
+  },
+  Submission: { assetId: "Asset", submittedById: "User", reviewerId: "User" },
+  AiReadingCall: { assetId: "Asset", attachmentId: "Attachment" },
+  ClassificationRule: { ownerId: "Owner" },
+};
+
+/** JSON columns whose content is free-form and must not be checked for nested writes. */
+const JSON_FIELDS = new Set(["enteredValues", "suggestedValues", "condition", "before", "after"]);
+
+const NESTED_WRITE_KEYS = [
+  "create",
+  "createMany",
+  "connect",
+  "connectOrCreate",
+  "upsert",
+  "update",
+  "updateMany",
+  "delete",
+  "deleteMany",
+  "set",
+  "disconnect",
+];
+
+const READ_OPS = new Set([
+  "findUnique",
+  "findUniqueOrThrow",
+  "findFirst",
+  "findFirstOrThrow",
+  "findMany",
+  "count",
+  "aggregate",
+  "groupBy",
+]);
+const WHERE_WRITE_OPS = new Set([
+  "update",
+  "updateMany",
+  "updateManyAndReturn",
+  "delete",
+  "deleteMany",
+]);
+const CREATE_OPS = new Set(["create", "createMany", "createManyAndReturn"]);
+
+type Args = Record<string, unknown> & { where?: Record<string, unknown>; data?: unknown };
+type Delegate = {
+  findFirst(args: unknown): Promise<Record<string, unknown> | null>;
+  findMany(args: unknown): Promise<Record<string, unknown>[]>;
+};
+
+function delegateName(model: string) {
+  return model.charAt(0).toLowerCase() + model.slice(1);
+}
+
+function rootDelegate(model: string): Delegate {
+  return (rootDb as unknown as Record<string, Delegate>)[delegateName(model)];
+}
+
+/** The full filter for a model: organization plus row scope. */
+export function scopeFilter(model: string, user: UserContext): Record<string, unknown> {
+  const parts: object[] = [];
+  if (model === "Organization") parts.push({ id: user.organizationId });
+  if (TENANT_MODELS.has(model)) parts.push({ organizationId: user.organizationId });
+  const rows = rowScope(model, user);
+  if (rows) parts.push(rows);
+  return parts.length === 1 ? (parts[0] as Record<string, unknown>) : { AND: parts };
+}
+
+/** Adds the scope filter to a where clause. Works for unique and non-unique where. */
+function withScope(where: Record<string, unknown> | undefined, filter: Record<string, unknown>) {
+  const base = where ?? {};
+  const existing = base.AND === undefined ? [] : Array.isArray(base.AND) ? base.AND : [base.AND];
+  return { ...base, AND: [...existing, filter] };
+}
+
+function assertNoNestedWrites(model: string, data: Record<string, unknown>) {
+  for (const [key, value] of Object.entries(data)) {
+    if (JSON_FIELDS.has(key) || value === null || typeof value !== "object") continue;
+    if (value instanceof Date || Prisma.Decimal.isDecimal(value) || Array.isArray(value)) continue;
+    if (NESTED_WRITE_KEYS.some((k) => k in (value as object))) {
+      throw new Error(
+        `Nested write on ${model}.${key} is not allowed through the scoped client. Use the foreign key field.`,
+      );
+    }
+  }
+}
+
+export function getScopedDb(user: UserContext) {
+  async function assertParentsVisible(model: string, data: Record<string, unknown>) {
+    const keys = PARENT_KEYS[model];
+    if (!keys) return;
+    for (const [field, parentModel] of Object.entries(keys)) {
+      const id = data[field];
+      if (typeof id !== "string") continue;
+      const found = await rootDelegate(parentModel).findFirst({
+        where: { AND: [{ id }, scopeFilter(parentModel, user)] },
+        select: { id: true },
+      });
+      if (!found) throw new AccessDeniedError(`${model}.${field} points outside your scope`);
+    }
+  }
+
+  async function prepareCreateData(model: string, data: Record<string, unknown>) {
+    assertNoNestedWrites(model, data);
+    if (TENANT_MODELS.has(model)) {
+      if (data.organizationId !== undefined && data.organizationId !== user.organizationId) {
+        throw new AccessDeniedError("Cannot create a record in another organization");
+      }
+      data = { ...data, organizationId: user.organizationId };
+    }
+    await assertParentsVisible(model, data);
+    return data;
+  }
+
+  async function prepareUpdateData(model: string, data: Record<string, unknown>) {
+    assertNoNestedWrites(model, data);
+    if ("organizationId" in data && data.organizationId !== user.organizationId) {
+      throw new AccessDeniedError("Cannot move a record to another organization");
+    }
+    await assertParentsVisible(model, data);
+    return data;
+  }
+
+  async function audit(
+    model: string,
+    action: "CREATE" | "UPDATE" | "DELETE",
+    pairs: { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null }[],
+  ) {
+    if (UNAUDITED_MODELS.has(model) || pairs.length === 0) return;
+    await rootDb.auditLog.createMany({
+      data: pairs.map(({ before, after }) => {
+        const row = after ?? before ?? {};
+        return {
+          organizationId: user.organizationId,
+          userId: user.userId,
+          action,
+          entity: model,
+          entityId: String(row.id ?? row.assetId ?? ""),
+          before: toJson(before),
+          after: toJson(after),
+        };
+      }),
+    });
+  }
+
+  const client = rootDb.$extends({
+    name: "tenant-scope",
+    query: {
+      $allModels: {
+        async $allOperations({ model, operation, args, query }) {
+          const a = (args ?? {}) as Args;
+
+          if (BLOCKED_MODELS.has(model)) {
+            throw new AccessDeniedError(`${model} is not available through the scoped client`);
+          }
+          const isWrite = !READ_OPS.has(operation);
+          if (isWrite && (READ_ONLY_MODELS.has(model) || model === "Organization")) {
+            if (!(model === "Organization" && operation === "update")) {
+              throw new AccessDeniedError(`${model} cannot be changed here`);
+            }
+          }
+
+          const filter = scopeFilter(model, user);
+
+          if (READ_OPS.has(operation)) {
+            return query({ ...a, where: withScope(a.where, filter) } as typeof args);
+          }
+
+          if (CREATE_OPS.has(operation)) {
+            const rows = Array.isArray(a.data) ? a.data : [a.data];
+            const prepared = await Promise.all(
+              rows.map((d) => prepareCreateData(model, d as Record<string, unknown>)),
+            );
+            const result = await query({
+              ...a,
+              data: Array.isArray(a.data) ? prepared : prepared[0],
+            } as typeof args);
+            if (operation === "create") {
+              await audit(model, "CREATE", [{ after: result as Record<string, unknown> }]);
+            } else {
+              await audit(
+                model,
+                "CREATE",
+                prepared.map((after) => ({ after })),
+              );
+            }
+            return result;
+          }
+
+          if (WHERE_WRITE_OPS.has(operation)) {
+            const where = withScope(a.where, filter);
+            const data =
+              a.data === undefined
+                ? undefined
+                : await prepareUpdateData(model, a.data as Record<string, unknown>);
+            const before = await rootDelegate(model).findMany({ where });
+            if ((operation === "update" || operation === "delete") && before.length === 0) {
+              // Same error whether the row does not exist or is out of scope.
+              throw new AccessDeniedError(`${model} not found or not permitted`);
+            }
+            const result = await query({ ...a, where, ...(data ? { data } : {}) } as typeof args);
+            if (operation.startsWith("delete")) {
+              await audit(
+                model,
+                "DELETE",
+                before.map((b) => ({ before: b })),
+              );
+            } else if (before.length > 0) {
+              const ids = before.map((b) => b.id ?? b.assetId);
+              const key = before[0] && "id" in before[0] ? "id" : "assetId";
+              const after = await rootDelegate(model).findMany({ where: { [key]: { in: ids } } });
+              const byId = new Map(after.map((r) => [r[key], r]));
+              await audit(
+                model,
+                "UPDATE",
+                before.map((b) => ({ before: b, after: byId.get(b[key]) ?? null })),
+              );
+            }
+            return result;
+          }
+
+          if (operation === "upsert") {
+            const where = withScope(a.where, filter);
+            const existing = await rootDelegate(model).findFirst({ where });
+            if (existing) {
+              const update = await prepareUpdateData(model, a.update as Record<string, unknown>);
+              const result = await query({ ...a, where, update } as typeof args);
+              await audit(model, "UPDATE", [
+                { before: existing, after: result as Record<string, unknown> },
+              ]);
+              return result;
+            }
+            const create = await prepareCreateData(model, a.create as Record<string, unknown>);
+            const result = await query({ ...a, where, create } as typeof args);
+            await audit(model, "CREATE", [{ after: result as Record<string, unknown> }]);
+            return result;
+          }
+
+          throw new Error(`Operation ${operation} is not supported by the scoped client`);
+        },
+      },
+    },
+  });
+
+  return client;
+}
+
+export type ScopedDb = ReturnType<typeof getScopedDb>;

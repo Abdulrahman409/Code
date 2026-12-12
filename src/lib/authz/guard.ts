@@ -1,0 +1,160 @@
+import "server-only";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { NextResponse } from "next/server";
+import type { z } from "zod";
+import { auth } from "@/lib/auth";
+import { writeAudit } from "@/lib/db/audit";
+import { rootDb } from "@/lib/db/client";
+import { getScopedDb, type ScopedDb } from "@/lib/db/scoped";
+import { can, type Permission } from "./permissions";
+import { AccessDeniedError, type UserContext } from "./types";
+
+/**
+ * Server-side guards. Every page, server action and route handler goes
+ * through one of these. Hiding a link in the menu is never the only check.
+ */
+
+type CurrentUser = UserContext & { name: string; mustChangePassword: boolean };
+
+/** The signed-in user, read fresh from the database, or null. */
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  const user = await rootDb.user.findUnique({ where: { id: session.user.id } });
+  if (!user || !user.active) return null;
+  return {
+    userId: user.id,
+    organizationId: user.organizationId,
+    role: user.role,
+    ownerId: user.ownerId,
+    agentId: user.agentId,
+    name: user.name,
+    mustChangePassword: user.mustChangePassword,
+  };
+}
+
+async function logDenied(user: UserContext | null, what: string) {
+  await writeAudit({
+    organizationId: user?.organizationId ?? null,
+    userId: user?.userId ?? null,
+    action: "ACCESS_DENIED",
+    entity: what,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Pages
+// ---------------------------------------------------------------------------
+
+/** For pages: signed in and password not pending a change, otherwise redirect. */
+export async function requirePageUser(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (user.mustChangePassword) redirect("/change-password");
+  return user;
+}
+
+/**
+ * For pages that need a permission. Returns `allowed: false` so the page can
+ * render the access denied message; the attempt is logged.
+ */
+export async function pageAccess(permission: Permission, page: string) {
+  const user = await requirePageUser();
+  const allowed = can(user.role, permission);
+  if (!allowed) await logDenied(user, `page:${page}`);
+  return { user, allowed, db: getScopedDb(user) };
+}
+
+// ---------------------------------------------------------------------------
+// Server actions
+// ---------------------------------------------------------------------------
+
+export type ActionResult<T = unknown> =
+  | { ok: true; data: T }
+  | {
+      ok: false;
+      error: "unauthenticated" | "password_change_required" | "forbidden" | "invalid";
+    };
+
+/**
+ * Wraps a server action: checks sign-in, role permission and input, and gives
+ * the handler a database client scoped to the user. Any attempt to touch a
+ * record outside the user's scope ends as `forbidden` and is logged.
+ */
+export function protectedAction<S extends z.ZodType, T>(
+  name: string,
+  permission: Permission,
+  schema: S,
+  handler: (ctx: { user: CurrentUser; db: ScopedDb; input: z.infer<S> }) => Promise<T>,
+) {
+  return async (_prev: ActionResult<T> | null, formData: FormData): Promise<ActionResult<T>> => {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "unauthenticated" };
+    if (user.mustChangePassword) return { ok: false, error: "password_change_required" };
+    if (!can(user.role, permission)) {
+      await logDenied(user, `action:${name}`);
+      return { ok: false, error: "forbidden" };
+    }
+    const parsed = schema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return { ok: false, error: "invalid" };
+    try {
+      const data = await handler({ user, db: getScopedDb(user), input: parsed.data });
+      return { ok: true, data };
+    } catch (err) {
+      if (err instanceof AccessDeniedError) {
+        await logDenied(user, `action:${name}`);
+        return { ok: false, error: "forbidden" };
+      }
+      throw err;
+    }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Route handlers
+// ---------------------------------------------------------------------------
+
+type RouteContext<P> = { params: Promise<P> };
+
+/**
+ * Wraps a route handler. 401 when not signed in, 403 when the role lacks the
+ * permission or the record is outside the user's scope. A record that does
+ * not exist also answers 403, so IDs from other organizations reveal nothing.
+ */
+export function protectedRoute<P = Record<string, string>>(
+  name: string,
+  permission: Permission,
+  handler: (ctx: {
+    user: CurrentUser;
+    db: ScopedDb;
+    request: Request;
+    params: P;
+  }) => Promise<Response>,
+) {
+  return async (request: Request, context: RouteContext<P>): Promise<Response> => {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
+    if (user.mustChangePassword) {
+      return NextResponse.json({ error: "password_change_required" }, { status: 403 });
+    }
+    if (!can(user.role, permission)) {
+      await logDenied(user, `route:${name}`);
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+    try {
+      return await handler({ user, db: getScopedDb(user), request, params: await context.params });
+    } catch (err) {
+      if (err instanceof AccessDeniedError) {
+        await logDenied(user, `route:${name}`);
+        return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      }
+      throw err;
+    }
+  };
+}
+
+/** Use in a route handler when a lookup through the scoped client found nothing. */
+export function deny(): never {
+  throw new AccessDeniedError();
+}

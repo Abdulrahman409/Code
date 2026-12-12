@@ -1,0 +1,114 @@
+{
+  "app": {
+    "name": "Property Portfolio Control Platform",
+    "shortName": "Portfolio"
+  },
+  "nav": {
+    "dashboard": "Owner dashboard",
+    "assets": "Assets",
+    "census": "Census progress",
+    "review": "Review",
+    "reports": "Reports",
+    "users": "Users",
+    "settings": "Settings",
+    "signOut": "Sign out",
+    "language": "العربية"
+  },
+  "roles": {
+    "OWNER": "Owner",
+    "PORTFOLIO_MANAGER": "Portfolio manager",
+    "AGENT": "Agent",
+    "REVIEWER": "Reviewer",
+    "FINANCE": "Finance",
+    "ADMIN": "System admin"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "failed": "Incorrect email or password.",
+    "rateLimited": "Too many attempts. Wait a minute and try again."
+  },
+  "changePassword": {
+    "title": "Change password",
+    "intro": "You must set a new password before you continue.",
+    "current": "Current (temporary) password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "submit": "Save",
+    "mismatch": "The passwords do not match.",
+    "tooShort": "The password must be at least 10 characters.",
+    "failed": "The password could not be changed. Check the current password."
+  },
+  "common": {
+    "accessDenied": "You do not have access to this page.",
+    "forbidden": "This action is not allowed.",
+    "invalid": "The data entered is not valid.",
+    "saved": "Saved.",
+    "none": "None",
+    "save": "Save",
+    "welcome": "Welcome, {name}",
+    "signedInAs": "Role: {role}"
+  },
+  "dashboard": {
+    "title": "Owner dashboard",
+    "totalAssets": "Approved assets",
+    "pendingAssets": "Assets awaiting approval",
+    "note": "Only approved assets are counted. The full dashboard comes in Phase 8."
+  },
+  "assets": {
+    "title": "Assets",
+    "code": "Code",
+    "type": "Type",
+    "district": "District",
+    "owner": "Owner",
+    "status": "Review status",
+    "units": "Units",
+    "agent": "Assigned agent",
+    "reviewer": "Assigned reviewer",
+    "empty": "No assets in your scope.",
+    "assign": "Assign agent",
+    "assignSubmit": "Assign",
+    "unassigned": "Unassigned",
+    "types": {
+      "LAND": "Land",
+      "WAREHOUSE": "Warehouse",
+      "BUILDING": "Building"
+    },
+    "reviewStatus": {
+      "DRAFT": "Draft",
+      "PENDING": "Pending review",
+      "APPROVED": "Approved",
+      "RETURNED": "Returned"
+    }
+  },
+  "census": {
+    "title": "Census progress",
+    "note": "Progress by agent and district is completed in Phase 5.",
+    "byStatus": "Assets by review status"
+  },
+  "review": {
+    "title": "Review queue",
+    "note": "The review queue is built in Phase 5.",
+    "pending": "Submissions awaiting review: {count}"
+  },
+  "reports": {
+    "title": "Reports",
+    "note": "Arrears and fee reports are built in Phases 4, 7 and 9."
+  },
+  "users": {
+    "title": "Users",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "reset": "Reset password",
+    "tempPassword": "Temporary password for the user: {password}",
+    "tempPasswordNote": "Shown once only. Give it to the user securely; they must change it at sign-in.",
+    "mustChange": "Password change pending"
+  },
+  "settings": {
+    "title": "Settings",
+    "note": "Fee parameters and classification rules are built in Phase 7."
+  }
+}

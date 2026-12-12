@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/*
+ * Layout uses logical properties only (ms-, me-, ps-, pe-, start-, end-),
+ * so the same classes work for Arabic (rtl) and English (ltr).
+ */
+
+@theme inline {
+  --font-sans: var(--font-plex-latin), var(--font-plex-arabic), system-ui, sans-serif;
+  --color-brand: #0f4c5c;
+  --color-brand-light: #e6f0f2;
+}
+
+body {
+  background: #f7f8f9;
+  color: #1f2933;
+}

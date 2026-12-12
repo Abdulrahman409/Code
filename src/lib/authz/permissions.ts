@@ -1,0 +1,42 @@
+import type { Role } from "@/generated/prisma/enums";
+
+/**
+ * What each role may do, from the "Users and roles" table in docs/BRIEF.md.
+ *
+ * This answers "may this role do this kind of thing at all". Which rows a
+ * user may touch (their organization, their owner, their assigned assets) is
+ * decided separately by ./scope.ts and enforced in the database client.
+ */
+export const PERMISSIONS = {
+  /** Read assets, units and leases within the user's scope. */
+  "asset:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE"],
+  /** Enter or update asset data. Agents only on their assigned assets. */
+  "asset:write": ["PORTFOLIO_MANAGER", "AGENT"],
+  /** Assign assets to agents and reviewers. */
+  "asset:assign": ["PORTFOLIO_MANAGER"],
+  /** Approve, correct or return submissions. Reviewers only on assigned assets. */
+  "review:act": ["PORTFOLIO_MANAGER", "REVIEWER"],
+  /** See the review queue. */
+  "review:read": ["OWNER", "PORTFOLIO_MANAGER", "REVIEWER"],
+  /** Census progress by agent and district (FR-06). */
+  "census:read": ["OWNER", "PORTFOLIO_MANAGER"],
+  /** Owner dashboard (FR-17). */
+  "dashboard:read": ["OWNER", "PORTFOLIO_MANAGER"],
+  /** Arrears and fee reports. */
+  "reports:read": ["OWNER", "PORTFOLIO_MANAGER", "FINANCE"],
+  /** Export reports to PDF or Excel. */
+  "reports:export": ["OWNER", "PORTFOLIO_MANAGER", "FINANCE"],
+  /** Manage users, reset passwords. */
+  "users:manage": ["ADMIN"],
+  /** Edit organization settings, fee parameters, classification rules. */
+  "settings:manage": ["ADMIN"],
+} as const satisfies Record<string, readonly Role[]>;
+
+export type Permission = keyof typeof PERMISSIONS;
+
+export function can(role: Role, permission: Permission): boolean {
+  return (PERMISSIONS[permission] as readonly Role[]).includes(role);
+}
+
+/** Roles that see every asset in their organization. */
+export const ORG_WIDE_ROLES: readonly Role[] = ["PORTFOLIO_MANAGER", "FINANCE"];

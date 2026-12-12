@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { can, PERMISSIONS, type Permission } from "@/lib/authz/permissions";
+import type { Role } from "@/generated/prisma/enums";
+
+// Expected access from the "Users and roles" table in docs/BRIEF.md.
+const EXPECTED: Record<Role, Permission[]> = {
+  OWNER: [
+    "asset:read",
+    "review:read",
+    "census:read",
+    "dashboard:read",
+    "reports:read",
+    "reports:export",
+  ],
+  PORTFOLIO_MANAGER: [
+    "asset:read",
+    "asset:write",
+    "asset:assign",
+    "review:act",
+    "review:read",
+    "census:read",
+    "dashboard:read",
+    "reports:read",
+    "reports:export",
+  ],
+  AGENT: ["asset:read", "asset:write"],
+  REVIEWER: ["asset:read", "review:act", "review:read"],
+  FINANCE: ["asset:read", "reports:read", "reports:export"],
+  ADMIN: ["users:manage", "settings:manage"],
+};
+
+describe("role permissions", () => {
+  for (const [role, allowed] of Object.entries(EXPECTED) as [Role, Permission[]][]) {
+    it(`${role} has exactly its permissions`, () => {
+      const actual = (Object.keys(PERMISSIONS) as Permission[]).filter((p) => can(role, p));
+      expect(actual.sort()).toEqual([...allowed].sort());
+    });
+  }
+
+  it("finance is read only: no write, assign or review action", () => {
+    expect(can("FINANCE", "asset:write")).toBe(false);
+    expect(can("FINANCE", "asset:assign")).toBe(false);
+    expect(can("FINANCE", "review:act")).toBe(false);
+  });
+});
