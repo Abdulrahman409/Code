@@ -33,6 +33,8 @@ Standing rules for this repository. Everything else (scope, data model, requirem
 - With the scoped client: write foreign keys as scalar fields; no nested writes; do not read child lists through `include` (query the child model).
 - Role checks sit on top in src/lib/authz (permissions.ts, guard.ts). Every page uses `pageAccess`, every server action `protectedAction`, every route handler `protectedRoute`.
 - New protected routes and actions get a Playwright test calling them with the wrong role and with another organization's IDs.
+- Uploaded files go only through `getStorage()` (src/lib/storage) and are served only by `/api/attachments/[id]`. Never put them in `public/` or link to them directly. File type is checked from content, not name.
+- The map and its fonts, icons and worker are served from our own server (`/api/map`, `public/vendor`). No external tile, font or script CDNs.
 - Next.js here is version 16 and differs from older docs: read `node_modules/next/dist/docs/` before using an unfamiliar API (see AGENTS.md). Middleware is now `proxy.ts`. Cache Components is off on purpose.
 
 ## Current target

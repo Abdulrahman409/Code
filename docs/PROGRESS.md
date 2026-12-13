@@ -5,7 +5,7 @@
 | Phase | What gets built                                                                                                 | Done when                                                                                                                        | Status                                   |
 | ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Built, waiting for your check on the Mac |
-| 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Not started                              |
+| 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Built, waiting for your check on the Mac |
 | 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Not started                              |
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Not started                              |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Not started                              |
@@ -28,7 +28,19 @@ The pilot can start after Phase 4.
 | Data-layer isolation and audit (Vitest `scoped-db.test.ts`)                                                                                               | Passing                                              |
 | `./scripts/up.sh` starts the stack; https://localhost works                                                                                               | Passing in a Linux test run; needs a run on your Mac |
 | Nightly backup to a host folder, restore test with `scripts/restore.sh`                                                                                   | Passing in a Linux test run; needs a run on your Mac |
-| GitHub Actions: lint, format, typecheck, Vitest, Playwright                                                                                               | Workflow added; first run happens on the next push   |
+| GitHub Actions: lint, format, typecheck, Vitest, Playwright                                                                                               | Passing (green on GitHub)                            |
+
+### Phase 2 exit criteria
+
+| Check                                                                                                                 | Status                      |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Done when: a plot, a warehouse and a building with its units are created and shown in one tree (`register.spec.ts`)   | Passing                     |
+| FR-02: choosing land shows deed and urban boundary fields and hides unit fields (`register.spec.ts`)                  | Passing                     |
+| FR-03: deed and photos attached and shown on the asset page, with uploader, time and checksum (`attachments.spec.ts`) | Passing                     |
+| FR-03: location shown on a map served from our own server (`map.spec.ts`)                                             | Passing                     |
+| New actions and routes refuse the wrong role and another organization's IDs (`register`, `attachments`, `map` specs)  | Passing                     |
+| Backups include uploaded files; restore test checks every attachment has its file                                     | Passing in a Linux test run |
+| You add an asset with photos on the Mac and see it on the map                                                         | Waiting for you             |
 
 ## Session log
 
@@ -64,3 +76,32 @@ The pilot can start after Phase 4.
 - Technical condition is free text for now. What scale should it use (for example good, fair, poor)?
 - Owner type and agent relationship type are free text for now. Are there fixed lists?
 - Oracle home region: confirm it is `me-riyadh-1` before creating any resources (only matters when we move to Oracle).
+
+### Session 2 (13 December 2026)
+
+**Done**
+
+- GitHub Actions confirmed green.
+- Phase 2 built at your request while the Phase 1 check on the Mac is still pending:
+  - Register: add owners, add and edit assets, add and edit units; the tree shows owner > asset > unit for each role's scope. The asset form shows only the fields for the chosen type, and the type is fixed after creation. Validation on the server; money kept exact; the land priority category must exist in the fee settings.
+  - Attachments: deed, photo or other file per asset. Type checked from the file content (PDF, JPEG, PNG, WebP, HEIC), 15 MB limit, SHA-256 checksum, uploader and time recorded. Files sit in `./storage` on the Mac, outside the Docker volume, and are only reachable through a permission-checked link.
+  - Backups now include an archive of the uploaded files; the restore test checks every attachment has its file, and a full restore puts the files back.
+  - Self-hosted map (your choice C): a Riyadh map file from OpenStreetMap, fonts and icons, downloaded once with `scripts/fetch-map.sh` and served by our own server. Verified in a browser: Arabic street names render correctly and the browser contacts no outside service.
+  - `scripts/create-admin.ts`: creates the organization and first admin on a fresh server, with a one-time password.
+  - Two bugs found by the new tests and fixed: the scoped client's upsert did not stamp the organization on the create half, and select boxes lost their values after a refused submit.
+- Tests: Vitest 48 passing, Playwright 54 passing.
+
+**Next**
+
+1. On the Mac: `./scripts/up.sh`, then `./scripts/fetch-map.sh` and `docker compose restart app`. Sign in as the portfolio manager, add a plot with coordinates and a photo, a warehouse and a building with units, and check the tree and the map. Run one restore test. This closes Phases 1 and 2.
+2. Then Phase 3: Excel import with column mapping and an error report. Before it starts I need the tools the client uses today to track assets (open question in the brief).
+
+**Open questions**
+
+- Any edit to an asset (fields or units) returns it to draft until approved again. Uploading a file does not change its status. Is that the rule you want?
+- Only the portfolio manager adds owners and assets and assigns agents; the assigned agent edits the asset and its units and uploads files. Should agents also be able to create assets?
+- Deleting assets, units or attachments is not built (everything stays in the audit trail). Is deletion needed, and by whom?
+- The map covers greater Riyadh. Are there assets outside Riyadh?
+- A new organization starts with no fee parameters, so the priority category list stays empty until settings can be edited in Phase 7. Should the Phase 7 values be loaded earlier?
+- Uploaded files are stored on the Mac now. The Object Storage driver for Oracle is not built yet; it is one new driver behind the same storage layer.
+- Earlier questions still open: priority category numbering, who manages users, technical condition scale, owner type and agent relationship lists, Oracle home region.

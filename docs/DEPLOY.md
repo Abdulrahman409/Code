@@ -96,8 +96,19 @@ must be ACCEPT above the REJECT line), and `docker compose logs caddy`.
 
 ## 7. First admin user
 
-With `SEED_ON_EMPTY=false` the database starts empty. Creating the first
-organization and admin from the command line is added in Phase 2.
+With `SEED_ON_EMPTY=false` the database starts empty. Create the organization
+and its first administrator from the command line on the VM:
+
+```bash
+docker compose run --rm migrate npx tsx scripts/create-admin.ts \
+  --org "<organization name>" --email <admin email> --name "<admin full name>"
+```
+
+It prints a one-time password. Give it to the admin in person; they must
+change it at the first sign-in. Running the command again with the same
+organization name adds another admin to that organization. The new
+organization starts with no fee parameters, so the land priority category
+list is empty until fee settings can be edited (Phase 7).
 
 ## 8. Backups on the VM
 
