@@ -3,7 +3,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
 import { pageAccess } from "@/lib/authz/guard";
+import { UploadForm } from "@/components/attachments/upload-form";
 import { can } from "@/lib/authz/permissions";
+import { maxUploadBytes } from "@/lib/storage/file-type";
 import { AssignAgentForm } from "./assign-agent-form";
 
 function Row({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
@@ -39,7 +41,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
   const yesNo = (v: boolean | null) =>
     v === null ? null : t(v ? "assetForm.yes" : "assetForm.no");
 
-  const [owner, land, warehouse, building, units, agent, agents] = await Promise.all([
+  const [owner, land, warehouse, building, units, agent, agents, attachments] = await Promise.all([
     db.owner.findFirst({ where: { id: asset.ownerId }, select: { name: true } }),
     asset.type === "LAND" ? db.landDetails.findFirst({ where: { assetId: id } }) : null,
     asset.type === "WAREHOUSE" ? db.warehouseDetails.findFirst({ where: { assetId: id } }) : null,
@@ -51,7 +53,41 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       ? db.agent.findFirst({ where: { id: asset.agentId }, select: { name: true } })
       : null,
     can(user.role, "asset:assign") ? db.agent.findMany({ orderBy: { name: "asc" } }) : [],
+    db.attachment.findMany({
+      where: { assetId: id },
+      orderBy: { uploadedAt: "desc" },
+      select: {
+        id: true,
+        kind: true,
+        fileName: true,
+        mimeType: true,
+        sizeBytes: true,
+        uploadedAt: true,
+        uploadedById: true,
+      },
+    }),
   ]);
+  const uploaders = new Map(
+    (
+      await db.user.findMany({
+        where: { id: { in: [...new Set(attachments.map((a) => a.uploadedById))] } },
+        select: { id: true, name: true },
+      })
+    ).map((u) => [u.id, u.name]),
+  );
+  const photos = attachments.filter(
+    (a) => a.kind === "PHOTO" && /^image\/(jpeg|png|webp)$/.test(a.mimeType),
+  );
+  const date = (d: Date) =>
+    new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "Asia/Riyadh",
+    }).format(d);
+  const size = (bytes: number) =>
+    bytes >= 1024 * 1024
+      ? `${number(bytes / 1024 / 1024, 1)} MB`
+      : `${number(Math.ceil(bytes / 1024))} KB`;
   const canWrite = can(user.role, "asset:write");
   const card = "rounded-lg bg-white p-4 shadow-sm";
   const grid = "grid grid-cols-[auto_1fr] gap-x-6 gap-y-2";
@@ -201,6 +237,79 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           )}
         </div>
       )}
+
+      <div className={card} data-testid="attachments-section">
+        <h2 className="mb-2 font-semibold">{t("attachments.title")}</h2>
+        {photos.length > 0 && (
+          <ul className="mb-4 flex flex-wrap gap-3" aria-label={t("attachments.photos")}>
+            {photos.map((p) => (
+              <li key={p.id}>
+                <a href={`/api/attachments/${p.id}`} target="_blank" rel="noopener">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- served by our permission-checked route */}
+                  <img
+                    src={`/api/attachments/${p.id}`}
+                    alt={p.fileName}
+                    data-testid="photo-thumb"
+                    className="h-28 w-40 rounded object-cover"
+                    loading="lazy"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {attachments.length === 0 ? (
+          <p className="text-sm text-gray-600">{t("attachments.empty")}</p>
+        ) : (
+          <table className="w-full text-start text-sm">
+            <thead>
+              <tr className="text-gray-600">
+                <th className="py-1 text-start">{t("attachments.kind")}</th>
+                <th className="py-1 text-start">{t("attachments.file")}</th>
+                <th className="py-1 text-start">{t("attachments.size")}</th>
+                <th className="py-1 text-start">{t("attachments.uploadedAt")}</th>
+                <th className="py-1 text-start">{t("attachments.uploadedBy")}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {attachments.map((a) => (
+                <tr key={a.id} className="border-t" data-testid="attachment-row" data-kind={a.kind}>
+                  <td className="py-1">{t(`attachments.kinds.${a.kind}`)}</td>
+                  <td className="py-1" dir="auto" data-testid="attachment-name">
+                    {a.fileName}
+                  </td>
+                  <td className="py-1" dir="ltr">
+                    {size(a.sizeBytes)}
+                  </td>
+                  <td className="py-1">{date(a.uploadedAt)}</td>
+                  <td className="py-1">{uploaders.get(a.uploadedById) ?? "—"}</td>
+                  <td className="py-1">
+                    <a
+                      href={`/api/attachments/${a.id}`}
+                      target="_blank"
+                      rel="noopener"
+                      className="text-brand underline"
+                    >
+                      {t("attachments.open")}
+                    </a>
+                    <span className="mx-2 text-gray-400">·</span>
+                    <a
+                      href={`/api/attachments/${a.id}?download=1`}
+                      className="text-brand underline"
+                    >
+                      {t("attachments.download")}
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {canWrite && (
+          <UploadForm assetId={asset.id} maxMb={Math.round(maxUploadBytes() / 1024 / 1024)} />
+        )}
+      </div>
 
       <div className={card} data-testid="location-section">
         <h2 className="mb-2 font-semibold">{t("register.location")}</h2>

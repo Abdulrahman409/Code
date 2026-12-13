@@ -7,9 +7,10 @@ Phase 1 runs on a Mac with Apple Silicon. Oracle Cloud comes later (see DEPLOY.m
 Docker Compose starts five small containers that work together: the database,
 a one-off job that prepares the database, the web app, Caddy (which serves
 the site over HTTPS), and a backup job. Your data lives in a Docker "volume",
-which is storage that survives restarts. Backups are written to the `backups`
-folder in this repository, outside that volume, so a damaged volume does not
-take the backups with it.
+which is storage that survives restarts. Uploaded files (deeds, photos) are
+kept in the `storage` folder in this repository, and backups are written to
+the `backups` folder, both outside that volume, so a damaged volume does not
+take them with it.
 
 Caddy uses its own small certificate authority to serve `https://localhost`.
 Your browser does not know that authority yet, so you trust it once.
@@ -70,11 +71,23 @@ set `SEED_ON_EMPTY=false` in `.env`.
 | Take a backup now                   | `docker compose exec backup /scripts/backup.sh` |
 | Delete everything, data included    | `docker compose down -v`                        |
 
+## Uploaded files
+
+Deeds and photos attached to assets are saved in `storage/` (change it with
+`STORAGE_DIR_HOST` in `.env`). Files are named by the app, never by the
+uploader, and are only reachable through the app after a permission check;
+there is no public link. Accepted: PDF, JPEG, PNG, WebP and HEIC, up to
+15 MB each (`ATTACHMENT_MAX_MB`). The type is checked from the file's
+content, not its name. Do not edit or delete files in this folder by hand:
+the database keeps a checksum of each one and refuses to serve a file that
+has changed.
+
 ## Backups
 
-The `backup` container writes one file per night to `backups/` at 02:00
+The `backup` container writes one database file and one archive of the
+uploaded files per night to `backups/` at 02:00
 Riyadh time (`BACKUP_HOUR`), keeps 14 days (`BACKUP_RETENTION_DAYS`), and
-writes a checksum next to each file. If the Mac was asleep at 02:00, a
+writes a checksum next to each. If the Mac was asleep at 02:00, a
 backup is taken as soon as the stack starts and the newest one is more than
 a day old. To keep backups somewhere else, such as an external disk, set
 `BACKUP_DIR` in `.env`.
@@ -86,7 +99,9 @@ a day old. To keep backups somewhere else, such as an external disk, set
 ```
 
 This restores the backup into a scratch database called `restore_check`,
-compares row counts with the live database, and leaves live data untouched.
+compares row counts with the live database, checks that every attachment
+in the backup has its file in the matching `.files.tar.gz` archive, and
+leaves live data untouched.
 A passing test prints both columns with matching counts (the live side may be
 higher if work happened since the backup). Record the date and result in
 docs/PROGRESS.md.
@@ -97,8 +112,10 @@ docs/PROGRESS.md.
 ./scripts/restore.sh backups/<file>.dump --replace-live
 ```
 
-It stops the app, replaces the live database, and starts the app again. You
-must type `RESTORE` to confirm.
+It stops the app, replaces the live database and the `storage` folder, and
+starts the app again. The current `storage` folder is not deleted: it is
+moved aside as `storage.before-restore-<time>` so you can remove it once you
+are satisfied. You must type `RESTORE` to confirm.
 
 ## Demo for others (seed data only)
 

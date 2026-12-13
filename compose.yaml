@@ -4,7 +4,8 @@
 #   migrate  applies migrations, loads demo data if the database is empty, then exits
 #   app      the Next.js server (not published; reached through Caddy only)
 #   caddy    HTTPS on https://localhost with Caddy's internal certificate authority
-#   backup   nightly pg_dump to ./backups on your Mac (outside the Docker volume)
+#   backup   nightly pg_dump and a copy of uploaded files to ./backups on your Mac
+#            (outside the Docker volume)
 #
 # Optional demo profile (`--profile demo`): a separate app and database that
 # only ever hold seed data, published through a Cloudflare quick tunnel.
@@ -23,6 +24,8 @@ x-app-env: &app-env
   BETTER_AUTH_URL: ${PUBLIC_URL:-https://localhost}
   AUTH_SIGNIN_RATE_MAX: ${AUTH_SIGNIN_RATE_MAX:-5}
   AUTH_SIGNIN_RATE_WINDOW_SECONDS: ${AUTH_SIGNIN_RATE_WINDOW_SECONDS:-60}
+  STORAGE_DIR: /data/storage
+  ATTACHMENT_MAX_MB: ${ATTACHMENT_MAX_MB:-15}
   TZ: Asia/Riyadh
 
 services:
@@ -63,6 +66,9 @@ services:
     image: portfolio-app:local
     restart: unless-stopped
     environment: *app-env
+    volumes:
+      # Uploaded files, in a folder on your Mac outside the Docker volume.
+      - ${STORAGE_DIR_HOST:-./storage}:/data/storage
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
@@ -107,6 +113,7 @@ services:
       TZ: Asia/Riyadh
     volumes:
       - ${BACKUP_DIR:-./backups}:/backups
+      - ${STORAGE_DIR_HOST:-./storage}:/storage:ro
       - ./scripts/backup.sh:/scripts/backup.sh:ro
       - ./docker/backup-loop.sh:/docker/backup-loop.sh:ro
     depends_on:
@@ -155,7 +162,11 @@ services:
       BETTER_AUTH_SECRET: ${DEMO_AUTH_SECRET:-demo-only-secret-not-for-real-data-0123456789}
       # A quick tunnel gets a random *.trycloudflare.com address each time.
       AUTH_TRUSTED_ORIGINS: https://*.trycloudflare.com
+      # Uploads in the demo are kept in memory and lost when it stops.
+      STORAGE_DIR: /data/storage
       TZ: Asia/Riyadh
+    tmpfs:
+      - /data/storage:mode=1777
     depends_on:
       demo-seed: { condition: service_completed_successfully }
       app: { condition: service_healthy }

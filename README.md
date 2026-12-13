@@ -18,6 +18,8 @@ arrears, fee estimates and a proposed action for each asset.
 | `src/lib/db/scoped.ts`                  | Tenant isolation and audit, enforced on every query               |
 | `src/lib/authz/`                        | Role permissions, row scope, guards for pages, actions and routes |
 | `src/lib/auth.ts`                       | Sign-in, sessions, rate limit                                     |
+| `src/lib/storage/`                      | Where uploaded files are kept (local folder now), file-type check |
+| `src/lib/register/`                     | Register form validation and queries                              |
 | `src/app/`                              | Pages, server actions and API routes                              |
 | `messages/`                             | Arabic and English text                                           |
 | `tests/`                                | Vitest (unit, integration) and Playwright (acceptance)            |

@@ -20,7 +20,7 @@ if [ ! -f .env ]; then
   echo "Created .env with new random secrets."
 fi
 
-mkdir -p backups
+mkdir -p backups storage
 profile=()
 [ "${1:-}" = "--demo" ] && profile=(--profile demo)
 

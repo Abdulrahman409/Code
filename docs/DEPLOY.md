@@ -99,8 +99,12 @@ organization and admin from the command line is added in Phase 2.
 
 ## 8. Backups on the VM
 
-The `backup` container writes nightly dumps to `./backups` on the VM, as on
-the Mac. To copy them to Riyadh object storage as well, add a daily cron job
+The `backup` container writes nightly dumps and an archive of the uploaded
+files to `./backups` on the VM, as on the Mac. Uploaded files themselves stay
+in `./storage` on the VM's disk until the Object Storage driver is added (the
+app reads files only through `src/lib/storage`, so this is one new driver,
+not a change to the upload code). Make sure `./storage` is writable by the
+container user: `mkdir -p storage && sudo chown 1000:1000 storage`. To copy them to Riyadh object storage as well, add a daily cron job
 on the VM:
 
 ```bash

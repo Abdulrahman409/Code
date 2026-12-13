@@ -1,7 +1,7 @@
 #!/bin/sh
-# One database backup: pg_dump in custom format, written to /backups (a folder
-# on the host, outside the Docker volume), then backups older than
-# BACKUP_RETENTION_DAYS are deleted.
+# One backup: pg_dump of the database in custom format, plus a compressed copy
+# of the uploaded files, written to /backups (a folder on the host, outside the
+# Docker volume). Backups older than BACKUP_RETENTION_DAYS are then deleted.
 #
 # Runs inside the "backup" container. To take one now from the host:
 #   docker compose exec backup /scripts/backup.sh
@@ -17,4 +17,14 @@ mv "$FILE.partial" "$FILE"
 sha256sum "$FILE" | sed "s#$DIR/##" > "$FILE.sha256"
 echo "backup written: $(basename "$FILE") ($(du -h "$FILE" | cut -f1))"
 
-find "$DIR" -maxdepth 1 -name "${PGDATABASE}-*.dump*" -mtime +"$RETENTION" -print -delete
+# Uploaded files (mounted read-only at /storage). Taken after the dump, so every
+# file the dump refers to is in the archive.
+if [ -d /storage ]; then
+  FILES="$DIR/${PGDATABASE}-${STAMP}.files.tar.gz"
+  tar -czf "$FILES.partial" -C /storage .
+  mv "$FILES.partial" "$FILES"
+  sha256sum "$FILES" | sed "s#$DIR/##" > "$FILES.sha256"
+  echo "files written: $(basename "$FILES") ($(du -h "$FILES" | cut -f1))"
+fi
+
+find "$DIR" -maxdepth 1 -name "${PGDATABASE}-*" -mtime +"$RETENTION" -print -delete

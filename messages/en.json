@@ -216,5 +216,34 @@
       "landHasNoUnits": "Units cannot be added to land.",
       "typeLocked": "The asset type cannot change after creation."
     }
+  },
+  "attachments": {
+    "title": "Attachments",
+    "empty": "No attachments.",
+    "kind": "Attachment type",
+    "kinds": {
+      "DEED": "Deed",
+      "PHOTO": "Photo",
+      "OTHER": "Other",
+      "LEASE": "Lease"
+    },
+    "file": "File",
+    "fileHint": "PDF or image (JPEG, PNG, WebP or HEIC), up to {maxMb} MB.",
+    "upload": "Upload file",
+    "uploading": "Uploading…",
+    "uploadedAt": "Uploaded",
+    "uploadedBy": "Uploaded by",
+    "size": "Size",
+    "open": "Open",
+    "download": "Download",
+    "photos": "Photos",
+    "errors": {
+      "kind": "Choose the attachment type.",
+      "file": "Choose a file to upload.",
+      "tooLarge": "The file is larger than the limit.",
+      "fileType": "This file type is not accepted. Accepted: PDF, JPEG, PNG, WebP or HEIC.",
+      "forbidden": "You are not allowed to upload files to this asset.",
+      "failed": "The upload failed. Please try again."
+    }
   }
 }
