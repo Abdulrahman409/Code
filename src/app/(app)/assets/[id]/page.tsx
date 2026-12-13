@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
 import { pageAccess } from "@/lib/authz/guard";
 import { UploadForm } from "@/components/attachments/upload-form";
+import { AssetMap } from "@/components/map/asset-map";
 import { can } from "@/lib/authz/permissions";
+import { mapAvailable } from "@/lib/map/files";
 import { maxUploadBytes } from "@/lib/storage/file-type";
 import { AssignAgentForm } from "./assign-agent-form";
 
@@ -314,11 +316,28 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       <div className={card} data-testid="location-section">
         <h2 className="mb-2 font-semibold">{t("register.location")}</h2>
         {asset.latitude !== null && asset.longitude !== null ? (
-          <p dir="ltr" data-testid="coordinates" className="text-start">
-            {asset.latitude.toString()}, {asset.longitude.toString()}
-          </p>
+          <>
+            <p dir="ltr" data-testid="coordinates" className="mb-3 text-start">
+              {asset.latitude.toString()}, {asset.longitude.toString()}
+            </p>
+            {(await mapAvailable()) ? (
+              <AssetMap
+                latitude={Number(asset.latitude)}
+                longitude={Number(asset.longitude)}
+                locale={locale}
+                label={t("register.map")}
+                failedText={t("register.mapFailed")}
+              />
+            ) : (
+              <p className="text-sm text-gray-600" data-testid="map-not-installed">
+                {t("register.mapNotInstalled")}
+              </p>
+            )}
+          </>
         ) : (
-          <p className="text-sm text-gray-600">—</p>
+          <p className="text-sm text-gray-600" data-testid="no-location">
+            {t("register.noLocation")}
+          </p>
         )}
       </div>
 

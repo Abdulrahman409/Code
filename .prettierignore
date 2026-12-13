@@ -2,3 +2,6 @@ src/generated/
 prisma/migrations/
 docs/BRIEF.md
 package-lock.json
+public/vendor/
+mapdata/
+storage/

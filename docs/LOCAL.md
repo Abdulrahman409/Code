@@ -71,6 +71,29 @@ set `SEED_ON_EMPTY=false` in `.env`.
 | Take a backup now                   | `docker compose exec backup /scripts/backup.sh` |
 | Delete everything, data included    | `docker compose down -v`                        |
 
+## The map (once)
+
+Asset pages show the location on a map served entirely from your own
+machine: the browser never contacts Google, Mapbox or any other map service
+while people use the app. The map is a single file of Riyadh streets taken
+from OpenStreetMap (through the Protomaps project), plus label fonts and
+icons, about 35 MB in all. Download it once:
+
+```bash
+./scripts/fetch-map.sh
+```
+
+This needs Docker and an internet connection, takes a few minutes, and writes
+to `mapdata/` (change it with `MAP_DATA_DIR_HOST` in `.env`). Restart the app
+afterwards with `docker compose restart app`. Run it again every few months to
+refresh the streets. Until it has run, asset pages show the coordinates and a
+note that the map is not installed. The map covers greater Riyadh; for assets
+elsewhere, widen `MAP_BBOX` in the script.
+
+The download only fetches public map data; nothing about your portfolio is
+sent anywhere. Map data © OpenStreetMap contributors (ODbL), credited on the
+map itself.
+
 ## Uploaded files
 
 Deeds and photos attached to assets are saved in `storage/` (change it with

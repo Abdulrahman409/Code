@@ -5,6 +5,8 @@ export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? "postgresql://app:app@localhost:5432/portfolio_e2e";
 /** Uploaded files during tests; emptied before each run. */
 export const E2E_STORAGE_DIR = process.env.E2E_STORAGE_DIR ?? "test-results/.storage-e2e";
+/** Stand-in map files (not a real map) for the map route tests. */
+export const E2E_MAP_DIR = process.env.E2E_MAP_DIR ?? "test-results/.mapdata-e2e";
 const baseURL = `http://localhost:${PORT}`;
 
 /**
@@ -35,6 +37,7 @@ export default defineConfig({
       BETTER_AUTH_SECRET: "e2e-only-secret-0123456789abcdef0123456789",
       NEXT_TELEMETRY_DISABLED: "1",
       STORAGE_DIR: E2E_STORAGE_DIR,
+      MAP_DATA_DIR: E2E_MAP_DIR,
     },
   },
 });

@@ -25,6 +25,7 @@ x-app-env: &app-env
   AUTH_SIGNIN_RATE_MAX: ${AUTH_SIGNIN_RATE_MAX:-5}
   AUTH_SIGNIN_RATE_WINDOW_SECONDS: ${AUTH_SIGNIN_RATE_WINDOW_SECONDS:-60}
   STORAGE_DIR: /data/storage
+  MAP_DATA_DIR: /data/map
   ATTACHMENT_MAX_MB: ${ATTACHMENT_MAX_MB:-15}
   TZ: Asia/Riyadh
 
@@ -69,6 +70,8 @@ services:
     volumes:
       # Uploaded files, in a folder on your Mac outside the Docker volume.
       - ${STORAGE_DIR_HOST:-./storage}:/data/storage
+      # Self-hosted map (scripts/fetch-map.sh). Read-only.
+      - ${MAP_DATA_DIR_HOST:-./mapdata}:/data/map:ro
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
@@ -164,7 +167,10 @@ services:
       AUTH_TRUSTED_ORIGINS: https://*.trycloudflare.com
       # Uploads in the demo are kept in memory and lost when it stops.
       STORAGE_DIR: /data/storage
+      MAP_DATA_DIR: /data/map
       TZ: Asia/Riyadh
+    volumes:
+      - ${MAP_DATA_DIR_HOST:-./mapdata}:/data/map:ro
     tmpfs:
       - /data/storage:mode=1777
     depends_on:

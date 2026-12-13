@@ -15,15 +15,20 @@
     "test:e2e": "playwright test --trace off",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "prebuild": "node scripts/copy-map-worker.mjs",
+    "predev": "node scripts/copy-map-worker.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@protomaps/basemaps": "^5.7.2",
     "better-auth": "^1.7.30",
+    "maplibre-gl": "^6.22.0",
     "next": "16.5.1",
     "next-intl": "^4.17.2",
     "pg": "^8.23.1",
+    "pmtiles": "^4.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",

@@ -125,7 +125,11 @@
     "details": "Asset details",
     "typeDetails": "Details for this type",
     "location": "Location",
-    "attachments": "Attachments"
+    "attachments": "Attachments",
+    "map": "Map of the asset's location",
+    "mapNotInstalled": "The map is not installed on this server yet. Run scripts/fetch-map.sh once to download it.",
+    "mapFailed": "The map could not be shown. The coordinates above are correct.",
+    "noLocation": "No coordinates recorded for this asset."
   },
   "owner": {
     "title": "New owner",
