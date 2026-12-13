@@ -40,6 +40,10 @@ const upload = (kind: string, name: string, mimeType: string, buffer: Buffer) =>
 test("an agent attaches a deed and a photo; both show on the asset page", async ({ page }) => {
   await signIn(page, email("agent"));
   const id = await assetId("A-BLD-001");
+  const statusOf = async () =>
+    (await one<{ reviewStatus: string }>(`SELECT "reviewStatus" FROM "Asset" WHERE id = $1`, [id]))
+      .reviewStatus;
+  const statusBefore = await statusOf();
   await page.goto(`/assets/${id}`);
 
   const form = page.getByTestId("upload-form");
@@ -75,6 +79,9 @@ test("an agent attaches a deed and a photo; both show on the asset page", async 
   expect(row.storageKey).toMatch(new RegExp(`^org/[^/]+/assets/${id}/[0-9a-f-]+\\.pdf$`));
   const onDisk = await readFile(path.join(E2E_STORAGE_DIR, row.storageKey));
   expect(onDisk.equals(PDF)).toBe(true);
+
+  // Decided rule: uploading a file does not change the asset's review status.
+  expect(await statusOf()).toBe(statusBefore);
 
   // Served back through the checked route, with safe headers.
   const res = await page.request.get(

@@ -96,9 +96,12 @@ The pilot can start after Phase 4.
 1. On the Mac: `./scripts/up.sh`, then `./scripts/fetch-map.sh` and `docker compose restart app`. Sign in as the portfolio manager, add a plot with coordinates and a photo, a warehouse and a building with units, and check the tree and the map. Run one restore test. This closes Phases 1 and 2.
 2. Then Phase 3: Excel import with column mapping and an error report. Before it starts I need the tools the client uses today to track assets (open question in the brief).
 
+**Decided**
+
+- Any edit to an asset (fields or units) returns it to draft until approved again. Uploading a file does not change its status. (Confirmed by you, 13 December 2026; covered by `register.spec.ts` and `attachments.spec.ts`.)
+
 **Open questions**
 
-- Any edit to an asset (fields or units) returns it to draft until approved again. Uploading a file does not change its status. Is that the rule you want?
 - Only the portfolio manager adds owners and assets and assigns agents; the assigned agent edits the asset and its units and uploads files. Should agents also be able to create assets?
 - Deleting assets, units or attachments is not built (everything stays in the audit trail). Is deletion needed, and by whom?
 - The map covers greater Riyadh. Are there assets outside Riyadh?
