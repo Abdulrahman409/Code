@@ -110,5 +110,111 @@
   "settings": {
     "title": "Settings",
     "note": "Fee parameters and classification rules are built in Phase 7."
+  },
+  "register": {
+    "title": "Asset register",
+    "newAsset": "Add asset",
+    "newOwner": "Add owner",
+    "edit": "Edit",
+    "noUnits": "No units",
+    "addUnit": "Add unit",
+    "editUnit": "Edit unit",
+    "unitsOf": "Units of {code}",
+    "draftNote": "Any addition or change returns the asset to draft until a reviewer approves it.",
+    "landNoUnits": "Land has no units.",
+    "details": "Asset details",
+    "typeDetails": "Details for this type",
+    "location": "Location",
+    "attachments": "Attachments"
+  },
+  "owner": {
+    "title": "New owner",
+    "name": "Owner name",
+    "type": "Owner type",
+    "typeHint": "For example: individual, company, endowment",
+    "contactPhone": "Contact phone",
+    "contactEmail": "Contact email"
+  },
+  "assetForm": {
+    "createTitle": "New asset",
+    "editTitle": "Edit asset {code}",
+    "owner": "Owner",
+    "chooseOwner": "Choose the owner",
+    "type": "Asset type",
+    "chooseType": "Choose the type",
+    "typeLocked": "The asset type cannot change after creation.",
+    "code": "Asset code",
+    "deedNumber": "Deed number",
+    "district": "District",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "coordinatesHint": "Decimal degrees, for example 24.713552 and 46.675297",
+    "areaSqm": "Area (m²)",
+    "technicalCondition": "Technical condition",
+    "agent": "Assigned agent",
+    "reviewer": "Assigned reviewer",
+    "none": "None",
+    "land": {
+      "use": "Use",
+      "insideUrbanBoundary": "Inside the urban boundary",
+      "priorityCategory": "Priority category",
+      "estimatedValue": "Estimated value (SAR)",
+      "fencing": "Fencing",
+      "encroachments": "Encroachments"
+    },
+    "warehouse": {
+      "numberOfUnits": "Number of units",
+      "leasableAreaSqm": "Leasable area (m²)",
+      "services": "Services"
+    },
+    "building": {
+      "floors": "Floors",
+      "unitsCount": "Number of units",
+      "yearBuilt": "Year built",
+      "hvacSystem": "HVAC system",
+      "lifts": "Lifts",
+      "fireSystems": "Fire systems",
+      "marketValue": "Market value (SAR)"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Not known",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "unitForm": {
+    "code": "Unit code",
+    "type": "Unit type",
+    "areaSqm": "Area (m²)",
+    "occupancy": "Occupancy",
+    "vacancyStartDate": "Vacancy start date",
+    "types": {
+      "APARTMENT": "Apartment",
+      "SHOP": "Shop",
+      "OFFICE": "Office",
+      "SUB_WAREHOUSE": "Sub-warehouse",
+      "OTHER": "Other"
+    },
+    "occupancyValues": {
+      "OCCUPIED": "Occupied",
+      "VACANT": "Vacant"
+    }
+  },
+  "form": {
+    "errors": {
+      "required": "This field is required.",
+      "tooLong": "The text is too long.",
+      "number": "Enter a whole number within the limits.",
+      "money": "Enter an amount with at most two decimals.",
+      "coordinate": "Invalid coordinate.",
+      "coordinatePair": "Enter latitude and longitude together.",
+      "date": "Invalid date.",
+      "email": "Invalid email address.",
+      "duplicate": "This code is already in use.",
+      "invalid": "Value not accepted.",
+      "notFound": "The record does not exist or is outside your access.",
+      "landHasNoUnits": "Units cannot be added to land.",
+      "typeLocked": "The asset type cannot change after creation."
+    }
   }
 }

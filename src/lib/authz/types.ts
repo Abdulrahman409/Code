@@ -18,3 +18,14 @@ export class AccessDeniedError extends Error {
     this.name = "AccessDeniedError";
   }
 }
+
+/**
+ * Thrown by an action handler when input is valid in shape but not acceptable
+ * (for example a duplicate code). `fields` maps a field name to a message key.
+ */
+export class InputError extends Error {
+  constructor(public fields: Record<string, string>) {
+    super("Invalid input");
+    this.name = "InputError";
+  }
+}

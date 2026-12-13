@@ -59,8 +59,10 @@ for (const role of ROLE_KEYS) {
     const expected = VISIBLE_ASSETS[role];
     if (expected) {
       await page.goto("/assets");
-      const codes = await page.getByTestId("asset-row").locator("td:first-child").allInnerTexts();
-      expect(codes.sort()).toEqual(expected);
+      // Other tests add assets with their own prefixes; compare the seeded ones
+      // (organization A starts with "A-", organization B with "B-").
+      const codes = await page.getByTestId("asset-row").allInnerTexts();
+      expect(codes.filter((c) => /^[AB]-/.test(c)).sort()).toEqual(expected);
     }
   });
 }

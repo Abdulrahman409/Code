@@ -12,6 +12,10 @@ export const PERMISSIONS = {
   "asset:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE"],
   /** Enter or update asset data. Agents only on their assigned assets. */
   "asset:write": ["PORTFOLIO_MANAGER", "AGENT"],
+  /** Register a new asset under an owner. */
+  "asset:create": ["PORTFOLIO_MANAGER"],
+  /** Register a new owner in the organization. */
+  "owner:manage": ["PORTFOLIO_MANAGER"],
   /** Assign assets to agents and reviewers. */
   "asset:assign": ["PORTFOLIO_MANAGER"],
   /** Approve, correct or return submissions. Reviewers only on assigned assets. */

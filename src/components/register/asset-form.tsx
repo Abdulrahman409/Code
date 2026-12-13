@@ -1,0 +1,295 @@
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useActionState, useState } from "react";
+import { createAssetAction, updateAssetAction } from "@/app/actions/register";
+import {
+  Fieldset,
+  FormError,
+  NumberField,
+  SelectField,
+  useReplyKey,
+  TextField,
+  valueOf,
+  type FormState,
+} from "@/components/form";
+
+type Choice = { id: string; name: string };
+type AssetType = "LAND" | "WAREHOUSE" | "BUILDING";
+
+/**
+ * One form for creating and editing an asset. The fields shown depend on the
+ * asset type (FR-02): land shows deed, urban boundary and priority category
+ * and has no unit fields; warehouses and buildings show their own fields.
+ * Only the chosen type's fields are sent, and the server checks them again.
+ */
+export function AssetForm(props: {
+  mode: "create" | "edit";
+  initial: Record<string, string>;
+  choices: { owners: Choice[]; agents: Choice[]; reviewers: Choice[]; categories: number[] };
+  canAssign: boolean;
+  cancelHref: string;
+}) {
+  const t = useTranslations("assetForm");
+  const tAssets = useTranslations("assets");
+  const action = props.mode === "create" ? createAssetAction : updateAssetAction;
+  const [state, formAction, pending] = useActionState(action, null);
+  const s = state as FormState;
+  const [type, setType] = useState<AssetType | "">((props.initial.type as AssetType) ?? "");
+  const v = (name: string) => valueOf(s, props.initial, name);
+  const formKey = useReplyKey(s, (next) => {
+    if (next?.values?.type !== undefined) setType(next.values.type as AssetType | "");
+  });
+  const e = (name: string) => s?.fieldErrors?.[name];
+  const yesNo = [
+    { value: "yes", label: t("yes") },
+    { value: "no", label: t("no") },
+  ];
+
+  return (
+    <form
+      key={formKey}
+      action={formAction}
+      data-testid="asset-form"
+      className="flex flex-col gap-4"
+    >
+      <FormError state={s} />
+      {props.mode === "edit" && <input type="hidden" name="assetId" value={props.initial.id} />}
+
+      <Fieldset legend={t("type")}>
+        {props.mode === "create" ? (
+          <SelectField
+            name="type"
+            label={t("type")}
+            required
+            placeholder={t("chooseType")}
+            value={type}
+            onChange={(value) => setType(value as AssetType)}
+            options={(["LAND", "WAREHOUSE", "BUILDING"] as const).map((k) => ({
+              value: k,
+              label: tAssets(`types.${k}`),
+            }))}
+            error={e("type")}
+          />
+        ) : (
+          <div className="flex flex-col gap-1">
+            <input type="hidden" name="type" value={type} />
+            <span>{t("type")}</span>
+            <span className="font-semibold">{type && tAssets(`types.${type}`)}</span>
+            <span className="text-xs text-gray-600">{t("typeLocked")}</span>
+          </div>
+        )}
+        {props.mode === "create" && (
+          <SelectField
+            name="ownerId"
+            label={t("owner")}
+            required
+            placeholder={t("chooseOwner")}
+            defaultValue={v("ownerId")}
+            options={props.choices.owners.map((o) => ({ value: o.id, label: o.name }))}
+            error={e("ownerId")}
+          />
+        )}
+      </Fieldset>
+
+      <Fieldset legend={t("code")} testId="fields-common">
+        <TextField
+          name="code"
+          label={t("code")}
+          required
+          defaultValue={v("code")}
+          error={e("code")}
+          dir="ltr"
+        />
+        <TextField
+          name="deedNumber"
+          label={t("deedNumber")}
+          defaultValue={v("deedNumber")}
+          error={e("deedNumber")}
+          dir="ltr"
+        />
+        <TextField
+          name="district"
+          label={t("district")}
+          defaultValue={v("district")}
+          error={e("district")}
+        />
+        <NumberField
+          name="areaSqm"
+          label={t("areaSqm")}
+          decimal
+          defaultValue={v("areaSqm")}
+          error={e("areaSqm")}
+        />
+        <NumberField
+          name="latitude"
+          label={t("latitude")}
+          decimal
+          defaultValue={v("latitude")}
+          error={e("latitude")}
+          hint={t("coordinatesHint")}
+        />
+        <NumberField
+          name="longitude"
+          label={t("longitude")}
+          decimal
+          defaultValue={v("longitude")}
+          error={e("longitude")}
+        />
+        <TextField
+          name="technicalCondition"
+          label={t("technicalCondition")}
+          defaultValue={v("technicalCondition")}
+          error={e("technicalCondition")}
+        />
+      </Fieldset>
+
+      {type === "LAND" && (
+        <Fieldset legend={tAssets("types.LAND")} testId="fields-land">
+          <TextField name="use" label={t("land.use")} defaultValue={v("use")} error={e("use")} />
+          <SelectField
+            name="insideUrbanBoundary"
+            label={t("land.insideUrbanBoundary")}
+            placeholder={t("unknown")}
+            options={yesNo}
+            defaultValue={v("insideUrbanBoundary")}
+            error={e("insideUrbanBoundary")}
+          />
+          <SelectField
+            name="priorityCategory"
+            label={t("land.priorityCategory")}
+            placeholder={t("unknown")}
+            options={props.choices.categories.map((c) => ({ value: String(c), label: String(c) }))}
+            defaultValue={v("priorityCategory")}
+            error={e("priorityCategory")}
+          />
+          <NumberField
+            name="estimatedValue"
+            label={t("land.estimatedValue")}
+            decimal
+            defaultValue={v("estimatedValue")}
+            error={e("estimatedValue")}
+          />
+          <TextField
+            name="fencing"
+            label={t("land.fencing")}
+            defaultValue={v("fencing")}
+            error={e("fencing")}
+          />
+          <TextField
+            name="encroachments"
+            label={t("land.encroachments")}
+            defaultValue={v("encroachments")}
+            error={e("encroachments")}
+          />
+        </Fieldset>
+      )}
+
+      {type === "WAREHOUSE" && (
+        <Fieldset legend={tAssets("types.WAREHOUSE")} testId="fields-warehouse">
+          <NumberField
+            name="numberOfUnits"
+            label={t("warehouse.numberOfUnits")}
+            defaultValue={v("numberOfUnits")}
+            error={e("numberOfUnits")}
+          />
+          <NumberField
+            name="leasableAreaSqm"
+            label={t("warehouse.leasableAreaSqm")}
+            decimal
+            defaultValue={v("leasableAreaSqm")}
+            error={e("leasableAreaSqm")}
+          />
+          <TextField
+            name="services"
+            label={t("warehouse.services")}
+            defaultValue={v("services")}
+            error={e("services")}
+          />
+        </Fieldset>
+      )}
+
+      {type === "BUILDING" && (
+        <Fieldset legend={tAssets("types.BUILDING")} testId="fields-building">
+          <NumberField
+            name="floors"
+            label={t("building.floors")}
+            defaultValue={v("floors")}
+            error={e("floors")}
+          />
+          <NumberField
+            name="unitsCount"
+            label={t("building.unitsCount")}
+            defaultValue={v("unitsCount")}
+            error={e("unitsCount")}
+          />
+          <NumberField
+            name="yearBuilt"
+            label={t("building.yearBuilt")}
+            defaultValue={v("yearBuilt")}
+            error={e("yearBuilt")}
+          />
+          <NumberField
+            name="marketValue"
+            label={t("building.marketValue")}
+            decimal
+            defaultValue={v("marketValue")}
+            error={e("marketValue")}
+          />
+          <TextField
+            name="hvacSystem"
+            label={t("building.hvacSystem")}
+            defaultValue={v("hvacSystem")}
+            error={e("hvacSystem")}
+          />
+          <TextField
+            name="lifts"
+            label={t("building.lifts")}
+            defaultValue={v("lifts")}
+            error={e("lifts")}
+          />
+          <TextField
+            name="fireSystems"
+            label={t("building.fireSystems")}
+            defaultValue={v("fireSystems")}
+            error={e("fireSystems")}
+          />
+        </Fieldset>
+      )}
+
+      {props.mode === "create" && props.canAssign && (
+        <Fieldset legend={t("agent")}>
+          <SelectField
+            name="agentId"
+            label={t("agent")}
+            placeholder={t("none")}
+            options={props.choices.agents.map((a) => ({ value: a.id, label: a.name }))}
+            defaultValue={v("agentId")}
+          />
+          <SelectField
+            name="reviewerId"
+            label={t("reviewer")}
+            placeholder={t("none")}
+            options={props.choices.reviewers.map((r) => ({ value: r.id, label: r.name }))}
+            defaultValue={v("reviewerId")}
+          />
+        </Fieldset>
+      )}
+
+      <div className="flex items-center gap-4">
+        <button
+          type="submit"
+          data-testid="asset-save"
+          disabled={pending || !type}
+          className="rounded bg-brand px-6 py-2 font-semibold text-white disabled:opacity-60"
+        >
+          {t("save")}
+        </button>
+        <Link href={props.cancelHref} className="text-brand underline">
+          {t("cancel")}
+        </Link>
+      </div>
+    </form>
+  );
+}

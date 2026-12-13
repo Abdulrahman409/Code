@@ -1,0 +1,177 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { Prisma } from "@/generated/prisma/client";
+import { protectedAction } from "@/lib/authz/guard";
+import { InputError } from "@/lib/authz/types";
+import type { ScopedDb } from "@/lib/db/scoped";
+import { priorityCategories } from "@/lib/register/queries";
+import {
+  createAssetSchema,
+  ownerSchema,
+  splitAsset,
+  unitSchema,
+  updateAssetSchema,
+} from "@/lib/register/schemas";
+
+/**
+ * Register actions: owners, assets and units.
+ *
+ * Every change made here puts the asset back to "Draft". Approval comes in
+ * Phase 5; until an asset is approved it does not count in the owner's
+ * figures (FR-05).
+ */
+
+const DRAFT = { reviewStatus: "DRAFT" as const, approvedAt: null, approvedById: null };
+
+/** Turns a duplicate code from the database into a form error. */
+async function uniqueCode<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      throw new InputError({ code: "duplicate" });
+    }
+    throw err;
+  }
+}
+
+/** The priority category must exist in the fee settings, never a value made up in the form. */
+async function checkPriorityCategory(db: ScopedDb, category: unknown) {
+  if (category === null || category === undefined) return;
+  const allowed = await priorityCategories(db);
+  if (!allowed.includes(category as number)) throw new InputError({ priorityCategory: "invalid" });
+}
+
+// ---------------------------------------------------------------------------
+// Owner
+// ---------------------------------------------------------------------------
+
+export const createOwnerAction = protectedAction(
+  "createOwner",
+  "owner:manage",
+  ownerSchema,
+  async ({ db, input }) => {
+    await db.owner.create({ data: input as Prisma.OwnerUncheckedCreateInput });
+    revalidatePath("/assets");
+    redirect("/assets");
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Asset
+// ---------------------------------------------------------------------------
+
+export const createAssetAction = protectedAction(
+  "createAsset",
+  "asset:create",
+  createAssetSchema,
+  async ({ db, input }) => {
+    const { common, details } = splitAsset(input);
+    if (input.type === "LAND") await checkPriorityCategory(db, details.priorityCategory);
+
+    const asset = await uniqueCode(() =>
+      db.asset.create({
+        data: {
+          ...common,
+          type: input.type,
+          ownerId: input.ownerId,
+          agentId: input.agentId,
+          reviewerId: input.reviewerId,
+          reviewStatus: "DRAFT",
+        } as Prisma.AssetUncheckedCreateInput,
+      }),
+    );
+    const detailData = { assetId: asset.id, ...details } as never;
+    if (input.type === "LAND") await db.landDetails.create({ data: detailData });
+    if (input.type === "WAREHOUSE") await db.warehouseDetails.create({ data: detailData });
+    if (input.type === "BUILDING") await db.buildingDetails.create({ data: detailData });
+
+    revalidatePath("/assets");
+    redirect(`/assets/${asset.id}`);
+  },
+);
+
+export const updateAssetAction = protectedAction(
+  "updateAsset",
+  "asset:write",
+  updateAssetSchema,
+  async ({ db, input }) => {
+    // Scoped lookup: assets outside the user's scope are not found.
+    const existing = await db.asset.findFirst({
+      where: { id: input.assetId },
+      select: { id: true, type: true },
+    });
+    if (!existing) throw new InputError({ _form: "notFound" });
+    if (existing.type !== input.type) throw new InputError({ type: "typeLocked" });
+
+    const { common, details } = splitAsset(input);
+    if (input.type === "LAND") await checkPriorityCategory(db, details.priorityCategory);
+
+    await uniqueCode(() =>
+      db.asset.update({ where: { id: existing.id }, data: { ...common, ...DRAFT } }),
+    );
+    const upsert = {
+      where: { assetId: existing.id },
+      create: { assetId: existing.id, ...details },
+      update: details,
+    } as never;
+    if (input.type === "LAND") await db.landDetails.upsert(upsert);
+    if (input.type === "WAREHOUSE") await db.warehouseDetails.upsert(upsert);
+    if (input.type === "BUILDING") await db.buildingDetails.upsert(upsert);
+
+    revalidatePath(`/assets/${existing.id}`);
+    redirect(`/assets/${existing.id}`);
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Unit
+// ---------------------------------------------------------------------------
+
+export const saveUnitAction = protectedAction(
+  "saveUnit",
+  "asset:write",
+  unitSchema,
+  async ({ db, input }) => {
+    const asset = await db.asset.findFirst({
+      where: { id: input.assetId },
+      select: { id: true, type: true },
+    });
+    if (!asset) throw new InputError({ _form: "notFound" });
+    // Land has no units (FR-02).
+    if (asset.type === "LAND") throw new InputError({ _form: "landHasNoUnits" });
+
+    const data = {
+      code: input.code,
+      type: input.type,
+      areaSqm: input.areaSqm,
+      occupancy: input.occupancy,
+      vacancyStartDate:
+        input.occupancy === "VACANT" && input.vacancyStartDate
+          ? new Date(input.vacancyStartDate)
+          : null,
+    };
+
+    await uniqueCode(async () => {
+      if (input.unitId) {
+        // The where clause ties the unit to this asset, inside the user's scope.
+        const unit = await db.unit.findFirst({
+          where: { id: input.unitId, assetId: asset.id },
+          select: { id: true },
+        });
+        if (!unit) throw new InputError({ _form: "notFound" });
+        await db.unit.update({ where: { id: unit.id }, data });
+      } else {
+        await db.unit.create({
+          data: { ...data, assetId: asset.id } as Prisma.UnitUncheckedCreateInput,
+        });
+      }
+    });
+    await db.asset.update({ where: { id: asset.id }, data: DRAFT });
+
+    revalidatePath(`/assets/${asset.id}`);
+    redirect(`/assets/${asset.id}`);
+  },
+);

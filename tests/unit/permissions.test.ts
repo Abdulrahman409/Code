@@ -15,6 +15,8 @@ const EXPECTED: Record<Role, Permission[]> = {
   PORTFOLIO_MANAGER: [
     "asset:read",
     "asset:write",
+    "asset:create",
+    "owner:manage",
     "asset:assign",
     "review:act",
     "review:read",

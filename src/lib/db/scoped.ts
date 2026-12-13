@@ -294,15 +294,16 @@ export function getScopedDb(user: UserContext) {
           if (operation === "upsert") {
             const where = withScope(a.where, filter);
             const existing = await rootDelegate(model).findFirst({ where });
+            // Prisma validates both halves of an upsert, so both are prepared.
+            const create = await prepareCreateData(model, a.create as Record<string, unknown>);
             if (existing) {
               const update = await prepareUpdateData(model, a.update as Record<string, unknown>);
-              const result = await query({ ...a, where, update } as typeof args);
+              const result = await query({ ...a, where, create, update } as typeof args);
               await audit(model, "UPDATE", [
                 { before: existing, after: result as Record<string, unknown> },
               ]);
               return result;
             }
-            const create = await prepareCreateData(model, a.create as Record<string, unknown>);
             const result = await query({ ...a, where, create } as typeof args);
             await audit(model, "CREATE", [{ after: result as Record<string, unknown> }]);
             return result;

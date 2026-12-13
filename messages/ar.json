@@ -110,5 +110,111 @@
   "settings": {
     "title": "الإعدادات",
     "note": "إعدادات الرسوم وقواعد التصنيف تُبنى في المرحلة السابعة."
+  },
+  "register": {
+    "title": "سجل الأصول",
+    "newAsset": "إضافة أصل",
+    "newOwner": "إضافة مالك",
+    "edit": "تعديل",
+    "noUnits": "لا توجد وحدات",
+    "addUnit": "إضافة وحدة",
+    "editUnit": "تعديل الوحدة",
+    "unitsOf": "وحدات {code}",
+    "draftNote": "أي إضافة أو تعديل يعيد الأصل إلى حالة المسودة حتى يعتمده المراجع.",
+    "landNoUnits": "الأرض لا تحتوي على وحدات.",
+    "details": "بيانات الأصل",
+    "typeDetails": "بيانات خاصة بالنوع",
+    "location": "الموقع",
+    "attachments": "المرفقات"
+  },
+  "owner": {
+    "title": "مالك جديد",
+    "name": "اسم المالك",
+    "type": "نوع المالك",
+    "typeHint": "مثل: فرد، شركة، وقف",
+    "contactPhone": "هاتف التواصل",
+    "contactEmail": "البريد الإلكتروني للتواصل"
+  },
+  "assetForm": {
+    "createTitle": "أصل جديد",
+    "editTitle": "تعديل الأصل {code}",
+    "owner": "المالك",
+    "chooseOwner": "اختر المالك",
+    "type": "نوع الأصل",
+    "chooseType": "اختر النوع",
+    "typeLocked": "لا يمكن تغيير نوع الأصل بعد إنشائه.",
+    "code": "رمز الأصل",
+    "deedNumber": "رقم الصك",
+    "district": "الحي",
+    "latitude": "خط العرض",
+    "longitude": "خط الطول",
+    "coordinatesHint": "بالدرجات العشرية، مثل 24.713552 و 46.675297",
+    "areaSqm": "المساحة (م²)",
+    "technicalCondition": "الحالة الفنية",
+    "agent": "الوكيل المكلف",
+    "reviewer": "المراجع المكلف",
+    "none": "بدون",
+    "land": {
+      "use": "الاستخدام",
+      "insideUrbanBoundary": "داخل النطاق العمراني",
+      "priorityCategory": "فئة الأولوية",
+      "estimatedValue": "القيمة التقديرية (ريال)",
+      "fencing": "التسوير",
+      "encroachments": "التعديات"
+    },
+    "warehouse": {
+      "numberOfUnits": "عدد الوحدات",
+      "leasableAreaSqm": "المساحة القابلة للتأجير (م²)",
+      "services": "الخدمات"
+    },
+    "building": {
+      "floors": "عدد الأدوار",
+      "unitsCount": "عدد الوحدات",
+      "yearBuilt": "سنة البناء",
+      "hvacSystem": "نظام التكييف",
+      "lifts": "المصاعد",
+      "fireSystems": "أنظمة الحريق",
+      "marketValue": "القيمة السوقية (ريال)"
+    },
+    "yes": "نعم",
+    "no": "لا",
+    "unknown": "غير محدد",
+    "save": "حفظ",
+    "cancel": "إلغاء"
+  },
+  "unitForm": {
+    "code": "رمز الوحدة",
+    "type": "نوع الوحدة",
+    "areaSqm": "المساحة (م²)",
+    "occupancy": "الإشغال",
+    "vacancyStartDate": "تاريخ بداية الشغور",
+    "types": {
+      "APARTMENT": "شقة",
+      "SHOP": "محل",
+      "OFFICE": "مكتب",
+      "SUB_WAREHOUSE": "مستودع فرعي",
+      "OTHER": "أخرى"
+    },
+    "occupancyValues": {
+      "OCCUPIED": "مشغولة",
+      "VACANT": "شاغرة"
+    }
+  },
+  "form": {
+    "errors": {
+      "required": "هذا الحقل مطلوب.",
+      "tooLong": "النص أطول من المسموح.",
+      "number": "أدخل رقمًا صحيحًا ضمن الحدود.",
+      "money": "أدخل مبلغًا بخانتين عشريتين على الأكثر.",
+      "coordinate": "إحداثي غير صحيح.",
+      "coordinatePair": "أدخل خط العرض وخط الطول معًا.",
+      "date": "تاريخ غير صحيح.",
+      "email": "بريد إلكتروني غير صحيح.",
+      "duplicate": "هذا الرمز مستخدم من قبل.",
+      "invalid": "قيمة غير مقبولة.",
+      "notFound": "السجل غير موجود أو خارج صلاحياتك.",
+      "landHasNoUnits": "لا يمكن إضافة وحدات إلى أرض.",
+      "typeLocked": "لا يمكن تغيير نوع الأصل بعد إنشائه."
+    }
   }
 }

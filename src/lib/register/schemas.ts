@@ -1,0 +1,231 @@
+import { z } from "zod";
+
+/**
+ * Input rules for the register forms (owners, assets, units).
+ *
+ * Forms send text. These schemas turn it into typed values: empty text
+ * becomes null, numbers are checked, money stays a decimal string so it is
+ * never turned into a floating point number.
+ *
+ * Messages are keys under "form.errors" in the message files, prefixed "err.".
+ */
+
+const REQUIRED = "err.required";
+const TOO_LONG = "err.tooLong";
+const NUMBER = "err.number";
+const MONEY = "err.money";
+
+/** Empty text becomes null. */
+const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
+
+export const optionalText = (max = 200) =>
+  z.preprocess(
+    blankToNull,
+    z.string().trim().max(max, { message: TOO_LONG }).nullable().default(null),
+  );
+
+export const requiredText = (max = 200) =>
+  z
+    .string({ message: REQUIRED })
+    .trim()
+    .min(1, { message: REQUIRED })
+    .max(max, { message: TOO_LONG });
+
+/** Up to 12 digits and 2 decimals, matching numeric(14,2). Kept as a string. */
+export const money = z.preprocess(
+  blankToNull,
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,12}(\.\d{1,2})?$/, { message: MONEY })
+    .nullable()
+    .default(null),
+);
+
+/** Area in m2, same format as money. */
+export const area = money;
+
+export const optionalInt = (min: number, max: number) =>
+  z.preprocess(
+    blankToNull,
+    z.coerce
+      .number({ message: NUMBER })
+      .int({ message: NUMBER })
+      .min(min, { message: NUMBER })
+      .max(max, { message: NUMBER })
+      .nullable()
+      .default(null),
+  );
+
+/** Decimal degrees with up to 6 decimals, matching numeric(9,6). */
+const coordinate = (limit: number) =>
+  z.preprocess(
+    blankToNull,
+    z
+      .string()
+      .trim()
+      .regex(/^-?\d{1,3}(\.\d{1,6})?$/, { message: "err.coordinate" })
+      .refine((v) => Math.abs(Number(v)) <= limit, { message: "err.coordinate" })
+      .nullable()
+      .default(null),
+  );
+
+/** "yes" / "no" / empty from a select. */
+const yesNo = z.preprocess(
+  (v) => (v === "yes" ? true : v === "no" ? false : null),
+  z.boolean().nullable(),
+);
+
+const optionalDate = z.preprocess(
+  blankToNull,
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "err.date" })
+    .refine((v) => !Number.isNaN(Date.parse(v)), { message: "err.date" })
+    .nullable()
+    .default(null),
+);
+
+const id = z.string().min(1);
+const optionalId = z.preprocess(blankToNull, z.string().nullable().default(null));
+
+// ---------------------------------------------------------------------------
+// Owner
+// ---------------------------------------------------------------------------
+
+export const ownerSchema = z.object({
+  name: requiredText(),
+  type: optionalText(60),
+  contactPhone: optionalText(30),
+  contactEmail: z.preprocess(
+    blankToNull,
+    z.email({ message: "err.email" }).nullable().default(null),
+  ),
+});
+
+// ---------------------------------------------------------------------------
+// Asset
+// ---------------------------------------------------------------------------
+
+export const ASSET_TYPES = ["LAND", "WAREHOUSE", "BUILDING"] as const;
+
+/** Fields every asset has, whatever its type. */
+const assetCommon = {
+  code: requiredText(40),
+  deedNumber: optionalText(60),
+  district: optionalText(100),
+  latitude: coordinate(90),
+  longitude: coordinate(180),
+  areaSqm: area,
+  technicalCondition: optionalText(200),
+};
+
+export const landFields = {
+  use: optionalText(100),
+  insideUrbanBoundary: yesNo,
+  priorityCategory: optionalInt(0, 99),
+  estimatedValue: money,
+  fencing: optionalText(200),
+  encroachments: optionalText(500),
+};
+
+export const warehouseFields = {
+  numberOfUnits: optionalInt(0, 10000),
+  leasableAreaSqm: area,
+  services: optionalText(500),
+};
+
+export const buildingFields = {
+  floors: optionalInt(0, 200),
+  unitsCount: optionalInt(0, 10000),
+  yearBuilt: optionalInt(1900, 2100),
+  hvacSystem: optionalText(200),
+  lifts: optionalText(200),
+  fireSystems: optionalText(200),
+  marketValue: money,
+};
+
+function withCoordinatesTogether<
+  T extends z.ZodType<{ latitude: string | null; longitude: string | null }>,
+>(schema: T) {
+  return schema.superRefine((v, ctx) => {
+    if ((v.latitude === null) !== (v.longitude === null)) {
+      ctx.addIssue({
+        code: "custom",
+        path: [v.latitude === null ? "latitude" : "longitude"],
+        message: "err.coordinatePair",
+      });
+    }
+  });
+}
+
+/** One schema per type, so a land form never carries building fields and the reverse. */
+const typed = {
+  LAND: z.object({ type: z.literal("LAND"), ...assetCommon, ...landFields }),
+  WAREHOUSE: z.object({ type: z.literal("WAREHOUSE"), ...assetCommon, ...warehouseFields }),
+  BUILDING: z.object({ type: z.literal("BUILDING"), ...assetCommon, ...buildingFields }),
+};
+
+const assetByType = z.discriminatedUnion("type", [typed.LAND, typed.WAREHOUSE, typed.BUILDING], {
+  error: REQUIRED,
+});
+
+/** New asset: also owner and assignment (portfolio manager only). */
+export const createAssetSchema = withCoordinatesTogether(
+  z.intersection(
+    assetByType,
+    z.object({
+      ownerId: z.string({ message: REQUIRED }).min(1, { message: REQUIRED }),
+      agentId: optionalId,
+      reviewerId: optionalId,
+    }),
+  ),
+);
+
+/** Edit: the type cannot change; owner and assignment are not edited here. */
+export const updateAssetSchema = withCoordinatesTogether(
+  z.intersection(assetByType, z.object({ assetId: id })),
+);
+
+export type CreateAssetInput = z.infer<typeof createAssetSchema>;
+export type UpdateAssetInput = z.infer<typeof updateAssetSchema>;
+
+/** Splits validated input into the Asset row and the type's detail row. */
+export function splitAsset(input: z.infer<typeof assetByType>) {
+  const common = {
+    code: input.code,
+    deedNumber: input.deedNumber,
+    district: input.district,
+    latitude: input.latitude,
+    longitude: input.longitude,
+    areaSqm: input.areaSqm,
+    technicalCondition: input.technicalCondition,
+  };
+  const pick = (keys: string[]) =>
+    Object.fromEntries(keys.map((k) => [k, (input as Record<string, unknown>)[k]]));
+  const details =
+    input.type === "LAND"
+      ? pick(Object.keys(landFields))
+      : input.type === "WAREHOUSE"
+        ? pick(Object.keys(warehouseFields))
+        : pick(Object.keys(buildingFields));
+  return { common, details };
+}
+
+// ---------------------------------------------------------------------------
+// Unit
+// ---------------------------------------------------------------------------
+
+export const UNIT_TYPES = ["APARTMENT", "SHOP", "OFFICE", "SUB_WAREHOUSE", "OTHER"] as const;
+
+export const unitSchema = z.object({
+  assetId: id,
+  unitId: optionalId,
+  code: requiredText(40),
+  type: z.enum(UNIT_TYPES, { message: REQUIRED }),
+  areaSqm: area,
+  occupancy: z.enum(["OCCUPIED", "VACANT"], { message: REQUIRED }),
+  vacancyStartDate: optionalDate,
+});
+
+export type UnitInput = z.infer<typeof unitSchema>;

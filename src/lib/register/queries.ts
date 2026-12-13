@@ -1,0 +1,68 @@
+import type { ScopedDb } from "@/lib/db/scoped";
+
+/**
+ * Priority categories the organization has white land rates for, as of today.
+ * The asset form offers only these, so a category always maps to a rate.
+ */
+export async function priorityCategories(db: ScopedDb): Promise<number[]> {
+  const rows = await db.feeParameter.findMany({
+    where: {
+      key: "WHITE_LAND_RATE",
+      effectiveFrom: { lte: new Date() },
+      priorityCategory: { not: null },
+    },
+    select: { priorityCategory: true },
+    distinct: ["priorityCategory"],
+    orderBy: { priorityCategory: "asc" },
+  });
+  return rows.map((r) => r.priorityCategory as number);
+}
+
+/** Choices for the asset form: owners, agents and reviewers in the user's scope. */
+export async function assetFormChoices(db: ScopedDb) {
+  const [owners, agents, reviewers, categories] = await Promise.all([
+    db.owner.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.agent.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.user.findMany({
+      where: { role: "REVIEWER", active: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+    priorityCategories(db),
+  ]);
+  return { owners, agents, reviewers, categories };
+}
+
+/**
+ * The register tree: owner, then asset, then unit (FR-01).
+ * Each level is read separately through the scoped client, so every level
+ * respects the user's scope.
+ */
+export async function registerTree(db: ScopedDb, showEmptyOwners: boolean) {
+  const [owners, assets, units] = await Promise.all([
+    db.owner.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.asset.findMany({
+      orderBy: { code: "asc" },
+      select: {
+        id: true,
+        code: true,
+        type: true,
+        district: true,
+        reviewStatus: true,
+        ownerId: true,
+      },
+    }),
+    db.unit.findMany({
+      orderBy: { code: "asc" },
+      select: { id: true, code: true, type: true, occupancy: true, assetId: true },
+    }),
+  ]);
+  return owners
+    .map((owner) => ({
+      ...owner,
+      assets: assets
+        .filter((a) => a.ownerId === owner.id)
+        .map((a) => ({ ...a, units: units.filter((u) => u.assetId === a.id) })),
+    }))
+    .filter((o) => showEmptyOwners || o.assets.length > 0);
+}

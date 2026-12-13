@@ -8,7 +8,7 @@ import { writeAudit } from "@/lib/db/audit";
 import { rootDb } from "@/lib/db/client";
 import { getScopedDb, type ScopedDb } from "@/lib/db/scoped";
 import { can, type Permission } from "./permissions";
-import { AccessDeniedError, type UserContext } from "./types";
+import { AccessDeniedError, InputError, type UserContext } from "./types";
 
 /**
  * Server-side guards. Every page, server action and route handler goes
@@ -75,7 +75,30 @@ export type ActionResult<T = unknown> =
   | {
       ok: false;
       error: "unauthenticated" | "password_change_required" | "forbidden" | "invalid";
+      /** Field name to message key, for "invalid". */
+      fieldErrors?: Record<string, string>;
+      /** The submitted text values, so the form can show them again. */
+      values?: Record<string, string>;
     };
+
+/** Text fields of a form submission (files and framework fields left out). */
+function textValues(formData: FormData): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of formData.entries()) {
+    if (typeof value === "string" && !key.startsWith("$ACTION")) out[key] = value;
+  }
+  return out;
+}
+
+/** First issue per field, as a message key such as "required" or "invalid". */
+function zodFieldErrors(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "_form");
+    if (!out[key]) out[key] = issue.message.startsWith("err.") ? issue.message.slice(4) : "invalid";
+  }
+  return out;
+}
 
 /**
  * Wraps a server action: checks sign-in, role permission and input, and gives
@@ -96,12 +119,18 @@ export function protectedAction<S extends z.ZodType, T>(
       await logDenied(user, `action:${name}`);
       return { ok: false, error: "forbidden" };
     }
-    const parsed = schema.safeParse(Object.fromEntries(formData));
-    if (!parsed.success) return { ok: false, error: "invalid" };
+    const values = textValues(formData);
+    const parsed = schema.safeParse(values);
+    if (!parsed.success) {
+      return { ok: false, error: "invalid", fieldErrors: zodFieldErrors(parsed.error), values };
+    }
     try {
       const data = await handler({ user, db: getScopedDb(user), input: parsed.data });
       return { ok: true, data };
     } catch (err) {
+      if (err instanceof InputError) {
+        return { ok: false, error: "invalid", fieldErrors: err.fields, values };
+      }
       if (err instanceof AccessDeniedError) {
         await logDenied(user, `action:${name}`);
         return { ok: false, error: "forbidden" };

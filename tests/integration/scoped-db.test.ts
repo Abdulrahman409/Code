@@ -167,6 +167,27 @@ describe("writes cannot reach another organization", () => {
     ).rejects.toThrow(/Nested write/);
   });
 
+  it("upsert updates an existing row in scope and refuses another organization's", async () => {
+    const db = getScopedDb(managerA);
+    const upsert = (assetId: string, floors: number) =>
+      db.buildingDetails.upsert({
+        where: { assetId },
+        create: { assetId, floors } as never,
+        update: { floors },
+      });
+    await upsert(aBuilding.id, 9);
+    const mine = await rootDb.buildingDetails.findUniqueOrThrow({
+      where: { assetId: aBuilding.id },
+    });
+    expect(mine.floors).toBe(9);
+    expect(mine.organizationId).toBe(managerA.organizationId);
+
+    const before = await rootDb.buildingDetails.findUnique({ where: { assetId: bBuilding.id } });
+    await expect(upsert(bBuilding.id, 99)).rejects.toBeInstanceOf(AccessDeniedError);
+    const after = await rootDb.buildingDetails.findUnique({ where: { assetId: bBuilding.id } });
+    expect(after).toEqual(before);
+  });
+
   it("authentication tables and the audit log cannot be changed through the scoped client", async () => {
     const db = getScopedDb(managerA);
     await expect(db.session.findMany()).rejects.toBeInstanceOf(AccessDeniedError);
