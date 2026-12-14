@@ -25,7 +25,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "reports:read",
     "reports:export",
   ],
-  AGENT: ["asset:read", "asset:write"],
+  AGENT: ["asset:read", "asset:write", "asset:create"],
   REVIEWER: ["asset:read", "review:act", "review:read"],
   FINANCE: ["asset:read", "reports:read", "reports:export"],
   ADMIN: ["users:manage", "settings:manage"],

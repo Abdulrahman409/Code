@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
+import { can } from "@/lib/authz/permissions";
 import { protectedAction } from "@/lib/authz/guard";
 import { InputError } from "@/lib/authz/types";
 import type { ScopedDb } from "@/lib/db/scoped";
@@ -67,9 +68,15 @@ export const createAssetAction = protectedAction(
   "createAsset",
   "asset:create",
   createAssetSchema,
-  async ({ db, input }) => {
+  async ({ db, user, input }) => {
     const { common, details } = splitAsset(input);
     if (input.type === "LAND") await checkPriorityCategory(db, details.priorityCategory);
+
+    // Only the portfolio manager chooses the agent and reviewer. An asset an
+    // agent creates is assigned to that agent; whatever the form sent is ignored.
+    const assignment = can(user.role, "asset:assign")
+      ? { agentId: input.agentId, reviewerId: input.reviewerId }
+      : { agentId: user.agentId, reviewerId: null };
 
     const asset = await uniqueCode(() =>
       db.asset.create({
@@ -77,8 +84,7 @@ export const createAssetAction = protectedAction(
           ...common,
           type: input.type,
           ownerId: input.ownerId,
-          agentId: input.agentId,
-          reviewerId: input.reviewerId,
+          ...assignment,
           reviewStatus: "DRAFT",
         } as Prisma.AssetUncheckedCreateInput,
       }),

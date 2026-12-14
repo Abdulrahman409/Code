@@ -213,7 +213,7 @@ async function countWhere(sql: string, params: unknown[]) {
   return Number((await one<{ n: string }>(`SELECT count(*) AS n FROM ${sql}`, params)).n);
 }
 
-for (const role of ["agent", "reviewer", "finance", "owner", "admin"] as const) {
+for (const role of ["reviewer", "finance", "owner", "admin"] as const) {
   test(`${role} cannot create an asset or an owner by calling the actions directly`, async ({
     browser,
     page,
@@ -242,6 +242,86 @@ for (const role of ["agent", "reviewer", "finance", "owner", "admin"] as const) 
     expect(await deniedCount(uid, "action:createAsset")).toBe(before + 1);
   });
 }
+
+// Decided rule (14 December 2026): agents may create assets. The asset is
+// assigned to the agent who created it; only the portfolio manager assigns.
+
+test("an agent creates an asset; it is assigned to them and starts as draft", async ({ page }) => {
+  await signIn(page, email("agent"));
+  await page.goto("/assets");
+  await page.getByTestId("new-asset").click();
+  await expect(page.locator('[name="agentId"], [name="reviewerId"]')).toHaveCount(0);
+  await page.locator('select[name="type"]').selectOption("WAREHOUSE");
+  await page.locator('select[name="ownerId"]').selectOption({ index: 1 });
+  await page.locator('input[name="code"]').fill(code("AGT"));
+  await page.getByTestId("asset-save").click();
+  await page.waitForURL(/\/assets\/[a-z0-9]+$/);
+  await expect(page.getByTestId("review-status")).toHaveText("مسودة");
+
+  const row = await one<{ agentName: string; reviewerId: string | null; reviewStatus: string }>(
+    `SELECT g.name AS "agentName", a."reviewerId", a."reviewStatus"
+       FROM "Asset" a JOIN "Agent" g ON g.id = a."agentId" WHERE a.code = $1`,
+    [code("AGT")],
+  );
+  expect(row).toEqual({ agentName: "وكيل A1", reviewerId: null, reviewStatus: "DRAFT" });
+
+  await page.goto("/assets");
+  await expect(
+    page.locator(`[data-testid="tree-asset"][data-code="${code("AGT")}"]`),
+  ).toBeVisible();
+});
+
+test("an agent cannot assign an asset to someone else or create an owner", async ({
+  browser,
+  page,
+  baseURL,
+}) => {
+  const other = (await one<{ id: string }>(`SELECT id FROM "Agent" WHERE name = 'وكيل A2'`)).id;
+  const reviewer = await userId(email("reviewer"));
+  const assetFields = await captureForm(
+    browser,
+    "/assets/new",
+    '[data-testid="asset-form"]',
+    async (p) => {
+      await p.locator('select[name="type"]').selectOption("LAND");
+      await p.locator('select[name="ownerId"]').selectOption({ index: 1 });
+    },
+  );
+  const ownerFields = await captureForm(browser, "/owners/new", '[data-testid="owner-form"]');
+
+  await signIn(page, email("agent"));
+  const sneaky = `X${RUN}-AGT`;
+  await postAction(
+    page.request,
+    "/assets/new",
+    { ...assetFields, code: sneaky, agentId: other, reviewerId: reviewer },
+    baseURL!,
+  );
+  // Created, but the agent and reviewer sent in the request were ignored.
+  const row = await one<{ agentName: string; reviewerId: string | null }>(
+    `SELECT g.name AS "agentName", a."reviewerId" FROM "Asset" a JOIN "Agent" g ON g.id = a."agentId" WHERE a.code = $1`,
+    [sneaky],
+  );
+  expect(row).toEqual({ agentName: "وكيل A1", reviewerId: null });
+
+  const uid = await userId(email("agent"));
+  const before = await deniedCount(uid, "action:createOwner");
+  await postAction(page.request, "/owners/new", { ...ownerFields, name: sneaky }, baseURL!);
+  expect(await countWhere(`"Owner" WHERE name = $1`, [sneaky])).toBe(0);
+  expect(await deniedCount(uid, "action:createOwner")).toBe(before + 1);
+
+  // Another organization's owner is refused.
+  const ownerB = (
+    await one<{ id: string }>(`SELECT id FROM "Owner" WHERE name LIKE '%B للاستثمار%'`)
+  ).id;
+  await postAction(
+    page.request,
+    "/assets/new",
+    { ...assetFields, code: `${sneaky}B`, ownerId: ownerB },
+    baseURL!,
+  );
+  expect(await countWhere(`"Asset" WHERE code = $1`, [`${sneaky}B`])).toBe(0);
+});
 
 test("a portfolio manager cannot create an asset under another organization's owner", async ({
   page,

@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { ORG_WIDE_ROLES } from "@/lib/authz/permissions";
 import { rowScope } from "@/lib/authz/scope";
 import { AccessDeniedError, type UserContext } from "@/lib/authz/types";
 import { toJson } from "./audit";
@@ -172,8 +173,33 @@ export function getScopedDb(user: UserContext) {
     }
   }
 
+  /**
+   * A user limited to their own assets cannot create an asset outside that
+   * scope, or move one out of it: an agent only for themself, an owner only
+   * under their own owner record, a reviewer not at all.
+   */
+  function assertAssetStaysInScope(
+    model: string,
+    data: Record<string, unknown>,
+    creating: boolean,
+  ) {
+    if (model !== "Asset" || ORG_WIDE_ROLES.includes(user.role)) return;
+    const own: Record<string, [string, string | null]> = {
+      AGENT: ["agentId", user.agentId],
+      OWNER: ["ownerId", user.ownerId],
+      REVIEWER: ["reviewerId", user.userId],
+    };
+    const rule = own[user.role];
+    if (!rule) throw new AccessDeniedError("This role cannot write assets");
+    const [field, value] = rule;
+    if ((creating || field in data) && (value === null || data[field] !== value)) {
+      throw new AccessDeniedError(`Asset.${field} must stay within your scope`);
+    }
+  }
+
   async function prepareCreateData(model: string, data: Record<string, unknown>) {
     assertNoNestedWrites(model, data);
+    assertAssetStaysInScope(model, data, true);
     if (TENANT_MODELS.has(model)) {
       if (data.organizationId !== undefined && data.organizationId !== user.organizationId) {
         throw new AccessDeniedError("Cannot create a record in another organization");
@@ -186,6 +212,7 @@ export function getScopedDb(user: UserContext) {
 
   async function prepareUpdateData(model: string, data: Record<string, unknown>) {
     assertNoNestedWrites(model, data);
+    assertAssetStaysInScope(model, data, false);
     if ("organizationId" in data && data.organizationId !== user.organizationId) {
       throw new AccessDeniedError("Cannot move a record to another organization");
     }

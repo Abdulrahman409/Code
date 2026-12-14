@@ -153,6 +153,30 @@ describe("writes cannot reach another organization", () => {
     ).rejects.toBeInstanceOf(AccessDeniedError);
   });
 
+  it("an agent can only create or keep assets assigned to themself", async () => {
+    const agent = await contextFor("AGENT", "a");
+    const db = getScopedDb(agent);
+    const other = await rootDb.agent.findFirstOrThrow({
+      where: { organizationId: agent.organizationId, NOT: { id: agent.agentId! } },
+    });
+    const base = { type: "LAND" as const, ownerId: aBuilding.ownerId };
+    await expect(
+      db.asset.create({ data: { ...base, code: "SC-1", agentId: other.id } as never }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      db.asset.create({ data: { ...base, code: "SC-2" } as never }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    const own = await db.asset.create({
+      data: { ...base, code: "SC-3", agentId: agent.agentId } as never,
+    });
+    await expect(
+      db.asset.update({ where: { id: own.id }, data: { agentId: other.id } }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    expect((await rootDb.asset.findUniqueOrThrow({ where: { id: own.id } })).agentId).toBe(
+      agent.agentId,
+    );
+  });
+
   it("nested writes are refused", async () => {
     const db = getScopedDb(managerA);
     await expect(
