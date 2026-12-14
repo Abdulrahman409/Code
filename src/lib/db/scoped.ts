@@ -54,6 +54,20 @@ const BLOCKED_MODELS = new Set(["Session", "Account", "Verification", "RateLimit
 /** Read-only through the scoped client. */
 const READ_ONLY_MODELS = new Set(["AuditLog"]);
 
+/**
+ * Register records are never deleted (decided 14 December 2026): they stay,
+ * and every change is in the audit log.
+ */
+const NO_DELETE_MODELS = new Set([
+  "Owner",
+  "Asset",
+  "LandDetails",
+  "WarehouseDetails",
+  "BuildingDetails",
+  "Unit",
+  "Attachment",
+]);
+
 /** Not audited: logs of their own. */
 const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall"]);
 
@@ -257,6 +271,10 @@ export function getScopedDb(user: UserContext) {
             if (!(model === "Organization" && operation === "update")) {
               throw new AccessDeniedError(`${model} cannot be changed here`);
             }
+          }
+
+          if (NO_DELETE_MODELS.has(model) && operation.startsWith("delete")) {
+            throw new AccessDeniedError(`${model} records are not deleted`);
           }
 
           const filter = scopeFilter(model, user);

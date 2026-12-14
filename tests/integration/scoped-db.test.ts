@@ -177,6 +177,19 @@ describe("writes cannot reach another organization", () => {
     );
   });
 
+  it("register records cannot be deleted, even in the user's own organization", async () => {
+    const db = getScopedDb(managerA);
+    await expect(db.asset.delete({ where: { id: aBuilding.id } })).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
+    await expect(db.unit.deleteMany({ where: { assetId: aBuilding.id } })).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
+    await expect(db.owner.deleteMany()).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(db.attachment.deleteMany()).rejects.toBeInstanceOf(AccessDeniedError);
+    expect(await rootDb.asset.findUnique({ where: { id: aBuilding.id } })).not.toBeNull();
+  });
+
   it("nested writes are refused", async () => {
     const db = getScopedDb(managerA);
     await expect(
