@@ -120,6 +120,28 @@ content, not its name. Do not edit or delete files in this folder by hand:
 the database keeps a checksum of each one and refuses to serve a file that
 has changed.
 
+## Importing a spreadsheet
+
+The import reads an owner's asset list from Excel or CSV and adds it to the
+register as drafts. Nothing is saved until you press "Confirm import", so you
+can upload, look and cancel as often as you like.
+
+To try it with the made-up sample file:
+
+1. Sign in as the portfolio manager and open "الاستيراد" (Import).
+2. Choose `tests/fixtures/import/sample-register-ar.xlsx` from the project
+   folder and press "Upload and read file".
+3. Check the column mapping. Words the app does not know (such as "فيلا")
+   are listed under "Unknown words"; leave them to have their rows rejected.
+4. Read the preview: 5 assets, 8 units, 2 new owners, 8 rejected rows with
+   reasons, 1 duplicate code, and the converted Hijri date on row 21.
+5. Press "Confirm import". The assets appear under "الأصول" as drafts.
+6. The duplicate code waits under "Duplicate codes to review" on the import
+   page, where you apply or dismiss it.
+
+The uploaded file is kept in `storage/` with the other uploads and is
+included in backups.
+
 ## Backups
 
 The `backup` container writes one database file and one archive of the

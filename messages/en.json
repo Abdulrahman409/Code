@@ -230,7 +230,10 @@
       "landHasNoUnits": "Units cannot be added to land.",
       "typeLocked": "The asset type cannot change after creation.",
       "mappedTwice": "The same field is mapped to more than one column.",
-      "missing": "Map the required fields before confirming."
+      "missing": "Map the required fields before confirming.",
+      "assetMissing": "The asset with this code is no longer in the register. It can only be dismissed.",
+      "typeChanged": "The asset type in the file differs from the register and the type cannot change. It can only be dismissed.",
+      "alreadyResolved": "This row was already handled."
     }
   },
   "attachments": {
@@ -391,6 +394,44 @@
       "occupancy": {
         "OCCUPIED": "Occupied",
         "VACANT": "Vacant"
+      }
+    },
+    "duplicates": {
+      "title": "Duplicate codes to review",
+      "intro": "Imported rows whose asset code is already in the register or repeated in the same file. Compare the values, then apply the file values or dismiss them. Differences are highlighted.",
+      "empty": "No duplicate codes are waiting for review.",
+      "reasons": {
+        "existing": "Code already in the register",
+        "inFile": "Code repeated in the file"
+      },
+      "source": "File {file}, rows {rows}",
+      "openAsset": "Open the asset in the register",
+      "field": "Field",
+      "inRegister": "In the register",
+      "inFile": "In the file",
+      "applyNote": "Applying: file values replace register values, blank cells in the file change nothing, new units are added and no unit is removed. The owner and asset type do not change, and the asset returns to draft.",
+      "apply": "Apply file values",
+      "dismiss": "Dismiss",
+      "unitField": "Unit {code}: {field}",
+      "fields": {
+        "ownerName": "Owner",
+        "type": "Asset type",
+        "deedNumber": "Deed number",
+        "district": "District",
+        "areaSqm": "Area (m²)",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "technicalCondition": "Technical condition",
+        "insideUrbanBoundary": "Inside urban boundary",
+        "use": "Use",
+        "estimatedValue": "Estimated value (SAR)",
+        "marketValue": "Market value (SAR)",
+        "floors": "Floors",
+        "yearBuilt": "Year built",
+        "unit_type": "Type",
+        "unit_areaSqm": "Area (m²)",
+        "unit_occupancy": "Occupancy",
+        "unit_vacancyStartDate": "Vacancy start date"
       }
     }
   }

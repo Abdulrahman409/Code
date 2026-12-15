@@ -20,6 +20,7 @@ arrears, fee estimates and a proposed action for each asset.
 | `src/lib/auth.ts`                       | Sign-in, sessions, rate limit                                     |
 | `src/lib/storage/`                      | Where uploaded files are kept (local folder now), file-type check |
 | `src/lib/register/`                     | Register form validation and queries                              |
+| `src/lib/import/`                       | Excel and CSV import: reading, mapping, checks, duplicates        |
 | `src/app/`                              | Pages, server actions and API routes                              |
 | `messages/`                             | Arabic and English text                                           |
 | `tests/`                                | Vitest (unit, integration) and Playwright (acceptance)            |

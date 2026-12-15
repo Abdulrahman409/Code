@@ -89,7 +89,7 @@ test("done when: the sample owner spreadsheet loads with a clear report", async 
     "أدخل مبلغًا بخانتين عشريتين على الأكثر",
   );
   await expect(page.getByTestId("converted-date")).toHaveText(
-    "الصف 21، تاريخ بداية الشغور: 1447/03/12 هـ ← 2025-09-04",
+    "الصف 21، تاريخ بداية الشغور: \u20661447/03/12\u2069 هـ ← \u20662025-09-04\u2069",
   );
   await expect(page.getByTestId("duplicate-rows")).toContainText("15");
 
@@ -275,4 +275,102 @@ test("imports are refused across organizations, other agents and roles", async (
   await expect(agent.getByTestId("duplicates-link")).toHaveCount(0);
   await managerA.context().close();
   await agent.context().close();
+});
+
+test("the portfolio manager applies or dismisses duplicates; others are refused", async ({
+  browser,
+  baseURL,
+}) => {
+  const manager = await pageAs(browser, baseURL!, "manager");
+  await uploadFile(
+    manager,
+    "dups.csv",
+    "text/csv",
+    csv([
+      "المالك,رمز الأصل,نوع الأصل,الحي,المساحة,رقم الوحدة,نوع الوحدة,مساحة الوحدة,حالة الإشغال",
+      "مالك (تجريبي),A-WHS-001,مستودع,السلي,3000,W1,مستودع فرعي,1400,مؤجرة",
+      "مالك (تجريبي),A-WHS-001,مستودع,السلي,3000,W9,مستودع فرعي,600,شاغرة",
+      "مالك (تجريبي),A-LND-001,أرض,الدرعية,777,,,,",
+    ]),
+  );
+  await expect(count(manager, "duplicate")).toHaveText("3");
+  await manager.getByTestId("import-confirm").click();
+  await expect(manager.getByTestId("import-done")).toBeVisible();
+
+  await manager.goto("/import/duplicates");
+  const warehouse = manager.locator('[data-testid="duplicate-item"][data-code="A-WHS-001"]');
+  const land = manager.locator('[data-testid="duplicate-item"][data-code="A-LND-001"]');
+  const row = (item: typeof land, field: string) =>
+    item.locator(`[data-testid="compare-row"][data-field="${field}"]`);
+
+  // Differences are highlighted; equal values and blank file cells are not.
+  await expect(row(land, "district")).toHaveAttribute("data-differs", "yes");
+  await expect(row(land, "district")).toContainText("النرجس");
+  await expect(row(land, "district")).toContainText("الدرعية");
+  await expect(row(land, "deedNumber")).toHaveAttribute("data-differs", "no");
+  await expect(row(warehouse, "areaSqm")).toHaveAttribute("data-differs", "no");
+  await expect(row(warehouse, "unit:W1:occupancy")).toHaveAttribute("data-differs", "yes");
+  await expect(row(warehouse, "unit:W9:areaSqm")).toHaveAttribute("data-differs", "yes");
+
+  // Capture the apply form, then try it as other users before the manager acts.
+  const fields = await formFields(
+    manager,
+    '[data-testid="duplicate-item"][data-code="A-LND-001"] form:has([data-testid="duplicate-apply"])',
+  );
+  for (const [role, org] of [
+    ["agent", "a"],
+    ["manager", "b"],
+  ] as const) {
+    const other = await pageAs(browser, baseURL!, role, org);
+    await other.goto("/import/duplicates");
+    if (role === "agent") await expect(other.getByTestId("access-denied")).toBeVisible();
+    else await expect(other.locator('[data-code="A-LND-001"]')).toHaveCount(0);
+    const uid = await userId(email(role, org));
+    const denied = await deniedCount(uid, "action:applyDuplicate");
+    await postAction(other.request, "/import/duplicates", fields, baseURL!);
+    expect(await deniedCount(uid, "action:applyDuplicate")).toBe(denied + 1);
+    await other.context().close();
+  }
+  const landAfterTries = await one<{ district: string }>(
+    `SELECT district FROM "Asset" WHERE code = 'A-LND-001'`,
+  );
+  expect(landAfterTries.district).toBe("النرجس");
+
+  // Apply the warehouse row: units updated and added, owner kept, back to draft.
+  const ownerBefore = await one<{ ownerId: string }>(
+    `SELECT "ownerId" FROM "Asset" WHERE code = 'A-WHS-001'`,
+  );
+  await warehouse.getByTestId("duplicate-apply").click();
+  await expect(warehouse).toHaveCount(0);
+  const units = await pool.query(
+    `SELECT u.code, u.occupancy, u."areaSqm"::text AS area FROM "Unit" u
+       JOIN "Asset" a ON a.id = u."assetId" WHERE a.code = 'A-WHS-001' ORDER BY u.code`,
+  );
+  expect(units.rows).toEqual([
+    { code: "W1", occupancy: "OCCUPIED", area: "1400.00" },
+    { code: "W2", occupancy: "VACANT", area: "1400.00" },
+    { code: "W9", occupancy: "VACANT", area: "600.00" },
+  ]);
+  const warehouseAfter = await one<{ ownerId: string; reviewStatus: string }>(
+    `SELECT "ownerId", "reviewStatus" FROM "Asset" WHERE code = 'A-WHS-001'`,
+  );
+  expect(warehouseAfter).toEqual({ ownerId: ownerBefore.ownerId, reviewStatus: "DRAFT" });
+
+  // Dismiss the land row: nothing changes in the register.
+  await land.getByTestId("duplicate-dismiss").click();
+  await expect(land).toHaveCount(0);
+  const landAfter = await one<{ district: string; areaSqm: string }>(
+    `SELECT district, "areaSqm"::text AS "areaSqm" FROM "Asset" WHERE code = 'A-LND-001'`,
+  );
+  expect(landAfter).toEqual({ district: "النرجس", areaSqm: "6200.00" });
+
+  const resolved = await pool.query(
+    `SELECT code, status, "resolvedById" IS NOT NULL AS by FROM "ImportDuplicate"
+      WHERE code IN ('A-WHS-001', 'A-LND-001') ORDER BY code, status`,
+  );
+  expect(resolved.rows).toEqual([
+    { code: "A-LND-001", status: "DISMISSED", by: true },
+    { code: "A-WHS-001", status: "APPLIED", by: true },
+  ]);
+  await manager.context().close();
 });

@@ -352,7 +352,7 @@ export function buildPlan(grid: Grid, ctx: PlanContext): ImportPlan {
       ? null
       : existing.has(code)
         ? "existing"
-        : groups.some((g) => g.code === code)
+        : groups.some((g) => g.code === code && g.status !== "rejected")
           ? "inFile"
           : null;
     const g: Group = {

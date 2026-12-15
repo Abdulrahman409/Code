@@ -14,6 +14,7 @@ import {
   type ColumnMapping,
   type FieldKey,
 } from "@/lib/import/fields";
+import { applyDuplicate, dismissDuplicate } from "@/lib/import/duplicates";
 import { headersOf } from "@/lib/import/read";
 import { columnsOf, confirmBatch, loadGrid, missingFields, valuesOf } from "@/lib/import/service";
 
@@ -121,5 +122,34 @@ export const cancelImportAction = protectedAction(
     await db.importBatch.update({ where: { id: batch.id }, data: { status: "CANCELLED" } });
     revalidatePath("/import");
     redirect("/import");
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Duplicates (portfolio manager only)
+// ---------------------------------------------------------------------------
+
+const duplicateOnly = z.object({ duplicateId: z.string().min(1) });
+
+export const applyDuplicateAction = protectedAction(
+  "applyDuplicate",
+  "import:duplicates",
+  duplicateOnly,
+  async ({ db, user, input }) => {
+    await applyDuplicate(db, user.userId, input.duplicateId);
+    revalidatePath("/import/duplicates");
+    revalidatePath("/assets");
+    return "applied";
+  },
+);
+
+export const dismissDuplicateAction = protectedAction(
+  "dismissDuplicate",
+  "import:duplicates",
+  duplicateOnly,
+  async ({ db, user, input }) => {
+    await dismissDuplicate(db, user.userId, input.duplicateId);
+    revalidatePath("/import/duplicates");
+    return "dismissed";
   },
 );

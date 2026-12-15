@@ -6,7 +6,7 @@
 | ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Done (checked on the Mac, 15 Dec 2026) |
 | 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026) |
-| 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Not started                            |
+| 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Built; waiting for a real spreadsheet  |
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Not started                            |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Not started                            |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Not started                            |
@@ -41,6 +41,18 @@ The pilot can start after Phase 4.
 | New actions and routes refuse the wrong role and another organization's IDs (`register`, `attachments`, `map` specs)  | Passing                 |
 | Backups include uploaded files; restore test checks every attachment has its file                                     | Passing on your Mac     |
 | You add an asset with photos on the Mac and see it on the map                                                         | Done (15 December 2026) |
+
+### Phase 3 exit criteria
+
+| Check                                                                                                                                 | Status                  |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Done when (sample file): every row of `sample-register-ar.xlsx` gives the result listed in its README (`import.test.ts`)              | Passing                 |
+| Done when (sample file, in the app): upload, mapping, preview, rejected rows with reasons, Excel download, confirm (`import.spec.ts`) | Passing                 |
+| Agent imports are assigned to that agent; unknown words can be translated and are remembered (`import.spec.ts`)                       | Passing                 |
+| Duplicates go to the portfolio manager, who applies or dismisses each one (`import.spec.ts`)                                          | Passing                 |
+| New pages, actions and routes refuse the wrong role, another organization and another agent's import (`import.spec.ts`)               | Passing                 |
+| Done when (real file): a real owner spreadsheet loads, and rejected rows show with their reasons                                      | Waiting for a real file |
+| You run an import on the Mac                                                                                                          | Not yet                 |
 
 ## Session log
 
@@ -132,9 +144,29 @@ The pilot can start after Phase 4.
 - Duplicates (confirmed by you, 15 December 2026): the import checks every row. A row whose asset code already exists changes nothing by itself; it goes to a "duplicates to review" list for the portfolio manager, also when an agent ran the import. The list shows the existing asset beside the file's row with differences highlighted. Per row the portfolio manager either applies the file's values (the asset returns to draft, the change is logged) or dismisses the row.
 - The same code twice in one file (confirmed by you, 15 December 2026): the first row is imported, later rows with that code go to the duplicates list as if the asset already existed.
 
+**Phase 3 built (same session)**
+
+- New menu entry "Import" for the portfolio manager and agents. Steps: upload an .xlsx or .csv file (up to 10 MB, first sheet, up to 5000 rows); the app finds the header row under any title rows and suggests a field for each column; you correct the mapping and translate words it does not know (for example "قطعة أرض" to land); the preview shows counts, new owners, the assets to be saved, rejected rows with reasons, rows with duplicate codes and every converted Hijri date; rejected rows download as Excel with a reason column; confirm saves.
+- Every row goes through the same checks as the register forms. Arabic digits, thousands separators, Excel date cells and Hijri dates are cleaned first.
+- Confirm creates unknown owners, saves assets as drafts tagged with their import, assigns an agent's import to that agent, sends duplicate codes to the portfolio manager and remembers the mapping for next time. If saving stops part way, confirming again finishes the rest without copies.
+- The portfolio manager's "Duplicate codes to review" page shows the register next to the file with differences shaded, and applies or dismisses each one.
+- Fixed in passing: a code whose first row was rejected no longer sends a later valid row to the duplicates list.
+- Tests: Vitest 74 passed; Playwright 65 passed; lint, format and types clean.
+
+**Proposed in the build (please confirm or change)**
+
+1. One "value" column fills the land's estimated value or the building's market value. Warehouses have no value field, so a value on a warehouse row rejects the row.
+2. A cell filled in a column that does not belong to the asset type (for example "inside urban boundary" on a warehouse) rejects the row rather than being ignored.
+3. Applying a duplicate: file values replace register values, blank file cells change nothing, units are matched by code and added when new, no unit is removed. The owner and the asset type are never changed by Apply; the screen shows the owner difference only for information.
+4. The rejected rows are shown and downloadable, and the totals row at the bottom of an owner file is reported as rejected (no code), not skipped silently.
+
 **Next**
 
-- Phase 3: Excel import with a column-mapping step and an error report. Done when a real owner spreadsheet loads and rejected rows show with their reasons. Before it starts: a sample spreadsheet with made-up data in the client's usual layout, and whether the client's other system can export to Excel or CSV.
+- You: run an import on the Mac with the sample file (steps in docs/LOCAL.md, "Importing a spreadsheet").
+- A real owner spreadsheet, with personal data removed or replaced, to finish Phase 3.
+- Then Phase 4: leases, payment schedule, arrears ageing, expiry alerts.
+
+**Earlier in this session**
 
 - Made-up test spreadsheet for Phase 3 added: `tests/fixtures/import/sample-register-ar.xlsx`, with a row-by-row list of expected results in `tests/fixtures/import/README.md`. It is a guess at the layout; a real owner spreadsheet is still needed to finish Phase 3.
 - Import creates owners it does not know yet (confirmed by you, 15 December 2026). Today only the portfolio manager may add owners, so who may run an import will be part of the Phase 3 plan.
@@ -143,5 +175,6 @@ The pilot can start after Phase 4.
 **Open questions**
 
 - What is the client's other asset system, and can it export to Excel or CSV? (You do not know yet.)
+- The four proposals above (value column, wrong-type columns, how Apply works, totals row).
 - Priority zone numbering and rates (needed before Phase 7).
 - Oracle home region (needed before the move to Oracle).

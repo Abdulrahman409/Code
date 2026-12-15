@@ -231,3 +231,31 @@ describe("sample owner spreadsheet (tests/fixtures/import/README.md)", () => {
     expect(plan.assets.find((a) => a.asset.code === "DM-LND-001")!.ownerId).toBe("o1");
   });
 });
+
+describe("codes repeated in one file", () => {
+  const columns = { 0: "ownerName", 1: "code", 2: "type", 3: "areaSqm" } as const;
+  const plan = (rows: (string | null)[][]) =>
+    buildPlan([["المالك", "رمز الأصل", "نوع الأصل", "المساحة"], ...rows], {
+      headerRow: 0,
+      columns,
+      existingCodes: new Set(),
+      owners: [],
+    });
+
+  it("imports a later row when the first row with that code was rejected", () => {
+    const p = plan([
+      ["مالك", "X-1", "أرض", "كبيرة"],
+      ["مالك", "X-1", "أرض", "100"],
+    ]);
+    expect(p.rows.map((r) => r.status)).toEqual(["rejected", "accepted"]);
+  });
+
+  it("sends a later different row to the duplicates list", () => {
+    const p = plan([
+      ["مالك", "X-1", "أرض", "100"],
+      ["مالك", "x-1", "أرض", "200"],
+    ]);
+    expect(p.rows.map((r) => r.status)).toEqual(["accepted", "duplicate"]);
+    expect(p.duplicates[0].reason).toBe("inFile");
+  });
+});
