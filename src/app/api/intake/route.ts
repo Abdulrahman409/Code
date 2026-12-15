@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
+import { readSubmission } from "@/lib/ai-reading/service";
 import { protectedRoute } from "@/lib/authz/guard";
 import { InputError } from "@/lib/authz/types";
 import { MAX_FILES, submitEntry, type IntakeFile } from "@/lib/intake/service";
@@ -23,6 +24,8 @@ const entrySchema = z.object({
  * 201 with { submissionId, assetId } for a new entry; 200 with the same body
  * when the phone sends an entry again that already arrived. 400 with field
  * errors the phone shows to the agent; 403 outside the user's scope.
+ * When the owner has consented, deeds and leases are then read by AI
+ * (src/lib/ai-reading/service.ts).
  */
 export const POST = protectedRoute(
   "intake.submit",
@@ -59,6 +62,18 @@ export const POST = protectedRoute(
 
     try {
       const result = await submitEntry(db, user, entry.data, files);
+      if (!result.repeated) {
+        // AI reading (optional, consent only) runs after the reply, so the
+        // phone never waits for it. It is best effort: if the server stops
+        // first, the entry is still saved and is keyed by hand.
+        after(async () => {
+          try {
+            await readSubmission(db, result.submissionId);
+          } catch (err) {
+            console.error(`AI reading failed (${err instanceof Error ? err.name : "error"})`);
+          }
+        });
+      }
       return NextResponse.json(
         { submissionId: result.submissionId, assetId: result.assetId },
         { status: result.repeated ? 200 : 201 },

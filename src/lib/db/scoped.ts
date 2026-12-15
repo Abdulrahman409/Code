@@ -84,6 +84,8 @@ const PERSONAL_FIELDS: Record<string, string[]> = {
   Lease: ["tenantName"],
   Owner: ["contactPhone"],
   Agent: ["contactPhone"],
+  // AI lease readings hold the tenant's name.
+  Submission: ["suggestedValues"],
 };
 export const MASKED = "[hidden]";
 export const MASKED_CHANGED = "[hidden, changed]";
