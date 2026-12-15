@@ -66,7 +66,13 @@ services:
       { context: ., target: runner, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-bookworm-slim}" } }
     image: portfolio-app:local
     restart: unless-stopped
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # Optional AI reading (Phase 6). Empty key: nothing is ever sent. Only
+      # this app gets the key; the migrate job and the demo app do not.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_READING_MODEL: ${AI_READING_MODEL:-claude-haiku-5-5}
+      AI_READING_FALLBACK_MODEL: ${AI_READING_FALLBACK_MODEL:-claude-sonnet-5-5}
     volumes:
       # Uploaded files, in a folder on your Mac outside the Docker volume.
       - ${STORAGE_DIR_HOST:-./storage}:/data/storage
