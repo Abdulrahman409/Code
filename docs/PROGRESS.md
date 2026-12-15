@@ -266,6 +266,10 @@ You sent four client segments (property management companies, individual owners,
   - A submission follows its asset's review: approved or returned with the same reason.
   - For an existing asset, a blank field on the phone means "leave as is", so an entry made offline never wipes data someone else entered meanwhile. Clearing a value is done on the desktop register.
 
+- AI reading package (decided by you, 15 December 2026): Anthropic's official package (`@anthropic-ai/sdk`) is added for the optional AI reading adapter.
+- Low-confidence threshold (decided by you, 15 December 2026): 80%. A field read below it is highlighted for the reviewer and read again by the fallback model. Stored in a settings table, not in code.
+- Lease images (decided by you, 15 December 2026): with AI reading on, deeds and leases are both read. Deed values are shown to the reviewer next to the asset fields they can correct. Lease values (tenant, dates, rent, frequency, Ejar number) are shown as suggestions on the unit's lease form for the agent or manager to accept. Reviewers still do not edit leases (Phase 5 rule kept).
+
 **Phase 6 build**
 
 - Step 1, intake on the server (15 December 2026): `POST /api/intake` takes one entry (values, files, the phone's request id) and writes it as described above. Code: `src/lib/intake/service.ts`. Tests: `tests/integration/intake.test.ts`, `tests/e2e/intake-api.spec.ts`. Vitest 135 passed; Playwright 83 passed.
