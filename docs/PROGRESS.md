@@ -125,6 +125,11 @@ The pilot can start after Phase 4.
 - On the Mac: stack up, https://localhost trusted, signed in, map downloaded, a plot with a pin on the map and a photo, a warehouse and a building with units in the tree, restore test passed (all tables match, attachment file present).
 - **Phases 1 and 2 are done.**
 
+**Decided**
+
+- Phase 3 plan presented (upload, column mapping, preview with report, confirm, rejected rows downloadable, tests from the sample file).
+- Both the portfolio manager and agents may run an import, and an agent's import may create new owners (confirmed by you, 15 December 2026). Following the earlier rule, assets from an agent's import are assigned to that agent.
+
 **Next**
 
 - Phase 3: Excel import with a column-mapping step and an error report. Done when a real owner spreadsheet loads and rejected rows show with their reasons. Before it starts: a sample spreadsheet with made-up data in the client's usual layout, and whether the client's other system can export to Excel or CSV.
