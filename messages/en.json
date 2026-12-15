@@ -14,7 +14,8 @@
     "signOut": "Sign out",
     "language": "العربية",
     "import": "Import",
-    "leases": "Leases"
+    "leases": "Leases",
+    "intake": "Field entry"
   },
   "roles": {
     "OWNER": "Owner",
@@ -582,5 +583,61 @@
     "note": "Every change to the asset, its units, leases, collections and attachments, newest first. Personal data is hidden.",
     "empty": "No recorded changes.",
     "truncated": "Only the latest {count} changes are shown."
+  },
+  "intake": {
+    "title": "Field entry",
+    "online": "Online",
+    "offline": "Offline",
+    "waiting": "Entries waiting to be sent: {count}. They send themselves when the network is back.",
+    "listFresh": "Asset list up to date ({time}).",
+    "listSaved": "Using the asset list saved on this device ({time}).",
+    "noList": "Open this page once with a network connection to load your asset list.",
+    "mode": {
+      "existing": "Assigned asset",
+      "new": "New asset"
+    },
+    "asset": "Asset",
+    "chooseAsset": "Choose the asset",
+    "blankKeeps": "Leave a field blank to keep its current value.",
+    "current": "Current value:",
+    "keep": "No change",
+    "locate": "Use my current location",
+    "locating": "Finding location...",
+    "locationFailed": "Could not find the location. Check that the browser may use your location.",
+    "files": {
+      "DEED": "Deed image",
+      "LEASE": "Lease image",
+      "PHOTO": "Site photos",
+      "OTHER": "Other attachment"
+    },
+    "remove": "Remove",
+    "save": "Save and send",
+    "saved": "Entry saved and being sent.",
+    "savedOffline": "Entry saved on this device. It will send itself when the network is back.",
+    "chooseAssetFirst": "Choose the asset first.",
+    "newNeeds": "For a new asset, choose the owner and type and enter the asset code.",
+    "nothingEntered": "No data or attachments entered.",
+    "outbox": "Outbox on this device",
+    "outboxEmpty": "No entries.",
+    "status": {
+      "waiting": "Waiting to send",
+      "sending": "Sending",
+      "sent": "Sent for review",
+      "needsFix": "Needs fixing",
+      "refused": "Refused"
+    },
+    "fileCount": "Attachments: {count}",
+    "fix": "Fix",
+    "delete": "Delete from device",
+    "confirmDelete": "This entry will be deleted from the device and not sent. Continue?",
+    "sendNow": "Send now",
+    "fileErrors": {
+      "fileType": "File type not accepted. Accepted: PDF, JPEG, PNG, WebP or HEIC.",
+      "tooLarge": "One of the files is larger than the limit.",
+      "tooMany": "Too many attachments (limit 20).",
+      "kind": "Invalid attachment type.",
+      "file": "One of the files is empty."
+    },
+    "add": "Add"
   }
 }
