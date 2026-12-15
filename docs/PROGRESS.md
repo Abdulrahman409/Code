@@ -219,6 +219,18 @@ You sent four client segments (property management companies, individual owners,
 - Phase 3 stays open until a real owner spreadsheet, with personal data removed, loads.
 - Phase 5 (review: queue, approve, correct, return with reason, audit log) starts now, before Phase 3's real-spreadsheet check, at your request (15 December 2026). The same agreed exception as for Phase 4; Phase 3 stays open until a real owner spreadsheet loads.
 
+**Phase 5 decisions**
+
+- Review covers the whole asset as one record: its fields, type details, units, leases and attachments.
+- Send for review (confirmed by you, 15 December 2026): a saved change stays a draft until the agent (or the portfolio manager) presses "send for review". Only then does the asset join the review queue.
+- Approving your own changes (confirmed by you, 15 December 2026): when the portfolio manager has entered or changed an asset since its last approval, someone else must approve it: the assigned reviewer or another portfolio manager. A reviewer may correct and then approve (brief, census flow step 4).
+- Imports (confirmed by you, 15 December 2026): confirming an import sends its assets straight to the review queue. Each asset is still approved one by one.
+- Working assumptions, stated so you can correct them:
+  - Editing an asset that waits for review takes it back to draft; the agent sends it again. A correction by the reviewer or a portfolio manager during review keeps it in the queue.
+  - Reviewers correct asset fields, type details and units. For leases they return the asset with a reason, so the lease rules stay with those who record collections.
+  - Applying a duplicate from an import sends that asset straight to the queue, like the import itself.
+  - Returning an asset needs a written reason, shown to the agent.
+
 **Open questions**
 
 - What is the client's other asset system, and can it export to Excel or CSV? (You do not know yet.)
