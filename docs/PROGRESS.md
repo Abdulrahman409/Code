@@ -101,10 +101,10 @@ The pilot can start after Phase 4.
 - Any edit to an asset (fields or units) returns it to draft until approved again. Uploading a file does not change its status. (Confirmed by you, 13 December 2026; covered by `register.spec.ts` and `attachments.spec.ts`.)
 - Agents may create assets (confirmed by you, 14 December 2026). An asset an agent creates is assigned to that agent and starts as draft; only the portfolio manager adds owners and assigns agents and reviewers. Enforced in the create action and again in the scoped data layer; covered by `register.spec.ts` and `scoped-db.test.ts`.
 - No deletion of owners, assets, units or attachments (confirmed by you, 14 December 2026). The scoped data layer refuses deletes on these records; covered by `scoped-db.test.ts`.
+- The map covers greater Riyadh for now (confirmed by you, 15 December 2026). Other regions can be added later by widening `MAP_BBOX` in `scripts/fetch-map.sh` and running it again.
 
 **Open questions**
 
-- The map covers greater Riyadh. Are there assets outside Riyadh?
 - A new organization starts with no fee parameters, so the priority category list stays empty until settings can be edited in Phase 7. Should the Phase 7 values be loaded earlier?
 - Uploaded files are stored on the Mac now. The Object Storage driver for Oracle is not built yet; it is one new driver behind the same storage layer.
 - Earlier questions still open: priority category numbering, who manages users, technical condition scale, owner type and agent relationship lists, Oracle home region.
