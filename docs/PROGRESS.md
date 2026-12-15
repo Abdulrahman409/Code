@@ -162,7 +162,7 @@ The pilot can start after Phase 4.
 
 **Next**
 
-- You: run an import on the Mac with the sample file (steps in docs/LOCAL.md, "Importing a spreadsheet").
+- On the Mac (15 December 2026): code updated through Terminal, sample file uploaded, preview shows 5 assets as expected. Confirm step and duplicates page still to check there.
 - A real owner spreadsheet, with personal data removed or replaced, to finish Phase 3.
 - Then Phase 4: leases, payment schedule, arrears ageing, expiry alerts.
 
