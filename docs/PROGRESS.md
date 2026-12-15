@@ -106,6 +106,7 @@ The pilot can start after Phase 4.
 - Only the system admin manages user accounts (confirmed by you, 15 December 2026). Already enforced by the `users:manage` permission; covered by `permissions.test.ts` and `server-actions.spec.ts`.
 - Technical condition is a fixed scale: good, fair, poor (confirmed by you, 15 December 2026). A dropdown on the asset form; the server refuses any other value. The migration converts existing text that clearly matches (English or Arabic) and empties the rest. While doing this, the asset API route was found not to return an edited asset to draft; fixed and tested.
 - Owner type is a fixed list: individual, company, government entity. Agent relationship is a fixed list: employee, broker, contractor (confirmed by you, 15 December 2026). The owner form uses a dropdown and the server refuses other values. Agents have no form yet; the list is in the database and the validation is ready for when one is added. The migration converts existing text that clearly matches and empties the rest.
+- For Phase 3: the client tracks assets today in a mix of Excel, another system and paper (you, 15 December 2026). Details of the other system still needed.
 
 **Open questions**
 
