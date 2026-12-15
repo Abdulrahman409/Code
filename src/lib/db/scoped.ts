@@ -68,10 +68,43 @@ const NO_DELETE_MODELS = new Set([
   "WarehouseDetails",
   "BuildingDetails",
   "Unit",
+  "Lease",
   "Attachment",
   "ImportBatch",
   "ImportDuplicate",
 ]);
+
+/**
+ * Personal data kept out of the audit log (CLAUDE.md: tenant names and phone
+ * numbers never go into logs). The entry keeps the field, masked, and says
+ * whether it changed.
+ */
+const PERSONAL_FIELDS: Record<string, string[]> = {
+  Lease: ["tenantName"],
+  Owner: ["contactPhone"],
+  Agent: ["contactPhone"],
+};
+export const MASKED = "[hidden]";
+export const MASKED_CHANGED = "[hidden, changed]";
+
+function maskPersonal(
+  model: string,
+  before: Record<string, unknown> | null | undefined,
+  after: Record<string, unknown> | null | undefined,
+) {
+  const fields = PERSONAL_FIELDS[model];
+  if (!fields) return { before, after };
+  const hide = (row: Record<string, unknown>, key: string, value: string) =>
+    row[key] === null || row[key] === undefined ? row[key] : value;
+  const b = before ? { ...before } : before;
+  const a = after ? { ...after } : after;
+  for (const key of fields) {
+    const changed = before && after && before[key] !== after[key];
+    if (b) b[key] = hide(b, key, MASKED);
+    if (a) a[key] = hide(a, key, changed ? MASKED_CHANGED : MASKED);
+  }
+  return { before: b, after: a };
+}
 
 /** Not audited: logs of their own. */
 const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall"]);
@@ -264,7 +297,8 @@ export function getScopedDb(user: UserContext) {
   ) {
     if (UNAUDITED_MODELS.has(model) || pairs.length === 0) return;
     await rootDb.auditLog.createMany({
-      data: pairs.map(({ before, after }) => {
+      data: pairs.map((pair) => {
+        const { before, after } = maskPersonal(model, pair.before, pair.after);
         const row = after ?? before ?? {};
         return {
           organizationId: user.organizationId,
