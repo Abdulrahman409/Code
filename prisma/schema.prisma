@@ -162,6 +162,9 @@ model Organization {
   landDetails         LandDetails[]
   warehouseDetails    WarehouseDetails[]
   buildingDetails     BuildingDetails[]
+  importBatches       ImportBatch[]
+  importMapping       ImportMapping?
+  importDuplicates    ImportDuplicate[]
 }
 
 /// The client who owns the portfolio. Several owners can sit in one organization.
@@ -218,13 +221,15 @@ model User {
 
   sessions            Session[]
   accounts            Account[]
-  reviewedAssets      Asset[]      @relation("AssetReviewer")
-  approvedAssets      Asset[]      @relation("AssetApprovedBy")
-  submissions         Submission[] @relation("SubmissionSubmittedBy")
-  reviewedSubmissions Submission[] @relation("SubmissionReviewer")
+  reviewedAssets      Asset[]           @relation("AssetReviewer")
+  approvedAssets      Asset[]           @relation("AssetApprovedBy")
+  submissions         Submission[]      @relation("SubmissionSubmittedBy")
+  reviewedSubmissions Submission[]      @relation("SubmissionReviewer")
   uploadedAttachments Attachment[]
-  aiConsentsRecorded  Owner[]      @relation("AiConsentRecordedBy")
+  aiConsentsRecorded  Owner[]           @relation("AiConsentRecordedBy")
   auditLogs           AuditLog[]
+  importBatches       ImportBatch[]     @relation("ImportCreatedBy")
+  resolvedDuplicates  ImportDuplicate[] @relation("DuplicateResolvedBy")
 
   @@index([organizationId])
   @@map("user")
@@ -334,6 +339,10 @@ model Asset {
   classificationStatus ClassificationStatus?
   proposedAction       String?
 
+  /// The import that created this asset, if any.
+  importBatchId String?
+  importBatch   ImportBatch? @relation(fields: [importBatchId], references: [id])
+
   reviewStatus ReviewStatus @default(DRAFT)
   approvedAt   DateTime?
   approvedById String?
@@ -352,6 +361,7 @@ model Asset {
 
   @@unique([organizationId, code])
   @@index([organizationId, ownerId])
+  @@index([importBatchId])
   @@index([agentId])
   @@index([reviewerId])
 }
@@ -610,4 +620,86 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@index([entity, entityId])
+}
+
+// ---------------------------------------------------------------------------
+// Excel import (Phase 3)
+// ---------------------------------------------------------------------------
+
+enum ImportStatus {
+  PREVIEW
+  CONFIRMED
+  CANCELLED
+}
+
+/// One uploaded spreadsheet, from upload to confirmed import.
+model ImportBatch {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdById    String
+  createdBy      User         @relation("ImportCreatedBy", fields: [createdById], references: [id])
+
+  /// The file as uploaded, kept in storage (src/lib/storage).
+  fileName       String
+  fileKind       String
+  storageKey     String @unique
+  sizeBytes      Int
+  checksumSha256 String
+
+  /// Zero-based row of the column headers, and the confirmed mapping.
+  headerRow Int  @default(0)
+  columns   Json
+  values    Json
+
+  status      ImportStatus @default(PREVIEW)
+  /// Row results and counts, saved when the import is confirmed.
+  result      Json?
+  createdAt   DateTime     @default(now())
+  confirmedAt DateTime?
+
+  assets     Asset[]
+  duplicates ImportDuplicate[]
+
+  @@index([organizationId, createdAt])
+  @@index([createdById])
+}
+
+/// The organization's last confirmed column and value mapping, offered next time.
+model ImportMapping {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  columns        Json
+  values         Json
+  updatedAt      DateTime     @updatedAt
+}
+
+enum DuplicateStatus {
+  PENDING
+  APPLIED
+  DISMISSED
+}
+
+/// An imported asset whose code was already in the register or earlier in the
+/// same file. The portfolio manager applies or dismisses it (decided 15 Dec 2026).
+model ImportDuplicate {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  batchId        String
+  batch          ImportBatch     @relation(fields: [batchId], references: [id])
+  code           String
+  /// "existing": already in the register; "inFile": earlier in the same file.
+  reason         String
+  /// The checked asset, owner name and units from the file.
+  data           Json
+  status         DuplicateStatus @default(PENDING)
+  resolvedById   String?
+  resolvedBy     User?           @relation("DuplicateResolvedBy", fields: [resolvedById], references: [id])
+  resolvedAt     DateTime?
+  createdAt      DateTime        @default(now())
+
+  @@index([organizationId, status])
+  @@index([batchId])
 }

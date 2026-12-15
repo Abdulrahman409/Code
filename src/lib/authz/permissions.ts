@@ -18,6 +18,10 @@ export const PERMISSIONS = {
   "owner:manage": ["PORTFOLIO_MANAGER"],
   /** Assign assets to agents and reviewers. */
   "asset:assign": ["PORTFOLIO_MANAGER"],
+  /** Upload a spreadsheet and import it into the register (decided 15 Dec 2026). */
+  "import:run": ["PORTFOLIO_MANAGER", "AGENT"],
+  /** Apply or dismiss imported rows whose asset code already exists. */
+  "import:duplicates": ["PORTFOLIO_MANAGER"],
   /** Approve, correct or return submissions. Reviewers only on assigned assets. */
   "review:act": ["PORTFOLIO_MANAGER", "REVIEWER"],
   /** See the review queue. */

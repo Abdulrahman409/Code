@@ -4,6 +4,7 @@ import type { Permission } from "@/lib/authz/permissions";
 export const NAV_ITEMS: { href: string; key: string; permission: Permission }[] = [
   { href: "/dashboard", key: "dashboard", permission: "dashboard:read" },
   { href: "/assets", key: "assets", permission: "asset:read" },
+  { href: "/import", key: "import", permission: "import:run" },
   { href: "/census", key: "census", permission: "census:read" },
   { href: "/review", key: "review", permission: "review:read" },
   { href: "/reports", key: "reports", permission: "reports:read" },

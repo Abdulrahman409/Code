@@ -46,6 +46,9 @@ const TENANT_MODELS = new Set([
   "ClassificationRule",
   "FeeParameter",
   "AuditLog",
+  "ImportBatch",
+  "ImportMapping",
+  "ImportDuplicate",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -66,6 +69,8 @@ const NO_DELETE_MODELS = new Set([
   "BuildingDetails",
   "Unit",
   "Attachment",
+  "ImportBatch",
+  "ImportDuplicate",
 ]);
 
 /** Not audited: logs of their own. */
@@ -75,7 +80,13 @@ const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall"]);
 const PARENT_KEYS: Record<string, Record<string, string>> = {
   Owner: { aiConsentRecordedById: "User" },
   User: { ownerId: "Owner", agentId: "Agent" },
-  Asset: { ownerId: "Owner", agentId: "Agent", reviewerId: "User", approvedById: "User" },
+  Asset: {
+    ownerId: "Owner",
+    agentId: "Agent",
+    reviewerId: "User",
+    approvedById: "User",
+    importBatchId: "ImportBatch",
+  },
   LandDetails: { assetId: "Asset" },
   WarehouseDetails: { assetId: "Asset" },
   BuildingDetails: { assetId: "Asset" },
@@ -91,10 +102,22 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   Submission: { assetId: "Asset", submittedById: "User", reviewerId: "User" },
   AiReadingCall: { assetId: "Asset", attachmentId: "Attachment" },
   ClassificationRule: { ownerId: "Owner" },
+  ImportBatch: { createdById: "User" },
+  ImportDuplicate: { batchId: "ImportBatch", resolvedById: "User" },
 };
 
 /** JSON columns whose content is free-form and must not be checked for nested writes. */
-const JSON_FIELDS = new Set(["enteredValues", "suggestedValues", "condition", "before", "after"]);
+const JSON_FIELDS = new Set([
+  "enteredValues",
+  "suggestedValues",
+  "condition",
+  "before",
+  "after",
+  "columns",
+  "values",
+  "result",
+  "data",
+]);
 
 const NESTED_WRITE_KEYS = [
   "create",
@@ -364,3 +387,21 @@ export function getScopedDb(user: UserContext) {
 }
 
 export type ScopedDb = ReturnType<typeof getScopedDb>;
+
+/**
+ * Which of these asset codes are already used anywhere in the user's
+ * organization, including assets outside the user's own scope.
+ *
+ * Codes are unique per organization, so an agent importing a file must learn
+ * that a code is taken even when the asset belongs to another agent; the row
+ * then goes to the portfolio manager's duplicates list. Only the codes are
+ * returned, never the assets.
+ */
+export async function takenAssetCodes(user: UserContext, codes: string[]): Promise<Set<string>> {
+  if (codes.length === 0) return new Set();
+  const rows = await rootDb.asset.findMany({
+    where: { organizationId: user.organizationId, code: { in: codes, mode: "insensitive" } },
+    select: { code: true },
+  });
+  return new Set(rows.map((r) => r.code));
+}

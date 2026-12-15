@@ -47,6 +47,9 @@ async function wipe() {
   await db.warehouseDetails.deleteMany();
   await db.buildingDetails.deleteMany();
   await db.asset.deleteMany();
+  await db.importDuplicate.deleteMany();
+  await db.importBatch.deleteMany();
+  await db.importMapping.deleteMany();
   await db.classificationRule.deleteMany();
   await db.feeParameter.deleteMany();
   await db.session.deleteMany();

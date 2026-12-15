@@ -70,6 +70,15 @@ export function rowScope(model: string, user: UserContext): object | null {
     case "Owner":
       if (user.role === "OWNER") return user.ownerId ? { id: user.ownerId } : NOTHING;
       return null;
+    case "ImportBatch":
+      // Agents see the imports they ran; the portfolio manager sees all.
+      if (user.role === "PORTFOLIO_MANAGER") return null;
+      return user.role === "AGENT" ? { createdById: user.userId } : NOTHING;
+    case "ImportMapping":
+      return user.role === "PORTFOLIO_MANAGER" || user.role === "AGENT" ? null : NOTHING;
+    case "ImportDuplicate":
+      // Only the portfolio manager reviews duplicates (decided 15 Dec 2026).
+      return user.role === "PORTFOLIO_MANAGER" ? null : NOTHING;
     case "ClassificationRule":
       if (user.role === "OWNER")
         return { OR: [{ ownerId: null }, { ownerId: user.ownerId ?? NOTHING.id }] };

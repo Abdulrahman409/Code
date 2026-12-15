@@ -12,7 +12,8 @@
     "users": "Users",
     "settings": "Settings",
     "signOut": "Sign out",
-    "language": "العربية"
+    "language": "العربية",
+    "import": "Import"
   },
   "roles": {
     "OWNER": "Owner",
@@ -227,7 +228,9 @@
       "invalid": "Value not accepted.",
       "notFound": "The record does not exist or is outside your access.",
       "landHasNoUnits": "Units cannot be added to land.",
-      "typeLocked": "The asset type cannot change after creation."
+      "typeLocked": "The asset type cannot change after creation.",
+      "mappedTwice": "The same field is mapped to more than one column.",
+      "missing": "Map the required fields before confirming."
     }
   },
   "attachments": {
@@ -264,6 +267,131 @@
       "EMPLOYEE": "Employee",
       "BROKER": "Broker",
       "CONTRACTOR": "Contractor"
+    }
+  },
+  "import": {
+    "title": "Import from Excel",
+    "intro": "Upload an Excel or CSV file with an owner's assets. You check the column mapping and the result before anything is saved. Imported assets are saved as drafts.",
+    "file": "File",
+    "fileHint": ".xlsx or .csv up to {maxMb} MB. Only the first sheet is read.",
+    "upload": "Upload and read file",
+    "uploading": "Reading…",
+    "uploadErrors": {
+      "file": "Choose a file.",
+      "tooLarge": "The file is larger than allowed.",
+      "unreadable": "The file could not be read. Use .xlsx or .csv.",
+      "empty": "The file has no data.",
+      "tooManyRows": "The file has more rows than one import allows (5000).",
+      "forbidden": "You are not allowed to import.",
+      "failed": "Upload failed. Try again."
+    },
+    "history": "Earlier imports",
+    "noImports": "No imports yet.",
+    "fileName": "File",
+    "by": "By",
+    "date": "Date",
+    "statusLabel": "Status",
+    "savedAssets": "Assets saved",
+    "status": {
+      "PREVIEW": "In review",
+      "CONFIRMED": "Imported",
+      "CANCELLED": "Cancelled"
+    },
+    "duplicatesLink": "Duplicate codes to review ({count})",
+    "batchTitle": "Import: {file}",
+    "backToList": "Back to imports",
+    "mappingTitle": "Column mapping",
+    "mappingHint": "A field is suggested for each column from its name. Correct what is needed, then press \"Update preview\". The mapping is kept for the next import.",
+    "headerRow": "Column header row",
+    "column": "Column",
+    "sample": "Example from the first row",
+    "field": "Register field",
+    "columnNumber": "Column {n}",
+    "notImported": "Not imported",
+    "unknownWordsTitle": "Unknown words",
+    "unknownWordsHint": "These words do not match register values. Choose the value for each word, or leave it and its rows are rejected.",
+    "leaveAsError": "Leave; reject its rows",
+    "updatePreview": "Update preview",
+    "missingFields": "Map these fields to columns before confirming: {fields}.",
+    "previewTitle": "Preview",
+    "counts": {
+      "rows": "Rows",
+      "accepted": "Accepted rows",
+      "rejected": "Rejected rows",
+      "duplicate": "Rows with duplicate codes",
+      "assets": "Assets",
+      "units": "Units",
+      "owners": "New owners"
+    },
+    "newOwners": "Owners to be created",
+    "acceptedAssets": "Assets to be saved",
+    "unitCount": "{count} units",
+    "rejectedTitle": "Rejected rows",
+    "downloadRejected": "Download rejected rows (Excel)",
+    "row": "Row",
+    "reasonColumn": "Reason",
+    "duplicateRows": "These rows have codes already in the register or repeated in the file. They go to the portfolio manager's list to apply or dismiss: {rows}.",
+    "convertedTitle": "Hijri dates converted to Gregorian (Umm al-Qura)",
+    "convertedItem": "Row {row}, {field}: {hijri} AH → {gregorian}",
+    "confirm": "Confirm import",
+    "saving": "Saving…",
+    "cancel": "Cancel import",
+    "done": "Imported: {assets} assets saved as drafts, {owners} new owners, {duplicates} duplicate codes sent to the portfolio manager.",
+    "errors": {
+      "unknownWord": "Value \"{value}\" is not known",
+      "notForType": "This field does not apply to this asset type",
+      "landNoUnits": "Land has no units",
+      "unitRepeated": "Unit \"{value}\" is repeated for the same asset",
+      "noAssetAbove": "Unit row with no asset above it",
+      "assetRowRejected": "The asset row ({value}) is rejected"
+    },
+    "fields": {
+      "ownerName": "Owner",
+      "code": "Asset code",
+      "type": "Asset type",
+      "deedNumber": "Deed number",
+      "district": "District",
+      "areaSqm": "Area (m²)",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "technicalCondition": "Technical condition",
+      "insideUrbanBoundary": "Inside urban boundary",
+      "use": "Use",
+      "value": "Value (SAR)",
+      "floors": "Floors",
+      "yearBuilt": "Year built",
+      "unitCode": "Unit code",
+      "unitType": "Unit type",
+      "unitAreaSqm": "Unit area (m²)",
+      "occupancy": "Occupancy",
+      "vacancyStartDate": "Vacancy start date"
+    },
+    "values": {
+      "type": {
+        "LAND": "Land",
+        "WAREHOUSE": "Warehouse",
+        "BUILDING": "Building"
+      },
+      "technicalCondition": {
+        "GOOD": "Good",
+        "FAIR": "Fair",
+        "POOR": "Poor"
+      },
+      "insideUrbanBoundary": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "unitType": {
+        "APARTMENT": "Apartment",
+        "SHOP": "Shop",
+        "OFFICE": "Office",
+        "SUB_WAREHOUSE": "Sub-warehouse",
+        "OTHER": "Other"
+      },
+      "occupancy": {
+        "OCCUPIED": "Occupied",
+        "VACANT": "Vacant"
+      }
     }
   }
 }

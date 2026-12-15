@@ -12,7 +12,8 @@
     "users": "المستخدمون",
     "settings": "الإعدادات",
     "signOut": "تسجيل الخروج",
-    "language": "English"
+    "language": "English",
+    "import": "الاستيراد"
   },
   "roles": {
     "OWNER": "المالك",
@@ -227,7 +228,9 @@
       "invalid": "قيمة غير مقبولة.",
       "notFound": "السجل غير موجود أو خارج صلاحياتك.",
       "landHasNoUnits": "لا يمكن إضافة وحدات إلى أرض.",
-      "typeLocked": "لا يمكن تغيير نوع الأصل بعد إنشائه."
+      "typeLocked": "لا يمكن تغيير نوع الأصل بعد إنشائه.",
+      "mappedTwice": "ربطتَ الحقل نفسه بأكثر من عمود.",
+      "missing": "اربط الحقول المطلوبة قبل التأكيد."
     }
   },
   "attachments": {
@@ -264,6 +267,131 @@
       "EMPLOYEE": "موظف",
       "BROKER": "وسيط",
       "CONTRACTOR": "متعاقد"
+    }
+  },
+  "import": {
+    "title": "استيراد من Excel",
+    "intro": "ارفع ملف Excel أو CSV فيه أصول المالك. ستراجع ربط الأعمدة والنتيجة قبل حفظ أي شيء. تُحفظ الأصول المستوردة كمسودات.",
+    "file": "الملف",
+    "fileHint": "ملف ‎.xlsx أو ‎.csv حتى {maxMb} ميجابايت. تُقرأ الورقة الأولى فقط.",
+    "upload": "رفع وقراءة الملف",
+    "uploading": "جارٍ القراءة…",
+    "uploadErrors": {
+      "file": "اختر ملفًا.",
+      "tooLarge": "الملف أكبر من الحد المسموح.",
+      "unreadable": "تعذرت قراءة الملف. استخدم ‎.xlsx أو ‎.csv.",
+      "empty": "الملف لا يحتوي على بيانات.",
+      "tooManyRows": "الملف فيه صفوف أكثر من المسموح في استيراد واحد (5000).",
+      "forbidden": "ليست لديك صلاحية الاستيراد.",
+      "failed": "تعذر رفع الملف. حاول مرة أخرى."
+    },
+    "history": "عمليات الاستيراد السابقة",
+    "noImports": "لا توجد عمليات استيراد بعد.",
+    "fileName": "الملف",
+    "by": "بواسطة",
+    "date": "التاريخ",
+    "statusLabel": "الحالة",
+    "savedAssets": "الأصول المحفوظة",
+    "status": {
+      "PREVIEW": "قيد المراجعة",
+      "CONFIRMED": "تم الاستيراد",
+      "CANCELLED": "ملغى"
+    },
+    "duplicatesLink": "الرموز المكررة للمراجعة ({count})",
+    "batchTitle": "استيراد: {file}",
+    "backToList": "العودة إلى قائمة الاستيراد",
+    "mappingTitle": "ربط الأعمدة",
+    "mappingHint": "اقترح النظام حقلًا لكل عمود من اسمه. صحّح ما يلزم ثم اضغط «تحديث المعاينة». يُحفظ الربط لاستخدامه في الاستيراد القادم.",
+    "headerRow": "صف عناوين الأعمدة",
+    "column": "العمود",
+    "sample": "مثال من أول صف",
+    "field": "الحقل في السجل",
+    "columnNumber": "عمود {n}",
+    "notImported": "لا يُستورد",
+    "unknownWordsTitle": "كلمات غير معروفة",
+    "unknownWordsHint": "هذه الكلمات لا تطابق قيم السجل. اختر القيمة المقابلة لكل كلمة، أو اتركها لتُرفض صفوفها.",
+    "leaveAsError": "تُترك وتُرفض صفوفها",
+    "updatePreview": "تحديث المعاينة",
+    "missingFields": "اربط هذه الحقول بأعمدة قبل التأكيد: {fields}.",
+    "previewTitle": "المعاينة",
+    "counts": {
+      "rows": "الصفوف",
+      "accepted": "صفوف مقبولة",
+      "rejected": "صفوف مرفوضة",
+      "duplicate": "صفوف برموز مكررة",
+      "assets": "أصول",
+      "units": "وحدات",
+      "owners": "ملاك جدد"
+    },
+    "newOwners": "ملاك سيُنشؤون",
+    "acceptedAssets": "الأصول التي ستُحفظ",
+    "unitCount": "{count} وحدات",
+    "rejectedTitle": "الصفوف المرفوضة",
+    "downloadRejected": "تنزيل الصفوف المرفوضة (Excel)",
+    "row": "الصف",
+    "reasonColumn": "سبب الرفض",
+    "duplicateRows": "هذه الصفوف رموزها موجودة في السجل أو مكررة في الملف، وتذهب إلى قائمة مدير المحفظة لتطبيقها أو تجاهلها: {rows}.",
+    "convertedTitle": "تواريخ هجرية حُوّلت إلى ميلادية (أم القرى)",
+    "convertedItem": "الصف {row}، {field}: {hijri} هـ ← {gregorian}",
+    "confirm": "تأكيد الاستيراد",
+    "saving": "جارٍ الحفظ…",
+    "cancel": "إلغاء الاستيراد",
+    "done": "تم الاستيراد: {assets} أصول محفوظة كمسودات، {owners} ملاك جدد، {duplicates} رموز مكررة أُرسلت لمدير المحفظة.",
+    "errors": {
+      "unknownWord": "القيمة «{value}» غير معروفة",
+      "notForType": "هذا الحقل لا ينطبق على نوع الأصل",
+      "landNoUnits": "الأرض لا تحتوي على وحدات",
+      "unitRepeated": "رقم الوحدة «{value}» مكرر لنفس الأصل",
+      "noAssetAbove": "صف وحدة بلا أصل فوقه",
+      "assetRowRejected": "صف الأصل ({value}) مرفوض"
+    },
+    "fields": {
+      "ownerName": "المالك",
+      "code": "رمز الأصل",
+      "type": "نوع الأصل",
+      "deedNumber": "رقم الصك",
+      "district": "الحي",
+      "areaSqm": "المساحة (م²)",
+      "latitude": "خط العرض",
+      "longitude": "خط الطول",
+      "technicalCondition": "الحالة الفنية",
+      "insideUrbanBoundary": "داخل النطاق العمراني",
+      "use": "الاستخدام",
+      "value": "القيمة (ريال)",
+      "floors": "عدد الأدوار",
+      "yearBuilt": "سنة البناء",
+      "unitCode": "رقم الوحدة",
+      "unitType": "نوع الوحدة",
+      "unitAreaSqm": "مساحة الوحدة (م²)",
+      "occupancy": "حالة الإشغال",
+      "vacancyStartDate": "تاريخ بداية الشغور"
+    },
+    "values": {
+      "type": {
+        "LAND": "أرض",
+        "WAREHOUSE": "مستودع",
+        "BUILDING": "مبنى"
+      },
+      "technicalCondition": {
+        "GOOD": "جيدة",
+        "FAIR": "متوسطة",
+        "POOR": "سيئة"
+      },
+      "insideUrbanBoundary": {
+        "yes": "نعم",
+        "no": "لا"
+      },
+      "unitType": {
+        "APARTMENT": "شقة",
+        "SHOP": "محل",
+        "OFFICE": "مكتب",
+        "SUB_WAREHOUSE": "مستودع فرعي",
+        "OTHER": "أخرى"
+      },
+      "occupancy": {
+        "OCCUPIED": "مشغولة",
+        "VACANT": "شاغرة"
+      }
     }
   }
 }

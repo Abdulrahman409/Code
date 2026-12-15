@@ -8,6 +8,7 @@ import { email, expect, ROLE_KEYS, signIn, test, type RoleKey } from "../support
 const PAGES = {
   dashboard: "/dashboard",
   assets: "/assets",
+  import: "/import",
   census: "/census",
   review: "/review",
   reports: "/reports",
@@ -18,8 +19,8 @@ type PageKey = keyof typeof PAGES;
 
 const ALLOWED: Record<RoleKey, PageKey[]> = {
   owner: ["dashboard", "assets", "census", "review", "reports"],
-  manager: ["dashboard", "assets", "census", "review", "reports"],
-  agent: ["assets"],
+  manager: ["dashboard", "assets", "import", "census", "review", "reports"],
+  agent: ["assets", "import"],
   reviewer: ["assets", "review"],
   finance: ["assets", "reports"],
   admin: ["users", "settings"],
