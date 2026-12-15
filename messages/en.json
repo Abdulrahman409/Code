@@ -164,7 +164,13 @@
   },
   "settings": {
     "title": "Settings",
-    "note": "Fee parameters and classification rules are built in Phase 7."
+    "note": "Fee parameters and classification rules are built in Phase 7.",
+    "aiReading": "AI document reading",
+    "thresholdHelp": "A field read with confidence below this percentage is highlighted for the reviewer and read again by the fallback model.",
+    "thresholdMissing": "The threshold is not set yet. AI reading will not run until it is set.",
+    "threshold": "Low-confidence threshold (percent)",
+    "saved": "Threshold saved.",
+    "save": "Save"
   },
   "register": {
     "title": "Asset register",
@@ -184,7 +190,8 @@
     "map": "Map of the asset's location",
     "mapNotInstalled": "The map is not installed on this server yet. Run scripts/fetch-map.sh once to download it.",
     "mapFailed": "The map could not be shown. The coordinates above are correct.",
-    "noLocation": "No coordinates recorded for this asset."
+    "noLocation": "No coordinates recorded for this asset.",
+    "owners": "Owners"
   },
   "owner": {
     "title": "New owner",
@@ -639,5 +646,20 @@
       "file": "One of the files is empty."
     },
     "add": "Add"
+  },
+  "owners": {
+    "title": "Owners",
+    "consentNote": "AI reading of deeds and leases is off for each owner until their written consent is recorded.",
+    "consent": "AI reading consent",
+    "consentDate": "Consent date",
+    "recordedBy": "Recorded by",
+    "on": "Given",
+    "off": "Not given",
+    "change": "Change",
+    "consentTitle": "AI reading consent for {name}",
+    "consentExplain": "With consent, images of deeds and leases for this owner's assets are sent to the Claude service outside the Kingdom to extract fields, and a person checks them before they are saved. Record consent only after receiving it in writing from the owner.",
+    "given": "The owner has given written consent",
+    "notGiven": "The owner has not given consent",
+    "save": "Save"
   }
 }

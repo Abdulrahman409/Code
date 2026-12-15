@@ -28,6 +28,15 @@ export default async function AssetsPage() {
         <div className="flex gap-4">
           {can(user.role, "owner:manage") && (
             <Link
+              href="/owners"
+              data-testid="owners-link"
+              className="rounded border border-brand px-4 py-2 text-brand"
+            >
+              {t("register.owners")}
+            </Link>
+          )}
+          {can(user.role, "owner:manage") && (
+            <Link
               href="/owners/new"
               data-testid="new-owner"
               className="rounded border border-brand px-4 py-2 text-brand"

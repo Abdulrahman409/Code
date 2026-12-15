@@ -45,6 +45,7 @@ const TENANT_MODELS = new Set([
   "AiReadingCall",
   "ClassificationRule",
   "FeeParameter",
+  "Setting",
   "AuditLog",
   "ImportBatch",
   "ImportMapping",

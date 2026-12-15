@@ -52,6 +52,7 @@ async function wipe() {
   await db.importMapping.deleteMany();
   await db.classificationRule.deleteMany();
   await db.feeParameter.deleteMany();
+  await db.setting.deleteMany();
   await db.session.deleteMany();
   await db.account.deleteMany();
   await db.verification.deleteMany();
@@ -231,6 +232,11 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
       amountCollected: i < 2 ? "15000.00" : "0.00",
       collectionDate: i < 2 ? new Date(d) : null,
     })),
+  });
+
+  // AI reading threshold (decided 15 December 2026: 80%).
+  await db.setting.create({
+    data: { organizationId: org.id, key: "AI_LOW_CONFIDENCE_THRESHOLD", value: "0.80" },
   });
 
   // Fee parameters. These are demo values to be confirmed before the pilot.

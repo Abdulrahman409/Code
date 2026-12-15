@@ -10,7 +10,7 @@ import { PERIOD_MONTHS } from "./schedule";
 const REQUIRED = "err.required";
 
 /** A real calendar date, "yyyy-mm-dd", between 1900 and 2100. */
-const requiredDate = z
+export const requiredDate = z
   .string({ message: REQUIRED })
   .trim()
   .min(1, { message: REQUIRED })

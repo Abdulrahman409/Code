@@ -158,6 +158,7 @@ model Organization {
   aiReadingCalls      AiReadingCall[]
   classificationRules ClassificationRule[]
   feeParameters       FeeParameter[]
+  settings            Setting[]
   auditLogs           AuditLog[]
   landDetails         LandDetails[]
   warehouseDetails    WarehouseDetails[]
@@ -537,7 +538,8 @@ model Submission {
   submittedBy     User             @relation("SubmissionSubmittedBy", fields: [submittedById], references: [id])
   /// Field values as entered by the agent.
   enteredValues   Json?
-  /// AI suggestions per field: { field: { value, confidence } }. Only when consent is on.
+  /// AI readings, only when the owner's consent is on. See src/lib/ai-reading/types.ts
+  /// (Suggestions): one entry per file read, each field with value and confidence.
   suggestedValues Json?
   status          SubmissionStatus @default(PENDING)
   reviewerId      String?
@@ -596,6 +598,26 @@ model ClassificationRule {
   updatedAt      DateTime             @updatedAt
 
   @@index([organizationId])
+}
+
+/// Organization settings that are not fee parameters (CLAUDE.md: thresholds
+/// come from settings tables, never from code).
+enum SettingKey {
+  /// AI reading: a field read with lower confidence than this (0 to 1) is
+  /// highlighted for the reviewer and read again by the fallback model.
+  AI_LOW_CONFIDENCE_THRESHOLD
+}
+
+model Setting {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  key            SettingKey
+  value          Decimal      @db.Decimal(14, 4)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, key])
 }
 
 /// Fee rates and thresholds with an effective date.
