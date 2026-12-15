@@ -172,6 +172,10 @@ The pilot can start after Phase 4.
 - Import creates owners it does not know yet (confirmed by you, 15 December 2026). Today only the portfolio manager may add owners, so who may run an import will be part of the Phase 3 plan.
 - Import converts Hijri dates to Gregorian automatically (confirmed by you, 15 December 2026), using the Umm al-Qura calendar, Saudi Arabia's official one. The import report shows each converted date so it can be checked. Storage stays Gregorian.
 
+**Phase 4 decisions**
+
+- Payment schedule (confirmed by you, 15 December 2026): the annual rent is split into equal payments per period (12 monthly, 4 quarterly, 2 half-yearly, 1 annual), each due on the first day of its period, counted from the lease start date.
+
 **Open questions**
 
 - What is the client's other asset system, and can it export to Excel or CSV? (You do not know yet.)
