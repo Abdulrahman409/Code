@@ -35,6 +35,13 @@ enum AssetType {
 
 /// Review state of a record entered during the census (FR-05).
 /// Only APPROVED records feed reports, fees, classification and the dashboard.
+/// Decided 15 December 2026: a fixed scale instead of free text.
+enum TechnicalCondition {
+  GOOD
+  FAIR
+  POOR
+}
+
 enum ReviewStatus {
   DRAFT
   PENDING
@@ -312,7 +319,7 @@ model Asset {
   reviewer   User?   @relation("AssetReviewer", fields: [reviewerId], references: [id])
 
   /// Free text until the condition scale is agreed.
-  technicalCondition   String?
+  technicalCondition   TechnicalCondition?
   classificationStatus ClassificationStatus?
   proposedAction       String?
 

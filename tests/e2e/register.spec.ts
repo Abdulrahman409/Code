@@ -163,7 +163,7 @@ test("the assigned agent can edit their asset; editing returns it to draft", asy
   await signIn(page, email("agent"));
   const id = await assetId("A-BLD-001");
   await page.goto(`/assets/${id}/edit`);
-  await page.locator('input[name="technicalCondition"]').fill("يحتاج صيانة");
+  await page.locator('select[name="technicalCondition"]').selectOption("FAIR");
   await page.getByTestId("asset-save").click();
   await page.waitForURL(`**/assets/${id}`);
   await expect(page.getByTestId("review-status")).toHaveText("مسودة");
@@ -171,7 +171,8 @@ test("the assigned agent can edit their asset; editing returns it to draft", asy
     `SELECT "reviewStatus", "technicalCondition" FROM "Asset" WHERE id = $1`,
     [id],
   );
-  expect(row).toEqual({ reviewStatus: "DRAFT", technicalCondition: "يحتاج صيانة" });
+  expect(row).toEqual({ reviewStatus: "DRAFT", technicalCondition: "FAIR" });
+  await expect(page.getByTestId("technical-condition")).toHaveText("متوسطة");
 });
 
 test("a portfolio manager adds an owner", async ({ page }) => {
@@ -358,7 +359,7 @@ test("editing another organization's asset or adding a unit to it is refused", a
   await postAction(
     page.request,
     `/assets/${own}/edit`,
-    { ...editFields, assetId: other, technicalCondition: "hacked" },
+    { ...editFields, assetId: other, technicalCondition: "POOR" },
     baseURL!,
   );
 

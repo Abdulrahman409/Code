@@ -24,7 +24,9 @@ for (const role of ROLE_KEYS) {
     // Another organization's asset: always 403, for reading and writing.
     expect((await api.get(`/api/assets/${bBuilding}`)).status()).toBe(403);
     expect(
-      (await api.patch(`/api/assets/${bBuilding}`, { data: { technicalCondition: "x" } })).status(),
+      (
+        await api.patch(`/api/assets/${bBuilding}`, { data: { technicalCondition: "POOR" } })
+      ).status(),
     ).toBe(403);
 
     // An ID that does not exist answers the same as one that is not yours.
@@ -48,9 +50,17 @@ for (const role of ROLE_KEYS) {
     // Writing: only portfolio manager and the assigned agent.
     expect(
       (
-        await api.patch(`/api/assets/${aBuilding}`, { data: { technicalCondition: `by ${role}` } })
+        await api.patch(`/api/assets/${aBuilding}`, { data: { technicalCondition: "FAIR" } })
       ).status(),
     ).toBe(CAN_WRITE_BUILDING.includes(role) ? 200 : 403);
+
+    // Only the fixed scale is accepted (decided 15 December 2026).
+    if (CAN_WRITE_BUILDING.includes(role)) {
+      const bad = await api.patch(`/api/assets/${aBuilding}`, {
+        data: { technicalCondition: "needs work" },
+      });
+      expect(bad.status()).toBe(400);
+    }
 
     // User administration: admin only, and only their own organization.
     const users = await api.get("/api/admin/users");
@@ -69,4 +79,19 @@ test("the other organization's data never changed", async () => {
     `SELECT count(*) AS n FROM "Asset" WHERE code LIKE 'B-%' AND "technicalCondition" IS NOT NULL`,
   );
   expect(Number(row.n)).toBe(0);
+});
+
+test("an edit through the API returns the asset to draft", async ({ page }) => {
+  const { one } = await import("../support/e2e");
+  await signIn(page, email("manager"));
+  const id = await assetId("A-LND-001");
+  const res = await page.request.patch(`/api/assets/${id}`, {
+    data: { technicalCondition: "GOOD" },
+  });
+  expect(res.status()).toBe(200);
+  const row = await one<{ reviewStatus: string; approvedAt: Date | null }>(
+    `SELECT "reviewStatus", "approvedAt" FROM "Asset" WHERE id = $1`,
+    [id],
+  );
+  expect(row).toEqual({ reviewStatus: "DRAFT", approvedAt: null });
 });

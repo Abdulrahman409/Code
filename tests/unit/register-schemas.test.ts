@@ -115,3 +115,19 @@ describe("unit input", () => {
     ).toBe(false);
   });
 });
+
+describe("technical condition uses the fixed scale", async () => {
+  const { technicalCondition } = await import("@/lib/register/schemas");
+  it("accepts good, fair, poor and empty", () => {
+    expect(technicalCondition.parse("GOOD")).toBe("GOOD");
+    expect(technicalCondition.parse("FAIR")).toBe("FAIR");
+    expect(technicalCondition.parse("POOR")).toBe("POOR");
+    expect(technicalCondition.parse("")).toBeNull();
+    expect(technicalCondition.parse(null)).toBeNull();
+  });
+  it("refuses anything else", () => {
+    for (const v of ["good", "needs work", "جيدة", 1]) {
+      expect(technicalCondition.safeParse(v).success, String(v)).toBe(false);
+    }
+  });
+});

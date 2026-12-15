@@ -184,7 +184,12 @@
     "no": "No",
     "unknown": "Not known",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "technicalConditions": {
+      "GOOD": "Good",
+      "FAIR": "Fair",
+      "POOR": "Poor"
+    }
   },
   "unitForm": {
     "code": "Unit code",

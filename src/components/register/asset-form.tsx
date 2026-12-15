@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { createAssetAction, updateAssetAction } from "@/app/actions/register";
+import { TECHNICAL_CONDITIONS } from "@/lib/register/constants";
 import {
   Fieldset,
   FormError,
@@ -137,9 +138,14 @@ export function AssetForm(props: {
           defaultValue={v("longitude")}
           error={e("longitude")}
         />
-        <TextField
+        <SelectField
           name="technicalCondition"
           label={t("technicalCondition")}
+          placeholder={t("unknown")}
+          options={TECHNICAL_CONDITIONS.map((c) => ({
+            value: c,
+            label: t(`technicalConditions.${c}`),
+          }))}
           defaultValue={v("technicalCondition")}
           error={e("technicalCondition")}
         />

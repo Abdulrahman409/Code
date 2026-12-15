@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TECHNICAL_CONDITIONS } from "./constants";
 
 /**
  * Input rules for the register forms (owners, assets, units).
@@ -70,6 +71,11 @@ const coordinate = (limit: number) =>
       .default(null),
   );
 
+export const technicalCondition = z.preprocess(
+  (v) => (v === undefined ? null : blankToNull(v)),
+  z.enum(TECHNICAL_CONDITIONS, { message: "err.invalid" }).nullable(),
+);
+
 /** "yes" / "no" / empty from a select. */
 const yesNo = z.preprocess(
   (v) => (v === "yes" ? true : v === "no" ? false : null),
@@ -117,7 +123,7 @@ const assetCommon = {
   latitude: coordinate(90),
   longitude: coordinate(180),
   areaSqm: area,
-  technicalCondition: optionalText(200),
+  technicalCondition,
 };
 
 export const landFields = {

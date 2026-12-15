@@ -102,7 +102,7 @@ describe("writes cannot reach another organization", () => {
   it("updating another organization's asset is denied and changes nothing", async () => {
     const db = getScopedDb(managerA);
     await expect(
-      db.asset.update({ where: { id: bBuilding.id }, data: { technicalCondition: "hacked" } }),
+      db.asset.update({ where: { id: bBuilding.id }, data: { technicalCondition: "POOR" } }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
     const after = await rootDb.asset.findUniqueOrThrow({ where: { id: bBuilding.id } });
     expect(after.technicalCondition).toBeNull();
@@ -112,7 +112,7 @@ describe("writes cannot reach another organization", () => {
     const db = getScopedDb(managerA);
     const result = await db.asset.updateMany({
       where: { id: bBuilding.id },
-      data: { technicalCondition: "hacked" },
+      data: { technicalCondition: "POOR" },
     });
     expect(result.count).toBe(0);
     expect(
@@ -149,7 +149,7 @@ describe("writes cannot reach another organization", () => {
     const db = getScopedDb(await contextFor("AGENT", "a"));
     const warehouse = await assetByCode("A-WHS-001");
     await expect(
-      db.asset.update({ where: { id: warehouse.id }, data: { technicalCondition: "x" } }),
+      db.asset.update({ where: { id: warehouse.id }, data: { technicalCondition: "POOR" } }),
     ).rejects.toBeInstanceOf(AccessDeniedError);
   });
 
@@ -235,7 +235,7 @@ describe("writes cannot reach another organization", () => {
 describe("every change is audited", () => {
   it("records who changed what, with the value before and after", async () => {
     const db = getScopedDb(managerA);
-    await db.asset.update({ where: { id: aBuilding.id }, data: { technicalCondition: "good" } });
+    await db.asset.update({ where: { id: aBuilding.id }, data: { technicalCondition: "GOOD" } });
     const entry = await rootDb.auditLog.findFirstOrThrow({
       where: { entity: "Asset", entityId: aBuilding.id, action: "UPDATE" },
       orderBy: { createdAt: "desc" },
@@ -243,7 +243,7 @@ describe("every change is audited", () => {
     expect(entry.userId).toBe(managerA.userId);
     expect(entry.organizationId).toBe(managerA.organizationId);
     expect((entry.before as { technicalCondition: string | null }).technicalCondition).toBeNull();
-    expect((entry.after as { technicalCondition: string }).technicalCondition).toBe("good");
+    expect((entry.after as { technicalCondition: string }).technicalCondition).toBe("GOOD");
   });
 
   it("records creates", async () => {

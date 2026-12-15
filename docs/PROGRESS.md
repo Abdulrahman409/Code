@@ -73,7 +73,7 @@ The pilot can start after Phase 4.
 
 - Are the white land priority categories numbered 1 to 5 (10%, 7.5%, 5%, 2.5%, 0%)? The seed uses that numbering as a placeholder.
 - ~~Should the owner and portfolio manager also manage users?~~ Decided 15 December 2026: only the system admin (see session 2).
-- Technical condition is free text for now. What scale should it use (for example good, fair, poor)?
+- ~~Technical condition scale?~~ Decided 15 December 2026: good, fair, poor (see session 2).
 - Owner type and agent relationship type are free text for now. Are there fixed lists?
 - Oracle home region: confirm it is `me-riyadh-1` before creating any resources (only matters when we move to Oracle).
 
@@ -104,8 +104,9 @@ The pilot can start after Phase 4.
 - The map covers greater Riyadh for now (confirmed by you, 15 December 2026). Other regions can be added later by widening `MAP_BBOX` in `scripts/fetch-map.sh` and running it again.
 - A new organization starts with no fee parameters; the land priority category stays empty until fee settings are built in Phase 7 (confirmed by you, 15 December 2026). Land plots can be registered without it. The real zones and rates are needed before Phase 7.
 - Only the system admin manages user accounts (confirmed by you, 15 December 2026). Already enforced by the `users:manage` permission; covered by `permissions.test.ts` and `server-actions.spec.ts`.
+- Technical condition is a fixed scale: good, fair, poor (confirmed by you, 15 December 2026). A dropdown on the asset form; the server refuses any other value. The migration converts existing text that clearly matches (English or Arabic) and empties the rest. While doing this, the asset API route was found not to return an edited asset to draft; fixed and tested.
 
 **Open questions**
 
 - Uploaded files are stored on the Mac now. The Object Storage driver for Oracle is not built yet; it is one new driver behind the same storage layer.
-- Earlier questions still open: priority category numbering (needed before Phase 7), technical condition scale, owner type and agent relationship lists, Oracle home region.
+- Earlier questions still open: priority category numbering (needed before Phase 7), owner type and agent relationship lists, Oracle home region.

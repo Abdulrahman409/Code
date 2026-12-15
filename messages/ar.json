@@ -184,7 +184,12 @@
     "no": "لا",
     "unknown": "غير محدد",
     "save": "حفظ",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "technicalConditions": {
+      "GOOD": "جيدة",
+      "FAIR": "متوسطة",
+      "POOR": "سيئة"
+    }
   },
   "unitForm": {
     "code": "رمز الوحدة",
