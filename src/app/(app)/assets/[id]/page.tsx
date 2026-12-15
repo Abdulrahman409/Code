@@ -10,6 +10,8 @@ import { todayInRiyadh } from "@/lib/leases/dates";
 import { occupancyByUnit } from "@/lib/leases/queries";
 import { mapAvailable } from "@/lib/map/files";
 import { maxUploadBytes } from "@/lib/storage/file-type";
+import { SendForReview } from "@/components/review/send-for-review";
+import { mayEdit } from "@/lib/review/status";
 import { AssignAgentForm } from "./assign-agent-form";
 
 function Row({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
@@ -94,7 +96,15 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
     bytes >= 1024 * 1024
       ? `${number(bytes / 1024 / 1024, 1)} MB`
       : `${number(Math.ceil(bytes / 1024))} KB`;
-  const canWrite = can(user.role, "asset:write");
+  // Reviewers correct an asset only while it waits for review.
+  const canWrite = can(user.role, "asset:write") && mayEdit(user, asset.reviewStatus);
+  const canSend =
+    can(user.role, "review:send") &&
+    (asset.reviewStatus === "DRAFT" || asset.reviewStatus === "RETURNED");
+  const returnedBy =
+    asset.reviewStatus === "RETURNED" && asset.returnedById
+      ? await db.user.findFirst({ where: { id: asset.returnedById }, select: { name: true } })
+      : null;
   const card = "rounded-lg bg-white p-4 shadow-sm";
   const grid = "grid grid-cols-[auto_1fr] gap-x-6 gap-y-2";
 
@@ -104,16 +114,48 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         <h1 className="text-2xl font-semibold" dir="ltr">
           {asset.code}
         </h1>
-        {canWrite && (
-          <Link
-            href={`/assets/${id}/edit`}
-            data-testid="edit-asset"
-            className="rounded border border-brand px-4 py-2 text-brand"
-          >
-            {t("register.edit")}
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {can(user.role, "review:read") && (
+            <Link href={`/review/${id}`} data-testid="open-review" className="text-brand underline">
+              {t("review.openReview")}
+            </Link>
+          )}
+          {canWrite && (
+            <Link
+              href={`/assets/${id}/edit`}
+              data-testid="edit-asset"
+              className="rounded border border-brand px-4 py-2 text-brand"
+            >
+              {t("register.edit")}
+            </Link>
+          )}
+          {canSend && <SendForReview assetId={asset.id} />}
+        </div>
       </div>
+
+      {asset.reviewStatus === "RETURNED" && (
+        <div
+          role="status"
+          data-testid="returned-banner"
+          className="rounded border border-amber-200 bg-amber-50 p-3 text-amber-900"
+        >
+          <p className="font-semibold">
+            {t("review.returnedBanner", { name: returnedBy?.name ?? "—" })}
+          </p>
+          <p dir="auto" data-testid="returned-reason">
+            {asset.returnReason}
+          </p>
+          <p className="text-sm">{t("review.returnedHint")}</p>
+        </div>
+      )}
+      {asset.reviewStatus === "PENDING" && (
+        <p
+          data-testid="pending-banner"
+          className="rounded border border-sky-200 bg-sky-50 p-3 text-sky-900"
+        >
+          {t("review.pendingBanner")}
+        </p>
+      )}
 
       <div className={card}>
         <h2 className="mb-2 font-semibold">{t("register.details")}</h2>

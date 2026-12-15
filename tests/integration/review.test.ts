@@ -181,7 +181,7 @@ describe("review flow and totals", () => {
       data: { areaSqm: "500" },
     });
     expect(await fields(approveAsset(getScopedDb(reviewer), reviewer, assetId, before))).toEqual({
-      _form: "changedMeanwhile",
+      _form: "assetChangedMeanwhile",
     });
   });
 

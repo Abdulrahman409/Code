@@ -2,15 +2,17 @@ import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { AssetForm } from "@/components/register/asset-form";
 import { pageAccess } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
+import { mayEdit } from "@/lib/review/status";
 import { assetFormChoices } from "@/lib/register/queries";
 import { toFormValues } from "@/lib/register/format";
 
 export default async function EditAssetPage({ params }: PageProps<"/assets/[id]/edit">) {
   const { id } = await params;
-  const { allowed, db } = await pageAccess("asset:write", "asset-edit");
+  const { user, allowed, db } = await pageAccess("asset:write", "asset-edit");
   if (!allowed) return <AccessDenied />;
   const asset = await db.asset.findFirst({ where: { id } });
-  if (!asset) return <AccessDenied />;
+  if (!asset || !mayEdit(user, asset.reviewStatus)) return <AccessDenied />;
   const [land, warehouse, building, choices] = await Promise.all([
     db.landDetails.findFirst({ where: { assetId: id } }),
     db.warehouseDetails.findFirst({ where: { assetId: id } }),
@@ -22,7 +24,11 @@ export default async function EditAssetPage({ params }: PageProps<"/assets/[id]/
   return (
     <section data-testid="page-asset-edit" className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">{t("assetForm.editTitle", { code: asset.code })}</h1>
-      <p className="text-sm text-gray-600">{t("register.draftNote")}</p>
+      <p className="text-sm text-gray-600">
+        {asset.reviewStatus === "PENDING" && can(user.role, "review:act")
+          ? t("review.correctionNote")
+          : t("register.draftNote")}
+      </p>
       <AssetForm
         mode="edit"
         initial={initial}

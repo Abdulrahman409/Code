@@ -12,7 +12,15 @@ import { REVIEW_FIELDS } from "./status";
 
 const DATA_ENTITIES = ["Asset", "LandDetails", "WarehouseDetails", "BuildingDetails"];
 /** Columns that say nothing about the asset itself. */
-const IGNORED = new Set(["id", "organizationId", "createdAt", ...REVIEW_FIELDS]);
+// assetId and unitId only link a row to its parent and never change.
+const IGNORED = new Set([
+  "id",
+  "organizationId",
+  "createdAt",
+  "assetId",
+  "unitId",
+  ...REVIEW_FIELDS,
+]);
 
 export type FieldChange = { field: string; before: unknown; after: unknown };
 export type ChangeEntry = {
@@ -125,7 +133,7 @@ export async function approveAsset(
   const asset = await findAsset(db, assetId);
   if (asset.reviewStatus !== "PENDING") throw new InputError({ _form: "notPending" });
   const { changedBy, lastChangeId } = await changesSinceApproval(db, asset);
-  if (lastChangeId !== seenChangeId) throw new InputError({ _form: "changedMeanwhile" });
+  if (lastChangeId !== seenChangeId) throw new InputError({ _form: "assetChangedMeanwhile" });
   if (user.role === "PORTFOLIO_MANAGER" && changedBy.has(user.userId)) {
     throw new InputError({ _form: "needsOtherApprover" });
   }

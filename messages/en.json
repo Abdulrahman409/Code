@@ -92,8 +92,49 @@
   },
   "review": {
     "title": "Review queue",
-    "note": "The review queue is built in Phase 5.",
-    "pending": "Submissions awaiting review: {count}"
+    "pending": "Assets waiting for review: {count}",
+    "send": "Send for review",
+    "sentBy": "Sent for review by",
+    "sentAt": "Sent on",
+    "lastApproved": "Last approval",
+    "firstReview": "First review",
+    "returnedBy": "Returned by",
+    "assetTitle": "Review asset",
+    "openAsset": "Open asset page",
+    "openReview": "Review page",
+    "changesSince": "Changes since the last approval",
+    "changesAll": "Data entered since the asset was created",
+    "noChanges": "No changes to the asset's data since the last approval.",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "action": {
+      "CREATE": "Added",
+      "UPDATE": "Changed",
+      "DELETE": "Deleted"
+    },
+    "entity": {
+      "Asset": "Asset data",
+      "details": "Asset type details",
+      "Unit": "Unit {code}",
+      "Lease": "Lease on unit {code}"
+    },
+    "fields": {
+      "classificationStatus": "Classification",
+      "proposedAction": "Proposed action",
+      "importBatchId": "Source"
+    },
+    "hidden": "(hidden)",
+    "hiddenChanged": "(hidden, changed)",
+    "fromImport": "Import file",
+    "decision": "Decision",
+    "approve": "Approve",
+    "return": "Return to agent",
+    "returnReason": "Reason for returning",
+    "returnedBanner": "{name} returned this asset for correction:",
+    "returnedHint": "Correct the data, then send the asset for review again.",
+    "pendingBanner": "This asset is waiting for review and does not count in totals until approved.",
+    "correctionNote": "You are correcting an asset that waits for review; it stays waiting for review after saving."
   },
   "reports": {
     "title": "Reports",
@@ -243,7 +284,12 @@
       "beforeCollectedPayment": "This end date would remove or reduce a payment that has collections.",
       "futureDate": "The collection date cannot be after today.",
       "moreThanDue": "The amount is more than what is still owed on this payment.",
-      "changedMeanwhile": "Someone else just recorded a collection on this payment. Refresh the page and try again."
+      "changedMeanwhile": "Someone else just recorded a collection on this payment. Refresh the page and try again.",
+      "alreadyPending": "The asset has already been sent for review.",
+      "nothingToReview": "The asset is approved and has no changes to review.",
+      "notPending": "The asset is no longer waiting for review. Refresh the page.",
+      "needsOtherApprover": "You changed this asset yourself, so someone else must approve it.",
+      "assetChangedMeanwhile": "The asset changed after this page was opened. Refresh the page and check the new changes before approving."
     }
   },
   "attachments": {
