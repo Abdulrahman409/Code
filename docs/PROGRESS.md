@@ -8,7 +8,7 @@
 | 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026) |
 | 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Built; waiting for a real spreadsheet  |
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
-| 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Built; history page to check on Mac    |
+| 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Not started                            |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                            |
 | 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
@@ -53,7 +53,7 @@ The pilot can start after Phase 4.
 | Change history per asset, newest first, tenant names hidden (`review.test.ts`, `review.spec.ts`)                           | Passing            |
 | New pages and actions refuse the wrong role and another organization's IDs (`review.spec.ts`)                              | Passing            |
 | You run the review flow on the Mac                                                                                         | Done (15 Dec 2026) |
-| You open an asset's change history on the Mac                                                                              | To do              |
+| You open an asset's change history on the Mac                                                                              | Done (15 Dec 2026) |
 
 ### Phase 3 exit criteria
 
@@ -253,9 +253,9 @@ You sent four client segments (property management companies, individual owners,
 
 **Next**
 
-- Update the Mac and open an asset's change history. If it looks right, Phase 5 is done.
+- **Phase 5 checked on the Mac (15 December 2026) and done.** The review flow ran end to end (send, return with a reason, correct, approve), and the change history showed the review steps with tenant names hidden.
 - Phase 3 stays open until a real owner spreadsheet loads.
-- Phase 6 (phone intake, then the optional AI reading adapter) is next after Phase 5.
+- Phase 6 (phone intake, then the optional AI reading adapter) is next. Starting it before Phase 3 closes needs your go-ahead, as for Phases 4 and 5.
 
 **Open questions**
 
