@@ -180,6 +180,7 @@ The pilot can start after Phase 4.
 - Uncollected units list, FR-10 (confirmed by you, 15 December 2026): leased units with no recorded collection, ranked by rent overdue so far (largest first), then by annual rent.
 - Occupancy from leases (confirmed by you, 15 December 2026): a unit with a running lease shows as occupied; when the lease ends and no new one follows, it shows as vacant from the day after the end date. Units that never had a lease keep the values entered by hand. Worked out from the leases each time it is read, so it never goes stale and needs no nightly job.
 - One lease per unit at a time (confirmed by you, 15 December 2026): leases on the same unit may not overlap; a renewal is a new lease starting after the old one ends. This holds unless you state otherwise later (for example a shared unit).
+- Editing a lease (confirmed by you, 15 December 2026): before any collection is recorded the lease can be edited freely and its schedule is rebuilt. After a collection, the rent, start date and frequency are locked; the tenant name and Ejar number can still be corrected, and the end date can be brought forward when a tenant leaves early (payments after the new end date are dropped and the last one is shortened). Other changes mean ending the lease and creating a new one.
 
 **Open questions**
 
