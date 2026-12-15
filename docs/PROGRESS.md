@@ -209,7 +209,9 @@ You sent four client segments (property management companies, individual owners,
 
 **Next**
 
-- On the Mac: update the code, open a unit, add a lease, record a collection, and look at the new "Leases" page. This closes Phase 4.
+- Updating on the Mac is now one command, `./scripts/update.sh` (see docs/LOCAL.md, "Updating the code"). It downloads the branch, takes a backup, replaces the code while keeping `.env`, `storage`, `mapdata` and `backups`, and rebuilds. First used on the Mac on 15 December 2026: all four steps done.
+- Found on the Mac and fixed: the backup container attached `backup.sh` as a single file, so after the code was replaced it pointed at a deleted copy and backups failed. It now attaches the whole `scripts` and `docker` folders, and the pre-update backup runs in a fresh container.
+- On the Mac: open a unit, add a lease, record a collection, and look at the new "Leases" page. This closes Phase 4.
 
 **Open questions**
 
