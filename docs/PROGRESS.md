@@ -217,7 +217,7 @@ You sent four client segments (property management companies, individual owners,
 **Next**
 
 - Phase 3 stays open until a real owner spreadsheet, with personal data removed, loads.
-- Phase 5 (review: queue, approve, correct, return with reason, audit log) is next in order. Starting it before Phase 3 closes needs your OK, as Phase 4 did.
+- Phase 5 (review: queue, approve, correct, return with reason, audit log) starts now, before Phase 3's real-spreadsheet check, at your request (15 December 2026). The same agreed exception as for Phase 4; Phase 3 stays open until a real owner spreadsheet loads.
 
 **Open questions**
 
