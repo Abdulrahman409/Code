@@ -44,15 +44,15 @@ The pilot can start after Phase 4.
 
 ### Phase 3 exit criteria
 
-| Check                                                                                                                                 | Status                  |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| Done when (sample file): every row of `sample-register-ar.xlsx` gives the result listed in its README (`import.test.ts`)              | Passing                 |
-| Done when (sample file, in the app): upload, mapping, preview, rejected rows with reasons, Excel download, confirm (`import.spec.ts`) | Passing                 |
-| Agent imports are assigned to that agent; unknown words can be translated and are remembered (`import.spec.ts`)                       | Passing                 |
-| Duplicates go to the portfolio manager, who applies or dismisses each one (`import.spec.ts`)                                          | Passing                 |
-| New pages, actions and routes refuse the wrong role, another organization and another agent's import (`import.spec.ts`)               | Passing                 |
-| Done when (real file): a real owner spreadsheet loads, and rejected rows show with their reasons                                      | Waiting for a real file |
-| You run an import on the Mac                                                                                                          | Not yet                 |
+| Check                                                                                                                                 | Status                   |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Done when (sample file): every row of `sample-register-ar.xlsx` gives the result listed in its README (`import.test.ts`)              | Passing                  |
+| Done when (sample file, in the app): upload, mapping, preview, rejected rows with reasons, Excel download, confirm (`import.spec.ts`) | Passing                  |
+| Agent imports are assigned to that agent; unknown words can be translated and are remembered (`import.spec.ts`)                       | Passing                  |
+| Duplicates go to the portfolio manager, who applies or dismisses each one (`import.spec.ts`)                                          | Passing                  |
+| New pages, actions and routes refuse the wrong role, another organization and another agent's import (`import.spec.ts`)               | Passing                  |
+| Done when (real file): a real owner spreadsheet loads, and rejected rows show with their reasons                                      | Waiting for a real file  |
+| You run an import on the Mac                                                                                                          | Preview checked (15 Dec) |
 
 ## Session log
 
