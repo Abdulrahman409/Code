@@ -217,7 +217,25 @@ export async function approveAsset(
     },
   });
   if (count === 0) throw new InputError({ _form: "notPending" });
+  await closeSubmissions(db, user, asset.id, "APPROVED", null);
   return asset.id;
+}
+
+/**
+ * Entries from the field follow their asset's review (Phase 6 working
+ * assumption): approved with it, or returned with the same reason.
+ */
+async function closeSubmissions(
+  db: ScopedDb,
+  user: UserContext,
+  assetId: string,
+  status: "APPROVED" | "RETURNED",
+  reason: string | null,
+) {
+  await db.submission.updateMany({
+    where: { assetId, status: "PENDING" },
+    data: { status, reviewerId: user.userId, reviewedAt: new Date(), returnReason: reason },
+  });
 }
 
 /** Return to the agent with a written reason. */
@@ -239,6 +257,7 @@ export async function returnAsset(
     },
   });
   if (count === 0) throw new InputError({ _form: "notPending" });
+  await closeSubmissions(db, user, asset.id, "RETURNED", reason);
   return asset.id;
 }
 

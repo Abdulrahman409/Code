@@ -17,6 +17,8 @@ export const PERMISSIONS = {
   "asset:write": ["PORTFOLIO_MANAGER", "AGENT", "REVIEWER"],
   /** Send an asset for review once its data is ready (decided 15 Dec 2026). */
   "review:send": ["PORTFOLIO_MANAGER", "AGENT"],
+  /** Send an entry from the phone form: data and files for an asset (Phase 6). */
+  "intake:submit": ["PORTFOLIO_MANAGER", "AGENT"],
   /**
    * Create and change leases and record rent collections (Phase 4). Agents
    * only on their assigned assets; Finance and owners read only.

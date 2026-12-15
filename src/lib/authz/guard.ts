@@ -9,6 +9,9 @@ import { rootDb } from "@/lib/db/client";
 import { getScopedDb, type ScopedDb } from "@/lib/db/scoped";
 import { can, type Permission } from "./permissions";
 import { AccessDeniedError, InputError, type UserContext } from "./types";
+import { zodFieldErrors } from "./field-errors";
+
+export { zodFieldErrors };
 
 /**
  * Server-side guards. Every page, server action and route handler goes
@@ -86,16 +89,6 @@ function textValues(formData: FormData): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of formData.entries()) {
     if (typeof value === "string" && !key.startsWith("$ACTION")) out[key] = value;
-  }
-  return out;
-}
-
-/** First issue per field, as a message key such as "required" or "invalid". */
-function zodFieldErrors(error: z.ZodError): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = String(issue.path[0] ?? "_form");
-    if (!out[key]) out[key] = issue.message.startsWith("err.") ? issue.message.slice(4) : "invalid";
   }
   return out;
 }

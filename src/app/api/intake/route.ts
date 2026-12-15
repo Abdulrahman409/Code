@@ -1,0 +1,73 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { protectedRoute } from "@/lib/authz/guard";
+import { InputError } from "@/lib/authz/types";
+import { MAX_FILES, submitEntry, type IntakeFile } from "@/lib/intake/service";
+import { maxUploadBytes } from "@/lib/storage/file-type";
+
+const entrySchema = z.object({
+  clientRequestId: z.string(),
+  assetId: z.string().min(1).nullable().default(null),
+  newAsset: z
+    .object({ ownerId: z.string().min(1), type: z.enum(["LAND", "WAREHOUSE", "BUILDING"]) })
+    .nullable()
+    .default(null),
+  values: z.record(z.string(), z.string()).default({}),
+});
+
+/**
+ * POST /api/intake: one entry from the phone form (Phase 6).
+ * Multipart: "entry" (JSON: clientRequestId, assetId or newAsset, values),
+ * then any number of "file" parts, each with a "kind" part in the same order.
+ *
+ * 201 with { submissionId, assetId } for a new entry; 200 with the same body
+ * when the phone sends an entry again that already arrived. 400 with field
+ * errors the phone shows to the agent; 403 outside the user's scope.
+ */
+export const POST = protectedRoute(
+  "intake.submit",
+  "intake:submit",
+  async ({ db, user, request }) => {
+    const declared = Number(request.headers.get("content-length") ?? 0);
+    if (declared > maxUploadBytes() * MAX_FILES + 1024 * 1024) {
+      return NextResponse.json({ error: "tooLarge" }, { status: 413 });
+    }
+    const form = await request.formData().catch(() => null);
+    const raw = form?.get("entry");
+    let json: unknown = null;
+    try {
+      json = typeof raw === "string" ? JSON.parse(raw) : null;
+    } catch {
+      json = null;
+    }
+    const entry = entrySchema.safeParse(json);
+    if (!entry.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
+
+    const kinds = form!.getAll("kind");
+    const parts = form!.getAll("file");
+    if (kinds.length !== parts.length)
+      return NextResponse.json({ error: "invalid" }, { status: 400 });
+    const files: IntakeFile[] = [];
+    for (const [i, part] of parts.entries()) {
+      if (!(part instanceof File)) return NextResponse.json({ error: "invalid" }, { status: 400 });
+      files.push({
+        kind: String(kinds[i]),
+        name: part.name,
+        bytes: Buffer.from(await part.arrayBuffer()),
+      });
+    }
+
+    try {
+      const result = await submitEntry(db, user, entry.data, files);
+      return NextResponse.json(
+        { submissionId: result.submissionId, assetId: result.assetId },
+        { status: result.repeated ? 200 : 201 },
+      );
+    } catch (err) {
+      if (err instanceof InputError) {
+        return NextResponse.json({ error: "invalid", fieldErrors: err.fields }, { status: 400 });
+      }
+      throw err;
+    }
+  },
+);
