@@ -44,9 +44,8 @@ questions in docs/PROGRESS.md.
 | 22    | Value `1250000.125`                                                          | Rejected                         | Rule: money has at most two decimals                                                                                                 |
 | 23    | Totals row "الإجمالي"                                                        | Rejected, or skipped             | Has no asset code. Proposed: report it like any other row                                                                            |
 
-Also needs a decision before Phase 3: both owners in this file are new to the
-system. Should the import create owners that do not exist yet, or reject their
-rows until the portfolio manager adds them?
+Both owners in this file are new to the system. Decided 15 December 2026: the
+import creates owners it does not know yet.
 
 ## Value words the column mapping must translate
 
