@@ -7,7 +7,7 @@
 | 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Done (checked on the Mac, 15 Dec 2026) |
 | 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026) |
 | 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Built; waiting for a real spreadsheet  |
-| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Not started                            |
+| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | In progress (steps 1 and 2 of 3 built) |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Not started                            |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Not started                            |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                            |
@@ -183,6 +183,23 @@ The pilot can start after Phase 4.
 - Editing a lease (confirmed by you, 15 December 2026): before any collection is recorded the lease can be edited freely and its schedule is rebuilt. After a collection, the rent, start date and frequency are locked; the tenant name and Ejar number can still be corrected, and the end date can be brought forward when a tenant leaves early (payments after the new end date are dropped and the last one is shortened). Other changes mean ending the lease and creating a new one.
 - Review status (confirmed by you, 15 December 2026): creating a lease or changing its terms (including ending it early) returns the asset to draft, like any register change. Recording a collection keeps the asset's status; every collection is in the audit log with who recorded it and when.
 - Working assumptions for collections and ageing (stated so you can correct them): a payment can be collected in parts that add up, never more than the amount due; the collection date is the date of the latest part. A payment is overdue from the day after its due date. Ageing counts days overdue as of today in Riyadh: 1 to 90 days, 91 to 365 days, over 365 days.
+
+**Phase 4 built so far (same session)**
+
+- Step 1, calculations: payment schedule, arrears ageing, occupancy from leases, expiry alerts and overlap checks, as plain functions in `src/lib/leases/` with tests whose expected figures are worked out by hand in the test file (`tests/unit/leases.test.ts`).
+- Step 2, screens and rules:
+  - Each unit now has its own page (click the unit code on the asset page): occupancy worked out from its leases, and its leases with arrears and an expiry flag.
+  - Lease page: the lease, its payment schedule, what is still owed on each payment and how many days late, the arrears in the three age bands, and a form on each open payment to record a collection in full or in part.
+  - Lease form for new and changed leases. After a collection the rent, start date and frequency are shown locked; the end date can only move earlier.
+  - Who may change leases and record collections: the portfolio manager on all assets, agents on their own. Finance, owners and reviewers can read them within their scope, nothing more. Enforced on the server; a lease or payment ID outside the user's scope is refused and logged.
+  - Leases are never deleted.
+  - Collections cannot be dated after today (a collection in the future cannot have happened).
+- Found while building and fixed: the audit log was storing owner and agent phone numbers in full, against the rule that phone numbers never go into logs. Tenant names, owner phones and agent phones are now masked in the audit log; the entry still shows whether the value changed.
+- Tests: Vitest 107 passed; Playwright 70 passed, including the hand-calculated arrears on a test lease shown on screen.
+
+**Next**
+
+- Step 3: the arrears report, the expiry alerts list and the list of leased units with no collection (FR-08 to FR-10).
 
 **Open questions**
 
