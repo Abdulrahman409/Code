@@ -178,6 +178,7 @@ The pilot can start after Phase 4.
 - Short last period (confirmed by you, 15 December 2026): when the term does not divide evenly into periods, the last payment is smaller, in proportion to the time it covers. Payments are rounded to the halala and any leftover halalas go on the last payment, so the payments add up exactly to the rent for the whole term.
 - How time is counted (my working assumption, stated so you can correct it): the end date is the lease's last day; whole months count as months, and any extra days as a share of that month's days. So two months left in a quarter pays exactly two thirds of a quarterly payment.
 - Uncollected units list, FR-10 (confirmed by you, 15 December 2026): leased units with no recorded collection, ranked by rent overdue so far (largest first), then by annual rent.
+- Occupancy from leases (confirmed by you, 15 December 2026): a unit with a running lease shows as occupied; when the lease ends and no new one follows, it shows as vacant from the day after the end date. Units that never had a lease keep the values entered by hand. Worked out from the leases each time it is read, so it never goes stale and needs no nightly job.
 
 **Open questions**
 
