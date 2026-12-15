@@ -177,6 +177,7 @@ The pilot can start after Phase 4.
 - Payment schedule (confirmed by you, 15 December 2026): the annual rent is split into equal payments per period (12 monthly, 4 quarterly, 2 half-yearly, 1 annual), each due on the first day of its period, counted from the lease start date.
 - Short last period (confirmed by you, 15 December 2026): when the term does not divide evenly into periods, the last payment is smaller, in proportion to the time it covers. Payments are rounded to the halala and any leftover halalas go on the last payment, so the payments add up exactly to the rent for the whole term.
 - How time is counted (my working assumption, stated so you can correct it): the end date is the lease's last day; whole months count as months, and any extra days as a share of that month's days. So two months left in a quarter pays exactly two thirds of a quarterly payment.
+- Uncollected units list, FR-10 (confirmed by you, 15 December 2026): leased units with no recorded collection, ranked by rent overdue so far (largest first), then by annual rent.
 
 **Open questions**
 
