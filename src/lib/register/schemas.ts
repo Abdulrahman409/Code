@@ -245,3 +245,16 @@ export const unitSchema = z.object({
 });
 
 export type UnitInput = z.infer<typeof unitSchema>;
+
+// ---------------------------------------------------------------------------
+// Import (Phase 3): the same rules, without owner, assignment or ids
+// ---------------------------------------------------------------------------
+
+/** One asset row from a spreadsheet, checked exactly like the asset form. */
+export const importAssetSchema = withCoordinatesTogether(assetByType);
+
+/** One unit row from a spreadsheet, checked exactly like the unit form. */
+export const importUnitSchema = unitSchema.omit({ assetId: true, unitId: true });
+
+export type ImportAssetInput = z.infer<typeof importAssetSchema>;
+export type ImportUnitInput = z.infer<typeof importUnitSchema>;
