@@ -13,7 +13,8 @@
     "settings": "Settings",
     "signOut": "Sign out",
     "language": "العربية",
-    "import": "Import"
+    "import": "Import",
+    "leases": "Leases"
   },
   "roles": {
     "OWNER": "Owner",
@@ -498,5 +499,24 @@
     "daysOverdue": "Days overdue",
     "collectAmount": "Amount",
     "collect": "Record collection"
+  },
+  "leaseLists": {
+    "title": "Leases and collection",
+    "asOf": "Figures as of today, {date}, worked out each time the page opens.",
+    "asset": "Asset",
+    "unit": "Unit",
+    "total": "Total",
+    "alertsTitle": "Lease expiry alerts",
+    "alertsNote": "Leases that have ended or end within 90 days with no new lease following on the unit. Includes assets not yet approved.",
+    "noAlerts": "No alerts.",
+    "endsIn": "Ends in {days} days",
+    "endedAgo": "Ended {days} days ago",
+    "arrearsTitle": "Arrears report",
+    "approvedOnly": "Approved assets only, largest arrears first.",
+    "noArrears": "No arrears on approved assets.",
+    "uncollectedTitle": "Leased units with no recorded collection",
+    "uncollectedNote": "Running leases with no collection recorded, ranked by overdue rent, then annual rent. Approved assets only.",
+    "noUncollected": "No leased units without collection.",
+    "overdueSoFar": "Overdue so far"
   }
 }

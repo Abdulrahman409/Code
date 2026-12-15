@@ -11,6 +11,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "dashboard:read",
     "reports:read",
     "reports:export",
+    "leases:lists",
   ],
   PORTFOLIO_MANAGER: [
     "asset:read",
@@ -26,11 +27,12 @@ const EXPECTED: Record<Role, Permission[]> = {
     "reports:export",
     "import:run",
     "lease:write",
+    "leases:lists",
     "import:duplicates",
   ],
-  AGENT: ["asset:read", "asset:write", "asset:create", "import:run", "lease:write"],
+  AGENT: ["asset:read", "asset:write", "asset:create", "import:run", "lease:write", "leases:lists"],
   REVIEWER: ["asset:read", "review:act", "review:read"],
-  FINANCE: ["asset:read", "reports:read", "reports:export"],
+  FINANCE: ["asset:read", "reports:read", "reports:export", "leases:lists"],
   ADMIN: ["users:manage", "settings:manage"],
 };
 

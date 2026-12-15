@@ -7,7 +7,7 @@
 | 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Done (checked on the Mac, 15 Dec 2026) |
 | 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026) |
 | 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Built; waiting for a real spreadsheet  |
-| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | In progress (steps 1 and 2 of 3 built) |
+| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Built; check on the Mac next           |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Not started                            |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Not started                            |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                            |
@@ -197,9 +197,20 @@ The pilot can start after Phase 4.
 - Found while building and fixed: the audit log was storing owner and agent phone numbers in full, against the rule that phone numbers never go into logs. Tenant names, owner phones and agent phones are now masked in the audit log; the entry still shows whether the value changed.
 - Tests: Vitest 107 passed; Playwright 70 passed, including the hand-calculated arrears on a test lease shown on screen.
 
+- Step 3, lists: a new menu entry "Leases" opens one page with the expiry alerts, the arrears report (per lease, three age bands, totals that add up) and the leased units with no recorded collection (ranked by overdue rent, then annual rent). Worked out on every visit, so the alerts are always current with no nightly job.
+  - Agents see all three lists for their own assets (decided by you, 15 December 2026). The portfolio manager and Finance see the whole organization, owners their own assets. Reviewers and the admin are refused.
+  - The arrears report and the uncollected list count approved assets only (brief, rule 6).
+  - Working assumption, stated so you can correct it: expiry alerts include assets not yet approved, with their review status shown, because an alert is a prompt to act rather than a figure in the owner's totals.
+- Tests: Vitest 113 passed; Playwright 73 passed. The Phase 4 "done when" (each lease's arrears match a manual calculation on test data) is covered by `tests/unit/leases.test.ts`, `tests/integration/leases-lists.test.ts`, `tests/integration/leases-service.test.ts` and `tests/e2e/leases.spec.ts`.
+
+**Client segments (raised by you, 15 December 2026; waiting for your decision)**
+
+You sent four client segments (property management companies, individual owners, investors and funds, developers) and asked that they become part of the build. Checked against the brief: about half fits the current phases (collection and arrears, early warning of payment default, alerts, owner view, several owners per management company, occupancy, agent scorecards). The rest is outside the first version or not in the brief: maintenance, expenses and net operating income, outside benchmarks, improvement scenarios, warranties and owners' associations, compliance beyond the fees, legal follow-up. Question put to you: (A) record the segments as product direction with an after-pilot backlog, pilot scope unchanged, or (B) bring chosen items into the pilot after seeing their cost in hours.
+
 **Next**
 
-- Step 3: the arrears report, the expiry alerts list and the list of leased units with no collection (FR-08 to FR-10).
+- On the Mac: update the code, open a unit, add a lease, record a collection, and look at the new "Leases" page. This closes Phase 4.
+- Your decision on the client segments.
 
 **Open questions**
 

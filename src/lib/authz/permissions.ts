@@ -17,6 +17,12 @@ export const PERMISSIONS = {
    * only on their assigned assets; Finance and owners read only.
    */
   "lease:write": ["PORTFOLIO_MANAGER", "AGENT"],
+  /**
+   * Arrears report, expiry alerts and uncollected units (FR-08 to FR-10),
+   * each within the user's scope. Agents see their own assets (decided
+   * 15 December 2026).
+   */
+  "leases:lists": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "FINANCE"],
   /** Register a new asset under an owner. */
   "asset:create": ["PORTFOLIO_MANAGER", "AGENT"],
   /** Register a new owner in the organization. */
