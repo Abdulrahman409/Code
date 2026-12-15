@@ -155,7 +155,7 @@ The pilot can start after Phase 4.
 
 **Proposed in the build (please confirm or change)**
 
-1. One "value" column fills the land's estimated value or the building's market value. Warehouses have no value field, so a value on a warehouse row rejects the row.
+1. One "value" column fills the land's estimated value or the building's market value. **Decided by you (15 December 2026):** warehouses have no value field, so a value on a warehouse row is left out, the rest of the row is imported, and the preview and report list it under "Notes on accepted rows".
 2. A cell filled in a column that does not belong to the asset type (for example "inside urban boundary" on a warehouse) rejects the row rather than being ignored.
 3. Applying a duplicate: file values replace register values, blank file cells change nothing, units are matched by code and added when new, no unit is removed. The owner and the asset type are never changed by Apply; the screen shows the owner difference only for information.
 4. The rejected rows are shown and downloadable, and the totals row at the bottom of an owner file is reported as rejected (no code), not skipped silently.
@@ -175,6 +175,6 @@ The pilot can start after Phase 4.
 **Open questions**
 
 - What is the client's other asset system, and can it export to Excel or CSV? (You do not know yet.)
-- The four proposals above (value column, wrong-type columns, how Apply works, totals row).
+- Proposals 2 to 4 above (wrong-type columns, how Apply works, totals row). Proposal 1 is decided.
 - Priority zone numbering and rates (needed before Phase 7).
 - Oracle home region (needed before the move to Oracle).

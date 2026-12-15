@@ -259,3 +259,30 @@ describe("codes repeated in one file", () => {
     expect(p.duplicates[0].reason).toBe("inFile");
   });
 });
+
+describe("a value on a warehouse row (decided 15 December 2026)", () => {
+  it("imports the rest of the row and notes that the value was not stored", () => {
+    const p = buildPlan(
+      [
+        ["المالك", "رمز الأصل", "نوع الأصل", "القيمة التقديرية", "داخل النطاق العمراني"],
+        ["مالك", "W-1", "مستودع", "500000", null],
+        ["مالك", "W-2", "مستودع", null, "نعم"],
+      ],
+      {
+        headerRow: 0,
+        columns: { 0: "ownerName", 1: "code", 2: "type", 3: "value", 4: "insideUrbanBoundary" },
+        existingCodes: new Set(),
+        owners: [],
+      },
+    );
+    expect(p.rows[0]).toMatchObject({
+      status: "accepted",
+      notes: [{ field: "value", message: "valueNotStored", value: "500000" }],
+    });
+    // Other columns that do not belong to the type still reject the row.
+    expect(p.rows[1]).toMatchObject({
+      status: "rejected",
+      issues: [{ field: "insideUrbanBoundary", message: "notForType" }],
+    });
+  });
+});

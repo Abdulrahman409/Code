@@ -42,6 +42,8 @@ export type RowResult = {
   issues: RowIssue[];
   /** Hijri dates on this row and the Gregorian dates they became. */
   converted: { field: FieldKey; hijri: string; gregorian: string }[];
+  /** Things left out of an accepted row, reported so nothing disappears unseen. */
+  notes: RowIssue[];
 };
 
 export type PlannedUnit = { row: number } & ImportUnitInput;
@@ -173,6 +175,7 @@ function checkAsset(
   values: ValueMapping | undefined,
   issues: RowIssue[],
   converted: Converted,
+  notes: RowIssue[],
 ): { owner: string; asset: ImportAssetInput } | null {
   const before = issues.length;
   const owner = requiredText().safeParse(text(raw, "ownerName"));
@@ -185,11 +188,18 @@ function checkAsset(
   }
 
   // A value in a column that does not belong to this type is an error, not ignored.
+  // Exception (decided 15 Dec 2026): warehouses have no value field, so a value
+  // on a warehouse row is left out, the rest of the row is imported, and the
+  // report says so.
   if (type !== "") {
     for (const def of IMPORT_FIELDS) {
       if (def.level !== "asset" || !("types" in def)) continue;
       const types = def.types as readonly string[];
-      if (!types.includes(type) && text(raw, def.key) !== "") {
+      const cell = text(raw, def.key);
+      if (types.includes(type) || cell === "") continue;
+      if (def.key === "value" && type === "WAREHOUSE") {
+        notes.push({ field: "value", message: "valueNotStored", value: cell });
+      } else {
         issues.push({ field: def.key, message: "notForType" });
       }
     }
@@ -281,7 +291,13 @@ export function buildPlan(grid: Grid, ctx: PlanContext): ImportPlan {
     const hasUnit = filled(raw, UNIT_LEVEL);
     if (!hasAsset && !hasUnit) continue;
 
-    const result: RowResult = { row: r + 1, status: "accepted", issues: [], converted: [] };
+    const result: RowResult = {
+      row: r + 1,
+      status: "accepted",
+      issues: [],
+      converted: [],
+      notes: [],
+    };
     rows.push(result);
 
     // Which asset does this row belong to?
@@ -338,7 +354,7 @@ export function buildPlan(grid: Grid, ctx: PlanContext): ImportPlan {
     }
 
     // A new asset.
-    const checked = checkAsset(raw, ctx.values, result.issues, result.converted);
+    const checked = checkAsset(raw, ctx.values, result.issues, result.converted, result.notes);
     let unit: ImportUnitInput | null = null;
     if (checked && hasUnit) {
       if (checked.asset.type === "LAND") {

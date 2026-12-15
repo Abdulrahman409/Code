@@ -346,7 +346,8 @@
       "landNoUnits": "Land has no units",
       "unitRepeated": "Unit \"{value}\" is repeated for the same asset",
       "noAssetAbove": "Unit row with no asset above it",
-      "assetRowRejected": "The asset row ({value}) is rejected"
+      "assetRowRejected": "The asset row ({value}) is rejected",
+      "valueNotStored": "Value \"{value}\" was not stored because warehouses have no value field; the rest of the row was imported"
     },
     "fields": {
       "ownerName": "Owner",
@@ -433,6 +434,8 @@
         "unit_occupancy": "Occupancy",
         "unit_vacancyStartDate": "Vacancy start date"
       }
-    }
+    },
+    "notesTitle": "Notes on accepted rows",
+    "noteItem": "Row {row}: {text}"
   }
 }

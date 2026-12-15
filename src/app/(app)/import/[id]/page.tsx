@@ -4,7 +4,7 @@ import { AccessDenied } from "@/components/access-denied";
 import { ImportActions } from "@/components/import/import-actions";
 import { MappingForm } from "@/components/import/mapping-form";
 import { pageAccess } from "@/lib/authz/guard";
-import { describeRow } from "@/lib/import/describe";
+import { describeIssue, describeRow } from "@/lib/import/describe";
 import { FIELDS_BY_KEY, IMPORT_FIELDS, type FieldKey } from "@/lib/import/fields";
 import { cellText } from "@/lib/import/normalize";
 import type { PlannedAsset, RowResult } from "@/lib/import/plan";
@@ -156,6 +156,8 @@ function RowTables({ rows, t, batchId }: { rows: RowResult[]; t: T; batchId: str
   const rejected = rows.filter((r) => r.status === "rejected");
   const duplicates = rows.filter((r) => r.status === "duplicate");
   const converted = rows.filter((r) => r.converted.length > 0);
+  // Results saved before notes existed have none.
+  const noted = rows.filter((r) => r.status !== "rejected" && (r.notes ?? []).length > 0);
   return (
     <>
       {rejected.length > 0 && (
@@ -192,6 +194,21 @@ function RowTables({ rows, t, batchId }: { rows: RowResult[]; t: T; batchId: str
         <p data-testid="duplicate-rows" className="rounded bg-amber-50 p-3">
           {t("import.duplicateRows", { rows: duplicates.map((r) => r.row).join("، ") })}
         </p>
+      )}
+      {noted.length > 0 && (
+        <div data-testid="row-notes">
+          <h3 className="font-semibold">{t("import.notesTitle")}</h3>
+          <ul className="list-disc ps-6">
+            {noted.map((r) => (
+              <li key={r.row} data-testid="row-note" data-row={r.row}>
+                {t("import.noteItem", {
+                  row: String(r.row),
+                  text: r.notes.map((n) => describeIssue(t, n)).join(" / "),
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {converted.length > 0 && (
         <div data-testid="converted-dates">

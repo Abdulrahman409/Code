@@ -346,7 +346,8 @@
       "landNoUnits": "الأرض لا تحتوي على وحدات",
       "unitRepeated": "رقم الوحدة «{value}» مكرر لنفس الأصل",
       "noAssetAbove": "صف وحدة بلا أصل فوقه",
-      "assetRowRejected": "صف الأصل ({value}) مرفوض"
+      "assetRowRejected": "صف الأصل ({value}) مرفوض",
+      "valueNotStored": "القيمة «{value}» لم تُحفظ لأن المستودع ليس له حقل قيمة، واستُورد باقي الصف"
     },
     "fields": {
       "ownerName": "المالك",
@@ -433,6 +434,8 @@
         "unit_occupancy": "الإشغال",
         "unit_vacancyStartDate": "تاريخ بداية الشغور"
       }
-    }
+    },
+    "notesTitle": "ملاحظات على صفوف مقبولة",
+    "noteItem": "الصف {row}: {text}"
   }
 }
