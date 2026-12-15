@@ -131,10 +131,10 @@ The pilot can start after Phase 4.
 
 - Made-up test spreadsheet for Phase 3 added: `tests/fixtures/import/sample-register-ar.xlsx`, with a row-by-row list of expected results in `tests/fixtures/import/README.md`. It is a guess at the layout; a real owner spreadsheet is still needed to finish Phase 3.
 - Import creates owners it does not know yet (confirmed by you, 15 December 2026). Today only the portfolio manager may add owners, so who may run an import will be part of the Phase 3 plan.
+- Import converts Hijri dates to Gregorian automatically (confirmed by you, 15 December 2026), using the Umm al-Qura calendar, Saudi Arabia's official one. The import report shows each converted date so it can be checked. Storage stays Gregorian.
 
 **Open questions**
 
-- Import: Hijri dates in the file (dates are stored Gregorian). Convert them, or reject the row?
 - What is the client's other asset system, and can it export to Excel or CSV? (You do not know yet.)
 - Priority zone numbering and rates (needed before Phase 7).
 - Oracle home region (needed before the move to Oracle).
