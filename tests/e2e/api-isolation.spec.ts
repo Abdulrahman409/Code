@@ -81,7 +81,9 @@ test("the other organization's data never changed", async () => {
   expect(Number(row.n)).toBe(0);
 });
 
-test("an edit through the API returns the asset to draft", async ({ page }) => {
+test("an edit through the API returns the asset to draft and keeps the last approval date", async ({
+  page,
+}) => {
   const { one } = await import("../support/e2e");
   await signIn(page, email("manager"));
   const id = await assetId("A-LND-001");
@@ -93,5 +95,7 @@ test("an edit through the API returns the asset to draft", async ({ page }) => {
     `SELECT "reviewStatus", "approvedAt" FROM "Asset" WHERE id = $1`,
     [id],
   );
-  expect(row).toEqual({ reviewStatus: "DRAFT", approvedAt: null });
+  // The approval date stays: the review screen lists changes made since then.
+  expect(row.reviewStatus).toBe("DRAFT");
+  expect(row.approvedAt).not.toBeNull();
 });

@@ -8,6 +8,7 @@ import { protectedAction } from "@/lib/authz/guard";
 import { InputError } from "@/lib/authz/types";
 import type { ScopedDb } from "@/lib/db/scoped";
 import { priorityCategories } from "@/lib/register/queries";
+import { assertMayEdit, statusAfterChange } from "@/lib/review/status";
 import {
   createAssetSchema,
   ownerSchema,
@@ -19,12 +20,10 @@ import {
 /**
  * Register actions: owners, assets and units.
  *
- * Every change made here puts the asset back to "Draft". Approval comes in
- * Phase 5; until an asset is approved it does not count in the owner's
- * figures (FR-05).
+ * Every change made here puts the asset back to "Draft", except a correction
+ * during review, which keeps it waiting for review (src/lib/review/status.ts).
+ * Until an asset is approved it does not count in the owner's figures (FR-05).
  */
-
-const DRAFT = { reviewStatus: "DRAFT" as const, approvedAt: null, approvedById: null };
 
 /** Turns a duplicate code from the database into a form error. */
 async function uniqueCode<T>(work: () => Promise<T>): Promise<T> {
@@ -103,20 +102,24 @@ export const updateAssetAction = protectedAction(
   "updateAsset",
   "asset:write",
   updateAssetSchema,
-  async ({ db, input }) => {
+  async ({ db, user, input }) => {
     // Scoped lookup: assets outside the user's scope are not found.
     const existing = await db.asset.findFirst({
       where: { id: input.assetId },
-      select: { id: true, type: true },
+      select: { id: true, type: true, reviewStatus: true },
     });
     if (!existing) throw new InputError({ _form: "notFound" });
+    assertMayEdit(user, existing.reviewStatus);
     if (existing.type !== input.type) throw new InputError({ type: "typeLocked" });
 
     const { common, details } = splitAsset(input);
     if (input.type === "LAND") await checkPriorityCategory(db, details.priorityCategory);
 
     await uniqueCode(() =>
-      db.asset.update({ where: { id: existing.id }, data: { ...common, ...DRAFT } }),
+      db.asset.update({
+        where: { id: existing.id },
+        data: { ...common, ...statusAfterChange(user, existing.reviewStatus) },
+      }),
     );
     const upsert = {
       where: { assetId: existing.id },
@@ -140,12 +143,13 @@ export const saveUnitAction = protectedAction(
   "saveUnit",
   "asset:write",
   unitSchema,
-  async ({ db, input }) => {
+  async ({ db, user, input }) => {
     const asset = await db.asset.findFirst({
       where: { id: input.assetId },
-      select: { id: true, type: true },
+      select: { id: true, type: true, reviewStatus: true },
     });
     if (!asset) throw new InputError({ _form: "notFound" });
+    assertMayEdit(user, asset.reviewStatus);
     // Land has no units (FR-02).
     if (asset.type === "LAND") throw new InputError({ _form: "landHasNoUnits" });
 
@@ -175,7 +179,10 @@ export const saveUnitAction = protectedAction(
         });
       }
     });
-    await db.asset.update({ where: { id: asset.id }, data: DRAFT });
+    const status = statusAfterChange(user, asset.reviewStatus);
+    if (Object.keys(status).length > 0) {
+      await db.asset.update({ where: { id: asset.id }, data: status });
+    }
 
     revalidatePath(`/assets/${asset.id}`);
     redirect(`/assets/${asset.id}`);

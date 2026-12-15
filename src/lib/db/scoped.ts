@@ -118,6 +118,8 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
     agentId: "Agent",
     reviewerId: "User",
     approvedById: "User",
+    submittedById: "User",
+    returnedById: "User",
     importBatchId: "ImportBatch",
   },
   LandDetails: { assetId: "Asset" },

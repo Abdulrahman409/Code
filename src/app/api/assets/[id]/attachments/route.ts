@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { deny, protectedRoute } from "@/lib/authz/guard";
+import { mayEdit } from "@/lib/review/status";
 import { getStorage, sha256 } from "@/lib/storage";
 import { detectFileType, maxUploadBytes } from "@/lib/storage/file-type";
 
@@ -22,14 +23,19 @@ function cleanFileName(name: string, ext: string) {
 
 /**
  * POST /api/assets/:id/attachments (multipart: kind, file).
- * Anyone who may edit the asset may attach files to it. 403 outside scope.
+ * Anyone who may edit the asset may attach files to it (reviewers only while
+ * it waits for review). 403 outside scope. Uploading does not change the
+ * asset's review status.
  */
 export const POST = protectedRoute<{ id: string }>(
   "attachments.upload",
   "asset:write",
   async ({ db, user, params, request }) => {
-    const asset = await db.asset.findFirst({ where: { id: params.id }, select: { id: true } });
-    if (!asset) deny();
+    const asset = await db.asset.findFirst({
+      where: { id: params.id },
+      select: { id: true, reviewStatus: true },
+    });
+    if (!asset || !mayEdit(user, asset.reviewStatus)) deny();
 
     const limit = maxUploadBytes();
     const declared = Number(request.headers.get("content-length") ?? 0);

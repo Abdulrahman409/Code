@@ -181,9 +181,11 @@ export async function applyDuplicate(db: ScopedDb, userId: string, duplicateId: 
     where: { id: asset.id },
     data: {
       ...filled(assetValues),
-      reviewStatus: "DRAFT",
-      approvedAt: null,
-      approvedById: null,
+      // Like the import itself, an applied row goes straight to the review
+      // queue (decided 15 December 2026).
+      reviewStatus: "PENDING",
+      submittedAt: new Date(),
+      submittedById: userId,
     } as Prisma.AssetUncheckedUpdateInput,
   });
 

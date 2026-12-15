@@ -1,6 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { AccessDeniedError, InputError } from "@/lib/authz/types";
+import type { Role } from "@/generated/prisma/enums";
 import type { ScopedDb } from "@/lib/db/scoped";
+import { statusAfterChange } from "@/lib/review/status";
 import { overlaps } from "./arrears";
 import { fromDbDate, toDbDate, type DateText } from "./dates";
 import { fromHalalas, toHalalas } from "./money";
@@ -17,14 +19,13 @@ import type { CollectionInput, LeaseInput } from "./schemas";
  * - After a collection the rent, start date and frequency are locked. The
  *   tenant name and Ejar number can be corrected, and the end date can be
  *   brought forward: later payments are dropped and the last is shortened.
- * - Saving a lease sends the asset back to draft. A collection does not.
+ * - Saving a lease sends the asset back to draft (a correction during review
+ *   keeps it waiting for review). A collection does not change the status.
  *
  * All reads and writes go through the scoped client. A unit, lease or payment
  * outside the user's scope is refused as an access attempt, which the action
  * guard records in the audit log.
  */
-
-const DRAFT = { reviewStatus: "DRAFT" as const, approvedAt: null, approvedById: null };
 
 function paymentRows(leaseId: string, schedule: ScheduledPayment[]) {
   return schedule.map(
@@ -37,7 +38,7 @@ function paymentRows(leaseId: string, schedule: ScheduledPayment[]) {
   );
 }
 
-export async function saveLease(db: ScopedDb, input: LeaseInput) {
+export async function saveLease(db: ScopedDb, user: { role: Role }, input: LeaseInput) {
   const unit = await db.unit.findFirst({
     where: { id: input.unitId, assetId: input.assetId },
     select: { id: true, assetId: true },
@@ -103,7 +104,14 @@ export async function saveLease(db: ScopedDb, input: LeaseInput) {
     }
   }
 
-  await db.asset.update({ where: { id: unit.assetId }, data: DRAFT });
+  const asset = await db.asset.findFirst({
+    where: { id: unit.assetId },
+    select: { reviewStatus: true },
+  });
+  const status = statusAfterChange(user, asset!.reviewStatus);
+  if (Object.keys(status).length > 0) {
+    await db.asset.update({ where: { id: unit.assetId }, data: status });
+  }
   return { assetId: unit.assetId, unitId: unit.id, leaseId };
 }
 

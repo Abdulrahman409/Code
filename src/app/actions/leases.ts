@@ -14,10 +14,10 @@ export const saveLeaseAction = protectedAction(
   "saveLease",
   "lease:write",
   leaseSchema,
-  async ({ db, input }) => {
+  async ({ db, user, input }) => {
     let saved;
     try {
-      saved = await saveLease(db, input);
+      saved = await saveLease(db, user, input);
     } catch (err) {
       if (err instanceof ScheduleError) throw new InputError({ endDate: "endBeforeStart" });
       throw err;

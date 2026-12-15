@@ -132,7 +132,8 @@ test("done when: the sample owner spreadsheet loads with a clear report", async 
     ["DM-WHS-003", 1],
   ]);
   for (const r of saved.rows) {
-    expect(r.reviewStatus).toBe("DRAFT");
+    // Imported assets go straight to the review queue.
+    expect(r.reviewStatus).toBe("PENDING");
     expect(r.agentId).toBeNull();
     expect(r.importBatchId).toBe(batchId);
   }
@@ -356,7 +357,7 @@ test("the portfolio manager applies or dismisses duplicates; others are refused"
   const warehouseAfter = await one<{ ownerId: string; reviewStatus: string }>(
     `SELECT "ownerId", "reviewStatus" FROM "Asset" WHERE code = 'A-WHS-001'`,
   );
-  expect(warehouseAfter).toEqual({ ownerId: ownerBefore.ownerId, reviewStatus: "DRAFT" });
+  expect(warehouseAfter).toEqual({ ownerId: ownerBefore.ownerId, reviewStatus: "PENDING" });
 
   // Dismiss the land row: nothing changes in the register.
   await land.getByTestId("duplicate-dismiss").click();

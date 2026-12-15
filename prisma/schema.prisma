@@ -223,6 +223,8 @@ model User {
   accounts            Account[]
   reviewedAssets      Asset[]           @relation("AssetReviewer")
   approvedAssets      Asset[]           @relation("AssetApprovedBy")
+  submittedAssets     Asset[]           @relation("AssetSubmittedBy")
+  returnedAssets      Asset[]           @relation("AssetReturnedBy")
   submissions         Submission[]      @relation("SubmissionSubmittedBy")
   reviewedSubmissions Submission[]      @relation("SubmissionReviewer")
   uploadedAttachments Attachment[]
@@ -344,9 +346,23 @@ model Asset {
   importBatch   ImportBatch? @relation(fields: [importBatchId], references: [id])
 
   reviewStatus ReviewStatus @default(DRAFT)
+  /// The last approval. Kept when the asset changes again, so the review
+  /// screen can show what changed since then; reviewStatus says whether the
+  /// asset is approved now.
   approvedAt   DateTime?
   approvedById String?
   approvedBy   User?        @relation("AssetApprovedBy", fields: [approvedById], references: [id])
+
+  /// Sent for review (Phase 5): by whom and when. Cleared when it goes back to draft.
+  submittedAt   DateTime?
+  submittedById String?
+  submittedBy   User?     @relation("AssetSubmittedBy", fields: [submittedById], references: [id])
+  /// Returned to the agent: by whom, when and why. Kept until the asset is
+  /// approved, so the reviewer sees why it came back.
+  returnedAt    DateTime?
+  returnedById  String?
+  returnedBy    User?     @relation("AssetReturnedBy", fields: [returnedById], references: [id])
+  returnReason  String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -364,6 +380,7 @@ model Asset {
   @@index([importBatchId])
   @@index([agentId])
   @@index([reviewerId])
+  @@index([organizationId, reviewStatus])
 }
 
 model LandDetails {

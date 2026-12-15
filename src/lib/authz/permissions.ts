@@ -10,8 +10,13 @@ import type { Role } from "@/generated/prisma/enums";
 export const PERMISSIONS = {
   /** Read assets, units and leases within the user's scope. */
   "asset:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE"],
-  /** Enter or update asset data. Agents only on their assigned assets. */
-  "asset:write": ["PORTFOLIO_MANAGER", "AGENT"],
+  /**
+   * Enter or update asset data. Agents only on their assigned assets;
+   * reviewers only to correct an asset waiting for review (src/lib/review/status.ts).
+   */
+  "asset:write": ["PORTFOLIO_MANAGER", "AGENT", "REVIEWER"],
+  /** Send an asset for review once its data is ready (decided 15 Dec 2026). */
+  "review:send": ["PORTFOLIO_MANAGER", "AGENT"],
   /**
    * Create and change leases and record rent collections (Phase 4). Agents
    * only on their assigned assets; Finance and owners read only.

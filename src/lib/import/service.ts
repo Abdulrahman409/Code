@@ -127,8 +127,6 @@ export async function planBatch(db: ScopedDb, user: UserContext, batch: BatchRow
 // Saving
 // ---------------------------------------------------------------------------
 
-const DRAFT = { reviewStatus: "DRAFT" as const, approvedAt: null, approvedById: null };
-
 /** What the confirmed import stored, for the report screen and the rejected-rows file. */
 export type ImportResult = {
   counts: ImportPlan["counts"] & { owners: number; duplicatesListed: number };
@@ -156,7 +154,11 @@ async function saveAsset(
       ownerId,
       ...assignment,
       importBatchId: batchId,
-      ...DRAFT,
+      // Confirming an import sends its assets straight to the review queue
+      // (decided 15 December 2026). Each is still approved one by one.
+      reviewStatus: "PENDING",
+      submittedAt: new Date(),
+      submittedById: user.userId,
     } as Prisma.AssetUncheckedCreateInput,
   });
   const detailData = { assetId: asset.id, ...details } as never;

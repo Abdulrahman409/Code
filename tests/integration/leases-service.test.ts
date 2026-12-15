@@ -83,7 +83,7 @@ describe("saving a lease", () => {
   let leaseId: string;
 
   it("creates the lease and its schedule, and sends the asset back to draft", async () => {
-    const saved = await saveLease(getScopedDb(manager), form({}));
+    const saved = await saveLease(getScopedDb(manager), manager, form({}));
     leaseId = saved.leaseId;
     // 48,000 / 4 = 12,000 a quarter.
     expect(await schedule(leaseId)).toEqual([
@@ -105,18 +105,26 @@ describe("saving a lease", () => {
   });
 
   it("before any collection, a change rebuilds the schedule", async () => {
-    await saveLease(getScopedDb(manager), form({ leaseId, paymentFrequency: "SEMI_ANNUAL" }));
+    await saveLease(
+      getScopedDb(manager),
+      manager,
+      form({ leaseId, paymentFrequency: "SEMI_ANNUAL" }),
+    );
     expect(await schedule(leaseId)).toEqual([
       ["2025-01-01", "24000.00", "0.00"],
       ["2025-07-01", "24000.00", "0.00"],
     ]);
-    await saveLease(getScopedDb(manager), form({ leaseId }));
+    await saveLease(getScopedDb(manager), manager, form({ leaseId }));
     expect(await schedule(leaseId)).toHaveLength(4);
   });
 
   it("refuses a second lease that overlaps on the same unit", async () => {
     const errors = await fieldErrors(
-      saveLease(getScopedDb(manager), form({ startDate: "2025-12-31", endDate: "2026-06-30" })),
+      saveLease(
+        getScopedDb(manager),
+        manager,
+        form({ startDate: "2025-12-31", endDate: "2026-06-30" }),
+      ),
     );
     expect(errors).toEqual({ startDate: "leaseOverlap" });
   });
@@ -164,6 +172,7 @@ describe("saving a lease", () => {
     const errors = await fieldErrors(
       saveLease(
         getScopedDb(manager),
+        manager,
         form({
           leaseId,
           annualRent: "50000",
@@ -184,7 +193,7 @@ describe("saving a lease", () => {
   it("refuses an end date that would drop or cut a payment already collected on", async () => {
     // The 1 October payment has 100 collected; ending on 30 September drops it.
     const errors = await fieldErrors(
-      saveLease(getScopedDb(manager), form({ leaseId, endDate: "2025-09-30" })),
+      saveLease(getScopedDb(manager), manager, form({ leaseId, endDate: "2025-09-30" })),
     );
     expect(errors).toEqual({ endDate: "beforeCollectedPayment" });
   });
@@ -201,6 +210,7 @@ describe("saving a lease", () => {
     });
     await saveLease(
       getScopedDb(manager),
+      manager,
       form({ leaseId, endDate: "2025-11-15", tenantName: "مستأجر مصحح" }),
     );
     // Last period 1 Oct to 15 Nov = 1 month + 15 of November's 30 days = 1.5 months.
@@ -236,9 +246,11 @@ describe("saving a lease", () => {
 describe("who may change leases", () => {
   it("an agent cannot reach a unit outside their assets, nor another organization", async () => {
     const agent = await contextFor("AGENT", "a");
-    await expect(saveLease(getScopedDb(agent), form({}))).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(saveLease(getScopedDb(agent), agent, form({}))).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
     const managerB = await contextFor("PORTFOLIO_MANAGER", "b");
-    await expect(saveLease(getScopedDb(managerB), form({}))).rejects.toBeInstanceOf(
+    await expect(saveLease(getScopedDb(managerB), managerB, form({}))).rejects.toBeInstanceOf(
       AccessDeniedError,
     );
     const payment = await rootDb.payment.findFirstOrThrow({ where: { lease: { unitId } } });

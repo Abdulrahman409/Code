@@ -29,9 +29,19 @@ const EXPECTED: Record<Role, Permission[]> = {
     "lease:write",
     "leases:lists",
     "import:duplicates",
+    "review:send",
   ],
-  AGENT: ["asset:read", "asset:write", "asset:create", "import:run", "lease:write", "leases:lists"],
-  REVIEWER: ["asset:read", "review:act", "review:read"],
+  AGENT: [
+    "asset:read",
+    "asset:write",
+    "asset:create",
+    "import:run",
+    "lease:write",
+    "leases:lists",
+    "review:send",
+  ],
+  // Reviewers correct an asset only while it waits for review (src/lib/review/status.ts).
+  REVIEWER: ["asset:read", "asset:write", "review:act", "review:read"],
   FINANCE: ["asset:read", "reports:read", "reports:export", "leases:lists"],
   ADMIN: ["users:manage", "settings:manage"],
 };
