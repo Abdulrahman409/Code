@@ -21,10 +21,12 @@ if [ ! -f .env ]; then
 fi
 
 mkdir -p backups storage mapdata
-profile=()
-[ "${1:-}" = "--demo" ] && profile=(--profile demo)
-
-docker compose "${profile[@]}" up -d --build
+# No arrays here: macOS ships bash 3.2, which treats an empty array as unset.
+if [ "${1:-}" = "--demo" ]; then
+  docker compose --profile demo up -d --build
+else
+  docker compose up -d --build
+fi
 
 echo
 echo "Open https://localhost (accept the local certificate once, see docs/LOCAL.md)."
