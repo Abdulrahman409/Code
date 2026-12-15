@@ -164,7 +164,7 @@ The pilot can start after Phase 4.
 
 - On the Mac (15 December 2026): code updated through Terminal, sample file uploaded, preview showed 5 assets, confirm saved 5 assets, and the duplicate appeared on the review page.
 - A real owner spreadsheet, with personal data removed or replaced, to finish Phase 3.
-- Then Phase 4: leases, payment schedule, arrears ageing, expiry alerts.
+- Phase 4 (leases, payment schedule, arrears ageing, expiry alerts) starts now, before Phase 3's real-spreadsheet check, at your request (15 December 2026). This is an agreed exception to the rule that a phase starts only when the previous one is done; Phase 3 stays open until a real owner spreadsheet loads.
 
 **Earlier in this session**
 
