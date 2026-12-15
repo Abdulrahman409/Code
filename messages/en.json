@@ -661,5 +661,16 @@
     "given": "The owner has given written consent",
     "notGiven": "The owner has not given consent",
     "save": "Save"
+  },
+  "aiReading": {
+    "title": "AI reading of the document",
+    "note": "Values suggested by AI reading of the attached document. Check them against the document before accepting them. Highlighted fields were read with low confidence.",
+    "nothingRead": "No values were extracted from this document.",
+    "field": "Field",
+    "current": "Current value",
+    "read": "Value read",
+    "confidence": "Confidence",
+    "low": "Low confidence",
+    "use": "Use this value"
   }
 }

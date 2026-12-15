@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { SuggestionPanel } from "@/components/ai-reading/suggestion-panel";
 import { AssetForm } from "@/components/register/asset-form";
+import { deedSuggestions } from "@/lib/ai-reading/queries";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { mayEdit } from "@/lib/review/status";
@@ -13,11 +15,12 @@ export default async function EditAssetPage({ params }: PageProps<"/assets/[id]/
   if (!allowed) return <AccessDenied />;
   const asset = await db.asset.findFirst({ where: { id } });
   if (!asset || !mayEdit(user, asset.reviewStatus)) return <AccessDenied />;
-  const [land, warehouse, building, choices] = await Promise.all([
+  const [land, warehouse, building, choices, deeds] = await Promise.all([
     db.landDetails.findFirst({ where: { assetId: id } }),
     db.warehouseDetails.findFirst({ where: { assetId: id } }),
     db.buildingDetails.findFirst({ where: { assetId: id } }),
     assetFormChoices(db),
+    deedSuggestions(db, id),
   ]);
   const t = await getTranslations();
   const initial = toFormValues(land, warehouse, building, asset);
@@ -29,6 +32,7 @@ export default async function EditAssetPage({ params }: PageProps<"/assets/[id]/
           ? t("review.correctionNote")
           : t("register.draftNote")}
       </p>
+      <SuggestionPanel readings={deeds} formTestId="asset-form" />
       <AssetForm
         mode="edit"
         initial={initial}

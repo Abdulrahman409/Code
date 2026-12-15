@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { SuggestionPanel } from "@/components/ai-reading/suggestion-panel";
 import { LeaseForm } from "@/components/leases/lease-form";
+import { leaseSuggestions } from "@/lib/ai-reading/queries";
 import { pageAccess } from "@/lib/authz/guard";
 import { toFormValues } from "@/lib/register/format";
 
@@ -23,6 +25,7 @@ export default async function EditLeasePage({
       <h1 className="text-2xl font-semibold">
         {t("edit")} · <bdi dir="ltr">{unit.code}</bdi>
       </h1>
+      <SuggestionPanel readings={await leaseSuggestions(db, id)} formTestId="lease-form" />
       <LeaseForm
         assetId={id}
         unitId={unit.id}
