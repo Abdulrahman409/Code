@@ -19,6 +19,8 @@ const LABEL_PREFIX: Record<string, string> = {
   BuildingDetails: "assetForm.building",
   Unit: "unitForm",
   Lease: "leases",
+  Payment: "leases",
+  Attachment: "attachments",
 };
 
 /** Columns whose names differ from their form labels. */
@@ -26,7 +28,21 @@ const ALIAS: Record<string, string> = {
   ownerId: "owner",
   agentId: "agent",
   reviewerId: "reviewer",
+  uploadedById: "uploadedBy",
+  fileName: "file",
+  sizeBytes: "size",
 };
+
+/** Columns that hold a user id. */
+const USER_FIELDS = new Set([
+  "reviewerId",
+  "approvedById",
+  "submittedById",
+  "returnedById",
+  "uploadedById",
+]);
+/** Columns that hold a moment in time rather than a calendar day. */
+const TIME_FIELDS = new Set(["approvedAt", "submittedAt", "returnedAt", "uploadedAt"]);
 
 export function fieldLabel(t: Translate, entity: string, field: string): string {
   const name = ALIAS[field] ?? field;
@@ -42,6 +58,8 @@ function enumKey(entity: string, field: string): string | null {
   if (field === "technicalCondition") return "assetForm.technicalConditions";
   if (field === "occupancy") return "unitForm.occupancyValues";
   if (field === "paymentFrequency") return "leases.frequencies";
+  if (field === "reviewStatus") return "assets.reviewStatus";
+  if (entity === "Attachment" && field === "kind") return "attachments.kinds";
   return null;
 }
 
@@ -49,6 +67,8 @@ export type Names = {
   owners: Map<string, string>;
   agents: Map<string, string>;
   users: Map<string, string>;
+  /** Formats a moment in Riyadh time, in the page's language. */
+  dateTime: (d: Date) => string;
 };
 
 export function fieldValue(
@@ -64,7 +84,8 @@ export function fieldValue(
   if (typeof value === "boolean") return t(value ? "assetForm.yes" : "assetForm.no");
   if (field === "ownerId") return names.owners.get(String(value)) ?? "—";
   if (field === "agentId") return names.agents.get(String(value)) ?? "—";
-  if (field === "reviewerId") return names.users.get(String(value)) ?? "—";
+  if (USER_FIELDS.has(field)) return names.users.get(String(value)) ?? "—";
+  if (TIME_FIELDS.has(field) && typeof value === "string") return names.dateTime(new Date(value));
   if (field === "importBatchId") return t("review.fromImport");
   const prefix = enumKey(entity, field);
   if (prefix && t.has(`${prefix}.${value}`)) return t(`${prefix}.${value}`);
@@ -86,7 +107,7 @@ export function referencedIds(
         if (typeof v !== "string") continue;
         if (f.field === "ownerId") ids.owners.add(v);
         if (f.field === "agentId") ids.agents.add(v);
-        if (f.field === "reviewerId") ids.users.add(v);
+        if (USER_FIELDS.has(f.field)) ids.users.add(v);
       }
     }
   }

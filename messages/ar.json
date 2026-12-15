@@ -117,12 +117,23 @@
       "Asset": "بيانات الأصل",
       "details": "بيانات نوع الأصل",
       "Unit": "الوحدة {code}",
-      "Lease": "عقد إيجار الوحدة {code}"
+      "Lease": "عقد إيجار الوحدة {code}",
+      "Payment": "دفعة عقد الوحدة {code}",
+      "Attachment": "مرفق"
     },
     "fields": {
       "classificationStatus": "التصنيف",
       "proposedAction": "الإجراء المقترح",
-      "importBatchId": "المصدر"
+      "importBatchId": "المصدر",
+      "reviewStatus": "حالة المراجعة",
+      "approvedAt": "تاريخ الاعتماد",
+      "approvedById": "اعتمده",
+      "submittedAt": "تاريخ الإرسال للمراجعة",
+      "submittedById": "أرسله للمراجعة",
+      "returnedAt": "تاريخ الإعادة",
+      "returnedById": "أعاده",
+      "returnReason": "سبب الإعادة",
+      "mimeType": "نوع الملف"
     },
     "hidden": "(مخفي)",
     "hiddenChanged": "(مخفي، تغيّر)",
@@ -564,5 +575,12 @@
     "uncollectedNote": "عقود سارية لم يُسجّل عليها أي تحصيل، مرتبة بالإيجار المتأخر ثم الإيجار السنوي. الأصول المعتمدة فقط.",
     "noUncollected": "لا توجد وحدات مؤجرة بلا تحصيل.",
     "overdueSoFar": "المتأخر حتى اليوم"
+  },
+  "history": {
+    "open": "سجل التغييرات",
+    "title": "سجل التغييرات",
+    "note": "كل تغيير على الأصل ووحداته وعقوده وتحصيلاته ومرفقاته، الأحدث أولاً. البيانات الشخصية مخفية.",
+    "empty": "لا توجد تغييرات مسجلة.",
+    "truncated": "يُعرض آخر {count} تغيير فقط."
   }
 }

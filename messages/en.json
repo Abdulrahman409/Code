@@ -117,12 +117,23 @@
       "Asset": "Asset data",
       "details": "Asset type details",
       "Unit": "Unit {code}",
-      "Lease": "Lease on unit {code}"
+      "Lease": "Lease on unit {code}",
+      "Payment": "Payment on unit {code} lease",
+      "Attachment": "Attachment"
     },
     "fields": {
       "classificationStatus": "Classification",
       "proposedAction": "Proposed action",
-      "importBatchId": "Source"
+      "importBatchId": "Source",
+      "reviewStatus": "Review status",
+      "approvedAt": "Approved on",
+      "approvedById": "Approved by",
+      "submittedAt": "Sent for review on",
+      "submittedById": "Sent for review by",
+      "returnedAt": "Returned on",
+      "returnedById": "Returned by",
+      "returnReason": "Reason for returning",
+      "mimeType": "File type"
     },
     "hidden": "(hidden)",
     "hiddenChanged": "(hidden, changed)",
@@ -564,5 +575,12 @@
     "uncollectedNote": "Running leases with no collection recorded, ranked by overdue rent, then annual rent. Approved assets only.",
     "noUncollected": "No leased units without collection.",
     "overdueSoFar": "Overdue so far"
+  },
+  "history": {
+    "open": "Change history",
+    "title": "Change history",
+    "note": "Every change to the asset, its units, leases, collections and attachments, newest first. Personal data is hidden.",
+    "empty": "No recorded changes.",
+    "truncated": "Only the latest {count} changes are shown."
   }
 }

@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { leaseLists } from "@/lib/leases/lists";
 import {
   approveAsset,
+  assetHistory,
   changesSinceApproval,
   returnAsset,
   sendForReview,
@@ -265,5 +266,24 @@ describe("every change is logged", () => {
     expect(steps).toContainEqual(["PENDING", "APPROVED", reviewer.userId]);
     expect(steps).toContainEqual(["PENDING", "APPROVED", manager.userId]);
     expect(steps).toContainEqual(["PENDING", "DRAFT", agent.userId]);
+  });
+
+  it("the asset history shows data changes and review steps, newest first, without personal data", async () => {
+    const { entries, truncated } = await assetHistory(getScopedDb(agent), assetId);
+    expect(truncated).toBe(false);
+    const times = entries.map((e) => e.at.getTime());
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+    expect(entries.some((e) => e.entity === "Unit" && e.action === "CREATE")).toBe(true);
+    const reasons = entries.flatMap((e) =>
+      e.fields.filter((f) => f.field === "returnReason").map((f) => f.after),
+    );
+    expect(reasons).toContain("رقم الصك ناقص");
+    expect(JSON.stringify(entries)).not.toContain("مستأجر مراجعة");
+  });
+
+  it("another organization reads no history for the asset", async () => {
+    const other = await contextFor("manager", "b");
+    const { entries } = await assetHistory(getScopedDb(other), assetId);
+    expect(entries).toEqual([]);
   });
 });

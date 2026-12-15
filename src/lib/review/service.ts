@@ -36,11 +36,12 @@ export type ChangeEntry = {
 function fieldChanges(
   before: Record<string, unknown> | null,
   after: Record<string, unknown> | null,
+  ignored: Set<string>,
 ): FieldChange[] {
   const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
   const out: FieldChange[] = [];
   for (const field of keys) {
-    if (IGNORED.has(field)) continue;
+    if (ignored.has(field)) continue;
     const b = before?.[field] ?? null;
     const a = after?.[field] ?? null;
     if (JSON.stringify(b) !== JSON.stringify(a)) out.push({ field, before: b, after: a });
@@ -48,42 +49,27 @@ function fieldChanges(
   return out;
 }
 
-/**
- * Every change to the asset's data since its last approval (or since it was
- * created, if never approved): the asset, its type details, units and leases.
- * Review steps themselves, collections and file uploads are left out; they
- * are in the full history.
- */
-export async function changesSinceApproval(
-  db: ScopedDb,
-  asset: { id: string; approvedAt: Date | null },
-) {
-  const units = await db.unit.findMany({ where: { assetId: asset.id }, select: { id: true } });
-  const unitIds = units.map((u) => u.id);
-  const leases = await db.lease.findMany({
-    where: { unitId: { in: unitIds } },
-    select: { id: true },
-  });
-  const rows = await db.auditLog.findMany({
-    where: {
-      action: { in: ["CREATE", "UPDATE", "DELETE"] },
-      ...(asset.approvedAt ? { createdAt: { gt: asset.approvedAt } } : {}),
-      OR: [
-        { entity: { in: DATA_ENTITIES }, entityId: asset.id },
-        { entity: "Unit", entityId: { in: unitIds } },
-        { entity: "Lease", entityId: { in: leases.map((l) => l.id) } },
-      ],
-    },
-    orderBy: { createdAt: "asc" },
-  });
-  const changes: ChangeEntry[] = [];
+type AuditRow = {
+  id: string;
+  createdAt: Date;
+  userId: string | null;
+  entity: string | null;
+  entityId: string | null;
+  action: string;
+  before: unknown;
+  after: unknown;
+};
+
+function toEntries(rows: AuditRow[], ignored: Set<string>): ChangeEntry[] {
+  const out: ChangeEntry[] = [];
   for (const r of rows) {
     const fields = fieldChanges(
       r.before as Record<string, unknown> | null,
       r.after as Record<string, unknown> | null,
+      ignored,
     );
     if (fields.length === 0) continue;
-    changes.push({
+    out.push({
       id: r.id,
       at: r.createdAt,
       userId: r.userId,
@@ -93,12 +79,93 @@ export async function changesSinceApproval(
       fields,
     });
   }
+  return out;
+}
+
+/** The ids of an asset's units and leases, which the audit log is keyed by. */
+async function childIds(db: ScopedDb, assetId: string) {
+  const units = await db.unit.findMany({ where: { assetId }, select: { id: true } });
+  const leases = await db.lease.findMany({
+    where: { unitId: { in: units.map((u) => u.id) } },
+    select: { id: true },
+  });
+  return { unitIds: units.map((u) => u.id), leaseIds: leases.map((l) => l.id) };
+}
+
+/**
+ * Every change to the asset's data since its last approval (or since it was
+ * created, if never approved): the asset, its type details, units and leases.
+ * Review steps themselves, collections and file uploads are left out; they
+ * are in the full history (assetHistory).
+ */
+export async function changesSinceApproval(
+  db: ScopedDb,
+  asset: { id: string; approvedAt: Date | null },
+) {
+  const { unitIds, leaseIds } = await childIds(db, asset.id);
+  const rows = await db.auditLog.findMany({
+    where: {
+      action: { in: ["CREATE", "UPDATE", "DELETE"] },
+      ...(asset.approvedAt ? { createdAt: { gt: asset.approvedAt } } : {}),
+      OR: [
+        { entity: { in: DATA_ENTITIES }, entityId: asset.id },
+        { entity: "Unit", entityId: { in: unitIds } },
+        { entity: "Lease", entityId: { in: leaseIds } },
+      ],
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  const changes = toEntries(rows, IGNORED);
   return {
     changes,
     changedBy: new Set(changes.map((c) => c.userId).filter((id): id is string => !!id)),
     /** Identifies what the reviewer saw; approval is refused if it moved on. */
     lastChangeId: changes.at(-1)?.id ?? "none",
   };
+}
+
+/** Columns left out of the full history: keys and bookkeeping only. */
+const HISTORY_IGNORED = new Set([
+  "id",
+  "organizationId",
+  "createdAt",
+  "updatedAt",
+  "assetId",
+  "unitId",
+  "leaseId",
+  "submissionId",
+  "storageKey",
+  "checksumSha256",
+]);
+export const HISTORY_LIMIT = 500;
+
+/**
+ * The full change history of an asset, newest first: its data, review steps,
+ * units, leases, collections and attachments. Personal fields are already
+ * masked in the audit log. At most HISTORY_LIMIT entries.
+ */
+export async function assetHistory(db: ScopedDb, assetId: string) {
+  const { unitIds, leaseIds } = await childIds(db, assetId);
+  const [payments, attachments] = await Promise.all([
+    db.payment.findMany({ where: { leaseId: { in: leaseIds } }, select: { id: true } }),
+    db.attachment.findMany({ where: { assetId }, select: { id: true } }),
+  ]);
+  const rows = await db.auditLog.findMany({
+    where: {
+      action: { in: ["CREATE", "UPDATE", "DELETE"] },
+      OR: [
+        { entity: { in: DATA_ENTITIES }, entityId: assetId },
+        { entity: "Unit", entityId: { in: unitIds } },
+        { entity: "Lease", entityId: { in: leaseIds } },
+        { entity: "Payment", entityId: { in: payments.map((p) => p.id) } },
+        { entity: "Attachment", entityId: { in: attachments.map((a) => a.id) } },
+      ],
+    },
+    orderBy: { createdAt: "desc" },
+    take: HISTORY_LIMIT + 1,
+  });
+  const entries = toEntries(rows.slice(0, HISTORY_LIMIT), HISTORY_IGNORED);
+  return { entries, truncated: rows.length > HISTORY_LIMIT };
 }
 
 async function findAsset(db: ScopedDb, assetId: string) {

@@ -8,7 +8,7 @@
 | 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026) |
 | 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Built; waiting for a real spreadsheet  |
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
-| 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Not started                            |
+| 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Built; history page to check on Mac    |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Not started                            |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                            |
 | 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
@@ -41,6 +41,19 @@ The pilot can start after Phase 4.
 | New actions and routes refuse the wrong role and another organization's IDs (`register`, `attachments`, `map` specs)  | Passing                 |
 | Backups include uploaded files; restore test checks every attachment has its file                                     | Passing on your Mac     |
 | You add an asset with photos on the Mac and see it on the map                                                         | Done (15 December 2026) |
+
+### Phase 5 exit criteria
+
+| Check                                                                                                                      | Status             |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Done when: an asset leaves the arrears totals on any change and returns only after approval (`review.test.ts`)             | Passing            |
+| Done when: every review step is in the audit log with who did it (`review.test.ts`, `review.spec.ts`)                      | Passing            |
+| Send, return with a reason, correct, approve on screen; approval refused if the asset changed meanwhile (`review.spec.ts`) | Passing            |
+| A portfolio manager cannot approve their own changes (`review.test.ts`, `review.spec.ts`)                                  | Passing            |
+| Change history per asset, newest first, tenant names hidden (`review.test.ts`, `review.spec.ts`)                           | Passing            |
+| New pages and actions refuse the wrong role and another organization's IDs (`review.spec.ts`)                              | Passing            |
+| You run the review flow on the Mac                                                                                         | Done (15 Dec 2026) |
+| You open an asset's change history on the Mac                                                                              | To do              |
 
 ### Phase 3 exit criteria
 
@@ -230,6 +243,19 @@ You sent four client segments (property management companies, individual owners,
   - Reviewers correct asset fields, type details and units. For leases they return the asset with a reason, so the lease rules stay with those who record collections.
   - Applying a duplicate from an import sends that asset straight to the queue, like the import itself.
   - Returning an asset needs a written reason, shown to the agent.
+
+**Phase 5 build**
+
+- Step 1, rules: assets record who sent them for review, who returned them and why. Any change by an agent or manager takes an asset back to draft; a correction by a reviewer or manager during review keeps it pending. Approval is refused if the asset changed after the reviewer opened it. Imports and applied duplicates go straight to the queue. The last approval date is kept so the review screen can list changes since then. Code: `src/lib/review/`.
+- Step 2, screens: the Review page lists assets waiting for review, oldest first. Each asset has a review screen with every change since its last approval (field, before, after, who, when) and the approve and return buttons. The asset page has "send for review" and shows the return reason. Reviewers see edit links only while an asset waits for review. Checked on the Mac (15 December 2026).
+- Step 3, history: every asset has a "change history" page, open to anyone who can read the asset. It lists data changes, review steps, units, leases, collections and attachments, newest first, at most 500 entries. Tenant names and phone numbers are masked in the audit log itself, so they never appear.
+- Tests: Vitest 127 passed; Playwright 80 passed.
+
+**Next**
+
+- Update the Mac and open an asset's change history. If it looks right, Phase 5 is done.
+- Phase 3 stays open until a real owner spreadsheet loads.
+- Phase 6 (phone intake, then the optional AI reading adapter) is next after Phase 5.
 
 **Open questions**
 

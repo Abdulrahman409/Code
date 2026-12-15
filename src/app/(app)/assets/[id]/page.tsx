@@ -115,6 +115,13 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           {asset.code}
         </h1>
         <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href={`/assets/${id}/history`}
+            data-testid="open-history"
+            className="text-brand underline"
+          >
+            {t("history.open")}
+          </Link>
           {can(user.role, "review:read") && (
             <Link href={`/review/${id}`} data-testid="open-review" className="text-brand underline">
               {t("review.openReview")}
