@@ -187,21 +187,18 @@ function checkAsset(
     issues.push({ field: "type", message: "err.required" });
   }
 
-  // A value in a column that does not belong to this type is an error, not ignored.
-  // Exception (decided 15 Dec 2026): warehouses have no value field, so a value
-  // on a warehouse row is left out, the rest of the row is imported, and the
-  // report says so.
+  // A cell in a column that does not belong to this asset type (for example the
+  // urban boundary on a warehouse, or a value on a warehouse) is left out; the
+  // rest of the row is imported and the report lists what was left out
+  // (decided 15 Dec 2026). Unit columns on land are different: land has no
+  // units, so that row is rejected (see landNoUnits).
   if (type !== "") {
     for (const def of IMPORT_FIELDS) {
       if (def.level !== "asset" || !("types" in def)) continue;
       const types = def.types as readonly string[];
       const cell = text(raw, def.key);
       if (types.includes(type) || cell === "") continue;
-      if (def.key === "value" && type === "WAREHOUSE") {
-        notes.push({ field: "value", message: "valueNotStored", value: cell });
-      } else {
-        issues.push({ field: def.key, message: "notForType" });
-      }
+      notes.push({ field: def.key, message: "notStoredForType", value: cell });
     }
   }
   if (issues.length > before) return null;

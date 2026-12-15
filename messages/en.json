@@ -342,12 +342,11 @@
     "done": "Imported: {assets} assets saved as drafts, {owners} new owners, {duplicates} duplicate codes sent to the portfolio manager.",
     "errors": {
       "unknownWord": "Value \"{value}\" is not known",
-      "notForType": "This field does not apply to this asset type",
       "landNoUnits": "Land has no units",
       "unitRepeated": "Unit \"{value}\" is repeated for the same asset",
       "noAssetAbove": "Unit row with no asset above it",
       "assetRowRejected": "The asset row ({value}) is rejected",
-      "valueNotStored": "Value \"{value}\" was not stored because warehouses have no value field; the rest of the row was imported"
+      "notStoredForType": "\"{value}\" was not stored because this field does not apply to this asset type; the rest of the row was imported"
     },
     "fields": {
       "ownerName": "Owner",

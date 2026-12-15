@@ -342,12 +342,11 @@
     "done": "تم الاستيراد: {assets} أصول محفوظة كمسودات، {owners} ملاك جدد، {duplicates} رموز مكررة أُرسلت لمدير المحفظة.",
     "errors": {
       "unknownWord": "القيمة «{value}» غير معروفة",
-      "notForType": "هذا الحقل لا ينطبق على نوع الأصل",
       "landNoUnits": "الأرض لا تحتوي على وحدات",
       "unitRepeated": "رقم الوحدة «{value}» مكرر لنفس الأصل",
       "noAssetAbove": "صف وحدة بلا أصل فوقه",
       "assetRowRejected": "صف الأصل ({value}) مرفوض",
-      "valueNotStored": "القيمة «{value}» لم تُحفظ لأن المستودع ليس له حقل قيمة، واستُورد باقي الصف"
+      "notStoredForType": "«{value}» لم تُحفظ لأن هذا الحقل لا ينطبق على نوع الأصل، واستُورد باقي الصف"
     },
     "fields": {
       "ownerName": "المالك",

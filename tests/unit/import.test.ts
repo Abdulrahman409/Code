@@ -260,13 +260,14 @@ describe("codes repeated in one file", () => {
   });
 });
 
-describe("a value on a warehouse row (decided 15 December 2026)", () => {
-  it("imports the rest of the row and notes that the value was not stored", () => {
+describe("cells in columns that do not belong to the asset type (decided 15 December 2026)", () => {
+  it("imports the rest of the row and notes what was left out", () => {
     const p = buildPlan(
       [
         ["المالك", "رمز الأصل", "نوع الأصل", "القيمة التقديرية", "داخل النطاق العمراني"],
         ["مالك", "W-1", "مستودع", "500000", null],
         ["مالك", "W-2", "مستودع", null, "نعم"],
+        ["مالك", "B-1", "مبنى", "900000", "لا"],
       ],
       {
         headerRow: 0,
@@ -275,14 +276,19 @@ describe("a value on a warehouse row (decided 15 December 2026)", () => {
         owners: [],
       },
     );
-    expect(p.rows[0]).toMatchObject({
-      status: "accepted",
-      notes: [{ field: "value", message: "valueNotStored", value: "500000" }],
-    });
-    // Other columns that do not belong to the type still reject the row.
-    expect(p.rows[1]).toMatchObject({
-      status: "rejected",
-      issues: [{ field: "insideUrbanBoundary", message: "notForType" }],
+    expect(p.rows.map((r) => r.status)).toEqual(["accepted", "accepted", "accepted"]);
+    expect(p.rows[0].notes).toEqual([
+      { field: "value", message: "notStoredForType", value: "500000" },
+    ]);
+    expect(p.rows[1].notes).toEqual([
+      { field: "insideUrbanBoundary", message: "notStoredForType", value: "نعم" },
+    ]);
+    // The building keeps its value; only the urban boundary is left out.
+    expect(p.rows[2].notes).toEqual([
+      { field: "insideUrbanBoundary", message: "notStoredForType", value: "لا" },
+    ]);
+    expect(p.assets.find((a) => a.asset.code === "B-1")!.asset).toMatchObject({
+      marketValue: "900000",
     });
   });
 });

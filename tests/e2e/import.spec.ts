@@ -375,18 +375,24 @@ test("the portfolio manager applies or dismisses duplicates; others are refused"
   await manager.context().close();
 });
 
-test("a value on a warehouse row is left out and noted; the rest imports", async ({ page }) => {
+test("cells that do not belong to the asset type are left out and noted", async ({ page }) => {
   await signIn(page, email("manager"));
   await uploadFile(
     page,
     "warehouse-value.csv",
     "text/csv",
-    csv(["المالك,رمز الأصل,نوع الأصل,القيمة التقديرية", "مالك (تجريبي),E2E-WHS-VAL,مستودع,500000"]),
+    csv([
+      "المالك,رمز الأصل,نوع الأصل,القيمة التقديرية,داخل النطاق العمراني",
+      "مالك (تجريبي),E2E-WHS-VAL,مستودع,500000,نعم",
+    ]),
   );
   await expect(count(page, "accepted")).toHaveText("1");
   await expect(count(page, "rejected")).toHaveText("0");
   await expect(page.locator('[data-testid="row-note"][data-row="2"]')).toContainText(
-    "القيمة «500000» لم تُحفظ",
+    "القيمة (ريال): «500000» لم تُحفظ",
+  );
+  await expect(page.locator('[data-testid="row-note"][data-row="2"]')).toContainText(
+    "داخل النطاق العمراني: «نعم» لم تُحفظ",
   );
   await page.getByTestId("import-cancel").click();
   await page.waitForURL(/\/import$/);
