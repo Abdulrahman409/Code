@@ -257,6 +257,10 @@ You sent four client segments (property management companies, individual owners,
 - Phase 3 stays open until a real owner spreadsheet loads.
 - Phase 6 (phone intake, then the optional AI reading adapter) starts now, before Phase 3's real-spreadsheet check, at your request (15 December 2026). The same agreed exception as for Phases 4 and 5; Phase 3 stays open until a real owner spreadsheet loads.
 
+**Phase 6 decisions**
+
+- Phone entries go into the asset (decided by you, 15 December 2026): an entry from the phone writes its values into the asset at once, attaches its files to the asset, and sends the asset to the review queue built in Phase 5. Each entry is also kept as a "submission" record (source, who sent it, the values entered, AI suggestions if any), so a WhatsApp adapter can be added later without changing the review flow. One queue and one review screen.
+
 **Open questions**
 
 - What is the client's other asset system, and can it export to Excel or CSV? (You do not know yet.)
