@@ -30,10 +30,11 @@ main() {
   fi
 
   echo "2/4 Taking a backup..."
-  if docker compose ps --status running --services 2>/dev/null | grep -qx backup; then
-    docker compose exec -T backup /scripts/backup.sh
+  if docker compose ps --status running --services 2>/dev/null | grep -qx db; then
+    # A fresh one-off container, so it always runs the current backup script.
+    docker compose run --rm --no-deps -T --entrypoint /bin/sh backup /scripts/backup.sh
   else
-    echo "    The app is not running; no backup needed."
+    echo "    The database is not running; no backup needed."
   fi
 
   echo "3/4 Replacing the code (.env, storage, mapdata and backups stay as they are)..."

@@ -117,8 +117,10 @@ services:
     volumes:
       - ${BACKUP_DIR:-./backups}:/backups
       - ${STORAGE_DIR_HOST:-./storage}:/storage:ro
-      - ./scripts/backup.sh:/scripts/backup.sh:ro
-      - ./docker/backup-loop.sh:/docker/backup-loop.sh:ro
+      # Whole folders, not single files: an update replaces the files, and a
+      # single-file mount would keep pointing at the old, deleted copy.
+      - ./scripts:/scripts:ro
+      - ./docker:/docker:ro
     depends_on:
       migrate: { condition: service_completed_successfully }
 
