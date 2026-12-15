@@ -2,45 +2,45 @@
 
 ## Build phases
 
-| Phase | What gets built                                                                                                 | Done when                                                                                                                        | Status                                   |
-| ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Built, waiting for your check on the Mac |
-| 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Built, waiting for your check on the Mac |
-| 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Not started                              |
-| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Not started                              |
-| 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Not started                              |
-| 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Not started                              |
-| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                              |
-| 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                              |
-| 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                              |
-| 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                              |
+| Phase | What gets built                                                                                                 | Done when                                                                                                                        | Status                                 |
+| ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Done (checked on the Mac, 15 Dec 2026) |
+| 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026) |
+| 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Not started                            |
+| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Not started                            |
+| 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Not started                            |
+| 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Not started                            |
+| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                            |
+| 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
+| 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
+| 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                            |
 
 The pilot can start after Phase 4.
 
 ### Phase 1 exit criteria (as amended)
 
-| Check                                                                                                                                                     | Status                                               |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Each role signs in and sees only its pages and assets (Playwright `roles-ui.spec.ts`)                                                                     | Passing                                              |
-| Route handlers called with the wrong role and another organization's IDs answer 403 (`api-isolation.spec.ts`)                                             | Passing                                              |
-| Server actions called directly with the wrong role and another organization's IDs are refused, change nothing, and are audited (`server-actions.spec.ts`) | Passing                                              |
-| Sign-in rate limit, admin reset with forced change, sign-in/sign-out/reset in the audit log (`auth.spec.ts`)                                              | Passing                                              |
-| Data-layer isolation and audit (Vitest `scoped-db.test.ts`)                                                                                               | Passing                                              |
-| `./scripts/up.sh` starts the stack; https://localhost works                                                                                               | Passing in a Linux test run; needs a run on your Mac |
-| Nightly backup to a host folder, restore test with `scripts/restore.sh`                                                                                   | Passing in a Linux test run; needs a run on your Mac |
-| GitHub Actions: lint, format, typecheck, Vitest, Playwright                                                                                               | Passing (green on GitHub)                            |
+| Check                                                                                                                                                     | Status                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Each role signs in and sees only its pages and assets (Playwright `roles-ui.spec.ts`)                                                                     | Passing                                |
+| Route handlers called with the wrong role and another organization's IDs answer 403 (`api-isolation.spec.ts`)                                             | Passing                                |
+| Server actions called directly with the wrong role and another organization's IDs are refused, change nothing, and are audited (`server-actions.spec.ts`) | Passing                                |
+| Sign-in rate limit, admin reset with forced change, sign-in/sign-out/reset in the audit log (`auth.spec.ts`)                                              | Passing                                |
+| Data-layer isolation and audit (Vitest `scoped-db.test.ts`)                                                                                               | Passing                                |
+| `./scripts/up.sh` starts the stack; https://localhost works                                                                                               | Passing on your Mac (15 December 2026) |
+| Nightly backup to a host folder, restore test with `scripts/restore.sh`                                                                                   | Passing on your Mac (15 December 2026) |
+| GitHub Actions: lint, format, typecheck, Vitest, Playwright                                                                                               | Passing (green on GitHub)              |
 
 ### Phase 2 exit criteria
 
-| Check                                                                                                                 | Status                      |
-| --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Done when: a plot, a warehouse and a building with its units are created and shown in one tree (`register.spec.ts`)   | Passing                     |
-| FR-02: choosing land shows deed and urban boundary fields and hides unit fields (`register.spec.ts`)                  | Passing                     |
-| FR-03: deed and photos attached and shown on the asset page, with uploader, time and checksum (`attachments.spec.ts`) | Passing                     |
-| FR-03: location shown on a map served from our own server (`map.spec.ts`)                                             | Passing                     |
-| New actions and routes refuse the wrong role and another organization's IDs (`register`, `attachments`, `map` specs)  | Passing                     |
-| Backups include uploaded files; restore test checks every attachment has its file                                     | Passing in a Linux test run |
-| You add an asset with photos on the Mac and see it on the map                                                         | Waiting for you             |
+| Check                                                                                                                 | Status                  |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Done when: a plot, a warehouse and a building with its units are created and shown in one tree (`register.spec.ts`)   | Passing                 |
+| FR-02: choosing land shows deed and urban boundary fields and hides unit fields (`register.spec.ts`)                  | Passing                 |
+| FR-03: deed and photos attached and shown on the asset page, with uploader, time and checksum (`attachments.spec.ts`) | Passing                 |
+| FR-03: location shown on a map served from our own server (`map.spec.ts`)                                             | Passing                 |
+| New actions and routes refuse the wrong role and another organization's IDs (`register`, `attachments`, `map` specs)  | Passing                 |
+| Backups include uploaded files; restore test checks every attachment has its file                                     | Passing on your Mac     |
+| You add an asset with photos on the Mac and see it on the map                                                         | Done (15 December 2026) |
 
 ## Session log
 
@@ -112,3 +112,25 @@ The pilot can start after Phase 4.
 
 - Uploaded files are stored on the Mac now. The Object Storage driver for Oracle is not built yet; it is one new driver behind the same storage layer.
 - Earlier questions still open: priority category numbering (needed before Phase 7), Oracle home region.
+
+### Session 3 (15 December 2026)
+
+**Done**
+
+- Answered the open questions from session 2 (recorded under session 2, Decided): agents may create assets; no deletion; map covers Riyadh for now; priority categories stay empty until Phase 7; only the system admin manages users; fixed lists for technical condition, owner type and agent relationship (built and tested).
+- First run on your Mac. Fixed along the way:
+  - `scripts/up.sh` failed on macOS bash 3.2 (empty list treated as unset). Fixed; CI now runs the Mac scripts on bash 3.2.
+  - Docker Desktop was not installed; setup steps added to docs/LOCAL.md.
+  - `scripts/fetch-map.sh` now shows progress while it downloads fonts.
+- On the Mac: stack up, https://localhost trusted, signed in, map downloaded, a plot with a pin on the map and a photo, a warehouse and a building with units in the tree, restore test passed (all tables match, attachment file present).
+- **Phases 1 and 2 are done.**
+
+**Next**
+
+- Phase 3: Excel import with a column-mapping step and an error report. Done when a real owner spreadsheet loads and rejected rows show with their reasons. Before it starts: a sample spreadsheet with made-up data in the client's usual layout, and whether the client's other system can export to Excel or CSV.
+
+**Open questions**
+
+- What is the client's other asset system, and can it export to Excel or CSV? (You do not know yet.)
+- Priority zone numbering and rates (needed before Phase 7).
+- Oracle home region (needed before the move to Oracle).

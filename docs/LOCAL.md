@@ -17,8 +17,23 @@ Your browser does not know that authority yet, so you trust it once.
 
 ## Before the first run
 
-1. Install Docker Desktop for Mac (Apple Silicon) and start it.
-2. Clone this repository and open a terminal in it.
+1. Install Docker Desktop for Mac (Apple Silicon) from docker.com, open it
+   once, and wait until the whale icon in the menu bar stops moving. Docker
+   Desktop is free for personal use and small companies; larger organizations
+   need a paid subscription.
+2. Get this repository onto the Mac (clone it, or download the branch as a ZIP
+   from GitHub and unzip it), for example into `~/Documents/portfolio`.
+3. Open a new Terminal window and go into the folder:
+   `cd ~/Documents/portfolio`. With a ZIP download, run
+   `chmod +x scripts/*.sh` once.
+
+Type the commands in this guide one line at a time. Do not paste the contents
+of the script files into the terminal.
+
+If the terminal says `command not found: docker`, quit Terminal and open it
+again after Docker Desktop has started. If it still says so, use the full path
+`/Applications/Docker.app/Contents/Resources/bin/docker`, or in Docker Desktop
+choose Settings, Advanced, System, then Apply & restart.
 
 ## Start
 

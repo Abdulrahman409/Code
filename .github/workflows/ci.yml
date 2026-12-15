@@ -34,14 +34,17 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/stub"
           printf '#!/bin/sh\necho "docker $*"\n' > "$RUNNER_TEMP/stub/docker"
-          chmod +x "$RUNNER_TEMP/stub/docker"
+          printf '#!/bin/sh\nhead -c 32 /dev/urandom | base64\n' > "$RUNNER_TEMP/stub/openssl"
+          chmod +x "$RUNNER_TEMP/stub/docker" "$RUNNER_TEMP/stub/openssl"
           for f in scripts/up.sh scripts/restore.sh scripts/fetch-map.sh; do
             docker run --rm -v "$PWD:/w:ro" bash:3.2 bash -n "/w/$f"
           done
-          cp -r . "$RUNNER_TEMP/up-check" && rm -f "$RUNNER_TEMP/up-check/.env"
+          mkdir -p "$RUNNER_TEMP/up-check/scripts"
+          cp scripts/up.sh "$RUNNER_TEMP/up-check/scripts/"
+          cp .env.example "$RUNNER_TEMP/up-check/"
           docker run --rm -v "$RUNNER_TEMP/up-check:/w" -v "$RUNNER_TEMP/stub:/stub:ro" \
             -e PATH=/stub:/usr/local/bin:/usr/bin:/bin bash:3.2 \
-            sh -c 'apk add --no-cache openssl >/dev/null && bash /w/scripts/up.sh'
+            bash /w/scripts/up.sh
 
       - uses: actions/setup-node@v4
         with:
