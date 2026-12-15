@@ -129,6 +129,7 @@ The pilot can start after Phase 4.
 
 - Phase 3 plan presented (upload, column mapping, preview with report, confirm, rejected rows downloadable, tests from the sample file).
 - Both the portfolio manager and agents may run an import, and an agent's import may create new owners (confirmed by you, 15 December 2026). Following the earlier rule, assets from an agent's import are assigned to that agent.
+- Duplicates (confirmed by you, 15 December 2026): the import checks every row. A row whose asset code already exists changes nothing by itself; it goes to a "duplicates to review" list for the portfolio manager, also when an agent ran the import. The list shows the existing asset beside the file's row with differences highlighted. Per row the portfolio manager either applies the file's values (the asset returns to draft, the change is logged) or dismisses the row.
 
 **Next**
 
