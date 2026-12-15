@@ -27,10 +27,12 @@ docker run --rm -v "$(cd "$DIR" && pwd):/data" protomaps/go-pmtiles:latest \
 mv "$DIR/riyadh.pmtiles.partial" "$DIR/riyadh.pmtiles"
 echo "$BUILD" > "$DIR/SOURCE.txt"
 
-echo "== Downloading label fonts"
+echo "== Downloading label fonts (3 fonts, 256 small files each; a few minutes)"
 for font in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
   mkdir -p "$DIR/fonts/$font"
+  echo "   $font"
   for start in $(seq 0 256 65280); do
+    [ $((start % 8192)) -eq 0 ] && echo "     $((start * 100 / 65536))%"
     range="$start-$((start + 255))"
     [ -s "$DIR/fonts/$font/$range.pbf" ] && continue
     curl -fsS -o "$DIR/fonts/$font/$range.pbf" "$ASSETS/fonts/${font// /%20}/$range.pbf" || true
