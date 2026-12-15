@@ -78,7 +78,11 @@ test("agent records a lease and collections; arrears match the hand calculation"
   page,
 }) => {
   await signIn(page, email("agent"));
-  await page.goto(unitPath);
+  // From the assets list, a unit tag opens the unit page.
+  await page.goto("/assets");
+  await page.locator(`[data-testid="tree-unit"][data-code="${UNIT_CODE}"] a`).click();
+  await expect(page.getByTestId("page-unit")).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe(unitPath);
   await expect(page.getByTestId("leases-section")).toContainText("لا توجد عقود");
   await page.getByTestId("add-lease").click();
 

@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { pageAccess } from "@/lib/authz/guard";
 import { can, ORG_WIDE_ROLES } from "@/lib/authz/permissions";
+import { todayInRiyadh } from "@/lib/leases/dates";
+import { occupancyByUnit } from "@/lib/leases/queries";
 import { registerTree } from "@/lib/register/queries";
 
 /** The register as one tree: owner, asset, unit (FR-01). */
@@ -12,6 +14,12 @@ export default async function AssetsPage() {
   const t = await getTranslations();
   // Roles limited to assigned assets see only owners that have such assets.
   const tree = await registerTree(db, ORG_WIDE_ROLES.includes(user.role));
+  // Occupancy from leases where a unit has any (decided 15 December 2026).
+  const occupancy = await occupancyByUnit(
+    db,
+    tree.flatMap((o) => o.assets.flatMap((a) => a.units)),
+    todayInRiyadh(),
+  );
 
   return (
     <section data-testid="page-assets" className="flex flex-col gap-4">
@@ -74,14 +82,17 @@ export default async function AssetsPage() {
                       {asset.units.length > 0 && (
                         <ul className="mt-1 flex flex-wrap gap-2 ps-4">
                           {asset.units.map((unit) => (
-                            <li
-                              key={unit.id}
-                              data-testid="tree-unit"
-                              data-code={unit.code}
-                              className="rounded bg-brand-light px-2 py-0.5 text-sm"
-                            >
-                              {unit.code} · {t(`unitForm.types.${unit.type}`)} ·{" "}
-                              {t(`unitForm.occupancyValues.${unit.occupancy}`)}
+                            <li key={unit.id} data-testid="tree-unit" data-code={unit.code}>
+                              <Link
+                                href={`/assets/${asset.id}/units/${unit.id}`}
+                                className="block rounded bg-brand-light px-2 py-0.5 text-sm hover:underline"
+                              >
+                                <bdi dir="ltr">{unit.code}</bdi> ·{" "}
+                                {t(`unitForm.types.${unit.type}`)} ·{" "}
+                                {t(
+                                  `unitForm.occupancyValues.${occupancy.get(unit.id)?.occupancy ?? unit.occupancy}`,
+                                )}
+                              </Link>
                             </li>
                           ))}
                         </ul>

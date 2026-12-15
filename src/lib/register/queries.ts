@@ -54,7 +54,14 @@ export async function registerTree(db: ScopedDb, showEmptyOwners: boolean) {
     }),
     db.unit.findMany({
       orderBy: { code: "asc" },
-      select: { id: true, code: true, type: true, occupancy: true, assetId: true },
+      select: {
+        id: true,
+        code: true,
+        type: true,
+        occupancy: true,
+        vacancyStartDate: true,
+        assetId: true,
+      },
     }),
   ]);
   return owners
