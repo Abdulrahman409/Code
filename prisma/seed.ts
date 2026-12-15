@@ -65,12 +65,12 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
     data: { name: `المؤسسة التجريبية ${L}` },
   });
   const owner = await db.owner.create({
-    data: { organizationId: org.id, name: `المالك ${L} للاستثمار العقاري`, type: "company" },
+    data: { organizationId: org.id, name: `المالك ${L} للاستثمار العقاري`, type: "COMPANY" },
   });
   const [agent1, agent2] = await Promise.all(
     [1, 2].map((n) =>
       db.agent.create({
-        data: { organizationId: org.id, name: `وكيل ${L}${n}`, relationshipType: "employee" },
+        data: { organizationId: org.id, name: `وكيل ${L}${n}`, relationshipType: "EMPLOYEE" },
       }),
     ),
   );

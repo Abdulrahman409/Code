@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TECHNICAL_CONDITIONS } from "./constants";
+import { AGENT_RELATIONSHIPS, OWNER_TYPES, TECHNICAL_CONDITIONS } from "./constants";
 
 /**
  * Input rules for the register forms (owners, assets, units).
@@ -71,6 +71,16 @@ const coordinate = (limit: number) =>
       .default(null),
   );
 
+/** An optional choice from a fixed list; empty means not recorded. */
+const optionalChoice = <T extends readonly [string, ...string[]]>(values: T) =>
+  z.preprocess(
+    (v) => (v === undefined ? null : blankToNull(v)),
+    z.enum(values, { message: "err.invalid" }).nullable(),
+  );
+
+export const ownerType = optionalChoice(OWNER_TYPES);
+export const agentRelationship = optionalChoice(AGENT_RELATIONSHIPS);
+
 export const technicalCondition = z.preprocess(
   (v) => (v === undefined ? null : blankToNull(v)),
   z.enum(TECHNICAL_CONDITIONS, { message: "err.invalid" }).nullable(),
@@ -101,7 +111,7 @@ const optionalId = z.preprocess(blankToNull, z.string().nullable().default(null)
 
 export const ownerSchema = z.object({
   name: requiredText(),
-  type: optionalText(60),
+  type: ownerType,
   contactPhone: optionalText(30),
   contactEmail: z.preprocess(
     blankToNull,

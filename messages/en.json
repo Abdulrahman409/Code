@@ -135,9 +135,13 @@
     "title": "New owner",
     "name": "Owner name",
     "type": "Owner type",
-    "typeHint": "For example: individual, company, endowment",
     "contactPhone": "Contact phone",
-    "contactEmail": "Contact email"
+    "contactEmail": "Contact email",
+    "types": {
+      "INDIVIDUAL": "Individual",
+      "COMPANY": "Company",
+      "GOVERNMENT": "Government entity"
+    }
   },
   "assetForm": {
     "createTitle": "New asset",
@@ -253,6 +257,13 @@
       "fileType": "This file type is not accepted. Accepted: PDF, JPEG, PNG, WebP or HEIC.",
       "forbidden": "You are not allowed to upload files to this asset.",
       "failed": "The upload failed. Please try again."
+    }
+  },
+  "agent": {
+    "relationships": {
+      "EMPLOYEE": "Employee",
+      "BROKER": "Broker",
+      "CONTRACTOR": "Contractor"
     }
   }
 }

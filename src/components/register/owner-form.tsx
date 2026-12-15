@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { createOwnerAction } from "@/app/actions/register";
+import { OWNER_TYPES } from "@/lib/register/constants";
 import {
   Fieldset,
   FormError,
+  SelectField,
   TextField,
   useReplyKey,
   valueOf,
@@ -32,10 +34,11 @@ export function OwnerForm() {
           defaultValue={v("name")}
           error={e("name")}
         />
-        <TextField
+        <SelectField
           name="type"
           label={t("type")}
-          hint={t("typeHint")}
+          placeholder={tForm("unknown")}
+          options={OWNER_TYPES.map((k) => ({ value: k, label: t(`types.${k}`) }))}
           defaultValue={v("type")}
           error={e("type")}
         />

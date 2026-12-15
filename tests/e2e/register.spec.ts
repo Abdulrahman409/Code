@@ -180,9 +180,29 @@ test("a portfolio manager adds an owner", async ({ page }) => {
   await page.goto("/assets");
   await page.getByTestId("new-owner").click();
   await page.locator('input[name="name"]').fill(`مالك ${RUN}`);
+  // Owner type is a fixed list (decided 15 December 2026).
+  await expect(page.locator('select[name="type"] option')).toHaveText([
+    "غير محدد",
+    "فرد",
+    "شركة",
+    "جهة حكومية",
+  ]);
+  await page.locator('select[name="type"]').selectOption("GOVERNMENT");
   await page.getByTestId("owner-save").click();
   await page.waitForURL(/\/assets$/);
   await expect(page.locator(`[data-testid="tree-owner"][data-name="مالك ${RUN}"]`)).toBeVisible();
+  const row = await one<{ type: string }>(`SELECT type FROM "Owner" WHERE name = $1`, [
+    `مالك ${RUN}`,
+  ]);
+  expect(row.type).toBe("GOVERNMENT");
+});
+
+test("an owner type outside the list is refused", async ({ browser, page, baseURL }) => {
+  const fields = await captureForm(browser, "/owners/new", '[data-testid="owner-form"]');
+  await signIn(page, email("manager"));
+  const name = `مالك ${RUN} خطأ`;
+  await postAction(page.request, "/owners/new", { ...fields, name, type: "وقف" }, baseURL!);
+  expect(await countWhere(`"Owner" WHERE name = $1`, [name])).toBe(0);
 });
 
 // ---------------------------------------------------------------------------

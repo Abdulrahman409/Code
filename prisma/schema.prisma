@@ -35,6 +35,19 @@ enum AssetType {
 
 /// Review state of a record entered during the census (FR-05).
 /// Only APPROVED records feed reports, fees, classification and the dashboard.
+/// Decided 15 December 2026: fixed lists instead of free text.
+enum OwnerType {
+  INDIVIDUAL
+  COMPANY
+  GOVERNMENT
+}
+
+enum AgentRelationship {
+  EMPLOYEE
+  BROKER
+  CONTRACTOR
+}
+
 /// Decided 15 December 2026: a fixed scale instead of free text.
 enum TechnicalCondition {
   GOOD
@@ -157,8 +170,7 @@ model Owner {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
   name           String
-  /// Free text for now, e.g. individual, company, endowment.
-  type           String?
+  type           OwnerType?
   contactPhone   String?
   contactEmail   String?
 
@@ -282,16 +294,15 @@ model RateLimit {
 
 /// A property manager who collects data and manages assets in the field.
 model Agent {
-  id               String       @id @default(cuid())
+  id               String             @id @default(cuid())
   organizationId   String
-  organization     Organization @relation(fields: [organizationId], references: [id])
+  organization     Organization       @relation(fields: [organizationId], references: [id])
   name             String
-  /// Free text for now, e.g. employee, contractor, broker.
-  relationshipType String?
+  relationshipType AgentRelationship?
   contactPhone     String?
   contactEmail     String?
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
 
   user   User?
   assets Asset[]

@@ -74,7 +74,7 @@ The pilot can start after Phase 4.
 - Are the white land priority categories numbered 1 to 5 (10%, 7.5%, 5%, 2.5%, 0%)? The seed uses that numbering as a placeholder.
 - ~~Should the owner and portfolio manager also manage users?~~ Decided 15 December 2026: only the system admin (see session 2).
 - ~~Technical condition scale?~~ Decided 15 December 2026: good, fair, poor (see session 2).
-- Owner type and agent relationship type are free text for now. Are there fixed lists?
+- ~~Owner type and agent relationship lists?~~ Decided 15 December 2026 (see session 2).
 - Oracle home region: confirm it is `me-riyadh-1` before creating any resources (only matters when we move to Oracle).
 
 ### Session 2 (13 December 2026)
@@ -105,8 +105,9 @@ The pilot can start after Phase 4.
 - A new organization starts with no fee parameters; the land priority category stays empty until fee settings are built in Phase 7 (confirmed by you, 15 December 2026). Land plots can be registered without it. The real zones and rates are needed before Phase 7.
 - Only the system admin manages user accounts (confirmed by you, 15 December 2026). Already enforced by the `users:manage` permission; covered by `permissions.test.ts` and `server-actions.spec.ts`.
 - Technical condition is a fixed scale: good, fair, poor (confirmed by you, 15 December 2026). A dropdown on the asset form; the server refuses any other value. The migration converts existing text that clearly matches (English or Arabic) and empties the rest. While doing this, the asset API route was found not to return an edited asset to draft; fixed and tested.
+- Owner type is a fixed list: individual, company, government entity. Agent relationship is a fixed list: employee, broker, contractor (confirmed by you, 15 December 2026). The owner form uses a dropdown and the server refuses other values. Agents have no form yet; the list is in the database and the validation is ready for when one is added. The migration converts existing text that clearly matches and empties the rest.
 
 **Open questions**
 
 - Uploaded files are stored on the Mac now. The Object Storage driver for Oracle is not built yet; it is one new driver behind the same storage layer.
-- Earlier questions still open: priority category numbering (needed before Phase 7), owner type and agent relationship lists, Oracle home region.
+- Earlier questions still open: priority category numbering (needed before Phase 7), Oracle home region.

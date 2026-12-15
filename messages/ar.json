@@ -135,9 +135,13 @@
     "title": "مالك جديد",
     "name": "اسم المالك",
     "type": "نوع المالك",
-    "typeHint": "مثل: فرد، شركة، وقف",
     "contactPhone": "هاتف التواصل",
-    "contactEmail": "البريد الإلكتروني للتواصل"
+    "contactEmail": "البريد الإلكتروني للتواصل",
+    "types": {
+      "INDIVIDUAL": "فرد",
+      "COMPANY": "شركة",
+      "GOVERNMENT": "جهة حكومية"
+    }
   },
   "assetForm": {
     "createTitle": "أصل جديد",
@@ -253,6 +257,13 @@
       "fileType": "نوع الملف غير مقبول. المقبول: PDF أو JPEG أو PNG أو WebP أو HEIC.",
       "forbidden": "ليست لديك صلاحية لرفع ملفات إلى هذا الأصل.",
       "failed": "تعذر رفع الملف. حاول مرة أخرى."
+    }
+  },
+  "agent": {
+    "relationships": {
+      "EMPLOYEE": "موظف",
+      "BROKER": "وسيط",
+      "CONTRACTOR": "متعاقد"
     }
   }
 }

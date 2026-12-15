@@ -131,3 +131,20 @@ describe("technical condition uses the fixed scale", async () => {
     }
   });
 });
+
+describe("owner type and agent relationship use fixed lists", async () => {
+  const { ownerType, agentRelationship, ownerSchema } = await import("@/lib/register/schemas");
+  it("accepts the listed values and empty", () => {
+    for (const v of ["INDIVIDUAL", "COMPANY", "GOVERNMENT"]) expect(ownerType.parse(v)).toBe(v);
+    for (const v of ["EMPLOYEE", "BROKER", "CONTRACTOR"])
+      expect(agentRelationship.parse(v)).toBe(v);
+    expect(ownerType.parse("")).toBeNull();
+    expect(ownerSchema.parse({ name: "مالك", type: "" }).type).toBeNull();
+  });
+  it("refuses anything else", () => {
+    for (const v of ["company", "وقف", "endowment"]) {
+      expect(ownerType.safeParse(v).success, v).toBe(false);
+      expect(agentRelationship.safeParse(v).success, v).toBe(false);
+    }
+  });
+});
