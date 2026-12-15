@@ -7,7 +7,7 @@
 | 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Done (checked on the Mac, 15 Dec 2026) |
 | 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026) |
 | 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Built; waiting for a real spreadsheet  |
-| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Built; check on the Mac next           |
+| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Not started                            |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Not started                            |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                            |
@@ -211,7 +211,13 @@ You sent four client segments (property management companies, individual owners,
 
 - Updating on the Mac is now one command, `./scripts/update.sh` (see docs/LOCAL.md, "Updating the code"). It downloads the branch, takes a backup, replaces the code while keeping `.env`, `storage`, `mapdata` and `backups`, and rebuilds. First used on the Mac on 15 December 2026: all four steps done.
 - Found on the Mac and fixed: the backup container attached `backup.sh` as a single file, so after the code was replaced it pointed at a deleted copy and backups failed. It now attaches the whole `scripts` and `docker` folders, and the pre-update backup runs in a fresh container.
-- On the Mac: open a unit, add a lease, record a collection, and look at the new "Leases" page. This closes Phase 4.
+- Found on the Mac and fixed: unit tags in the assets list were plain text, so there was no way into a unit from the list. They now open the unit page and show occupancy from leases, as the asset page does.
+- **Phase 4 checked on the Mac (15 December 2026) and done.** A 2020 lease of 40,000 paid quarterly showed four payments of 10,000; after collections of 10,000 and 2,000 + 500, the ageing showed 27,500 over a year, matching the hand calculation. The Leases page showed both expiry alerts, and the arrears report was empty because adding the lease returned A-BLD-001 to draft (approved assets only).
+
+**Next**
+
+- Phase 3 stays open until a real owner spreadsheet, with personal data removed, loads.
+- Phase 5 (review: queue, approve, correct, return with reason, audit log) is next in order. Starting it before Phase 3 closes needs your OK, as Phase 4 did.
 
 **Open questions**
 
