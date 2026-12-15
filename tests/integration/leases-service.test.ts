@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Role } from "@/generated/prisma/enums";
-import { InputError, type UserContext } from "@/lib/authz/types";
+import { AccessDeniedError, InputError, type UserContext } from "@/lib/authz/types";
 import { rootDb } from "@/lib/db/client";
 import { getScopedDb, MASKED, MASKED_CHANGED } from "@/lib/db/scoped";
 import { ageArrears } from "@/lib/leases/arrears";
@@ -236,26 +236,22 @@ describe("saving a lease", () => {
 describe("who may change leases", () => {
   it("an agent cannot reach a unit outside their assets, nor another organization", async () => {
     const agent = await contextFor("AGENT", "a");
-    expect(await fieldErrors(saveLease(getScopedDb(agent), form({})))).toEqual({
-      _form: "notFound",
-    });
+    await expect(saveLease(getScopedDb(agent), form({}))).rejects.toBeInstanceOf(AccessDeniedError);
     const managerB = await contextFor("PORTFOLIO_MANAGER", "b");
-    expect(await fieldErrors(saveLease(getScopedDb(managerB), form({})))).toEqual({
-      _form: "notFound",
-    });
+    await expect(saveLease(getScopedDb(managerB), form({}))).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
     const payment = await rootDb.payment.findFirstOrThrow({ where: { lease: { unitId } } });
-    expect(
-      await fieldErrors(
-        recordCollection(
-          getScopedDb(managerB),
-          collectionSchema.parse({
-            paymentId: payment.id,
-            amount: "1",
-            collectionDate: "2025-01-01",
-          }),
-          "2025-12-15",
-        ),
+    await expect(
+      recordCollection(
+        getScopedDb(managerB),
+        collectionSchema.parse({
+          paymentId: payment.id,
+          amount: "1",
+          collectionDate: "2025-01-01",
+        }),
+        "2025-12-15",
       ),
-    ).toEqual({ _form: "notFound" });
+    ).rejects.toBeInstanceOf(AccessDeniedError);
   });
 });

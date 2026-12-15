@@ -233,7 +233,16 @@
       "missing": "Map the required fields before confirming.",
       "assetMissing": "The asset with this code is no longer in the register. It can only be dismissed.",
       "typeChanged": "The asset type in the file differs from the register and the type cannot change. It can only be dismissed.",
-      "alreadyResolved": "This row was already handled."
+      "alreadyResolved": "This row was already handled.",
+      "positive": "Enter an amount above zero.",
+      "endBeforeStart": "The end date is before the start date.",
+      "leaseOverlap": "This lease overlaps another lease on the same unit.",
+      "lockedAfterCollection": "This field cannot change once rent has been collected.",
+      "endOnlyEarlier": "Once rent has been collected, the end date can only be brought forward.",
+      "beforeCollectedPayment": "This end date would remove or reduce a payment that has collections.",
+      "futureDate": "The collection date cannot be after today.",
+      "moreThanDue": "The amount is more than what is still owed on this payment.",
+      "changedMeanwhile": "Someone else just recorded a collection on this payment. Refresh the page and try again."
     }
   },
   "attachments": {
@@ -436,5 +445,58 @@
     },
     "notesTitle": "Notes on accepted rows",
     "noteItem": "Row {row}: {text}"
+  },
+  "leases": {
+    "unitTitle": "Unit",
+    "leaseTitle": "Lease",
+    "title": "Leases",
+    "add": "Add lease",
+    "edit": "Edit lease",
+    "none": "No leases for this unit.",
+    "tenantSection": "Tenant",
+    "termSection": "Term and rent",
+    "tenantName": "Tenant name",
+    "ejarContractNumber": "Ejar contract number",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "endDateHint": "The last day of the lease.",
+    "endEarlierHint": "The end date can only be brought forward, for example when the tenant leaves early.",
+    "annualRent": "Annual rent (SAR)",
+    "paymentFrequency": "Payment frequency",
+    "term": "Term",
+    "termRent": "Rent for the whole term",
+    "collected": "Collected",
+    "arrears": "Arrears",
+    "alert": "Expiry alert",
+    "frequencies": {
+      "MONTHLY": "Monthly",
+      "QUARTERLY": "Quarterly",
+      "SEMI_ANNUAL": "Half-yearly",
+      "ANNUAL": "Annual"
+    },
+    "expiry": {
+      "ended": "Ended, not renewed",
+      "endingSoon": "Ends within 90 days"
+    },
+    "lockedNote": "Rent has been collected on this lease, so the rent, start date and payment frequency cannot change. The tenant name and Ejar number can be corrected and the end date brought forward. For any other change, end this lease and create a new one.",
+    "vacantSince": "vacant since {date}",
+    "fromLeases": "(from leases)",
+    "enteredByHand": "(entered by hand)",
+    "ageingTitle": "Arrears ageing as of {date}",
+    "ageing": {
+      "upTo90": "Up to 90 days",
+      "upTo365": "91 to 365 days",
+      "over365": "Over one year",
+      "total": "Total arrears"
+    },
+    "scheduleTitle": "Payment schedule",
+    "dueDate": "Due date",
+    "amountDue": "Amount due",
+    "amountCollected": "Collected",
+    "collectionDate": "Collection date",
+    "owed": "Still owed",
+    "daysOverdue": "Days overdue",
+    "collectAmount": "Amount",
+    "collect": "Record collection"
   }
 }

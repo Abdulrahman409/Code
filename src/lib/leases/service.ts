@@ -1,5 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { InputError } from "@/lib/authz/types";
+import { AccessDeniedError, InputError } from "@/lib/authz/types";
 import type { ScopedDb } from "@/lib/db/scoped";
 import { overlaps } from "./arrears";
 import { fromDbDate, toDbDate, type DateText } from "./dates";
@@ -19,8 +19,9 @@ import type { CollectionInput, LeaseInput } from "./schemas";
  *   brought forward: later payments are dropped and the last is shortened.
  * - Saving a lease sends the asset back to draft. A collection does not.
  *
- * All reads and writes go through the scoped client, so a unit outside the
- * user's scope is simply not found.
+ * All reads and writes go through the scoped client. A unit, lease or payment
+ * outside the user's scope is refused as an access attempt, which the action
+ * guard records in the audit log.
  */
 
 const DRAFT = { reviewStatus: "DRAFT" as const, approvedAt: null, approvedById: null };
@@ -41,7 +42,7 @@ export async function saveLease(db: ScopedDb, input: LeaseInput) {
     where: { id: input.unitId, assetId: input.assetId },
     select: { id: true, assetId: true },
   });
-  if (!unit) throw new InputError({ _form: "notFound" });
+  if (!unit) throw new AccessDeniedError("Unit not found or not permitted");
 
   const others = await db.lease.findMany({
     where: { unitId: unit.id, ...(input.leaseId ? { id: { not: input.leaseId } } : {}) },
@@ -77,7 +78,7 @@ export async function saveLease(db: ScopedDb, input: LeaseInput) {
     await db.payment.createMany({ data: paymentRows(leaseId, schedule) });
   } else {
     const existing = await db.lease.findFirst({ where: { id: input.leaseId, unitId: unit.id } });
-    if (!existing) throw new InputError({ _form: "notFound" });
+    if (!existing) throw new AccessDeniedError("Lease not found or not permitted");
     leaseId = existing.id;
     const payments = await db.payment.findMany({
       where: { leaseId },
@@ -154,7 +155,7 @@ async function shortenAfterCollection(
  */
 export async function recordCollection(db: ScopedDb, input: CollectionInput, today: DateText) {
   const payment = await db.payment.findFirst({ where: { id: input.paymentId } });
-  if (!payment) throw new InputError({ _form: "notFound" });
+  if (!payment) throw new AccessDeniedError("Payment not found or not permitted");
   if (input.collectionDate > today) throw new InputError({ collectionDate: "futureDate" });
 
   const due = toHalalas(payment.amountDue);

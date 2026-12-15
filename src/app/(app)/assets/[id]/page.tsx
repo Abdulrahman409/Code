@@ -6,6 +6,8 @@ import { pageAccess } from "@/lib/authz/guard";
 import { UploadForm } from "@/components/attachments/upload-form";
 import { AssetMap } from "@/components/map/asset-map";
 import { can } from "@/lib/authz/permissions";
+import { todayInRiyadh } from "@/lib/leases/dates";
+import { occupancyByUnit } from "@/lib/leases/queries";
 import { mapAvailable } from "@/lib/map/files";
 import { maxUploadBytes } from "@/lib/storage/file-type";
 import { AssignAgentForm } from "./assign-agent-form";
@@ -69,6 +71,8 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       },
     }),
   ]);
+  // Occupancy comes from the unit's leases when it has any (decided 15 December 2026).
+  const occupancy = await occupancyByUnit(db, units, todayInRiyadh());
   const uploaders = new Map(
     (
       await db.user.findMany({
@@ -221,13 +225,21 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                 {units.map((u) => (
                   <tr key={u.id} className="border-t" data-testid="unit-row" data-code={u.code}>
                     <td className="p-1" dir="ltr">
-                      {u.code}
+                      <Link
+                        href={`/assets/${id}/units/${u.id}`}
+                        data-testid="unit-link"
+                        className="text-brand underline"
+                      >
+                        {u.code}
+                      </Link>
                     </td>
                     <td className="p-1">{t(`unitForm.types.${u.type}`)}</td>
                     <td className="p-1">{number(u.areaSqm, 2) ?? "—"}</td>
-                    <td className="p-1">{t(`unitForm.occupancyValues.${u.occupancy}`)}</td>
+                    <td className="p-1" data-testid="unit-occupancy">
+                      {t(`unitForm.occupancyValues.${occupancy.get(u.id)!.occupancy}`)}
+                    </td>
                     <td className="p-1" dir="ltr">
-                      {u.vacancyStartDate?.toISOString().slice(0, 10) ?? "—"}
+                      {occupancy.get(u.id)!.vacancyStartDate ?? "—"}
                     </td>
                     {canWrite && (
                       <td className="p-1">
