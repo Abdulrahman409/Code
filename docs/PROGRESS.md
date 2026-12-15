@@ -264,6 +264,11 @@ You sent four client segments (property management companies, individual owners,
 - Working assumptions, stated so you can correct them:
   - A new asset sent from the phone whose code already exists in the organization is refused when it arrives; the phone keeps it in its outbox with the reason, for the agent to fix and resend.
   - A submission follows its asset's review: approved or returned with the same reason.
+  - For an existing asset, a blank field on the phone means "leave as is", so an entry made offline never wipes data someone else entered meanwhile. Clearing a value is done on the desktop register.
+
+**Phase 6 build**
+
+- Step 1, intake on the server (15 December 2026): `POST /api/intake` takes one entry (values, files, the phone's request id) and writes it as described above. Code: `src/lib/intake/service.ts`. Tests: `tests/integration/intake.test.ts`, `tests/e2e/intake-api.spec.ts`. Vitest 135 passed; Playwright 83 passed.
 
 **Phase 6 plan**
 
