@@ -75,16 +75,37 @@ Every role exists in two organizations, A and B, with the password from
 Demo data loads only when the database is empty. Before loading real data,
 set `SEED_ON_EMPTY=false` in `.env`.
 
+## Updating the code
+
+New work is pushed to GitHub. To bring it onto the Mac, open Terminal and run:
+
+```bash
+cd ~/Documents/portfolio
+./scripts/update.sh
+```
+
+The script downloads the latest code, takes a backup if the app is running,
+replaces the code and rebuilds (a few minutes). Your `.env`, uploaded files
+(`storage`), the map (`mapdata`) and `backups` are not touched, and the
+database keeps everything you entered; any database changes are applied when
+the app starts. When it prints "Open https://localhost", reload the browser.
+
+If the Mac has an older copy without `scripts/update.sh`, update once by hand
+the old way (download the branch ZIP, copy it over the folder without
+`.env`, `storage`, `mapdata` and `backups`, run `chmod +x scripts/*.sh` and
+`./scripts/up.sh`). After that, `./scripts/update.sh` is all you need.
+
 ## Everyday commands
 
-| What                                | Command                                         |
-| ----------------------------------- | ----------------------------------------------- |
-| Start or update after a code change | `./scripts/up.sh`                               |
-| Stop (data is kept)                 | `docker compose stop`                           |
-| See logs                            | `docker compose logs -f app`                    |
-| Status                              | `docker compose ps`                             |
-| Take a backup now                   | `docker compose exec backup /scripts/backup.sh` |
-| Delete everything, data included    | `docker compose down -v`                        |
+| What                             | Command                                         |
+| -------------------------------- | ----------------------------------------------- |
+| Update to the latest code        | `./scripts/update.sh`                           |
+| Start after a restart of the Mac | `./scripts/up.sh`                               |
+| Stop (data is kept)              | `docker compose stop`                           |
+| See logs                         | `docker compose logs -f app`                    |
+| Status                           | `docker compose ps`                             |
+| Take a backup now                | `docker compose exec backup /scripts/backup.sh` |
+| Delete everything, data included | `docker compose down -v`                        |
 
 ## The map (once)
 

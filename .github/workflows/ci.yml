@@ -36,7 +36,7 @@ jobs:
           printf '#!/bin/sh\necho "docker $*"\n' > "$RUNNER_TEMP/stub/docker"
           printf '#!/bin/sh\nhead -c 32 /dev/urandom | base64\n' > "$RUNNER_TEMP/stub/openssl"
           chmod +x "$RUNNER_TEMP/stub/docker" "$RUNNER_TEMP/stub/openssl"
-          for f in scripts/up.sh scripts/restore.sh scripts/fetch-map.sh; do
+          for f in scripts/up.sh scripts/update.sh scripts/restore.sh scripts/fetch-map.sh; do
             docker run --rm -v "$PWD:/w:ro" bash:3.2 bash -n "/w/$f"
           done
           mkdir -p "$RUNNER_TEMP/up-check/scripts"
