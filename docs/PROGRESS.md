@@ -203,14 +203,13 @@ The pilot can start after Phase 4.
   - Working assumption, stated so you can correct it: expiry alerts include assets not yet approved, with their review status shown, because an alert is a prompt to act rather than a figure in the owner's totals.
 - Tests: Vitest 113 passed; Playwright 73 passed. The Phase 4 "done when" (each lease's arrears match a manual calculation on test data) is covered by `tests/unit/leases.test.ts`, `tests/integration/leases-lists.test.ts`, `tests/integration/leases-service.test.ts` and `tests/e2e/leases.spec.ts`.
 
-**Client segments (raised by you, 15 December 2026; waiting for your decision)**
+**Client segments (raised by you, 15 December 2026; decided)**
 
-You sent four client segments (property management companies, individual owners, investors and funds, developers) and asked that they become part of the build. Checked against the brief: about half fits the current phases (collection and arrears, early warning of payment default, alerts, owner view, several owners per management company, occupancy, agent scorecards). The rest is outside the first version or not in the brief: maintenance, expenses and net operating income, outside benchmarks, improvement scenarios, warranties and owners' associations, compliance beyond the fees, legal follow-up. Question put to you: (A) record the segments as product direction with an after-pilot backlog, pilot scope unchanged, or (B) bring chosen items into the pilot after seeing their cost in hours.
+You sent four client segments (property management companies, individual owners, investors and funds, developers) and asked that they become part of the build. Checked against the brief: about half fits the current phases (collection and arrears, early warning of payment default, alerts, owner view, several owners per management company, occupancy, agent scorecards). The rest is outside the first version or not in the brief: maintenance, expenses and net operating income, outside benchmarks, improvement scenarios, warranties and owners' associations, compliance beyond the fees, legal follow-up. Decided by you (15 December 2026): recorded as product direction with an after-pilot backlog in [docs/DIRECTION.md](DIRECTION.md). The pilot scope and the phases do not change.
 
 **Next**
 
 - On the Mac: update the code, open a unit, add a lease, record a collection, and look at the new "Leases" page. This closes Phase 4.
-- Your decision on the client segments.
 
 **Open questions**
 

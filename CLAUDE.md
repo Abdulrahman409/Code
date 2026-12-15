@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Standing rules for this repository. Everything else (scope, data model, requirements, phases, open questions) is in [docs/BRIEF.md](docs/BRIEF.md). Progress and the session log are in [docs/PROGRESS.md](docs/PROGRESS.md).
+Standing rules for this repository. Everything else (scope, data model, requirements, phases, open questions) is in [docs/BRIEF.md](docs/BRIEF.md). Progress and the session log are in [docs/PROGRESS.md](docs/PROGRESS.md). Client segments and the after-pilot backlog are in [docs/DIRECTION.md](docs/DIRECTION.md); they add no scope to the pilot.
 
 ## Session routine
 
