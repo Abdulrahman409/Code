@@ -42,7 +42,7 @@ questions in docs/PROGRESS.md.
 | 20    | Technical condition "ممتازة"                                                 | Rejected                         | Rule: good, fair or poor only (decided 15 December 2026)                                                                             |
 | 21    | Vacancy date `1447/03/12` (Hijri)                                            | Accepted, date converted         | Decided 15 December 2026: Hijri dates are converted to Gregorian (Umm al-Qura) and the report shows the converted date               |
 | 22    | Value `1250000.125`                                                          | Rejected                         | Rule: money has at most two decimals                                                                                                 |
-| 23    | Totals row "الإجمالي"                                                        | Rejected, or skipped             | Has no asset code. Proposed: report it like any other row                                                                            |
+| 23    | Totals row "الإجمالي"                                                        | Skipped quietly                  | Decided 15 December 2026: a totals row is not imported and not listed as rejected                                                    |
 
 A code that already exists in the system, or appears earlier in the same file,
 does not change anything by itself: the row goes to the portfolio manager's

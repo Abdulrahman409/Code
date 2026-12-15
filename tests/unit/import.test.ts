@@ -9,7 +9,7 @@ import {
   numberText,
   westernDigits,
 } from "@/lib/import/normalize";
-import { buildPlan } from "@/lib/import/plan";
+import { buildPlan, isTotalsRow } from "@/lib/import/plan";
 import {
   detectHeaderRow,
   detectKind,
@@ -146,7 +146,6 @@ describe("sample owner spreadsheet (tests/fixtures/import/README.md)", () => {
       20: "rejected",
       21: "accepted",
       22: "rejected",
-      23: "rejected",
     });
   });
 
@@ -160,12 +159,11 @@ describe("sample owner spreadsheet (tests/fixtures/import/README.md)", () => {
     expect(issue(19)).toMatchObject({ field: "unitCode", message: "landNoUnits" });
     expect(issue(20)).toMatchObject({ field: "technicalCondition", message: "unknownWord" });
     expect(issue(22)).toMatchObject({ field: "value", message: "err.money" });
-    expect(issue(23)).toMatchObject({ field: "type", message: "err.required" });
   });
 
   it("groups unit rows into assets and cleans the values", async () => {
     const { plan } = await planSample();
-    expect(plan.counts).toMatchObject({ assets: 5, units: 8, duplicate: 1, rejected: 8 });
+    expect(plan.counts).toMatchObject({ assets: 5, units: 8, duplicate: 1, rejected: 7 });
     const byCode = Object.fromEntries(plan.assets.map((a) => [a.asset.code, a]));
 
     expect(byCode["DM-LND-002"].asset).toMatchObject({
@@ -290,5 +288,28 @@ describe("cells in columns that do not belong to the asset type (decided 15 Dece
     expect(p.assets.find((a) => a.asset.code === "B-1")!.asset).toMatchObject({
       marketValue: "900000",
     });
+  });
+});
+
+describe("totals row (decided 15 December 2026)", () => {
+  it("skips a totals row quietly but keeps names that only look similar", () => {
+    expect(isTotalsRow([null, "الإجمالي", null])).toBe(true);
+    expect(isTotalsRow(["إجمالي:", 5400])).toBe(true);
+    expect(isTotalsRow(["الإجمالي العام"])).toBe(true);
+    expect(isTotalsRow(["Total"])).toBe(true);
+    expect(isTotalsRow(["مجموعة النخيل للاستثمار"])).toBe(false);
+    expect(isTotalsRow(["شركة الإجمالي"])).toBe(false);
+  });
+
+  it("does not report the sample file's totals row", async () => {
+    const file = await readSpreadsheet(new Uint8Array(await readFile(SAMPLE)));
+    const plan = buildPlan(file.rows, {
+      headerRow: 3,
+      columns: suggestColumns(headersOf(file.rows, 3)),
+      existingCodes: new Set(),
+      owners: [],
+    });
+    expect(plan.rows.map((r) => r.row)).not.toContain(23);
+    expect(plan.counts.rows).toBe(18);
   });
 });

@@ -262,6 +262,23 @@ function checkUnit(
   return parsed.data;
 }
 
+/** Words that start a totals row: "الإجمالي", "المجموع", "Total" and the like. */
+const TOTALS_WORDS = ["الاجمالي", "اجمالي", "المجموع", "مجموع", "total", "grand total", "sum"].map(
+  matchKey,
+);
+
+/**
+ * True when a cell is a totals label: the whole cell is one of the words, or
+ * starts with one followed by a space ("الإجمالي العام"). "مجموعة النخيل"
+ * is a name, not a totals row.
+ */
+export function isTotalsRow(cells: Cell[]): boolean {
+  return cells.some((c) => {
+    const key = matchKey(cellText(c));
+    return TOTALS_WORDS.some((w) => key === w || key.startsWith(`${w} `));
+  });
+}
+
 // ---------------------------------------------------------------------------
 // The plan
 // ---------------------------------------------------------------------------
@@ -287,6 +304,8 @@ export function buildPlan(grid: Grid, ctx: PlanContext): ImportPlan {
     const hasAsset = filled(raw, ASSET_LEVEL);
     const hasUnit = filled(raw, UNIT_LEVEL);
     if (!hasAsset && !hasUnit) continue;
+    // A totals row at the foot of an owner file is skipped quietly (decided 15 Dec 2026).
+    if (text(raw, "code") === "" && isTotalsRow(grid[r] ?? [])) continue;
 
     const result: RowResult = {
       row: r + 1,

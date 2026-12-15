@@ -133,7 +133,7 @@ To try it with the made-up sample file:
    folder and press "Upload and read file".
 3. Check the column mapping. Words the app does not know (such as "فيلا")
    are listed under "Unknown words"; leave them to have their rows rejected.
-4. Read the preview: 5 assets, 8 units, 2 new owners, 8 rejected rows with
+4. Read the preview: 5 assets, 8 units, 2 new owners, 7 rejected rows with
    reasons, 1 duplicate code, and the converted Hijri date on row 21.
 5. Press "Confirm import". The assets appear under "الأصول" as drafts.
 6. The duplicate code waits under "Duplicate codes to review" on the import

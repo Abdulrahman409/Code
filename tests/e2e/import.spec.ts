@@ -73,15 +73,17 @@ test("done when: the sample owner spreadsheet loads with a clear report", async 
   await expect(page.locator('[data-testid="mapping-row"][data-header="م"] select')).toHaveValue("");
 
   // Preview: README expectations.
-  await expect(count(page, "rows")).toHaveText("19");
+  await expect(count(page, "rows")).toHaveText("18");
   await expect(count(page, "accepted")).toHaveText("10");
-  await expect(count(page, "rejected")).toHaveText("8");
+  await expect(count(page, "rejected")).toHaveText("7");
   await expect(count(page, "duplicate")).toHaveText("1");
   await expect(count(page, "assets")).toHaveText("5");
   await expect(count(page, "units")).toHaveText("8");
   await expect(count(page, "owners")).toHaveText("2");
   const rejectedRows = page.getByTestId("rejected-row");
-  await expect(rejectedRows).toHaveCount(8);
+  await expect(rejectedRows).toHaveCount(7);
+  // The totals row at the foot of the file is skipped quietly.
+  await expect(page.locator('[data-testid="rejected-row"][data-row="23"]')).toHaveCount(0);
   await expect(page.locator('[data-testid="rejected-row"][data-row="16"]')).toContainText(
     "نوع الأصل: القيمة «فيلا» غير معروفة",
   );
@@ -103,7 +105,7 @@ test("done when: the sample owner spreadsheet loads with a clear report", async 
   const book = new ExcelJS.Workbook();
   await book.xlsx.load((await download.body()) as unknown as ArrayBuffer);
   const sheet = book.worksheets[0];
-  expect(sheet.rowCount).toBe(9);
+  expect(sheet.rowCount).toBe(8);
   expect(sheet.getRow(1).getCell(19).value).toBe("سبب الرفض");
   expect(sheet.getRow(2).getCell(19).value).toBe("رمز الأصل: هذا الحقل مطلوب.");
 
