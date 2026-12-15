@@ -255,7 +255,7 @@ You sent four client segments (property management companies, individual owners,
 
 - **Phase 5 checked on the Mac (15 December 2026) and done.** The review flow ran end to end (send, return with a reason, correct, approve), and the change history showed the review steps with tenant names hidden.
 - Phase 3 stays open until a real owner spreadsheet loads.
-- Phase 6 (phone intake, then the optional AI reading adapter) is next. Starting it before Phase 3 closes needs your go-ahead, as for Phases 4 and 5.
+- Phase 6 (phone intake, then the optional AI reading adapter) starts now, before Phase 3's real-spreadsheet check, at your request (15 December 2026). The same agreed exception as for Phases 4 and 5; Phase 3 stays open until a real owner spreadsheet loads.
 
 **Open questions**
 
