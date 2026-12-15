@@ -260,6 +260,17 @@ You sent four client segments (property management companies, individual owners,
 **Phase 6 decisions**
 
 - Phone entries go into the asset (decided by you, 15 December 2026): an entry from the phone writes its values into the asset at once, attaches its files to the asset, and sends the asset to the review queue built in Phase 5. Each entry is also kept as a "submission" record (source, who sent it, the values entered, AI suggestions if any), so a WhatsApp adapter can be added later without changing the review flow. One queue and one review screen.
+- New assets from the phone (decided by you, 15 December 2026): besides filling in their assigned assets, an agent can add a new asset from the phone. It is assigned to that agent and goes to the review queue like any other entry.
+- Working assumptions, stated so you can correct them:
+  - A new asset sent from the phone whose code already exists in the organization is refused when it arrives; the phone keeps it in its outbox with the reason, for the agent to fix and resend.
+  - A submission follows its asset's review: approved or returned with the same reason.
+
+**Phase 6 plan**
+
+1. Intake on the server: one "submission" per entry, written into the asset and sent to the review queue. A retry from the phone never creates a second entry. Tests.
+2. The phone form: pick an assigned asset or add a new one, fields by type, photos from the camera. Works with a weak or no network: entries wait on the phone and send themselves when the network returns. Tests with the network cut.
+3. The AI reading adapter, off by default: a per-owner consent setting with date and who recorded it; when on, deed and lease images are read and suggestions with confidence scores appear on the review screen, low-confidence fields highlighted; every call is logged. Needs the Anthropic SDK package (I will ask before adding it). Tests use a stand-in reader, never real documents.
+4. Measuring: for AI-read entries, the share of suggested fields the reviewer kept, recorded per entry and shown as a total. Then the "done when" on the Mac: 20 real deeds and leases through intake to the review queue.
 
 **Open questions**
 
