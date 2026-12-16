@@ -314,6 +314,7 @@ You sent four client segments (property management companies, individual owners,
 Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 2026).
 
 - Step 1, fee settings (16 December 2026): the Settings page shows the fee parameters in force today (white land rate per priority category, land area threshold, vacant property fee rate, legal vacancy months), a form to add a value from a date, and the full history marked in force, upcoming or replaced. A new value never overwrites an earlier one; saving a value for a date that already has one corrects it, and the audit log records the change. The vacant fee rate is always marked as an estimate. Priority category numbers are typed in with their rates, so no zone numbering is built into the code. Only the system administrator can change them (the Phase 1 permission for settings). Tests: `tests/unit/fee-parameters.test.ts`, `tests/integration/fee-parameters.test.ts`, `tests/e2e/fee-settings.spec.ts`. Vitest 158 passed; Playwright 101 passed.
+  - Checked on the Mac (16 December 2026): the fee settings page works and a future rate shows as upcoming. Docker Desktop stopped once (its VM was killed); restarting Docker and running `./scripts/up.sh` brought everything back.
 
 **Next (Phase 7)**
 
