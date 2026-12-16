@@ -10,7 +10,7 @@ import { useState, type ReactNode } from "react";
  */
 
 const inputClass =
-  "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-xs placeholder:text-gray-400";
+  "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-xs placeholder:text-gray-500";
 
 export type FormState = {
   ok: boolean;

@@ -11,11 +11,46 @@
 
 @theme inline {
   --font-sans: var(--font-plex-latin), var(--font-plex-arabic), system-ui, sans-serif;
+
+  /* Brand: one teal, from tint to ink. 700 is the brand colour itself. */
+  --color-brand-50: #eef6f7;
+  --color-brand-100: #d5e8ec;
+  --color-brand-200: #abd0d8;
+  --color-brand-300: #78b0bd;
+  --color-brand-400: #3f8a9b;
+  --color-brand-500: #1d6c7e;
+  --color-brand-600: #145b6c;
+  --color-brand-700: #0f4c5c;
+  --color-brand-800: #0b3a46;
+  --color-brand-900: #082b34;
   --color-brand: #0f4c5c;
   --color-brand-dark: #0b3a46;
   --color-brand-light: #e8f1f3;
-  --color-line: #e4e7ec;
-  --color-surface: #f5f6f8;
+
+  /*
+   * Greys carry a trace of the brand teal so surfaces feel of a piece with
+   * it. Every class that says gray-… uses these. 500 and darker pass the
+   * 4.5:1 contrast minimum on white.
+   */
+  --color-gray-50: oklch(0.985 0.002 205);
+  --color-gray-100: oklch(0.965 0.004 205);
+  --color-gray-200: oklch(0.925 0.007 205);
+  --color-gray-300: oklch(0.87 0.01 205);
+  --color-gray-400: oklch(0.71 0.015 208);
+  --color-gray-500: oklch(0.54 0.018 210);
+  --color-gray-600: oklch(0.45 0.02 212);
+  --color-gray-700: oklch(0.37 0.022 214);
+  --color-gray-800: oklch(0.28 0.022 216);
+  --color-gray-900: oklch(0.21 0.022 218);
+  --color-gray-950: oklch(0.14 0.018 218);
+
+  --color-line: oklch(0.925 0.007 205);
+  --color-line-soft: oklch(0.955 0.005 205);
+  --color-surface: oklch(0.975 0.004 205);
+  --color-ink: oklch(0.21 0.022 218);
+
+  --shadow-card: 0 1px 2px 0 rgb(8 43 52 / 0.05);
+  --shadow-raised: 0 1px 3px 0 rgb(8 43 52 / 0.08), 0 1px 2px -1px rgb(8 43 52 / 0.06);
 }
 
 /* Tailwind 4 draws plain borders in the text colour; keep them light grey. */
@@ -31,13 +66,52 @@
 
 body {
   background: var(--color-surface);
-  color: #1d2939;
+  color: var(--color-ink);
+}
+
+/* Everything that reacts to a click shows the hand cursor. */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"]::file-selector-button {
+    cursor: pointer;
+  }
+  a,
+  button,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* A visible ring for keyboard users on every link and control. */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+}
+
+/* People who ask their system for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer components {
   /* Page header: title, one line of explanation, actions on the other side. */
   .page-title {
-    @apply text-xl font-semibold text-gray-900;
+    @apply text-xl font-semibold tracking-tight text-gray-900;
   }
   .page-lead {
     @apply text-sm text-gray-600;
@@ -45,7 +119,7 @@ body {
 
   /* A white panel with a thin border. */
   .card {
-    @apply rounded-md border border-line bg-white;
+    @apply rounded-lg border border-line bg-white shadow-card;
   }
   .card-title {
     @apply text-base font-semibold text-gray-900;
@@ -53,25 +127,25 @@ body {
 
   /* Buttons. One primary action per screen; the rest are secondary. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply bg-brand text-white hover:bg-brand-dark;
+    @apply bg-brand text-white shadow-card hover:bg-brand-800 active:bg-brand-900;
   }
   .btn-secondary {
-    @apply border border-gray-300 bg-white text-gray-800 hover:bg-gray-50;
+    @apply border border-gray-300 bg-white text-gray-800 shadow-card hover:border-gray-400 hover:bg-gray-50 active:bg-gray-100;
   }
   .btn-danger {
-    @apply border border-red-300 bg-white text-red-700 hover:bg-red-50;
+    @apply border border-red-300 bg-white text-red-700 hover:bg-red-50 active:bg-red-100;
   }
 
   .link {
-    @apply font-medium text-brand hover:underline;
+    @apply font-medium text-brand-600 underline-offset-4 transition-colors duration-150 hover:text-brand-800 hover:underline;
   }
 
   /* Status pills: muted colours, one meaning each. */
   .badge {
-    @apply inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
   }
   .badge-success {
     @apply border-green-200 bg-green-50 text-green-800;
@@ -86,7 +160,7 @@ body {
     @apply border-gray-200 bg-gray-50 text-gray-700;
   }
   .badge-info {
-    @apply border-sky-200 bg-sky-50 text-sky-800;
+    @apply border-brand-200 bg-brand-50 text-brand-800;
   }
 
   /* Summary figure tile. */
@@ -94,7 +168,7 @@ body {
     @apply text-sm text-gray-600;
   }
   .stat-value {
-    @apply mt-1 text-2xl font-semibold text-gray-900 tabular-nums;
+    @apply mt-1.5 text-2xl font-semibold tracking-tight text-gray-900 tabular-nums;
   }
 }
 
@@ -109,8 +183,9 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .data-table thead th {
-  background: #f9fafb;
-  color: #475467;
+  background: var(--color-gray-50);
+  color: var(--color-gray-600);
+  font-size: 0.8125rem;
   font-weight: 500;
   text-align: start;
   padding: 0.625rem 0.75rem;
@@ -120,7 +195,7 @@ body {
 .data-table tbody td,
 .data-table tbody th {
   padding: 0.625rem 0.75rem;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--color-line-soft);
   vertical-align: middle;
 }
 .data-table tbody tr:last-child td,
@@ -134,14 +209,17 @@ body {
   padding-block: 0.3rem;
 }
 
+.data-table tbody tr {
+  transition: background-color 150ms;
+}
 .data-table tbody tr:hover {
-  background: #fafbfc;
+  background: var(--color-brand-50);
 }
 .data-table tfoot td,
 .data-table tfoot th {
   padding: 0.625rem 0.75rem;
   border-top: 1px solid var(--color-line);
-  background: #f9fafb;
+  background: var(--color-gray-50);
   font-weight: 600;
 }
 
@@ -151,11 +229,49 @@ select,
 textarea {
   border-radius: 0.375rem;
 }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+input:hover:not(:disabled):not(:focus),
+select:hover:not(:disabled):not(:focus),
+textarea:hover:not(:disabled):not(:focus) {
+  border-color: var(--color-gray-400);
+}
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 0;
+  outline: 2px solid transparent;
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 0 3px rgb(29 108 126 / 0.18);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-brand);
+}
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+/*
+ * On touch screens every button, menu link and field is at least 44 px tall,
+ * the size a finger can hit reliably.
+ */
+@media (pointer: coarse) {
+  .btn,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select {
+    min-height: 2.75rem;
+  }
+  [data-testid="main-nav"] a {
+    min-height: 2.75rem;
+  }
 }
 
 /* Codes and dates written left to right still line up with an Arabic column. */
@@ -187,14 +303,14 @@ textarea:focus-visible {
 .panel-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #101828;
+  color: var(--color-gray-900);
   padding-block: 0.875rem;
   border-bottom: 1px solid var(--color-line);
   margin-bottom: 1rem;
 }
 .panel-lead {
   font-size: 0.75rem;
-  color: #475467;
+  color: var(--color-gray-600);
   margin-top: -0.75rem;
   padding-bottom: 0.875rem;
   border-bottom: 1px solid var(--color-line);
@@ -224,17 +340,17 @@ input[type="file"] {
 }
 input[type="file"]::file-selector-button {
   margin-inline-end: 0.75rem;
-  border: 1px solid #d0d5dd;
+  border: 1px solid var(--color-gray-300);
   border-radius: 0.375rem;
   background: #fff;
   padding: 0.375rem 0.75rem;
   font: inherit;
   font-weight: 500;
-  color: #1d2939;
+  color: var(--color-gray-800);
   cursor: pointer;
 }
 input[type="file"]::file-selector-button:hover {
-  background: #f9fafb;
+  background: var(--color-gray-50);
 }
 
 /*
@@ -255,6 +371,7 @@ input[type="file"]::file-selector-button:hover {
   }
   .card {
     break-inside: avoid;
+    box-shadow: none;
   }
   .data-table tr {
     break-inside: avoid;

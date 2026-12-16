@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Icon } from "@/components/icons";
 import type { ReportKey } from "@/lib/export/keys";
 
 /**
@@ -21,6 +22,7 @@ export function ExportButtons({ printedOn, excel }: { printedOn: string; excel: 
           data-testid="export-pdf"
           onClick={() => window.print()}
         >
+          <Icon name="printer" className="size-4 text-gray-500" />
           {t("pdf")}
         </button>
         <a
@@ -29,6 +31,7 @@ export function ExportButtons({ printedOn, excel }: { printedOn: string; excel: 
           className="btn btn-secondary py-1"
           data-testid="export-excel"
         >
+          <Icon name="download" className="size-4 text-gray-500" />
           {t("excel")}
         </a>
       </div>

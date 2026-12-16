@@ -406,3 +406,12 @@ Decisions by you (16 December 2026):
 - PDF checked on the Mac (16 December 2026).
 - Check Excel on the Mac: press "Export Excel" on a report and open the file in Excel or Numbers.
 - Step 3, backups: a test that restores last night's backup into an empty database and checks the row counts match.
+
+## UI refresh (16 December 2026)
+
+Your choice: the UI/UX Pro Max checklist fixes plus a visual refresh. Its suggested style (dark theme, Latin-only fonts from Google) was not used: it does not suit an Arabic app and the fonts would load from an outside server. IBM Plex Sans Arabic stays, served from our own server.
+
+- Colours: a full teal scale around the brand colour #0f4c5c, and greys with a trace of the same teal, set once in globals.css so every page follows. Cards have a faint shadow and slightly rounder corners; table rows tint on hover; badges are pills.
+- Side menu: a small brand mark, the active page marked by a light bar on its leading edge instead of a white block, and the signed-in user's initial beside their name.
+- Fixes from the checklist: the hand cursor on everything clickable; a visible focus ring on every link and control for keyboard users; smooth 150 ms hover changes; no motion for people who ask their system for less; light grey text darkened to pass the 4.5:1 contrast minimum; on touch screens, buttons, fields and menu links at least 44 px tall. Export buttons have print and download icons.
+- The owner page still fits 1366 x 768. Vitest 218 passed; Playwright 127 passed.

@@ -80,7 +80,7 @@ export default async function DashboardPage() {
                   </span>
                   <span
                     dir="ltr"
-                    className={`text-end tabular-nums ${lead ? "font-semibold text-brand" : c.halalas > 0 ? "text-gray-800" : "text-gray-400"}`}
+                    className={`text-end tabular-nums ${lead ? "font-semibold text-brand" : c.halalas > 0 ? "text-gray-800" : "text-gray-500"}`}
                     data-testid="cause-amount"
                   >
                     {sar(c.halalas)}
