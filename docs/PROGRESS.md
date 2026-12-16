@@ -279,6 +279,7 @@ You sent four client segments (property management companies, individual owners,
   - Reading: after an intake entry is saved and the phone has its answer, the deeds and leases in it are read in the background, but only when an API key is set, the threshold is set and the owner has consented. HEIC photos cannot be read by the API and are skipped (PDF, JPEG, PNG and WebP are read). The main model reads each file; if the call fails, or any field it read is below the threshold, the fallback model reads the file again and its values replace the low ones when it is more confident. Every call is logged (asset, file, model, time, tokens, success). The prompt is fixed text, so nothing personal is sent except the document itself. Suggestions are stored on the submission; in the audit log they are hidden, because a lease reading holds the tenant's name. Code: `src/lib/ai-reading/`. The reading is best effort: if the server stops in the middle, the entry is still saved and is keyed by hand.
   - On screen: deed values appear on the review screen beside the asset's current values, and on the edit page with a "use this value" button per field. Lease values appear on the new and edit lease forms for the agent or manager. Fields below the threshold are shaded. Nothing is saved until the person saves the form.
   - Tests: `tests/unit/claude-reader.test.ts` (request shape, refusal, confidence kept between 0 and 1, with a fake client), `tests/integration/ai-reading.test.ts` (no consent, no key or no threshold means no call; photos and HEIC not read; fallback; failed call logged; tenant name not in the audit log; other organization), `tests/e2e/ai-settings.spec.ts` and `tests/e2e/ai-suggestions.spec.ts` (roles and other organizations, also by calling the actions directly). Tests never call the real API. Vitest 147 passed; Playwright 96 passed.
+  - Checked on the Mac (16 December 2026): the owners page and the consent change work.
   - Not yet checked against a real document: that needs an API key and a consented owner on the Mac (step 4).
 
 **Phase 6 plan**
@@ -290,7 +291,6 @@ You sent four client segments (property management companies, individual owners,
 
 **Next (end of step 3)**
 
-- Update on the Mac and check the owners page, the consent change and the threshold on the settings page.
 - To try AI reading on the Mac you need an Anthropic API key in `.env` (`ANTHROPIC_API_KEY`) and an owner whose written consent you have recorded. Without a key nothing is sent anywhere.
 - Step 4: measure how many suggested fields the reviewer kept, then the "done when" with 20 real deeds and leases.
 
