@@ -344,11 +344,11 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
   - Starting rules (order, check, status, action): 10 under dispute, disputed, refer to legal and follow up the case; 20 unpaid rent older than 90 days, collection distressed, start collection and notify the tenant; 30 all units vacant, vacant, market the units for lease; 40 land, undeveloped land, study development, lease or sale; 50 any other asset, income producing, keep and monitor collection. The seed loads them for the demo organizations. A new organization starts with none; the Settings page then offers a button to load them.
   - Only approved assets are classified. The new "Classification" page (Analysis menu) ranks them by value at risk: unpaid rent plus the yearly white land fee or vacant fee estimate. Same roles as the fees page: owner, portfolio manager and finance. The same roles see the status and action on the asset page.
   - Tests: `tests/unit/classification.test.ts`, `tests/integration/classification.test.ts` (every approved asset has a status, the plot's fee, ranking, other organization), `tests/e2e/classification.spec.ts` (manager view, administrator adds and switches off a rule and the page follows, wrong roles refused also when the action is called directly, other organization). Vitest 196 passed; Playwright 113 passed.
+  - Checked on the Mac (16 December 2026): the starting rules were loaded from the Settings page and the classification page shows a status for each approved asset.
   - The "every approved asset has a status" half of the Phase 7 "done when" passes. The other half, matching the ministry calculator, needs one real plot.
 
 **Next (Phase 7)**
 
-- Check step 4 on the Mac. If its database has no rules, sign in as the system administrator and press "Load the starting rules" on the Settings page.
 - Compare one real plot's fee with the ministry calculator (Phase 7 "done when"). Then Phase 7 can be closed.
 - The real vacant fee rate replaces the demo 0 per cent before the pilot.
 - The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.
