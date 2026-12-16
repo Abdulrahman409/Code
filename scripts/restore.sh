@@ -15,6 +15,11 @@
 # checked too. In the restore test every attachment in the backup must have
 # its file in the archive. With --replace-live the files folder is restored,
 # and the current one is kept aside as storage.before-restore-<time>.
+#
+# For the automated restore test (tests/integration/backup-restore.test.ts):
+# RESTORE_DIRECT=1 talks to PostgreSQL with the local psql and pg_restore
+# (PGHOST, PGUSER, PGPASSWORD) instead of through Docker Compose, and
+# POSTGRES_DB and RESTORE_TARGET name the live and scratch databases.
 set -euo pipefail
 
 FILE="${1:-}"
@@ -22,12 +27,19 @@ MODE="${2:-check}"
 [ -f "$FILE" ] || { echo "usage: $0 <backup.dump> [--replace-live]"; exit 1; }
 
 # Read single keys from .env without executing it.
-env_value() { grep -E "^$1=" .env 2>/dev/null | tail -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
-DB="$(env_value POSTGRES_DB)"; DB="${DB:-portfolio}"
+# A key missing from .env gives an empty value, not a silent stop.
+env_value() { { grep -E "^$1=" .env 2>/dev/null || true; } | tail -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
+DB="${POSTGRES_DB:-$(env_value POSTGRES_DB)}"; DB="${DB:-portfolio}"
 STORAGE="$(env_value STORAGE_DIR_HOST)"; STORAGE="${STORAGE:-./storage}"
 ARCHIVE="${FILE%.dump}.files.tar.gz"
 USER="$(env_value POSTGRES_USER)"; USER="${USER:-portfolio}"
-psql_db() { docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$USER" -d "$1" -qtA "${@:2}"; }
+if [ "${RESTORE_DIRECT:-}" = "1" ]; then
+  psql_db() { psql -X -v ON_ERROR_STOP=1 -d "$1" -qtA "${@:2}"; }
+  restore_into() { pg_restore --no-owner --exit-on-error -d "$1" < "$FILE"; }
+else
+  psql_db() { docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$USER" -d "$1" -qtA "${@:2}"; }
+  restore_into() { docker compose exec -T db pg_restore --no-owner -U "$USER" -d "$1" < "$FILE"; }
+fi
 
 if [ -f "$FILE.sha256" ]; then
   expected=$(cut -d' ' -f1 "$FILE.sha256")
@@ -72,7 +84,7 @@ if [ "$MODE" = "--replace-live" ]; then
   docker compose stop app
   psql_db postgres -c "DROP DATABASE IF EXISTS \"$DB\" WITH (FORCE)"
   psql_db postgres -c "CREATE DATABASE \"$DB\""
-  docker compose exec -T db pg_restore --no-owner -U "$USER" -d "$DB" < "$FILE"
+  restore_into "$DB"
   if [ -f "$ARCHIVE" ]; then
     if [ -d "$STORAGE" ]; then
       aside="${STORAGE%/}.before-restore-$(date +%Y%m%d-%H%M%S)"
@@ -90,19 +102,29 @@ if [ "$MODE" = "--replace-live" ]; then
   exit 0
 fi
 
-TARGET=restore_check
-psql_db postgres -c "DROP DATABASE IF EXISTS $TARGET WITH (FORCE)"
-psql_db postgres -c "CREATE DATABASE $TARGET"
-docker compose exec -T db pg_restore --no-owner -U "$USER" -d "$TARGET" < "$FILE"
+TARGET="${RESTORE_TARGET:-restore_check}"
+[ "$TARGET" != "$DB" ] || { echo "The scratch database cannot be the live one."; exit 1; }
+psql_db postgres -c "DROP DATABASE IF EXISTS \"$TARGET\" WITH (FORCE)"
+psql_db postgres -c "CREATE DATABASE \"$TARGET\""
+restore_into "$TARGET"
 
+# Every table in the backup, with its row count in the backup and in the live
+# database. The live side may be higher if work happened since the backup.
 echo
 echo "Row counts (restored backup | live database):"
-for t in $TABLES; do
-  printf '%-16s %8s | %s\n' "$t" "$(psql_db $TARGET -c "SELECT count(*) FROM $t")" \
-    "$(psql_db "$DB" -c "SELECT count(*) FROM $t")"
+differ=0
+total=0
+for t in $(psql_db "$TARGET" -c "SELECT quote_ident(table_name) FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name"); do
+  restored=$(psql_db "$TARGET" -c "SELECT count(*) FROM $t")
+  live=$(psql_db "$DB" -c "SELECT count(*) FROM $t" 2>/dev/null || echo "-")
+  total=$((total + 1))
+  [ "$restored" = "$live" ] || differ=$((differ + 1))
+  printf '%-28s %8s | %s\n' "$t" "$restored" "$live"
 done
+echo "$total tables restored; $((total - differ)) with the same count as the live database."
 echo
 check_files "$TARGET"
 echo
-echo "Restore test complete. The live database was not changed."
+echo "Restore test passed. The live database was not changed."
 echo "Remove the scratch copy with: docker compose exec db dropdb -U $USER $TARGET"

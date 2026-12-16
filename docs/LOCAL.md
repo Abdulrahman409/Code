@@ -179,13 +179,18 @@ a day old. To keep backups somewhere else, such as an external disk, set
 ./scripts/restore.sh backups/<newest file>.dump
 ```
 
-This restores the backup into a scratch database called `restore_check`,
-compares row counts with the live database, checks that every attachment
-in the backup has its file in the matching `.files.tar.gz` archive, and
-leaves live data untouched.
-A passing test prints both columns with matching counts (the live side may be
-higher if work happened since the backup). Record the date and result in
+This checks the backup's checksum, restores it into a scratch database
+called `restore_check`, lists every table with its row count in the backup
+and in the live database, checks that every attachment in the backup has its
+file in the matching `.files.tar.gz` archive, and leaves live data untouched.
+It ends with "Restore test passed." The live side may show higher counts if
+work happened since the backup. A damaged backup or a missing file stops the
+script with a message saying which. Record the date and result in
 docs/PROGRESS.md.
+
+The same scripts are tested automatically on every change
+(`tests/integration/backup-restore.test.ts`): a database is backed up,
+restored into an empty one and compared table by table, row for row.
 
 ### Real restore
 

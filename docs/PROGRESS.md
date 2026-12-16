@@ -405,7 +405,13 @@ Decisions by you (16 December 2026):
 
 - PDF checked on the Mac (16 December 2026).
 - Check Excel on the Mac: press "Export Excel" on a report and open the file in Excel or Numbers.
-- Step 3, backups: a test that restores last night's backup into an empty database and checks the row counts match.
+- Step 3, backup restore test (16 December 2026, your go-ahead). The nightly backup and `scripts/restore.sh` existed since Phase 1; what was missing was a test that proves a restore works without anyone reading the numbers.
+  - `tests/integration/backup-restore.test.ts` runs the real `scripts/backup.sh` and `scripts/restore.sh` on a database of its own (the demo seed plus one uploaded photo): the backup is restored into an empty database and every table must match the original row for row (a fingerprint of each table's full contents, not only counts). It also checks that a backup with one damaged byte is refused, that an attachment whose file is missing from the files archive fails the check, and that backups older than 14 days are deleted while newer ones stay.
+  - To make this possible, both scripts can now run straight against PostgreSQL as well as through Docker (`RESTORE_DIRECT=1`, folder overrides for the backup). Nothing changes on the Mac.
+  - `restore.sh` now lists every table, not nine, and ends with "Restore test passed."
+  - Bug found and fixed: `restore.sh` stopped silently, printing nothing, when a setting such as `STORAGE_DIR_HOST` was missing from `.env`. Your Mac's `.env` has all of them, so it was not affected.
+  - docs/LOCAL.md updated. Vitest 230 passed.
+- Phase 9 "done when" (the exported file matches the screen, and a restore from backup works) is met by tests. To close it on the Mac: open one Excel export, and run the restore test once on a real nightly backup.
 
 ## UI refresh (16 December 2026)
 

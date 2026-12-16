@@ -5,10 +5,12 @@
 #
 # Runs inside the "backup" container. To take one now from the host:
 #   docker compose exec backup /scripts/backup.sh
+# BACKUP_OUT and STORAGE_IN change the two folders; the restore test uses them.
 set -eu
 : "${PGHOST:=db}" "${PGUSER:?}" "${PGPASSWORD:?}" "${PGDATABASE:?}"
 RETENTION="${BACKUP_RETENTION_DAYS:-14}"
-DIR=/backups
+DIR="${BACKUP_OUT:-/backups}"
+STORAGE_SRC="${STORAGE_IN:-/storage}"
 STAMP=$(date +%Y%m%d-%H%M%S)
 FILE="$DIR/${PGDATABASE}-${STAMP}.dump"
 
@@ -19,9 +21,9 @@ echo "backup written: $(basename "$FILE") ($(du -h "$FILE" | cut -f1))"
 
 # Uploaded files (mounted read-only at /storage). Taken after the dump, so every
 # file the dump refers to is in the archive.
-if [ -d /storage ]; then
+if [ -d "$STORAGE_SRC" ]; then
   FILES="$DIR/${PGDATABASE}-${STAMP}.files.tar.gz"
-  tar -czf "$FILES.partial" -C /storage .
+  tar -czf "$FILES.partial" -C "$STORAGE_SRC" .
   mv "$FILES.partial" "$FILES"
   sha256sum "$FILES" | sed "s#$DIR/##" > "$FILES.sha256"
   echo "files written: $(basename "$FILES") ($(du -h "$FILES" | cut -f1))"
