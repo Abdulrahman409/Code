@@ -427,6 +427,7 @@ Your choice: the UI/UX Pro Max checklist fixes plus a visual refresh. Its sugges
   - Tests: `tests/unit/monthly-collection.test.ts` (months, cut-off at today, overpayment, year change) and `tests/e2e/overview.spec.ts` (every approved asset as a card and pin; latest photo or type picture; figures equal the owner page; the owner and organization B see only their own; agent, reviewer, finance and admin refused and logged). Vitest 226 passed; Playwright 132 passed.
   - Checked on the Mac (16 December 2026): the overview page works.
 - Showpieces step 3, branded sign-in (16 December 2026): the sign-in page is split in two. The brand side (teal, with a faint dot grid and a drawn city line, no photos or outside files) shows the platform's name, one line on what it does and three points: assets on one map, rent due and overdue, fees and classification from the approved settings. The form side greets "مرحبًا بعودتك", has icons in the fields, a button to show or hide the password, and a "signing in" state on the button. On a phone the brand side becomes a short band above the form. Test added to `tests/e2e/auth.spec.ts` (brand heading, password toggle, failed sign-in message). Vitest 226 passed; Playwright 133 passed.
+  - Checked on the Mac (16 December 2026): the new sign-in page works. All showpieces are done.
 
 ## Short-term rental operators (decided 16 December 2026)
 
