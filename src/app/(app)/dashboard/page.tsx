@@ -2,12 +2,14 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { StatusBadge } from "@/components/classification/status-badge";
+import { TypeIcon } from "@/components/asset-type";
+import { CountUp } from "@/components/count-up";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { ownerDashboard } from "@/lib/dashboard/owner";
 import { todayInRiyadh } from "@/lib/leases/dates";
-import { formatSar, isolateDate } from "@/lib/leases/format";
+import { formatSar, isolateDate, longDates, riyadhHour } from "@/lib/leases/format";
 
 /**
  * The owner page (Phase 8, FR-17): what is at risk, where it comes from, and
@@ -32,13 +34,26 @@ export default async function DashboardPage() {
   const letShare = d.units === 0 ? 0 : (d.letUnits / d.units) * 100;
   const topRisk = d.topActions[0]?.valueAtRiskHalalas ?? 0;
   const manyOwners = new Set(d.topActions.map((a) => a.ownerName)).size > 1;
+  const dates = longDates(today, locale);
+  const greeting = riyadhHour() < 12 ? "greetingMorning" : "greetingEvening";
 
   return (
     <section data-testid="page-dashboard" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
-        <h1 className="page-title">{t("title")}</h1>
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+          <h1 className="page-title" data-testid="greeting">
+            {t(greeting, { name: user.name })}
+          </h1>
+          <p className="text-sm text-gray-600" data-testid="today">
+            {t("today", dates)}
+          </p>
+          {d.awaitingApproval > 0 && (
+            <Link href="/review" className="link text-sm" data-testid="pending-count">
+              {t("pending", { count: d.awaitingApproval })}
+            </Link>
+          )}
+        </div>
         <div className="flex items-center gap-3">
-          <p className="text-sm text-gray-500">{t("asOf", { date: isolateDate(today) })}</p>
           {can(user.role, "reports:export") && (
             <ExportButtons printedOn={isolateDate(today)} excel="dashboard" />
           )}
@@ -46,17 +61,17 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="card p-5 lg:col-span-2">
+        <div className="card flex flex-col p-5 lg:col-span-2">
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 className="card-title">{t("byCause")}</h2>
               <p className="text-xs text-gray-500">{t("atRisk")}</p>
             </div>
-            <p className="text-3xl font-semibold text-gray-900 tabular-nums" data-testid="at-risk">
-              <span dir="ltr">{sar(d.atRiskHalalas)}</span>
+            <p className="text-3xl font-semibold text-gray-900 tabular-nums">
+              <CountUp value={d.atRiskHalalas} kind="sar" locale={locale} testId="at-risk" />
             </p>
           </div>
-          <ul className="mt-4 flex flex-col gap-1.5" data-testid="causes">
+          <ul className="mt-3 flex flex-col gap-1" data-testid="causes">
             {d.causes.map((c, i) => {
               const lead = i === 0 && c.halalas > 0;
               const share = d.atRiskHalalas === 0 ? 0 : (c.halalas / d.atRiskHalalas) * 100;
@@ -92,23 +107,37 @@ export default async function DashboardPage() {
               );
             })}
           </ul>
+          <p className="mt-auto pt-2 text-xs text-gray-500">{t("footnote")}</p>
         </div>
 
         <div className="card flex flex-col p-5">
-          <dl className="flex flex-col gap-2.5 text-sm">
+          <dl className="flex flex-col gap-2 text-sm">
             <div className="flex items-baseline justify-between gap-2">
               <dt className="text-gray-600">{t("totalAssets")}</dt>
               <dd className="text-lg font-semibold text-gray-900 tabular-nums">
-                <span data-testid="approved-count">{d.assetCount}</span>
+                <CountUp value={d.assetCount} locale={locale} testId="approved-count" />
               </dd>
             </div>
-            <p className="-mt-2 text-xs text-gray-500">{t("byType", d.byType)}</p>
+            <ul className="-mt-1 grid grid-cols-3 gap-2" aria-label={t("byType", d.byType)}>
+              {(["LAND", "WAREHOUSE", "BUILDING"] as const).map((type) => (
+                <li
+                  key={type}
+                  className="flex items-center gap-1.5 rounded-md border border-line-soft bg-gray-50 px-1.5 py-1 text-xs text-gray-600"
+                  data-testid="type-tile"
+                  data-type={type}
+                >
+                  <TypeIcon type={type} size="sm" />
+                  <span className="text-sm font-semibold text-gray-900 tabular-nums">
+                    {d.byType[type]}
+                  </span>
+                  {t(`types.${type}`)}
+                </li>
+              ))}
+            </ul>
             <div className="flex items-baseline justify-between gap-2">
               <dt className="text-gray-600">{t("marketValue")}</dt>
               <dd className="font-semibold text-gray-900 tabular-nums">
-                <span dir="ltr" data-testid="market-value">
-                  {sar(d.valueHalalas)}
-                </span>
+                <CountUp value={d.valueHalalas} kind="sar" locale={locale} testId="market-value" />
               </dd>
             </div>
             {d.missingValue > 0 && (
@@ -128,14 +157,6 @@ export default async function DashboardPage() {
               </div>
             </div>
           </dl>
-          <div className="mt-auto flex flex-col gap-1 pt-3">
-            {d.awaitingApproval > 0 && (
-              <Link href="/review" className="link text-sm" data-testid="pending-count">
-                {t("pending", { count: d.awaitingApproval })}
-              </Link>
-            )}
-            <p className="text-xs text-gray-500">{t("footnote")}</p>
-          </div>
         </div>
       </div>
 

@@ -89,6 +89,14 @@
       "rentOver365": "Rent late over a year",
       "whiteLand": "White land fees",
       "vacant": "Vacant property fees"
+    },
+    "greetingMorning": "Good morning, {name}",
+    "greetingEvening": "Good evening, {name}",
+    "today": "{gregorian} ({hijri})",
+    "types": {
+      "LAND": "Land",
+      "WAREHOUSE": "Warehouses",
+      "BUILDING": "Buildings"
     }
   },
   "assets": {

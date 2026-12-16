@@ -89,6 +89,14 @@
       "rentOver365": "متأخرات أكثر من سنة",
       "whiteLand": "رسوم الأراضي البيضاء",
       "vacant": "رسوم العقارات الشاغرة"
+    },
+    "greetingMorning": "صباح الخير، {name}",
+    "greetingEvening": "مساء الخير، {name}",
+    "today": "{gregorian}، الموافق {hijri}",
+    "types": {
+      "LAND": "أراضٍ",
+      "WAREHOUSE": "مستودعات",
+      "BUILDING": "مبانٍ"
     }
   },
   "assets": {

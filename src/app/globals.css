@@ -49,6 +49,14 @@
   --color-surface: oklch(0.975 0.004 205);
   --color-ink: oklch(0.21 0.022 218);
 
+  /* One colour per asset type, used for type tiles, pins and cards. */
+  --color-land: #a16207;
+  --color-land-soft: #fdf6e3;
+  --color-warehouse: #3b5b8c;
+  --color-warehouse-soft: #edf2f9;
+  --color-building: #0f4c5c;
+  --color-building-soft: #e8f1f3;
+
   --shadow-card: 0 1px 2px 0 rgb(8 43 52 / 0.05);
   --shadow-raised: 0 1px 3px 0 rgb(8 43 52 / 0.08), 0 1px 2px -1px rgb(8 43 52 / 0.06);
 }
