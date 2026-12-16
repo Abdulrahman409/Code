@@ -117,7 +117,8 @@ test("at pilot scale the owner page opens in under 3 seconds and fits one deskto
   const before = {
     assets: (await counts(page, "approved-count"))[0],
     value: await amount(page, "market-value"),
-    units: await counts(page, "units-let"),
+    // "No units" reads as none let out of none.
+    units: [...(await counts(page, "units-let")), 0, 0].slice(0, 2),
     losses: await amount(page, "losses"),
   };
 

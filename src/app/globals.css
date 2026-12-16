@@ -96,9 +96,6 @@ body {
   .stat-value {
     @apply mt-1 text-2xl font-semibold text-gray-900 tabular-nums;
   }
-  .stat-value-compact {
-    @apply mt-0.5 text-xl;
-  }
 }
 
 /*
@@ -134,7 +131,7 @@ body {
 .data-table-compact thead th,
 .data-table-compact tbody td,
 .data-table-compact tbody th {
-  padding-block: 0.25rem;
+  padding-block: 0.3rem;
 }
 
 .data-table tbody tr:hover {

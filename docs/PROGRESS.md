@@ -367,6 +367,7 @@ Started while the ministry comparison for Phase 7 waits for a real plot (your go
   - The demo warehouse now has a market value of SAR 6,000,000.
   - Tests: `tests/unit/owner-dashboard.test.ts` (hand-worked values and totals), `tests/e2e/owner-dashboard.spec.ts`. The "done when" test loads 40 buildings with 400 let units, leases and payments, then checks every figure changes by the expected amount, the page opens in under 3 seconds (0.27 seconds measured), and everything, the top ten included, fits a 1366 x 768 browser window without scrolling. Vitest 202 passed; Playwright 116 passed.
   - Checked on the Mac (16 December 2026): the owner page shows. Safari first said it could not connect after the update while the server was answering; restarting Caddy (`docker compose restart caddy`) and opening https://localhost again fixed it.
+  - Redesigned after your review (16 December 2026: flat, too much text, cramped table, no visuals). The total at risk now leads, large, with one bar splitting it into unpaid rent, white land fees and vacant fees. The brand colour marks only unpaid rent and the ranking bars; the rest is grey. Assets, market value and an occupancy bar sit in a quiet panel beside it, with pending approval as one link. The top ten table has normal rows, a bar beside each value at risk, and no owner column when every row has the same owner. The notes under each figure were replaced by one footnote. Still fits 1366 x 768 at pilot scale.
 
 **Next (Phase 8)**
 
