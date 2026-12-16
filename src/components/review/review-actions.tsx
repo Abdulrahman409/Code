@@ -3,7 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { approveAssetAction, returnAssetAction } from "@/app/actions/review";
-import { FormError, type FormState } from "@/components/form";
+import { MarkList } from "@/components/ai-reading/mark-list";
+import { FormError, useReplyKey, type FormState } from "@/components/form";
+import type { SuggestionView } from "@/lib/ai-reading/queries";
 
 /**
  * Approve, or return with a reason. `seenChangeId` is the last change shown
@@ -13,15 +15,22 @@ export function ReviewActions({
   assetId,
   seenChangeId,
   canApprove,
+  markReadings = [],
+  current = {},
 }: {
   assetId: string;
   seenChangeId: string;
   canApprove: boolean;
+  /** AI-read values to mark before approving (decided 16 December 2026). */
+  markReadings?: SuggestionView[];
+  current?: Record<string, string>;
 }) {
   const t = useTranslations();
   const [approveState, approve, approving] = useActionState(approveAssetAction, null);
   const [returnState, sendBack, returning] = useActionState(returnAssetAction, null);
   const reasonError = (returnState as FormState)?.fieldErrors?.reason;
+  const approved = approveState as FormState;
+  const marksKey = useReplyKey(approved);
   return (
     <div className="flex flex-col gap-4 rounded-lg bg-white p-4 shadow-sm">
       <h2 className="font-semibold">{t("review.decision")}</h2>
@@ -30,6 +39,13 @@ export function ReviewActions({
           <FormError state={approveState as FormState} />
           <input type="hidden" name="assetId" value={assetId} />
           <input type="hidden" name="seenChangeId" value={seenChangeId} />
+          <MarkList
+            key={marksKey}
+            readings={markReadings}
+            current={current}
+            values={approved?.values}
+            errors={approved?.fieldErrors}
+          />
           <button
             type="submit"
             disabled={approving}

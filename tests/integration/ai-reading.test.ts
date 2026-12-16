@@ -2,7 +2,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { markName, type MarkValue } from "@/lib/ai-reading/marks";
+import { accuracyReport } from "@/lib/ai-reading/report";
 import { readSubmission, suggestionsOf } from "@/lib/ai-reading/service";
+import { approveAsset, changesSinceApproval, returnAsset } from "@/lib/review/service";
+import { InputError } from "@/lib/authz/types";
 import type { DocumentReader, FieldReadings, ReaderInput } from "@/lib/ai-reading/types";
 import type { UserContext } from "@/lib/authz/types";
 import { rootDb } from "@/lib/db/client";
@@ -120,6 +124,7 @@ beforeAll(async () => {
 beforeEach(() => setConsent(true));
 
 afterAll(async () => {
+  await rootDb.aiFieldMark.deleteMany({ where: { submission: { assetId } } });
   await rootDb.aiReadingCall.deleteMany({ where: { assetId } });
   await rootDb.attachment.deleteMany({ where: { assetId } });
   await rootDb.submission.deleteMany({ where: { assetId } });
@@ -274,5 +279,111 @@ describe("AI reading after intake", () => {
     const outcome = await readSubmission(getScopedDb(outsider), id, reader);
     expect(outcome.status).toBe("skipped");
     expect(reader.calls).toHaveLength(0);
+  });
+});
+
+describe("the reviewer's marks on AI-read values", () => {
+  let reviewer: UserContext;
+  let manager: UserContext;
+  let deedFile: string;
+  let leaseFile: string;
+
+  beforeAll(async () => {
+    reviewer = await contextFor("reviewer");
+    manager = await contextFor("manager");
+    await rootDb.asset.update({ where: { id: assetId }, data: { reviewerId: reviewer.userId } });
+    // Earlier tests left entries waiting; close them so only this one is marked.
+    await rootDb.submission.updateMany({
+      where: { assetId, status: "PENDING" },
+      data: { status: "RETURNED" },
+    });
+  });
+
+  async function freshEntry() {
+    const id = await submit([
+      { kind: "DEED", name: "deed.pdf", bytes: PDF },
+      { kind: "LEASE", name: "lease.pdf", bytes: PDF },
+    ]);
+    await readSubmission(getScopedDb(agent), id, new StandIn({ "main-model": high }));
+    const files = await rootDb.attachment.findMany({
+      where: { submissionId: id },
+      orderBy: { uploadedAt: "asc" },
+    });
+    deedFile = files.find((f) => f.kind === "DEED")!.id;
+    leaseFile = files.find((f) => f.kind === "LEASE")!.id;
+    return id;
+  }
+
+  /** Marks every value read: deed fields correct except `wrong`, lease fields all correct. */
+  function allMarks(wrong: string[] = []) {
+    const marks = new Map<string, MarkValue>();
+    for (const f of ["deedNumber", "district", "areaSqm"])
+      marks.set(markName(deedFile, f), wrong.includes(f) ? "wrong" : "correct");
+    // ejarContractNumber was not read, so it needs no mark.
+    for (const f of ["tenantName", "startDate", "endDate", "annualRent", "paymentFrequency"])
+      marks.set(markName(leaseFile, f), "correct");
+    return marks;
+  }
+
+  async function seen() {
+    const asset = await rootDb.asset.findUniqueOrThrow({ where: { id: assetId } });
+    return (await changesSinceApproval(getScopedDb(reviewer), asset)).lastChangeId;
+  }
+
+  it("refuses approval until every value read is marked", async () => {
+    await freshEntry();
+    const db = getScopedDb(reviewer);
+    const partial = allMarks();
+    partial.delete(markName(leaseFile, "tenantName"));
+    let error: unknown = null;
+    try {
+      await approveAsset(db, reviewer, assetId, await seen(), partial);
+    } catch (err) {
+      error = err;
+    }
+    expect(error).toBeInstanceOf(InputError);
+    expect((error as InputError).fields).toMatchObject({
+      _form: "aiMarksMissing",
+      [markName(leaseFile, "tenantName")]: "err.markNeeded",
+    });
+    const asset = await rootDb.asset.findUniqueOrThrow({ where: { id: assetId } });
+    expect(asset.reviewStatus).toBe("PENDING");
+    expect(await rootDb.aiFieldMark.count({ where: { attachmentId: deedFile } })).toBe(0);
+  });
+
+  it("returning needs no marks", async () => {
+    await returnAsset(getScopedDb(reviewer), reviewer, assetId, "صورة الصك غير واضحة");
+    expect(await rootDb.aiFieldMark.count({ where: { attachmentId: deedFile } })).toBe(0);
+  });
+
+  it("saves the marks with the approval and counts them in the report", async () => {
+    const id = await freshEntry();
+    await approveAsset(
+      getScopedDb(reviewer),
+      reviewer,
+      assetId,
+      await seen(),
+      allMarks(["areaSqm"]),
+    );
+    const marks = await rootDb.aiFieldMark.findMany({ where: { submissionId: id } });
+    expect(marks).toHaveLength(8);
+    const area = marks.find((m) => m.field === "areaSqm")!;
+    expect(area).toMatchObject({
+      kind: "DEED",
+      correct: false,
+      lowConfidence: false,
+      markedById: reviewer.userId,
+    });
+    expect(Number(area.confidence)).toBe(0.92);
+    expect(JSON.stringify(marks)).not.toContain(TENANT);
+
+    const report = await accuracyReport(getScopedDb(manager));
+    const entry = report.entries.find((e) => e.submissionId === id)!;
+    expect(entry.tally).toEqual({ marked: 8, correct: 7 });
+    expect(report.byKind.DEED.marked).toBeGreaterThanOrEqual(3);
+
+    // Another organization's manager sees none of these marks.
+    const outsider = await accuracyReport(getScopedDb(await contextFor("manager", "b")));
+    expect(outsider.entries.find((e) => e.submissionId === id)).toBeUndefined();
   });
 });

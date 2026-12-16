@@ -156,6 +156,7 @@ model Organization {
   attachments         Attachment[]
   submissions         Submission[]
   aiReadingCalls      AiReadingCall[]
+  aiFieldMarks        AiFieldMark[]
   classificationRules ClassificationRule[]
   feeParameters       FeeParameter[]
   settings            Setting[]
@@ -230,6 +231,7 @@ model User {
   reviewedSubmissions Submission[]      @relation("SubmissionReviewer")
   uploadedAttachments Attachment[]
   aiConsentsRecorded  Owner[]           @relation("AiConsentRecordedBy")
+  aiFieldMarks        AiFieldMark[]     @relation("AiFieldMarkedBy")
   auditLogs           AuditLog[]
   importBatches       ImportBatch[]     @relation("ImportCreatedBy")
   resolvedDuplicates  ImportDuplicate[] @relation("DuplicateResolvedBy")
@@ -513,6 +515,7 @@ model Attachment {
   uploadedAt     DateTime       @default(now())
 
   aiCalls AiReadingCall[]
+  aiMarks AiFieldMark[]
 
   @@index([organizationId])
   @@index([assetId])
@@ -550,6 +553,7 @@ model Submission {
   updatedAt       DateTime         @updatedAt
 
   attachments Attachment[]
+  aiMarks     AiFieldMark[]
 
   @@index([organizationId, status])
   @@index([assetId])
@@ -598,6 +602,32 @@ model ClassificationRule {
   updatedAt      DateTime             @updatedAt
 
   @@index([organizationId])
+}
+
+/// The reviewer's mark on one AI-read value (decided 16 December 2026):
+/// correct or wrong. The value itself stays in Submission.suggestedValues,
+/// so a tenant's name is not stored again here.
+model AiFieldMark {
+  id             String         @id @default(cuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  submissionId   String
+  submission     Submission     @relation(fields: [submissionId], references: [id])
+  attachmentId   String
+  attachment     Attachment     @relation(fields: [attachmentId], references: [id])
+  kind           AttachmentKind
+  field          String
+  /// The confidence the reading gave, and whether it was below the threshold.
+  confidence     Decimal        @db.Decimal(5, 4)
+  lowConfidence  Boolean
+  correct        Boolean
+  markedById     String
+  markedBy       User           @relation("AiFieldMarkedBy", fields: [markedById], references: [id])
+  markedAt       DateTime       @default(now())
+
+  @@unique([attachmentId, field])
+  @@index([organizationId])
+  @@index([submissionId])
 }
 
 /// Organization settings that are not fee parameters (CLAUDE.md: thresholds

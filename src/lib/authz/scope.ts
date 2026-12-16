@@ -57,6 +57,8 @@ export function rowScope(model: string, user: UserContext): object | null {
       return under((a) => ({ lease: { unit: { asset: a } } }));
     case "Submission":
       return unrestricted ? null : submissionScope(user, asset);
+    case "AiFieldMark":
+      return unrestricted ? null : { submission: submissionScope(user, asset) };
     case "Attachment":
       return unrestricted
         ? null

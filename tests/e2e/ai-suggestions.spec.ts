@@ -41,6 +41,10 @@ async function cleanup() {
     `DELETE FROM "Lease" WHERE "unitId" IN (SELECT u.id FROM "Unit" u JOIN "Asset" a ON a.id = u."assetId" WHERE a.code = $1)`,
     [CODE],
   );
+  await pool.query(
+    `DELETE FROM "AiFieldMark" WHERE "submissionId" IN (SELECT s.id FROM "Submission" s JOIN "Asset" a ON a.id = s."assetId" WHERE a.code = $1)`,
+    [CODE],
+  );
   for (const table of ["Attachment", "Submission", "Unit", "WarehouseDetails"]) {
     await pool.query(
       `DELETE FROM "${table}" WHERE "assetId" IN (SELECT id FROM "Asset" WHERE code = $1)`,
@@ -163,21 +167,23 @@ test("the agent's deed and lease are read into suggestions", async ({ page }) =>
   ]);
 });
 
-test("the reviewer sees deed values beside the asset's, low confidence highlighted", async ({
+test("the reviewer sees each value read beside the asset's, low confidence highlighted", async ({
   page,
 }) => {
   await signIn(page, email("reviewer"));
   await page.goto(`/review/${id}`);
-  const panel = page.getByTestId("ai-suggestions");
-  await expect(panel).toBeVisible();
-  const deed = panel.locator('[data-field="deedNumber"]');
+  const marks = page.getByTestId("ai-marks");
+  await expect(marks).toBeVisible();
+  const deed = marks.locator('[data-kind="DEED"][data-field="deedNumber"]');
   await expect(deed).toHaveAttribute("data-low", "true");
   await expect(deed).toContainText("OLD-1");
   await expect(deed.getByTestId("ai-value")).toHaveText("410112345678");
   await expect(deed).toContainText("62%");
-  await expect(panel.locator('[data-field="district"]')).toHaveAttribute("data-low", "false");
-  // Lease readings belong on the lease form, not here.
-  await expect(panel.locator('[data-field="tenantName"]')).toHaveCount(0);
+  await expect(marks.locator('[data-field="district"]')).toHaveAttribute("data-low", "false");
+  // Lease values are marked here too; the Ejar number was not read, so it is not listed.
+  await expect(marks.locator('[data-kind="LEASE"][data-field="tenantName"]')).toContainText(TENANT);
+  await expect(marks.locator('[data-field="ejarContractNumber"]')).toHaveCount(0);
+  await expect(marks.getByTestId("ai-mark")).toHaveCount(8);
 });
 
 test("the reviewer copies a value into the form and saves it", async ({ page }) => {
@@ -217,6 +223,74 @@ test("the agent copies lease values into a new lease", async ({ page }) => {
     annualRent: "48000.00",
     paymentFrequency: "QUARTERLY",
   });
+
+  // A new lease puts the asset back to draft (Phase 5 rule); the agent sends it again.
+  await page.goto(`/assets/${id}`);
+  await page.getByTestId("send-for-review").click();
+  await expect(page.getByTestId("review-status")).toHaveText("بانتظار المراجعة");
+});
+
+test("approval waits until every value is marked, then the marks are counted", async ({ page }) => {
+  await signIn(page, email("reviewer"));
+  await page.goto(`/review/${id}`);
+  const rows = page.getByTestId("ai-mark");
+  // Mark all but the tenant's name.
+  const count = await rows.count();
+  for (let i = 0; i < count; i++) {
+    const row = rows.nth(i);
+    if ((await row.getAttribute("data-field")) === "tenantName") continue;
+    const wrong = (await row.getAttribute("data-field")) === "areaSqm";
+    await row.getByTestId(wrong ? "mark-wrong" : "mark-correct").check();
+  }
+  await page.getByTestId("approve").click();
+  await expect(page.getByRole("alert").first()).toContainText("قبل الاعتماد");
+  // The marks already given are kept; the missing one is added.
+  await expect(page.locator('[data-field="areaSqm"]').getByTestId("mark-wrong")).toBeChecked();
+  await page.locator('[data-field="tenantName"]').getByTestId("mark-correct").check();
+  await page.getByTestId("approve").click();
+  await page.waitForURL("**/review");
+
+  const status = await one<{ reviewStatus: string }>(
+    `SELECT "reviewStatus" FROM "Asset" WHERE id = $1`,
+    [id],
+  );
+  expect(status.reviewStatus).toBe("APPROVED");
+  const marks = await one<{ n: string; correct: string }>(
+    `SELECT count(*) AS n, count(*) FILTER (WHERE m.correct) AS correct
+     FROM "AiFieldMark" m JOIN "Submission" s ON s.id = m."submissionId" WHERE s."assetId" = $1`,
+    [id],
+  );
+  expect(marks).toEqual({ n: "8", correct: "7" });
+});
+
+test("the manager sees the accuracy; other roles and organizations do not", async ({
+  browser,
+  baseURL,
+}) => {
+  const manager = await as(browser, baseURL!, "manager");
+  await manager.goto("/owners");
+  await manager.getByTestId("ai-accuracy-link").click();
+  await expect(manager.getByTestId("page-ai-reading")).toBeVisible();
+  // Two entries: the deed (2 of 3 correct) and the lease (5 of 5); 7 of 8 in all.
+  const rows = manager.locator('[data-testid="entry-row"]', { hasText: CODE });
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("100%");
+  await expect(rows.nth(1)).toContainText("67%");
+  await expect(manager.getByTestId("total").getByTestId("share")).toHaveText("88%");
+  await expect(manager.getByTestId("deeds").getByTestId("share")).toHaveText("67%");
+  await expect(manager.locator("body")).not.toContainText(TENANT);
+  await manager.context().close();
+
+  for (const role of ["agent", "reviewer", "owner", "finance", "admin"] as const) {
+    const page = await as(browser, baseURL!, role);
+    await page.goto("/ai-reading");
+    await expect(page.getByTestId("access-denied")).toBeVisible();
+    await page.context().close();
+  }
+  const other = await as(browser, baseURL!, "manager", "b");
+  await other.goto("/ai-reading");
+  await expect(other.locator('[data-testid="entry-row"]', { hasText: CODE })).toHaveCount(0);
+  await other.context().close();
 });
 
 test("roles without access and other organizations see no suggestions", async ({

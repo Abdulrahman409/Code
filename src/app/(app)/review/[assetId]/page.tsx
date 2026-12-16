@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { SuggestionPanel } from "@/components/ai-reading/suggestion-panel";
 import { AccessDenied } from "@/components/access-denied";
 import { ReviewActions } from "@/components/review/review-actions";
-import { deedSuggestions } from "@/lib/ai-reading/queries";
+import { deedSuggestions, readingsToMark } from "@/lib/ai-reading/queries";
 import { can } from "@/lib/authz/permissions";
 import { pageAccess } from "@/lib/authz/guard";
 import { entityLabeller, namesFor } from "@/lib/review/names";
@@ -25,6 +25,12 @@ export default async function ReviewAssetPage({ params }: PageProps<"/review/[as
   const locale = await getLocale();
   const { changes, changedBy, lastChangeId } = await changesSinceApproval(db, asset);
   const deeds = await deedSuggestions(db, asset.id);
+  const toMark = await readingsToMark(db, asset.id);
+  const current = {
+    deedNumber: asset.deedNumber ?? "",
+    district: asset.district ?? "",
+    areaSqm: asset.areaSqm?.toString() ?? "",
+  };
 
   const names = await namesFor(db, locale, changes, [
     asset.submittedById,
@@ -86,14 +92,8 @@ export default async function ReviewAssetPage({ params }: PageProps<"/review/[as
         </dl>
       </div>
 
-      <SuggestionPanel
-        readings={deeds}
-        current={{
-          deedNumber: asset.deedNumber ?? "",
-          district: asset.district ?? "",
-          areaSqm: asset.areaSqm?.toString() ?? "",
-        }}
-      />
+      {/* Those who can approve see the values in the approve form, with marks. */}
+      {(!mayAct || ownChanges) && <SuggestionPanel readings={deeds} current={current} />}
 
       <div className={card} data-testid="changes">
         <h2 className="mb-2 font-semibold">
@@ -118,7 +118,13 @@ export default async function ReviewAssetPage({ params }: PageProps<"/review/[as
               {t("form.errors.needsOtherApprover")}
             </p>
           )}
-          <ReviewActions assetId={asset.id} seenChangeId={lastChangeId} canApprove={!ownChanges} />
+          <ReviewActions
+            assetId={asset.id}
+            seenChangeId={lastChangeId}
+            canApprove={!ownChanges}
+            markReadings={toMark}
+            current={current}
+          />
         </>
       )}
     </section>

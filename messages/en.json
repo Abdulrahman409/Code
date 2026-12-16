@@ -308,7 +308,9 @@
       "nothingToReview": "The asset is approved and has no changes to review.",
       "notPending": "The asset is no longer waiting for review. Refresh the page.",
       "needsOtherApprover": "You changed this asset yourself, so someone else must approve it.",
-      "assetChangedMeanwhile": "The asset changed after this page was opened. Refresh the page and check the new changes before approving."
+      "assetChangedMeanwhile": "The asset changed after this page was opened. Refresh the page and check the new changes before approving.",
+      "aiMarksMissing": "Mark every AI-read value correct or wrong before approving.",
+      "markNeeded": "Choose correct or wrong."
     }
   },
   "attachments": {
@@ -660,7 +662,8 @@
     "consentExplain": "With consent, images of deeds and leases for this owner's assets are sent to the Claude service outside the Kingdom to extract fields, and a person checks them before they are saved. Record consent only after receiving it in writing from the owner.",
     "given": "The owner has given written consent",
     "notGiven": "The owner has not given consent",
-    "save": "Save"
+    "save": "Save",
+    "accuracy": "AI reading accuracy"
   },
   "aiReading": {
     "title": "AI reading of the document",
@@ -671,6 +674,37 @@
     "read": "Value read",
     "confidence": "Confidence",
     "low": "Low confidence",
-    "use": "Use this value"
+    "use": "Use this value",
+    "markTitle": "Check the AI-read values",
+    "markNote": "Compare each value with the attached document and mark it correct or wrong. Every value must be marked before approval; the share of correct values is counted from these marks.",
+    "mark": "Mark",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "kinds": {
+      "DEED": "Deed",
+      "LEASE": "Lease"
+    }
+  },
+  "aiReport": {
+    "title": "AI reading accuracy",
+    "note": "Shares are counted from the reviewers' marks on each AI-read value before approval. The values themselves are not shown here.",
+    "summary": "Summary",
+    "all": "All values",
+    "high": "Confidence at or above the threshold",
+    "low": "Confidence below the threshold",
+    "marked": "Values marked",
+    "correct": "Correct",
+    "share": "Share correct",
+    "byField": "By field",
+    "byEntry": "By entry",
+    "asset": "Asset",
+    "sent": "Sent",
+    "none": "No values have been marked yet.",
+    "otherField": "Other field",
+    "calls": "Call log",
+    "filesRead": "Files read",
+    "callCount": "Calls",
+    "failed": "Failed calls",
+    "tokens": "Tokens (input / output)"
   }
 }

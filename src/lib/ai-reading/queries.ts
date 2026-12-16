@@ -5,6 +5,8 @@ import { FIELDS_BY_KIND, type ReadKind } from "./types";
 
 /** One file's reading, ready for the screen (plain values only). */
 export type SuggestionView = {
+  submissionId: string;
+  kind: ReadKind;
   attachmentId: string;
   fileName: string;
   readAt: string;
@@ -21,24 +23,26 @@ async function readingsFor(
   const submissions = await db.submission.findMany({
     where: { assetId, ...where, NOT: { suggestedValues: { equals: Prisma.DbNull } } },
     orderBy: { createdAt: "desc" },
-    take: 10,
-    select: { suggestedValues: true, createdAt: true },
+    take: Number.isFinite(limit) ? 10 : undefined,
+    select: { id: true, suggestedValues: true, createdAt: true },
   });
   const list = submissions.flatMap((s) =>
     (suggestionsOf(s.suggestedValues)?.readings ?? [])
       .filter((r) => r.kind === kind)
-      .map((r) => ({ reading: r, at: s.createdAt })),
+      .map((r) => ({ reading: r, at: s.createdAt, submissionId: s.id })),
   );
   if (list.length === 0) return [];
   const files = await db.attachment.findMany({
     where: { id: { in: list.map((l) => l.reading.attachmentId) } },
     select: { id: true, fileName: true },
   });
-  return list.slice(0, limit).flatMap(({ reading, at }) => {
+  return list.slice(0, limit).flatMap(({ reading, at, submissionId }) => {
     const file = files.find((f) => f.id === reading.attachmentId);
     if (!file) return [];
     return [
       {
+        submissionId,
+        kind,
         attachmentId: file.id,
         fileName: file.fileName,
         readAt: at.toISOString(),
@@ -71,4 +75,17 @@ export function deedSuggestions(db: ScopedDb, assetId: string) {
  */
 export function leaseSuggestions(db: ScopedDb, assetId: string) {
   return readingsFor(db, assetId, "LEASE", {}, 5);
+}
+
+/**
+ * Every reading from the entries now waiting for review, deeds and leases.
+ * The reviewer marks each value in these before approving (decided 16
+ * December 2026). No limit, so the screen and the approval check agree.
+ */
+export async function readingsToMark(db: ScopedDb, assetId: string) {
+  const [deeds, leases] = await Promise.all([
+    readingsFor(db, assetId, "DEED", { status: "PENDING" }, Infinity),
+    readingsFor(db, assetId, "LEASE", { status: "PENDING" }, Infinity),
+  ]);
+  return [...deeds, ...leases];
 }

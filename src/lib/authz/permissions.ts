@@ -32,6 +32,8 @@ export const PERMISSIONS = {
   "leases:lists": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "FINANCE"],
   /** Register a new asset under an owner. */
   "asset:create": ["PORTFOLIO_MANAGER", "AGENT"],
+  /** AI reading accuracy: the reviewers' marks and the call log (Phase 6). */
+  "ai:report": ["PORTFOLIO_MANAGER"],
   /** Register a new owner in the organization. */
   "owner:manage": ["PORTFOLIO_MANAGER"],
   /** Assign assets to agents and reviewers. */

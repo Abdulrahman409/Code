@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { marksFrom } from "@/lib/ai-reading/marks";
 import { protectedAction } from "@/lib/authz/guard";
 import { approveSchema, returnSchema, sendSchema } from "@/lib/review/schemas";
 import { approveAsset, returnAsset, sendForReview } from "@/lib/review/service";
@@ -24,7 +25,7 @@ export const approveAssetAction = protectedAction(
   "review:act",
   approveSchema,
   async ({ db, user, input }) => {
-    await approveAsset(db, user, input.assetId, input.seenChangeId);
+    await approveAsset(db, user, input.assetId, input.seenChangeId, marksFrom(input));
     revalidatePath("/review");
     redirect("/review");
   },

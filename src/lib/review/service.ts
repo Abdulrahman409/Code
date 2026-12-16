@@ -1,3 +1,4 @@
+import { saveMarks, type MarkValue } from "@/lib/ai-reading/marks";
 import { AccessDeniedError, InputError, type UserContext } from "@/lib/authz/types";
 import type { ScopedDb } from "@/lib/db/scoped";
 import { REVIEW_FIELDS } from "./status";
@@ -196,6 +197,7 @@ export async function approveAsset(
   user: UserContext,
   assetId: string,
   seenChangeId: string,
+  marks: Map<string, MarkValue> = new Map(),
 ) {
   const asset = await findAsset(db, assetId);
   if (asset.reviewStatus !== "PENDING") throw new InputError({ _form: "notPending" });
@@ -204,6 +206,8 @@ export async function approveAsset(
   if (user.role === "PORTFOLIO_MANAGER" && changedBy.has(user.userId)) {
     throw new InputError({ _form: "needsOtherApprover" });
   }
+  // Every AI-read value must be marked correct or wrong first (decided 16 December 2026).
+  await saveMarks(db, user, asset.id, marks);
   // Only if it is still pending: two reviewers acting at once cannot both win.
   const { count } = await db.asset.updateMany({
     where: { id: asset.id, reviewStatus: "PENDING" },

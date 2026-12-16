@@ -32,9 +32,18 @@ export default async function OwnersPage() {
     <section data-testid="page-owners" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">{t("owners.title")}</h1>
-        <Link href="/owners/new" className="rounded border border-brand px-4 py-2 text-brand">
-          {t("register.newOwner")}
-        </Link>
+        <div className="flex gap-4">
+          <Link
+            href="/ai-reading"
+            data-testid="ai-accuracy-link"
+            className="rounded border border-brand px-4 py-2 text-brand"
+          >
+            {t("owners.accuracy")}
+          </Link>
+          <Link href="/owners/new" className="rounded border border-brand px-4 py-2 text-brand">
+            {t("register.newOwner")}
+          </Link>
+        </div>
       </div>
       <p className="text-sm text-gray-600">{t("owners.consentNote")}</p>
       <table className="w-full rounded-lg bg-white text-start shadow-sm">

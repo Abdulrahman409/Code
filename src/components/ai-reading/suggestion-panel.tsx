@@ -2,21 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { SuggestionView } from "@/lib/ai-reading/queries";
-
-/** Message key for each field's label. */
-const LABELS: Record<string, string> = {
-  deedNumber: "assetForm.deedNumber",
-  district: "assetForm.district",
-  areaSqm: "assetForm.areaSqm",
-  tenantName: "leases.tenantName",
-  startDate: "leases.startDate",
-  endDate: "leases.endDate",
-  annualRent: "leases.annualRent",
-  paymentFrequency: "leases.paymentFrequency",
-  ejarContractNumber: "leases.ejarContractNumber",
-};
-
-const FREQUENCIES = ["MONTHLY", "QUARTERLY", "SEMI_ANNUAL", "ANNUAL"];
+import { FIELD_LABELS, shownValue } from "./labels";
 
 /**
  * Values suggested by AI reading, for a person to check (fixed decision 2).
@@ -37,10 +23,7 @@ export function SuggestionPanel({
   const t = useTranslations();
   if (readings.length === 0) return null;
 
-  const shown = (name: string, value: string) =>
-    name === "paymentFrequency" && FREQUENCIES.includes(value)
-      ? t(`leases.frequencies.${value}`)
-      : value;
+  const shown = (name: string, value: string) => shownValue(t, name, value);
 
   const use = (name: string, value: string) => {
     const el = document.querySelector<HTMLInputElement | HTMLSelectElement>(
@@ -92,7 +75,7 @@ export function SuggestionPanel({
                     data-low={f.low ? "true" : "false"}
                     className={f.low ? "bg-amber-100" : undefined}
                   >
-                    <td className="p-1">{t(LABELS[f.name])}</td>
+                    <td className="p-1">{t(FIELD_LABELS[f.name])}</td>
                     {current && (
                       <td className="p-1">
                         <bdi>{current[f.name] || "—"}</bdi>
