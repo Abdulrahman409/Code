@@ -221,6 +221,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
               />
               <Row label={t("assetForm.land.priorityCategory")} value={land.priorityCategory} />
               <Row label={t("assetForm.land.estimatedValue")} value={sar(land.estimatedValue)} />
+              <Row label={t("assetForm.land.pricePerSqm")} value={sar(land.pricePerSqm)} />
               <Row label={t("assetForm.land.fencing")} value={land.fencing} />
               <Row label={t("assetForm.land.encroachments")} value={land.encroachments} />
             </>

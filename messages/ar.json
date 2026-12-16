@@ -249,6 +249,7 @@
       "insideUrbanBoundary": "داخل النطاق العمراني",
       "priorityCategory": "فئة الأولوية",
       "estimatedValue": "القيمة التقديرية (ريال)",
+      "pricePerSqm": "سعر المتر المربع (ريال)",
       "fencing": "التسوير",
       "encroachments": "التعديات"
     },

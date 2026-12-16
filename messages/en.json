@@ -249,6 +249,7 @@
       "insideUrbanBoundary": "Inside the urban boundary",
       "priorityCategory": "Priority category",
       "estimatedValue": "Estimated value (SAR)",
+      "pricePerSqm": "Price per m² (SAR)",
       "fencing": "Fencing",
       "encroachments": "Encroachments"
     },

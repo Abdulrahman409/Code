@@ -177,6 +177,13 @@ export function AssetForm(props: {
             defaultValue={v("estimatedValue")}
             error={e("estimatedValue")}
           />
+          <NumberField
+            name="pricePerSqm"
+            label={t("land.pricePerSqm")}
+            decimal
+            defaultValue={v("pricePerSqm")}
+            error={e("pricePerSqm")}
+          />
           <TextField
             name="fencing"
             label={t("land.fencing")}

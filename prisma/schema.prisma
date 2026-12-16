@@ -397,6 +397,9 @@ model LandDetails {
   /// category lives in FeeParameter, never in code.
   priorityCategory    Int?
   estimatedValue      Decimal?     @db.Decimal(14, 2)
+  /// Price per m2 in SAR, reviewed like the other fields. The white land fee
+  /// uses value = area x this price (decided 16 Dec 2026).
+  pricePerSqm         Decimal?     @db.Decimal(14, 2)
   fencing             String?
   encroachments       String?
 

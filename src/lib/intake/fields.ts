@@ -26,6 +26,7 @@ const BY_TYPE: Record<AssetTypeName, FieldDef[]> = {
     { name: "insideUrbanBoundary", label: "assetForm.land.insideUrbanBoundary", kind: "yesNo" },
     { name: "priorityCategory", label: "assetForm.land.priorityCategory", kind: "priority" },
     { name: "estimatedValue", label: "assetForm.land.estimatedValue", kind: "decimal" },
+    { name: "pricePerSqm", label: "assetForm.land.pricePerSqm", kind: "decimal" },
     { name: "fencing", label: "assetForm.land.fencing", kind: "text" },
     { name: "encroachments", label: "assetForm.land.encroachments", kind: "text" },
   ],

@@ -141,6 +141,7 @@ export const landFields = {
   insideUrbanBoundary: yesNo,
   priorityCategory: optionalInt(0, 99),
   estimatedValue: money,
+  pricePerSqm: money,
   fencing: optionalText(200),
   encroachments: optionalText(500),
 };
