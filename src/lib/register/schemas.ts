@@ -134,6 +134,8 @@ const assetCommon = {
   longitude: coordinate(180),
   areaSqm: area,
   technicalCondition,
+  underDispute: yesNo,
+  disputeNote: optionalText(500),
 };
 
 export const landFields = {
@@ -217,6 +219,8 @@ export function splitAsset(input: z.infer<typeof assetByType>) {
     longitude: input.longitude,
     areaSqm: input.areaSqm,
     technicalCondition: input.technicalCondition,
+    underDispute: input.underDispute,
+    disputeNote: input.disputeNote,
   };
   const pick = (keys: string[]) =>
     Object.fromEntries(keys.map((k) => [k, (input as Record<string, unknown>)[k]]));

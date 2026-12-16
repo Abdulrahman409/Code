@@ -244,6 +244,20 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
             testId="technical-condition"
           />
           <Row
+            label={t("assetForm.underDispute")}
+            value={
+              asset.underDispute ? (
+                <span className="flex flex-wrap items-center gap-2">
+                  <Badge tone="danger">{t("assetForm.yes")}</Badge>
+                  {asset.disputeNote}
+                </span>
+              ) : (
+                yesNo(asset.underDispute)
+              )
+            }
+            testId="under-dispute"
+          />
+          <Row
             label={t("assets.agent")}
             value={agent?.name ?? t("assets.unassigned")}
             testId="assigned-agent"

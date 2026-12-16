@@ -149,6 +149,20 @@ export function AssetForm(props: {
           defaultValue={v("technicalCondition")}
           error={e("technicalCondition")}
         />
+        <SelectField
+          name="underDispute"
+          label={t("underDispute")}
+          placeholder={t("unknown")}
+          options={yesNo}
+          defaultValue={v("underDispute")}
+          error={e("underDispute")}
+        />
+        <TextField
+          name="disputeNote"
+          label={t("disputeNote")}
+          defaultValue={v("disputeNote")}
+          error={e("disputeNote")}
+        />
       </Fieldset>
 
       {type === "LAND" && (

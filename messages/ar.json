@@ -277,7 +277,9 @@
       "GOOD": "جيدة",
       "FAIR": "متوسطة",
       "POOR": "سيئة"
-    }
+    },
+    "underDispute": "محل نزاع",
+    "disputeNote": "ملاحظة النزاع"
   },
   "unitForm": {
     "code": "رمز الوحدة",

@@ -55,6 +55,8 @@ const COMMON_FIELDS = [
   "longitude",
   "areaSqm",
   "technicalCondition",
+  "underDispute",
+  "disputeNote",
 ];
 const TYPE_FIELDS: Record<AssetType, string[]> = {
   LAND: Object.keys(landFields),

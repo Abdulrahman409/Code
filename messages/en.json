@@ -277,7 +277,9 @@
       "GOOD": "Good",
       "FAIR": "Fair",
       "POOR": "Poor"
-    }
+    },
+    "underDispute": "Under dispute",
+    "disputeNote": "Dispute note"
   },
   "unitForm": {
     "code": "Unit code",

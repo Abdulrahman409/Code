@@ -18,6 +18,8 @@ const COMMON: FieldDef[] = [
   { name: "district", label: "assetForm.district", kind: "text" },
   { name: "areaSqm", label: "assetForm.areaSqm", kind: "decimal" },
   { name: "technicalCondition", label: "assetForm.technicalCondition", kind: "condition" },
+  { name: "underDispute", label: "assetForm.underDispute", kind: "yesNo" },
+  { name: "disputeNote", label: "assetForm.disputeNote", kind: "text" },
 ];
 
 const BY_TYPE: Record<AssetTypeName, FieldDef[]> = {
