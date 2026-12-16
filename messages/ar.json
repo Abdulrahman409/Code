@@ -15,7 +15,17 @@
     "language": "English",
     "import": "الاستيراد",
     "leases": "الإيجارات",
-    "intake": "الإدخال الميداني"
+    "intake": "الإدخال الميداني",
+    "owners": "الملاك",
+    "aiReading": "دقة القراءة الآلية",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "groups": {
+      "portfolio": "المحفظة",
+      "census": "الحصر",
+      "analysis": "التحليل",
+      "admin": "الإدارة"
+    }
   },
   "roles": {
     "OWNER": "المالك",

@@ -17,6 +17,8 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 const FENCING = `سور اختبار ${randomUUID().slice(0, 6)}`;
 
 async function openIntake(page: Page) {
+  // On a phone the side menu folds behind the menu button.
+  await page.getByTestId("menu-open").click();
   await page.getByTestId("nav-intake").click();
   await expect(page.getByTestId("page-intake")).toBeVisible();
   await expect(page.getByTestId("context-age")).toBeVisible();

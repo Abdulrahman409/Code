@@ -15,7 +15,17 @@
     "language": "العربية",
     "import": "Import",
     "leases": "Leases",
-    "intake": "Field entry"
+    "intake": "Field entry",
+    "owners": "Owners",
+    "aiReading": "AI reading accuracy",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "groups": {
+      "portfolio": "Portfolio",
+      "census": "Census",
+      "analysis": "Analysis",
+      "admin": "Administration"
+    }
   },
   "roles": {
     "OWNER": "Owner",

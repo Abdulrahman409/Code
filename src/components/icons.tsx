@@ -1,0 +1,45 @@
+/**
+ * A small set of line icons drawn inline, so no icon package or font is
+ * loaded from anywhere. Decorative only: the text label beside each icon
+ * carries the meaning.
+ */
+
+const PATHS = {
+  home: "M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10",
+  building: "M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2",
+  users:
+    "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M16 3.5a4 4 0 010 7M22 21v-1a6 6 0 00-4-5.6",
+  document: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  phone: "M8 2h8a1 1 0 011 1v18a1 1 0 01-1 1H8a1 1 0 01-1-1V3a1 1 0 011-1zM11 18h2",
+  upload: "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4",
+  clipboard: "M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12l2 2 4-4M9 17h6",
+  check: "M12 21a9 9 0 100-18 9 9 0 000 18zM8 12l3 3 5-6",
+  chart: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
+  sparkle: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4",
+  userCog:
+    "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 019-5.2M18 14v-1M18 21v-1M15 17h-1M22 17h-1M18 20a3 3 0 100-6 3 3 0 000 6z",
+  cog: "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z",
+  menu: "M4 6h16M4 12h16M4 18h16",
+  close: "M6 6l12 12M18 6L6 18",
+  signOut: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+  globe: "M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, className = "size-5" }: { name: IconName; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

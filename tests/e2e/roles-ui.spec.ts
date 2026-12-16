@@ -1,4 +1,4 @@
-import { email, expect, ROLE_KEYS, signIn, test, type RoleKey } from "../support/e2e";
+import { email, expect, freshIp, ROLE_KEYS, signIn, test, type RoleKey } from "../support/e2e";
 
 /**
  * Phase 1 acceptance: a test user for each role signs in and sees only what
@@ -9,19 +9,34 @@ const PAGES = {
   dashboard: "/dashboard",
   intake: "/intake",
   assets: "/assets",
+  owners: "/owners",
   leases: "/leases",
   import: "/import",
   census: "/census",
   review: "/review",
   reports: "/reports",
+  aiReading: "/ai-reading",
   users: "/admin/users",
   settings: "/settings",
 } as const;
 type PageKey = keyof typeof PAGES;
+/** Page test ids follow the address, so "aiReading" is "page-ai-reading". */
+const testId = (key: PageKey) => (key === "aiReading" ? "ai-reading" : key);
 
 const ALLOWED: Record<RoleKey, PageKey[]> = {
   owner: ["dashboard", "assets", "leases", "census", "review", "reports"],
-  manager: ["dashboard", "intake", "assets", "leases", "import", "census", "review", "reports"],
+  manager: [
+    "dashboard",
+    "intake",
+    "assets",
+    "owners",
+    "leases",
+    "import",
+    "census",
+    "review",
+    "reports",
+    "aiReading",
+  ],
   agent: ["intake", "assets", "leases", "import"],
   reviewer: ["assets", "review"],
   finance: ["assets", "leases", "reports"],
@@ -49,13 +64,16 @@ for (const role of ROLE_KEYS) {
     for (const [key, path] of Object.entries(PAGES) as [PageKey, string][]) {
       await page.goto(path);
       if (ALLOWED[role].includes(key)) {
-        await expect(page.getByTestId(`page-${key}`), `${role} should open ${path}`).toBeVisible();
+        await expect(
+          page.getByTestId(`page-${testId(key)}`),
+          `${role} should open ${path}`,
+        ).toBeVisible();
       } else {
         await expect(
           page.getByTestId("access-denied"),
           `${role} must be blocked from ${path}`,
         ).toBeVisible();
-        await expect(page.getByTestId(`page-${key}`)).toHaveCount(0);
+        await expect(page.getByTestId(`page-${testId(key)}`)).toHaveCount(0);
       }
     }
 
@@ -91,4 +109,25 @@ test("signing out ends the session", async ({ page }) => {
   await page.getByRole("button", { name: "تسجيل الخروج" }).click();
   await page.waitForURL(/\/login$/);
   expect((await page.request.get("/api/assets")).status()).toBe(401);
+});
+
+test("on a phone the menu folds behind a button and marks the current page", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    extraHTTPHeaders: { "x-forwarded-for": freshIp() },
+  });
+  const page = await context.newPage();
+  await signIn(page, email("manager"));
+  await page.goto("/assets");
+  await expect(page.getByTestId("nav-leases")).not.toBeInViewport();
+  await page.getByTestId("menu-open").click();
+  await expect(page.getByTestId("nav-assets")).toHaveAttribute("aria-current", "page");
+  await page.getByTestId("nav-leases").click();
+  await expect(page).toHaveURL(/\/leases$/);
+  await expect(page.getByTestId("nav-leases")).not.toBeInViewport();
+  await context.close();
 });
