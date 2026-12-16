@@ -271,6 +271,7 @@ You sent four client segments (property management companies, individual owners,
 - Lease images (decided by you, 15 December 2026): with AI reading on, deeds and leases are both read. Deed values are shown to the reviewer next to the asset fields they can correct. Lease values (tenant, dates, rent, frequency, Ejar number) are shown as suggestions on the unit's lease form for the agent or manager to accept. Reviewers still do not edit leases (Phase 5 rule kept).
 - Measuring AI accuracy (decided by you, 16 December 2026): the reviewer marks each AI-read value as correct or wrong by hand. The share of correct fields is counted from those marks.
 - Marks before approval (decided by you, 16 December 2026): when a deed has AI-read values, the reviewer must mark every one before the asset can be approved. Returning an asset needs no marks.
+- Lease marks (decided by you, 16 December 2026): lease readings from the entry are also shown on the review screen, and the reviewer marks them there with the deed values; approval waits for all of them. The reviewer still does not edit the lease itself.
 
 **Phase 6 build**
 
