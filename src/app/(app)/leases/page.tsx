@@ -59,7 +59,9 @@ export default async function LeasesPage() {
         title={t("leaseLists.title")}
         lead={t("leaseLists.asOf", { date: isolateDate(today) })}
         actions={
-          can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />
+          can(user.role, "reports:export") && (
+            <ExportButtons printedOn={isolateDate(today)} excel="leases" />
+          )
         }
       />
 

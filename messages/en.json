@@ -956,6 +956,25 @@
   "export": {
     "pdf": "Export PDF",
     "excel": "Export Excel",
-    "printedOn": "Exported on {date}"
+    "printedOn": "Exported on {date}",
+    "inSar": "{label} (SAR)",
+    "item": "Item",
+    "amount": "Amount",
+    "share": "Share",
+    "value": "Value",
+    "missingValue": "Assets without a recorded value",
+    "unitsTotal": "All units",
+    "awaiting": "Assets awaiting approval",
+    "agent": "Agent",
+    "assetCount": "Approved assets",
+    "collected": "Collected",
+    "due": "Due",
+    "vacantUnits": "Vacant units",
+    "units": "Units",
+    "completeAssets": "Complete assets",
+    "incomplete": "Incomplete assets",
+    "missingFields": "Missing data",
+    "threshold": "Area threshold",
+    "status": "Status"
   }
 }

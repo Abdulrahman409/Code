@@ -25,7 +25,9 @@ export default async function CensusPage() {
         title={t("census.title")}
         lead={t("census.note")}
         actions={
-          can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />
+          can(user.role, "reports:export") && (
+            <ExportButtons printedOn={isolateDate(today)} excel="census" />
+          )
         }
       />
       <Panel title={t("census.byStatus")} flush>

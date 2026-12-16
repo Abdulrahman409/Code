@@ -44,7 +44,9 @@ export default async function FeesPage() {
         title={t("pageTitle")}
         lead={t("pageLead", { date: isolateDate(today) })}
         actions={
-          can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />
+          can(user.role, "reports:export") && (
+            <ExportButtons printedOn={isolateDate(today)} excel="fees" />
+          )
         }
       />
 

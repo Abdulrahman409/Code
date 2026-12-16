@@ -956,6 +956,25 @@
   "export": {
     "pdf": "تصدير PDF",
     "excel": "تصدير Excel",
-    "printedOn": "صُدّر في {date}"
+    "printedOn": "صُدّر في {date}",
+    "inSar": "{label} (ريال)",
+    "item": "البند",
+    "amount": "المبلغ",
+    "share": "النسبة",
+    "value": "القيمة",
+    "missingValue": "أصول بلا قيمة مسجلة",
+    "unitsTotal": "جميع الوحدات",
+    "awaiting": "أصول بانتظار الاعتماد",
+    "agent": "الوكيل",
+    "assetCount": "الأصول المعتمدة",
+    "collected": "المحصّل",
+    "due": "المستحق",
+    "vacantUnits": "الوحدات الشاغرة",
+    "units": "الوحدات",
+    "completeAssets": "الأصول المكتملة",
+    "incomplete": "أصول ناقصة البيانات",
+    "missingFields": "البيانات الناقصة",
+    "threshold": "حد المساحة",
+    "status": "الحالة"
   }
 }

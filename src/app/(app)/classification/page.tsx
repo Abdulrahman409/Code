@@ -31,7 +31,9 @@ export default async function ClassificationPage() {
         title={t("title")}
         lead={t("lead", { date: isolateDate(today) })}
         actions={
-          can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />
+          can(user.role, "reports:export") && (
+            <ExportButtons printedOn={isolateDate(today)} excel="classification" />
+          )
         }
       />
 

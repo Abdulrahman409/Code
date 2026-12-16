@@ -32,7 +32,9 @@ export default async function ScorecardsPage() {
         <h1 className="page-title">{t("title")}</h1>
         <div className="flex items-center gap-3">
           <p className="text-sm text-gray-500">{t("asOf", { date: isolateDate(today) })}</p>
-          {can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />}
+          {can(user.role, "reports:export") && (
+            <ExportButtons printedOn={isolateDate(today)} excel="scorecards" />
+          )}
         </div>
       </div>
 
