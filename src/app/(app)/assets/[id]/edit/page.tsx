@@ -16,15 +16,16 @@ export default async function EditAssetPage({ params }: PageProps<"/assets/[id]/
   if (!allowed) return <AccessDenied />;
   const asset = await db.asset.findFirst({ where: { id } });
   if (!asset || !mayEdit(user, asset.reviewStatus)) return <AccessDenied />;
-  const [land, warehouse, building, choices, deeds] = await Promise.all([
+  const [land, warehouse, building, restHouse, choices, deeds] = await Promise.all([
     db.landDetails.findFirst({ where: { assetId: id } }),
     db.warehouseDetails.findFirst({ where: { assetId: id } }),
     db.buildingDetails.findFirst({ where: { assetId: id } }),
+    db.restHouseDetails.findFirst({ where: { assetId: id } }),
     assetFormChoices(db),
     deedSuggestions(db, id),
   ]);
   const t = await getTranslations();
-  const initial = toFormValues(land, warehouse, building, asset);
+  const initial = toFormValues(land, warehouse, building, restHouse, asset);
   return (
     <section data-testid="page-asset-edit" className="flex flex-col gap-6">
       <PageHeader title={t("assetForm.editTitle", { code: asset.code })} />

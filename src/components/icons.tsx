@@ -25,6 +25,7 @@ const PATHS = {
   pin: "M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5",
   land: "M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13",
   warehouse: "M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10",
+  restHouse: "M2 21h20M4 21v-9l6-5 6 5v9M8 21v-5h4v5M19 21v-7M19 14a2.5 2.5 0 10-.01 0",
   printer: "M7 9V3h10v6M7 18H4v-7a2 2 0 012-2h12a2 2 0 012 2v7h-3M7 14h10v7H7z",
   download: "M12 3v12M7 10l5 5 5-5M4 17v3h16v-3",
   close: "M6 6l12 12M18 6L6 18",

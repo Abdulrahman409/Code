@@ -5,12 +5,13 @@ import { protectedRoute } from "@/lib/authz/guard";
 import { InputError } from "@/lib/authz/types";
 import { MAX_FILES, submitEntry, type IntakeFile } from "@/lib/intake/service";
 import { maxUploadBytes } from "@/lib/storage/file-type";
+import { ASSET_TYPES } from "@/lib/register/constants";
 
 const entrySchema = z.object({
   clientRequestId: z.string(),
   assetId: z.string().min(1).nullable().default(null),
   newAsset: z
-    .object({ ownerId: z.string().min(1), type: z.enum(["LAND", "WAREHOUSE", "BUILDING"]) })
+    .object({ ownerId: z.string().min(1), type: z.enum(ASSET_TYPES) })
     .nullable()
     .default(null),
   values: z.record(z.string(), z.string()).default({}),

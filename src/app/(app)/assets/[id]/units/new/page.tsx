@@ -15,6 +15,7 @@ export default async function NewUnitPage({ params }: PageProps<"/assets/[id]/un
   if (!asset || !mayEdit(user, asset.reviewStatus)) return <AccessDenied />;
   const t = await getTranslations("register");
   if (asset.type === "LAND") return <p>{t("landNoUnits")}</p>;
+  if (asset.type === "REST_HOUSE") return <p>{t("restHouseOneUnit")}</p>;
   return (
     <section data-testid="page-unit-new" className="flex flex-col gap-6">
       <h1 className="page-title">

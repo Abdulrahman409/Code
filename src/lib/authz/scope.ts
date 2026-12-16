@@ -48,6 +48,7 @@ export function rowScope(model: string, user: UserContext): object | null {
     case "LandDetails":
     case "WarehouseDetails":
     case "BuildingDetails":
+    case "RestHouseDetails":
     case "Unit":
     case "AiReadingCall":
       return under((a) => ({ asset: a }));

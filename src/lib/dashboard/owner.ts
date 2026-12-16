@@ -4,6 +4,7 @@ import type { ScopedDb } from "@/lib/db/scoped";
 import { plotValueHalalas } from "@/lib/fees/white-land";
 import type { DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
+import { ASSET_TYPES } from "@/lib/register/schemas";
 
 /**
  * The owner dashboard (FR-17), decided 16 December 2026:
@@ -19,11 +20,11 @@ import { toHalalas } from "@/lib/leases/money";
  *   the white land fee and the vacant fee estimate.
  */
 
-export type AssetType = "LAND" | "WAREHOUSE" | "BUILDING";
+export type AssetType = (typeof ASSET_TYPES)[number];
 
 export type ValueInput =
   | { type: "LAND"; areaSqm: string | null; pricePerSqm: string | null }
-  | { type: "WAREHOUSE" | "BUILDING"; marketValue: string | null };
+  | { type: Exclude<AssetType, "LAND">; marketValue: string | null };
 
 /** The asset's market value in halalas, or null when it is not recorded. */
 export function assetValueHalalas(input: ValueInput): number | null {
@@ -58,7 +59,7 @@ export type Cause = (typeof CAUSES)[number];
 
 /** Adds up the approved assets. `assets` must already be ranked by value at risk. */
 export function summarize(assets: DashboardAsset[]) {
-  const byType: Record<AssetType, number> = { LAND: 0, WAREHOUSE: 0, BUILDING: 0 };
+  const byType = Object.fromEntries(ASSET_TYPES.map((t) => [t, 0])) as Record<AssetType, number>;
   let valueHalalas = 0;
   let missingValue = 0;
   let units = 0;
@@ -109,7 +110,7 @@ export function summarize(assets: DashboardAsset[]) {
 
 /** One row per approved asset the user may see, ranked by value at risk. */
 export async function dashboardAssets(db: ScopedDb, day: DateText) {
-  const [report, assets, land, warehouses, buildings] = await Promise.all([
+  const [report, assets, land, warehouses, buildings, restHouses] = await Promise.all([
     classificationReport(db, day),
     db.asset.findMany({
       where: { reviewStatus: "APPROVED" },
@@ -118,12 +119,13 @@ export async function dashboardAssets(db: ScopedDb, day: DateText) {
     db.landDetails.findMany({ select: { assetId: true, pricePerSqm: true } }),
     db.warehouseDetails.findMany({ select: { assetId: true, marketValue: true } }),
     db.buildingDetails.findMany({ select: { assetId: true, marketValue: true } }),
+    db.restHouseDetails.findMany({ select: { assetId: true, marketValue: true } }),
   ]);
   const text = (v: { toString(): string } | null | undefined) => (v == null ? null : v.toString());
   const area = new Map(assets.map((a) => [a.id, text(a.areaSqm)]));
   const price = new Map(land.map((l) => [l.assetId, text(l.pricePerSqm)]));
   const market = new Map(
-    [...warehouses, ...buildings].map((d) => [d.assetId, text(d.marketValue)]),
+    [...warehouses, ...buildings, ...restHouses].map((d) => [d.assetId, text(d.marketValue)]),
   );
 
   const rows: DashboardAsset[] = report.assets.map((a) => ({

@@ -17,6 +17,7 @@ const LABEL_PREFIX: Record<string, string> = {
   LandDetails: "assetForm.land",
   WarehouseDetails: "assetForm.warehouse",
   BuildingDetails: "assetForm.building",
+  RestHouseDetails: "assetForm.restHouse",
   Unit: "unitForm",
   Lease: "leases",
   Payment: "leases",

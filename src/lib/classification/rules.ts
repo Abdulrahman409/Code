@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ClassificationStatus } from "@/generated/prisma/enums";
 import { requiredDate } from "@/lib/leases/schemas";
+import { ASSET_TYPES } from "@/lib/register/schemas";
 
 /**
  * Classification (Phase 7 step 4, FR-14). Pure functions, checked by hand in
@@ -34,8 +35,6 @@ export const CHECKS = [
   "ANY",
 ] as const;
 export type Check = (typeof CHECKS)[number];
-
-const ASSET_TYPES = ["LAND", "WAREHOUSE", "BUILDING"] as const;
 
 /** The condition stored as JSON in ClassificationRule.condition. */
 export const conditionSchema = z.discriminatedUnion("check", [

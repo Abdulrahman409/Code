@@ -17,7 +17,10 @@ import {
 
 const UNIT_TYPES = ["APARTMENT", "SHOP", "OFFICE", "SUB_WAREHOUSE", "OTHER"] as const;
 
-/** Add or edit a unit under a warehouse or building. */
+/**
+ * Add or edit a unit under a warehouse or building. A rest house's built-in
+ * unit keeps its fixed code and type; only area and occupancy are edited.
+ */
 export function UnitForm(props: {
   assetId: string;
   initial: Record<string, string>;
@@ -30,6 +33,7 @@ export function UnitForm(props: {
   const v = (name: string) => valueOf(s, props.initial, name);
   const e = (name: string) => s?.fieldErrors?.[name];
   const [occupancy, setOccupancy] = useState(v("occupancy") || "VACANT");
+  const whole = props.initial.type === "WHOLE_PROPERTY";
   const formKey = useReplyKey(state as FormState, (next) => {
     if (next?.values?.occupancy) setOccupancy(next.values.occupancy);
   });
@@ -40,22 +44,34 @@ export function UnitForm(props: {
       <input type="hidden" name="assetId" value={props.assetId} />
       {props.initial.id && <input type="hidden" name="unitId" value={props.initial.id} />}
       <Fieldset legend={t("code")}>
-        <TextField
-          name="code"
-          label={t("code")}
-          required
-          dir="ltr"
-          defaultValue={v("code")}
-          error={e("code")}
-        />
-        <SelectField
-          name="type"
-          label={t("type")}
-          required
-          defaultValue={v("type") || "APARTMENT"}
-          options={UNIT_TYPES.map((k) => ({ value: k, label: t(`types.${k}`) }))}
-          error={e("type")}
-        />
+        {whole ? (
+          <>
+            <input type="hidden" name="code" value={props.initial.code} />
+            <input type="hidden" name="type" value="WHOLE_PROPERTY" />
+            <p className="text-sm text-gray-600 sm:col-span-2" data-testid="whole-property-note">
+              {t("wholePropertyNote")}
+            </p>
+          </>
+        ) : (
+          <>
+            <TextField
+              name="code"
+              label={t("code")}
+              required
+              dir="ltr"
+              defaultValue={v("code")}
+              error={e("code")}
+            />
+            <SelectField
+              name="type"
+              label={t("type")}
+              required
+              defaultValue={v("type") || "APARTMENT"}
+              options={UNIT_TYPES.map((k) => ({ value: k, label: t(`types.${k}`) }))}
+              error={e("type")}
+            />
+          </>
+        )}
         <NumberField
           name="areaSqm"
           label={t("areaSqm")}

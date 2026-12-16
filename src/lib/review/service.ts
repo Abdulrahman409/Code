@@ -11,7 +11,13 @@ import { REVIEW_FIELDS } from "./status";
  * in the audit log with who did it and when.
  */
 
-const DATA_ENTITIES = ["Asset", "LandDetails", "WarehouseDetails", "BuildingDetails"];
+const DATA_ENTITIES = [
+  "Asset",
+  "LandDetails",
+  "WarehouseDetails",
+  "BuildingDetails",
+  "RestHouseDetails",
+];
 /** Columns that say nothing about the asset itself. */
 // assetId and unitId only link a row to its parent and never change.
 const IGNORED = new Set([

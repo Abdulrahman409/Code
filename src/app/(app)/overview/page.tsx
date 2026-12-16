@@ -12,6 +12,7 @@ import { portfolioOverview, type MonthCollection } from "@/lib/dashboard/overvie
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, longDates } from "@/lib/leases/format";
 import { mapAvailable } from "@/lib/map/files";
+import { ASSET_TYPES } from "@/lib/register/constants";
 
 /**
  * The portfolio overview (showpiece, 16 December 2026): the owner page's
@@ -64,7 +65,7 @@ export default async function OverviewPage() {
         <Kpi icon="building" label={t("properties")}>
           <CountUp value={o.assetCount} kind="int" locale={locale} testId="property-count" />
           <span className="mt-1 flex flex-wrap gap-x-3 text-xs font-normal text-gray-600">
-            {(["LAND", "WAREHOUSE", "BUILDING"] as const).map((type) => (
+            {ASSET_TYPES.map((type) => (
               <span key={type} className="inline-flex items-center gap-1">
                 <span className={`size-2 rounded-full ${TYPE_LOOK[type].solid}`} />
                 {tt(type)} {o.byType[type]}
@@ -277,7 +278,7 @@ function Ring({ percent }: { percent: number }) {
 function TypeLegend(props: { label: string; name: (type: AssetType) => string }) {
   return (
     <ul aria-label={props.label} className="flex gap-3 text-xs text-gray-600">
-      {(["LAND", "WAREHOUSE", "BUILDING"] as const).map((type) => (
+      {ASSET_TYPES.map((type) => (
         <li key={type} className="inline-flex items-center gap-1">
           <span className={`size-2.5 rounded-full ${TYPE_LOOK[type].solid}`} />
           {props.name(type)}

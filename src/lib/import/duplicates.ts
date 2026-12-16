@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { AccessDeniedError, InputError } from "@/lib/authz/types";
 import type { ScopedDb } from "@/lib/db/scoped";
+import { upsertAssetDetails } from "@/lib/register/details";
 import { splitAsset } from "@/lib/register/schemas";
 import type { PlannedDuplicate } from "./plan";
 
@@ -53,6 +54,7 @@ const DETAIL_FIELDS: Record<string, string[]> = {
   LAND: ["insideUrbanBoundary", "use", "estimatedValue", "pricePerSqm"],
   WAREHOUSE: ["marketValue"],
   BUILDING: ["marketValue", "floors", "yearBuilt"],
+  REST_HOUSE: ["marketValue"],
 };
 const UNIT_FIELDS = ["type", "areaSqm", "occupancy", "vacancyStartDate"];
 
@@ -108,7 +110,7 @@ export async function pendingDuplicates(db: ScopedDb): Promise<DuplicateView[]> 
     where: { OR: codes.map((code) => ({ code: { equals: code, mode: "insensitive" as const } })) },
   });
   const ids = assets.map((a) => a.id);
-  const [owners, land, warehouse, building, units] = await Promise.all([
+  const [owners, land, warehouse, building, restHouse, units] = await Promise.all([
     db.owner.findMany({
       where: { id: { in: assets.map((a) => a.ownerId) } },
       select: { id: true, name: true },
@@ -116,10 +118,14 @@ export async function pendingDuplicates(db: ScopedDb): Promise<DuplicateView[]> 
     db.landDetails.findMany({ where: { assetId: { in: ids } } }),
     db.warehouseDetails.findMany({ where: { assetId: { in: ids } } }),
     db.buildingDetails.findMany({ where: { assetId: { in: ids } } }),
+    db.restHouseDetails.findMany({ where: { assetId: { in: ids } } }),
     db.unit.findMany({ where: { assetId: { in: ids } } }),
   ]);
   const details = new Map<string, Record<string, unknown>>(
-    [...land, ...warehouse, ...building].map((d) => [d.assetId, d as Record<string, unknown>]),
+    [...land, ...warehouse, ...building, ...restHouse].map((d) => [
+      d.assetId,
+      d as Record<string, unknown>,
+    ]),
   );
 
   const byCode = new Map<string, ExistingAsset>();
@@ -191,13 +197,7 @@ export async function applyDuplicate(db: ScopedDb, userId: string, duplicateId: 
 
   const detailValues = filled(details);
   if (Object.keys(detailValues).length > 0) {
-    const args = {
-      where: { assetId: asset.id },
-      create: { assetId: asset.id, ...detailValues },
-      update: detailValues,
-    } as never;
-    if (asset.type === "LAND") await db.landDetails.upsert(args);
-    if (asset.type === "BUILDING") await db.buildingDetails.upsert(args);
+    await upsertAssetDetails(db, asset.id, asset.type, detailValues);
   }
 
   for (const unit of data.units) {

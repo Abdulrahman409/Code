@@ -26,17 +26,21 @@ export const GET = protectedRoute("intake.context", "intake:submit", async ({ db
     },
   });
   const ids = assets.map((a) => a.id);
-  const [land, warehouse, building, owners, categories] = await Promise.all([
+  const [land, warehouse, building, restHouse, owners, categories] = await Promise.all([
     db.landDetails.findMany({ where: { assetId: { in: ids } } }),
     db.warehouseDetails.findMany({ where: { assetId: { in: ids } } }),
     db.buildingDetails.findMany({ where: { assetId: { in: ids } } }),
+    db.restHouseDetails.findMany({ where: { assetId: { in: ids } } }),
     can(user.role, "asset:create")
       ? db.owner.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } })
       : [],
     priorityCategories(db),
   ]);
   const details = new Map(
-    [...land, ...warehouse, ...building].map((d) => [d.assetId, d as Record<string, unknown>]),
+    [...land, ...warehouse, ...building, ...restHouse].map((d) => [
+      d.assetId,
+      d as Record<string, unknown>,
+    ]),
   );
   return NextResponse.json(
     {

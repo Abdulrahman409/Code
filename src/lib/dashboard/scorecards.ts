@@ -56,7 +56,7 @@ export type CompletenessInput =
       pricePerSqm: string | null;
     }
   | {
-      type: "WAREHOUSE" | "BUILDING";
+      type: "WAREHOUSE" | "BUILDING" | "REST_HOUSE";
       marketValue: string | null;
       units: { code: string; vacant: boolean; vacancyStartDate: DateText | null }[];
     };
@@ -111,7 +111,7 @@ export type Scorecard = ReturnType<typeof scorecard> & { agentId: string; name: 
 
 /** A card for every agent, by name, and the approved assets that have no agent. */
 export async function agentScorecards(db: ScopedDb, today: DateText) {
-  const [agents, assets, land, warehouses, buildings] = await Promise.all([
+  const [agents, assets, land, warehouses, buildings, restHouses] = await Promise.all([
     db.agent.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.asset.findMany({
       where: { reviewStatus: "APPROVED" },
@@ -123,6 +123,7 @@ export async function agentScorecards(db: ScopedDb, today: DateText) {
     }),
     db.warehouseDetails.findMany({ select: { assetId: true, marketValue: true } }),
     db.buildingDetails.findMany({ select: { assetId: true, marketValue: true } }),
+    db.restHouseDetails.findMany({ select: { assetId: true, marketValue: true } }),
   ]);
   const ids = assets.map((a) => a.id);
   const units = await db.unit.findMany({
@@ -144,7 +145,7 @@ export async function agentScorecards(db: ScopedDb, today: DateText) {
   const text = (v: { toString(): string } | null | undefined) => (v == null ? null : v.toString());
   const landBy = new Map(land.map((l) => [l.assetId, l]));
   const market = new Map(
-    [...warehouses, ...buildings].map((d) => [d.assetId, text(d.marketValue)]),
+    [...warehouses, ...buildings, ...restHouses].map((d) => [d.assetId, text(d.marketValue)]),
   );
   const unitAsset = new Map(units.map((u) => [u.id, u.assetId]));
   const leaseAsset = new Map(leases.map((l) => [l.id, unitAsset.get(l.unitId)]));

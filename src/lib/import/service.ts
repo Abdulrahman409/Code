@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { can } from "@/lib/authz/permissions";
 import type { UserContext } from "@/lib/authz/types";
 import { takenAssetCodes, type ScopedDb } from "@/lib/db/scoped";
+import { createAssetDetails } from "@/lib/register/details";
 import { splitAsset } from "@/lib/register/schemas";
 import { getStorage, sha256 } from "@/lib/storage";
 import {
@@ -176,20 +177,22 @@ async function saveAsset(
       submittedById: user.userId,
     } as Prisma.AssetUncheckedCreateInput,
   });
-  const detailData = { assetId: asset.id, ...details } as never;
-  if (planned.asset.type === "LAND") await db.landDetails.create({ data: detailData });
-  if (planned.asset.type === "WAREHOUSE") await db.warehouseDetails.create({ data: detailData });
-  if (planned.asset.type === "BUILDING") await db.buildingDetails.create({ data: detailData });
+  await createAssetDetails(db, asset.id, planned.asset.type, details);
   for (const unit of planned.units) {
+    const data = {
+      code: unit.code,
+      type: unit.type,
+      areaSqm: unit.areaSqm,
+      occupancy: unit.occupancy,
+      vacancyStartDate: unit.vacancyStartDate ? new Date(unit.vacancyStartDate) : null,
+    };
+    if (planned.asset.type === "REST_HOUSE") {
+      // The built-in unit exists already; the row's occupancy fills it.
+      await db.unit.updateMany({ where: { assetId: asset.id, code: unit.code }, data });
+      continue;
+    }
     await db.unit.create({
-      data: {
-        assetId: asset.id,
-        code: unit.code,
-        type: unit.type,
-        areaSqm: unit.areaSqm,
-        occupancy: unit.occupancy,
-        vacancyStartDate: unit.vacancyStartDate ? new Date(unit.vacancyStartDate) : null,
-      } as Prisma.UnitUncheckedCreateInput,
+      data: { assetId: asset.id, ...data } as Prisma.UnitUncheckedCreateInput,
     });
   }
   return asset.id;

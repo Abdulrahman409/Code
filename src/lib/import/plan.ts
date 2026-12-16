@@ -1,4 +1,9 @@
-import { importAssetSchema, importUnitSchema, requiredText } from "@/lib/register/schemas";
+import {
+  WHOLE_PROPERTY_UNIT,
+  importAssetSchema,
+  importUnitSchema,
+  requiredText,
+} from "@/lib/register/schemas";
 import type { ImportAssetInput, ImportUnitInput } from "@/lib/register/schemas";
 import {
   FIELDS_BY_KEY,
@@ -243,7 +248,9 @@ function checkAsset(
       pricePerSqm: v("pricePerSqm"),
     });
   }
-  if (type === "WAREHOUSE") Object.assign(input, { marketValue: v("value") });
+  if (type === "WAREHOUSE" || type === "REST_HOUSE") {
+    Object.assign(input, { marketValue: v("value") });
+  }
   if (type === "BUILDING") {
     Object.assign(input, {
       marketValue: v("value"),
@@ -267,13 +274,16 @@ function checkUnit(
   values: ValueMapping | undefined,
   issues: RowIssue[],
   converted: Converted,
+  wholeProperty = false,
 ): ImportUnitInput | null {
   const before = issues.length;
   const v = (k: FieldKey) => formValue(raw, k, values, issues, converted);
+  // A rest house's row fills its one built-in unit: only occupancy and the
+  // vacancy date are read; code and type are fixed.
   const input = {
-    code: v("unitCode"),
-    type: v("unitType"),
-    areaSqm: v("unitAreaSqm"),
+    code: wholeProperty ? WHOLE_PROPERTY_UNIT.code : v("unitCode"),
+    type: wholeProperty ? WHOLE_PROPERTY_UNIT.type : v("unitType"),
+    areaSqm: wholeProperty ? "" : v("unitAreaSqm"),
     occupancy: v("occupancy"),
     vacancyStartDate: v("vacancyStartDate"),
   };
@@ -373,6 +383,12 @@ export function buildPlan(grid: Grid, ctx: PlanContext): ImportPlan {
         result.issues.push({ field: "unitCode", message: "landNoUnits" });
         continue;
       }
+      if (planned.asset.type === "REST_HOUSE" && hasUnit) {
+        // Its one unit came with the first row; a second unit row is refused.
+        result.status = "rejected";
+        result.issues.push({ field: "unitCode", message: "restHouseNoUnits" });
+        continue;
+      }
       if (!hasUnit) {
         // Same asset repeated with no unit: nothing new on this row.
         result.status = group.status;
@@ -399,6 +415,15 @@ export function buildPlan(grid: Grid, ctx: PlanContext): ImportPlan {
     if (checked && hasUnit) {
       if (checked.asset.type === "LAND") {
         result.issues.push({ field: "unitCode", message: "landNoUnits" });
+      } else if (checked.asset.type === "REST_HOUSE") {
+        const ownUnitCells = (["unitCode", "unitType", "unitAreaSqm"] as const).filter(
+          (k) => text(raw, k) !== "",
+        );
+        if (ownUnitCells.length > 0) {
+          result.issues.push({ field: ownUnitCells[0], message: "restHouseNoUnits" });
+        } else {
+          unit = checkUnit(raw, ctx.values, result.issues, result.converted, true);
+        }
       } else {
         unit = checkUnit(raw, ctx.values, result.issues, result.converted);
       }

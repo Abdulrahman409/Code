@@ -1,6 +1,7 @@
 import { Icon, type IconName } from "@/components/icons";
+import type { AssetTypeName } from "@/lib/register/constants";
 
-export type AssetType = "LAND" | "WAREHOUSE" | "BUILDING";
+export type AssetType = AssetTypeName;
 
 /** One colour and icon per asset type, the same on every screen. */
 export const TYPE_LOOK: Record<
@@ -21,6 +22,13 @@ export const TYPE_LOOK: Record<
     soft: "bg-building-soft",
     solid: "bg-building",
     hex: "#0f4c5c",
+  },
+  REST_HOUSE: {
+    icon: "restHouse",
+    text: "text-rest-house",
+    soft: "bg-rest-house-soft",
+    solid: "bg-rest-house",
+    hex: "#4d7c0f",
   },
 };
 

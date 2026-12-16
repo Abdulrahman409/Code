@@ -46,12 +46,13 @@ With the automatic suggestions and no words translated:
 | 16       | Subtotal "مجموع المؤسسة"                                                  | Skipped                 | Totals rows are skipped                                                                  |
 | 17       | Second owner's building, owner name with extra spaces                     | Accepted                | Spaces do not split the owner                                                            |
 | 18       | Unit A2 with the date "مارس 2025"                                         | Rejected (date)         | Month and year only is not a date                                                        |
-| 19       | Type "استراحة"                                                            | Rejected (unknown word) | Not a register type; decision for the user                                               |
+| 19       | Type "استراحة" (rest house)                                               | Accepted                | Rest house is a register type since 16 Dec 2026; it gets its one whole-property unit     |
 | 20       | Same code as row 17, different deed                                       | Duplicate               | Goes to the duplicates list                                                              |
 | 21       | Grand total "الإجمالي"                                                    | Skipped                 | Totals rows are skipped                                                                  |
 
-Counts: 14 rows, 9 accepted, 4 rejected, 1 duplicate, 5 assets, 7 units, 2 new
-owners. After translating "فاضي" to vacant: 10 accepted, 3 rejected.
+Counts: 14 rows, 10 accepted, 3 rejected, 1 duplicate, 6 assets, 7 units listed
+(the rest house's built-in unit is added when the import is confirmed), 2 new
+owners. After translating "فاضي" to vacant: 11 accepted, 2 rejected.
 
 ## Gaps this file found, and the fixes
 

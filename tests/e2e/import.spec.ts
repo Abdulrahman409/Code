@@ -422,8 +422,8 @@ test("the invented owner file: the register sheet is chosen and the user can swi
     ).toHaveValue("");
   }
   await expect(count(page, "rows")).toHaveText("14");
-  await expect(count(page, "accepted")).toHaveText("9");
-  await expect(count(page, "rejected")).toHaveText("4");
+  await expect(count(page, "accepted")).toHaveText("10");
+  await expect(count(page, "rejected")).toHaveText("3");
   await expect(count(page, "duplicate")).toHaveText("1");
 
   // Another organization's manager cannot change the sheet.
@@ -446,7 +446,7 @@ test("the invented owner file: the register sheet is chosen and the user can swi
   // The colloquial word is translated once on the mapping screen.
   await page.getByLabel("حالة الإشغال: فاضي").selectOption("VACANT");
   await page.getByTestId("mapping-save").click();
-  await expect(count(page, "rejected")).toHaveText("3");
+  await expect(count(page, "rejected")).toHaveText("2");
 
   // Switching to the summary sheet suggests its columns afresh: nothing to import.
   await sheet.selectOption("ملخص");
@@ -460,8 +460,8 @@ test("the invented owner file: the register sheet is chosen and the user can swi
   await page.getByTestId("mapping-save").click();
   await expect(page.getByTestId("sheet-select")).toHaveValue("الأملاك");
   await expect(page.getByTestId("header-row")).toHaveValue("3");
-  await expect(count(page, "accepted")).toHaveText("10");
-  await expect(count(page, "rejected")).toHaveText("3");
+  await expect(count(page, "accepted")).toHaveText("11");
+  await expect(count(page, "rejected")).toHaveText("2");
 
   await page.getByTestId("import-cancel").click();
   await page.waitForURL(/\/import$/);

@@ -53,32 +53,36 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
   const yesNo = (v: boolean | null) =>
     v === null ? null : t(v ? "assetForm.yes" : "assetForm.no");
 
-  const [owner, land, warehouse, building, units, agent, agents, attachments] = await Promise.all([
-    db.owner.findFirst({ where: { id: asset.ownerId }, select: { name: true } }),
-    asset.type === "LAND" ? db.landDetails.findFirst({ where: { assetId: id } }) : null,
-    asset.type === "WAREHOUSE" ? db.warehouseDetails.findFirst({ where: { assetId: id } }) : null,
-    asset.type === "BUILDING" ? db.buildingDetails.findFirst({ where: { assetId: id } }) : null,
-    asset.type === "LAND"
-      ? []
-      : db.unit.findMany({ where: { assetId: id }, orderBy: { code: "asc" } }),
-    asset.agentId
-      ? db.agent.findFirst({ where: { id: asset.agentId }, select: { name: true } })
-      : null,
-    can(user.role, "asset:assign") ? db.agent.findMany({ orderBy: { name: "asc" } }) : [],
-    db.attachment.findMany({
-      where: { assetId: id },
-      orderBy: { uploadedAt: "desc" },
-      select: {
-        id: true,
-        kind: true,
-        fileName: true,
-        mimeType: true,
-        sizeBytes: true,
-        uploadedAt: true,
-        uploadedById: true,
-      },
-    }),
-  ]);
+  const [owner, land, warehouse, building, restHouse, units, agent, agents, attachments] =
+    await Promise.all([
+      db.owner.findFirst({ where: { id: asset.ownerId }, select: { name: true } }),
+      asset.type === "LAND" ? db.landDetails.findFirst({ where: { assetId: id } }) : null,
+      asset.type === "WAREHOUSE" ? db.warehouseDetails.findFirst({ where: { assetId: id } }) : null,
+      asset.type === "BUILDING" ? db.buildingDetails.findFirst({ where: { assetId: id } }) : null,
+      asset.type === "REST_HOUSE"
+        ? db.restHouseDetails.findFirst({ where: { assetId: id } })
+        : null,
+      asset.type === "LAND"
+        ? []
+        : db.unit.findMany({ where: { assetId: id }, orderBy: { code: "asc" } }),
+      asset.agentId
+        ? db.agent.findFirst({ where: { id: asset.agentId }, select: { name: true } })
+        : null,
+      can(user.role, "asset:assign") ? db.agent.findMany({ orderBy: { name: "asc" } }) : [],
+      db.attachment.findMany({
+        where: { assetId: id },
+        orderBy: { uploadedAt: "desc" },
+        select: {
+          id: true,
+          kind: true,
+          fileName: true,
+          mimeType: true,
+          sizeBytes: true,
+          uploadedAt: true,
+          uploadedById: true,
+        },
+      }),
+    ]);
   // Occupancy comes from the unit's leases when it has any (decided 15 December 2026).
   const occupancy = await occupancyByUnit(db, units, todayInRiyadh());
   const uploaders = new Map(
@@ -341,6 +345,9 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
               />
             </>
           )}
+          {restHouse && (
+            <Row label={t("assetForm.restHouse.marketValue")} value={sar(restHouse.marketValue)} />
+          )}
           {building && (
             <>
               <Row label={t("assetForm.building.floors")} value={building.floors} />
@@ -377,7 +384,8 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         <div className={card} data-testid="units-section">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-semibold">{t("assets.units")}</h2>
-            {canWrite && (
+            {/* A rest house has only its built-in unit (decided 16 December 2026). */}
+            {canWrite && asset.type !== "REST_HOUSE" && (
               <Link href={`/assets/${id}/units/new`} data-testid="add-unit" className="link">
                 {t("register.addUnit")}
               </Link>

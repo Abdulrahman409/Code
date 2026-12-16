@@ -47,6 +47,7 @@ async function wipe() {
   await db.landDetails.deleteMany();
   await db.warehouseDetails.deleteMany();
   await db.buildingDetails.deleteMany();
+  await db.restHouseDetails.deleteMany();
   await db.asset.deleteMany();
   await db.importDuplicate.deleteMany();
   await db.importBatch.deleteMany();

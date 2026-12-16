@@ -474,4 +474,29 @@ Next:
 
 Open questions:
 
-- "استراحة" (a rest house) is not a register type. Should it be added as a type, or treated as land or a building? Until decided, such rows are rejected with the reason shown.
+- "استراحة" (a rest house) is not a register type. Answered below: it is now its own type.
+
+### Session 4, continued (16 December 2026): rest house type
+
+Decisions (you, 16 December 2026):
+
+- A rest house (استراحة) is its own asset type.
+- It is let as a whole property only. Leases are tracked now; daily bookings come later with the short-term rental work.
+- Its own field is a market value only, like a warehouse.
+- Fees: not sure yet. Until you confirm, no white land or vacant fee estimate applies to a rest house.
+
+Built:
+
+- New type `REST_HOUSE` with `RestHouseDetails.marketValue` (migration `20261216200000_rest_house`).
+- Every rest house gets one built-in unit (code "1", type "whole property") when it is created, from the form, the import or phone intake. Its lease, arrears and occupancy work like any unit. Adding another unit is refused on the page and in the server action; the built-in unit's area and occupancy can be edited.
+- Import: the words "استراحة" and "استراحه" are read as a rest house. The row's occupancy and vacancy date fill the built-in unit; a unit number, type or area on a rest house row is rejected with the reason. The invented file now gives 10 accepted and 3 rejected rows.
+- The type appears in the register, the asset page, the owner page, the overview (olive green, its own icon), the scorecards, the classification rules, the review screen, phone intake and the Excel export.
+- Fixed on the way: applying an import duplicate for a warehouse did not save its market value.
+- Tests: `tests/unit/rest-house.test.ts` (7 tests) and a browser test in `register.spec.ts`. All checks pass: 256 unit and integration tests, 135 browser tests.
+
+Phase 7: the ministry's white land calculator needs a Nafath sign-in, so it could not be used as the reference. How to check the fees instead is open (see below).
+
+Open questions:
+
+- Which fees apply to a rest house, if any.
+- Phase 7's reference for the fee check, now that the ministry calculator needs Nafath.

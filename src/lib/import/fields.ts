@@ -50,6 +50,7 @@ export const IMPORT_FIELDS = [
       LAND: ["أرض", "ارض", "أرض فضاء", "land"],
       WAREHOUSE: ["مستودع", "مستودعات", "warehouse"],
       BUILDING: ["مبنى", "مبني", "عمارة", "building"],
+      REST_HOUSE: ["استراحة", "استراحه", "rest house"],
     },
   },
   {
@@ -112,11 +113,11 @@ export const IMPORT_FIELDS = [
     headers: ["الاستخدام", "استخدام الأرض", "use"],
   },
   {
-    // Stored as the land's estimated value, or the warehouse's or building's market value.
+    // Stored as the land's estimated value, or the market value of the other types.
     key: "value",
     level: "asset",
     kind: "number",
-    types: ["LAND", "WAREHOUSE", "BUILDING"],
+    types: ["LAND", "WAREHOUSE", "BUILDING", "REST_HOUSE"],
     headers: [
       "القيمة التقديرية",
       "القيمة السوقية",
@@ -185,7 +186,7 @@ export const IMPORT_FIELDS = [
     key: "occupancy",
     level: "unit",
     kind: "choice",
-    types: ["WAREHOUSE", "BUILDING"],
+    types: ["WAREHOUSE", "BUILDING", "REST_HOUSE"],
     headers: [
       "حالة الإشغال",
       "الإشغال",
@@ -203,7 +204,7 @@ export const IMPORT_FIELDS = [
     key: "vacancyStartDate",
     level: "unit",
     kind: "date",
-    types: ["WAREHOUSE", "BUILDING"],
+    types: ["WAREHOUSE", "BUILDING", "REST_HOUSE"],
     headers: [
       "تاريخ بداية الشغور",
       "تاريخ الشغور",

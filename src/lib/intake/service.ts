@@ -5,9 +5,11 @@ import { zodFieldErrors } from "@/lib/authz/field-errors";
 import { AccessDeniedError, InputError, type UserContext } from "@/lib/authz/types";
 import type { ScopedDb } from "@/lib/db/scoped";
 import { toFormValues } from "@/lib/register/format";
+import { createAssetDetails, upsertAssetDetails } from "@/lib/register/details";
 import { priorityCategories } from "@/lib/register/queries";
 import {
   buildingFields,
+  restHouseFields,
   createAssetSchema,
   landFields,
   splitAsset,
@@ -62,6 +64,7 @@ const TYPE_FIELDS: Record<AssetType, string[]> = {
   LAND: Object.keys(landFields),
   WAREHOUSE: Object.keys(warehouseFields),
   BUILDING: Object.keys(buildingFields),
+  REST_HOUSE: Object.keys(restHouseFields),
 };
 
 /** The fields an entry may set for an asset of this type. */
@@ -139,13 +142,14 @@ export async function submitEntry(
     if (!asset) throw new AccessDeniedError("Asset not found or not permitted");
     assertMayEdit(user, asset.reviewStatus);
     existing = { id: asset.id, type: asset.type, reviewerId: asset.reviewerId };
-    const [land, warehouse, building] = await Promise.all([
+    const [land, warehouse, building, restHouse] = await Promise.all([
       db.landDetails.findFirst({ where: { assetId: asset.id } }),
       db.warehouseDetails.findFirst({ where: { assetId: asset.id } }),
       db.buildingDetails.findFirst({ where: { assetId: asset.id } }),
+      db.restHouseDetails.findFirst({ where: { assetId: asset.id } }),
     ]);
     entered = enteredValues(asset.type, entry.values);
-    const current = toFormValues(land, warehouse, building, asset);
+    const current = toFormValues(land, warehouse, building, restHouse, asset);
     const merged: Record<string, string> = { type: asset.type, assetId: asset.id };
     for (const f of intakeFields(asset.type)) merged[f] = entered[f] ?? current[f] ?? "";
     const result = updateAssetSchema.safeParse(merged);
@@ -213,14 +217,7 @@ export async function submitEntry(
     if (existing) {
       assetId = existing.id;
       await db.asset.update({ where: { id: assetId }, data: { ...common, ...sent } });
-      const upsert = {
-        where: { assetId },
-        create: { assetId, ...details },
-        update: details,
-      } as never;
-      if (parsed.type === "LAND") await db.landDetails.upsert(upsert);
-      if (parsed.type === "WAREHOUSE") await db.warehouseDetails.upsert(upsert);
-      if (parsed.type === "BUILDING") await db.buildingDetails.upsert(upsert);
+      await upsertAssetDetails(db, assetId, parsed.type, details);
     } else {
       const asset = await db.asset.create({
         data: {
@@ -235,10 +232,7 @@ export async function submitEntry(
         select: { id: true },
       });
       assetId = asset.id;
-      const data = { assetId, ...details } as never;
-      if (parsed.type === "LAND") await db.landDetails.create({ data });
-      if (parsed.type === "WAREHOUSE") await db.warehouseDetails.create({ data });
-      if (parsed.type === "BUILDING") await db.buildingDetails.create({ data });
+      await createAssetDetails(db, assetId, parsed.type, details);
       await db.submission.update({ where: { id: submissionId }, data: { assetId } });
     }
 

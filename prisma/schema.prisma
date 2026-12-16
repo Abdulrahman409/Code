@@ -31,6 +31,8 @@ enum AssetType {
   LAND
   WAREHOUSE
   BUILDING
+  /// Let as one whole property, through its one built-in unit (decided 16 Dec 2026).
+  REST_HOUSE
 }
 
 /// Review state of a record entered during the census (FR-05).
@@ -77,6 +79,8 @@ enum UnitType {
   OFFICE
   SUB_WAREHOUSE
   OTHER
+  /// The single built-in unit of a rest house: the whole property.
+  WHOLE_PROPERTY
 }
 
 enum Occupancy {
@@ -164,6 +168,7 @@ model Organization {
   landDetails         LandDetails[]
   warehouseDetails    WarehouseDetails[]
   buildingDetails     BuildingDetails[]
+  restHouseDetails    RestHouseDetails[]
   importBatches       ImportBatch[]
   importMapping       ImportMapping?
   importDuplicates    ImportDuplicate[]
@@ -377,6 +382,7 @@ model Asset {
   land        LandDetails?
   warehouse   WarehouseDetails?
   building    BuildingDetails?
+  restHouse   RestHouseDetails?
   units       Unit[]
   attachments Attachment[]
   submissions Submission[]
@@ -421,6 +427,17 @@ model WarehouseDetails {
   /// Market value in SAR, reviewed like the other fields (added 16 Dec 2026
   /// for the owner dashboard's total value).
   marketValue     Decimal?     @db.Decimal(14, 2)
+
+  @@index([organizationId])
+}
+
+model RestHouseDetails {
+  assetId        String       @id
+  asset          Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  /// Market value in SAR, reviewed like the other fields.
+  marketValue    Decimal?     @db.Decimal(14, 2)
 
   @@index([organizationId])
 }

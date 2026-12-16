@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { createAssetAction, updateAssetAction } from "@/app/actions/register";
-import { TECHNICAL_CONDITIONS } from "@/lib/register/constants";
+import { ASSET_TYPES, TECHNICAL_CONDITIONS, type AssetTypeName } from "@/lib/register/constants";
 import {
   Fieldset,
   FormError,
@@ -17,7 +17,7 @@ import {
 } from "@/components/form";
 
 type Choice = { id: string; name: string };
-type AssetType = "LAND" | "WAREHOUSE" | "BUILDING";
+type AssetType = AssetTypeName;
 
 /**
  * One form for creating and editing an asset. The fields shown depend on the
@@ -67,7 +67,7 @@ export function AssetForm(props: {
             placeholder={t("chooseType")}
             value={type}
             onChange={(value) => setType(value as AssetType)}
-            options={(["LAND", "WAREHOUSE", "BUILDING"] as const).map((k) => ({
+            options={ASSET_TYPES.map((k) => ({
               value: k,
               label: tAssets(`types.${k}`),
             }))}
@@ -241,6 +241,19 @@ export function AssetForm(props: {
             defaultValue={v("marketValue")}
             error={e("marketValue")}
           />
+        </Fieldset>
+      )}
+
+      {type === "REST_HOUSE" && (
+        <Fieldset legend={tAssets("types.REST_HOUSE")} testId="fields-rest-house">
+          <NumberField
+            name="marketValue"
+            label={t("restHouse.marketValue")}
+            decimal
+            defaultValue={v("marketValue")}
+            error={e("marketValue")}
+          />
+          <p className="text-sm text-gray-600 sm:col-span-2">{t("restHouse.wholeUnitNote")}</p>
         </Fieldset>
       )}
 

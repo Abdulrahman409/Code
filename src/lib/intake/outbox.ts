@@ -13,6 +13,8 @@
  * agents only shows and sends each one's own entries.
  */
 
+import type { AssetTypeName } from "@/lib/register/constants";
+
 export type EntryStatus = "waiting" | "sending" | "sent" | "needsFix" | "refused";
 
 export type OutboxFile = { kind: string; name: string; type: string; blob: Blob };
@@ -22,7 +24,7 @@ export type OutboxEntry = {
   userId: string;
   createdAt: string;
   assetId: string | null;
-  newAsset: { ownerId: string; type: "LAND" | "WAREHOUSE" | "BUILDING" } | null;
+  newAsset: { ownerId: string; type: AssetTypeName } | null;
   /** What the outbox list shows: the asset code. */
   label: string;
   values: Record<string, string>;
@@ -41,7 +43,7 @@ export type IntakeContext = {
   assets: {
     id: string;
     code: string;
-    type: "LAND" | "WAREHOUSE" | "BUILDING";
+    type: AssetTypeName;
     reviewStatus: string;
     ownerId: string;
     values: Record<string, string>;

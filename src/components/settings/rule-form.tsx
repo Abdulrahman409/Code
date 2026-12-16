@@ -13,6 +13,7 @@ import {
   type FormState,
 } from "@/components/form";
 import { CHECKS, CLASSIFICATION_STATUSES } from "@/lib/classification/rules";
+import { ASSET_TYPES } from "@/lib/register/constants";
 
 export type RuleFormValues = {
   ruleId: string;
@@ -93,7 +94,7 @@ export function RuleForm({ initial }: { initial: RuleFormValues }) {
             label={t("rules.assetType")}
             defaultValue={v("assetType")}
             placeholder=""
-            options={["LAND", "WAREHOUSE", "BUILDING"].map((type) => ({
+            options={ASSET_TYPES.map((type) => ({
               value: type,
               label: t(`assets.types.${type}`),
             }))}

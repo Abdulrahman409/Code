@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AGENT_RELATIONSHIPS, OWNER_TYPES, TECHNICAL_CONDITIONS } from "./constants";
+import { AGENT_RELATIONSHIPS, ASSET_TYPES, OWNER_TYPES, TECHNICAL_CONDITIONS } from "./constants";
 
 /**
  * Input rules for the register forms (owners, assets, units).
@@ -123,7 +123,7 @@ export const ownerSchema = z.object({
 // Asset
 // ---------------------------------------------------------------------------
 
-export const ASSET_TYPES = ["LAND", "WAREHOUSE", "BUILDING"] as const;
+export { ASSET_TYPES };
 
 /** Fields every asset has, whatever its type. */
 const assetCommon = {
@@ -165,6 +165,10 @@ export const buildingFields = {
   marketValue: money,
 };
 
+export const restHouseFields = {
+  marketValue: money,
+};
+
 function withCoordinatesTogether<
   T extends z.ZodType<{ latitude: string | null; longitude: string | null }>,
 >(schema: T) {
@@ -184,11 +188,14 @@ const typed = {
   LAND: z.object({ type: z.literal("LAND"), ...assetCommon, ...landFields }),
   WAREHOUSE: z.object({ type: z.literal("WAREHOUSE"), ...assetCommon, ...warehouseFields }),
   BUILDING: z.object({ type: z.literal("BUILDING"), ...assetCommon, ...buildingFields }),
+  REST_HOUSE: z.object({ type: z.literal("REST_HOUSE"), ...assetCommon, ...restHouseFields }),
 };
 
-const assetByType = z.discriminatedUnion("type", [typed.LAND, typed.WAREHOUSE, typed.BUILDING], {
-  error: REQUIRED,
-});
+const assetByType = z.discriminatedUnion(
+  "type",
+  [typed.LAND, typed.WAREHOUSE, typed.BUILDING, typed.REST_HOUSE],
+  { error: REQUIRED },
+);
 
 /** New asset: also owner and assignment (portfolio manager only). */
 export const createAssetSchema = withCoordinatesTogether(
@@ -225,12 +232,13 @@ export function splitAsset(input: z.infer<typeof assetByType>) {
   };
   const pick = (keys: string[]) =>
     Object.fromEntries(keys.map((k) => [k, (input as Record<string, unknown>)[k]]));
-  const details =
-    input.type === "LAND"
-      ? pick(Object.keys(landFields))
-      : input.type === "WAREHOUSE"
-        ? pick(Object.keys(warehouseFields))
-        : pick(Object.keys(buildingFields));
+  const fields = {
+    LAND: landFields,
+    WAREHOUSE: warehouseFields,
+    BUILDING: buildingFields,
+    REST_HOUSE: restHouseFields,
+  }[input.type];
+  const details = pick(Object.keys(fields));
   return { common, details };
 }
 
@@ -238,13 +246,24 @@ export function splitAsset(input: z.infer<typeof assetByType>) {
 // Unit
 // ---------------------------------------------------------------------------
 
+/** Unit types a user can choose. */
 export const UNIT_TYPES = ["APARTMENT", "SHOP", "OFFICE", "SUB_WAREHOUSE", "OTHER"] as const;
+
+/**
+ * A rest house is let as one whole property (decided 16 December 2026): it has
+ * exactly one unit, created with the asset, so leases, arrears and occupancy
+ * work as for any unit. Users cannot add or remove it.
+ */
+export const WHOLE_PROPERTY_UNIT = { code: "1", type: "WHOLE_PROPERTY" } as const;
+
+/** Every unit type in the register; the server decides where WHOLE_PROPERTY is allowed. */
+export const ALL_UNIT_TYPES = [...UNIT_TYPES, WHOLE_PROPERTY_UNIT.type] as const;
 
 export const unitSchema = z.object({
   assetId: id,
   unitId: optionalId,
   code: requiredText(40),
-  type: z.enum(UNIT_TYPES, { message: REQUIRED }),
+  type: z.enum(ALL_UNIT_TYPES, { message: REQUIRED }),
   areaSqm: area,
   occupancy: z.enum(["OCCUPIED", "VACANT"], { message: REQUIRED }),
   vacancyStartDate: optionalDate,

@@ -10,6 +10,7 @@ import { can } from "@/lib/authz/permissions";
 import { ownerDashboard } from "@/lib/dashboard/owner";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate, longDates, riyadhHour } from "@/lib/leases/format";
+import { ASSET_TYPES } from "@/lib/register/constants";
 
 /**
  * The owner page (Phase 8, FR-17): what is at risk, where it comes from, and
@@ -119,7 +120,7 @@ export default async function DashboardPage() {
               </dd>
             </div>
             <ul className="-mt-1 grid grid-cols-3 gap-2" aria-label={t("byType", d.byType)}>
-              {(["LAND", "WAREHOUSE", "BUILDING"] as const).map((type) => (
+              {ASSET_TYPES.map((type) => (
                 <li
                   key={type}
                   className="flex items-center gap-1.5 rounded-md border border-line-soft bg-gray-50 px-1.5 py-1 text-xs text-gray-600"

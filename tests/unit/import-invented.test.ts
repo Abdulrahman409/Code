@@ -80,15 +80,15 @@ describe("invented owner spreadsheet", () => {
       15: "accepted",
       17: "accepted",
       18: "rejected",
-      19: "rejected",
+      19: "accepted",
       20: "duplicate",
     });
     expect(plan.counts).toEqual({
       rows: 14,
-      accepted: 9,
-      rejected: 4,
+      accepted: 10,
+      rejected: 3,
       duplicate: 1,
-      assets: 5,
+      assets: 6,
       units: 7,
     });
   });
@@ -99,7 +99,6 @@ describe("invented owner spreadsheet", () => {
     expect(issue(7)).toMatchObject({ field: "value", message: "err.money" });
     expect(issue(10)).toMatchObject({ field: "occupancy", message: "unknownWord", value: "فاضي" });
     expect(issue(18)).toMatchObject({ field: "vacancyStartDate", message: "err.date" });
-    expect(issue(19)).toMatchObject({ field: "type", message: "unknownWord", value: "استراحة" });
   });
 
   it("accepts the colloquial word once the user translates it", async () => {
@@ -145,6 +144,12 @@ describe("invented owner spreadsheet", () => {
       ["103", "OCCUPIED", null],
       ["104", "VACANT", "2025-03-01"],
     ]);
+  });
+
+  it("reads a rest house as its own type (decided 16 December 2026)", async () => {
+    const { plan } = await planInvented();
+    const restHouse = plan.assets.find((a) => a.asset.code === "WH-FRM-01")!;
+    expect(restHouse.asset).toMatchObject({ type: "REST_HOUSE", marketValue: "3500000" });
   });
 
   it("matches the second owner's name despite extra spaces", async () => {

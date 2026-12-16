@@ -22,7 +22,7 @@ const code = (kind: string) => `T${RUN}-${kind}`;
 
 async function createAsset(
   page: Page,
-  type: "LAND" | "WAREHOUSE" | "BUILDING",
+  type: "LAND" | "WAREHOUSE" | "BUILDING" | "REST_HOUSE",
   fields: Record<string, string>,
 ) {
   await page.goto("/assets/new");
@@ -445,4 +445,76 @@ test("finance and owner can read the register but not open the forms", async ({ 
       ).toBeVisible();
     }
   }
+});
+
+test("a rest house is let as a whole through its one built-in unit (decided 16 Dec 2026)", async ({
+  page,
+  baseURL,
+}) => {
+  await signIn(page, email("manager"));
+  const rest = code("RH");
+  await createAsset(page, "REST_HOUSE", { code: rest, marketValue: "3500000" });
+  const id = page.url().split("/").pop()!;
+
+  // One unit, made with the asset, for the whole property; no "add unit".
+  const rows = page.getByTestId("unit-row");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("العقار كاملاً");
+  await expect(page.getByTestId("add-unit")).toHaveCount(0);
+  await page.goto(`/assets/${id}/units/new`);
+  await expect(page.getByTestId("unit-form")).toHaveCount(0);
+
+  // A second unit sent straight to the action is refused.
+  const building = await assetId("A-BLD-001");
+  await page.goto(`/assets/${building}/units/new`);
+  const unitFields = await formFields(page, '[data-testid="unit-form"]');
+  await postAction(
+    page.request,
+    `/assets/${building}/units/new`,
+    { ...unitFields, assetId: id, code: "2", type: "APARTMENT" },
+    baseURL!,
+  );
+  expect(await countWhere(`"Unit" WHERE "assetId" = $1`, [id])).toBe(1);
+
+  // The built-in unit keeps its code and type; occupancy can change, and it takes leases.
+  await page.goto(`/assets/${id}`);
+  await page.getByTestId("unit-link").click();
+  await expect(page.getByTestId("add-lease")).toBeVisible();
+  await page.goto(`/assets/${id}`);
+  await rows.first().getByRole("link", { name: "تعديل" }).click();
+  await expect(page.getByTestId("whole-property-note")).toBeVisible();
+  await page.locator('select[name="occupancy"]').selectOption("OCCUPIED");
+  await page.getByTestId("unit-save").click();
+  await page.waitForURL(/\/assets\/[a-z0-9]+$/);
+  const unit = await one<{ code: string; type: string; occupancy: string }>(
+    `SELECT code, type, occupancy FROM "Unit" WHERE "assetId" = $1`,
+    [id],
+  );
+  expect(unit).toEqual({ code: "1", type: "WHOLE_PROPERTY", occupancy: "OCCUPIED" });
+  const value = await one<{ marketValue: string }>(
+    `SELECT "marketValue"::text AS "marketValue" FROM "RestHouseDetails" WHERE "assetId" = $1`,
+    [id],
+  );
+  expect(value.marketValue).toBe("3500000.00");
+
+  // A building's unit cannot be turned into a whole-property unit.
+  const buildingUnit = await one<{ id: string; code: string }>(
+    `SELECT id, code FROM "Unit" WHERE "assetId" = $1 ORDER BY code LIMIT 1`,
+    [building],
+  );
+  await postAction(
+    page.request,
+    `/assets/${building}/units/new`,
+    {
+      ...unitFields,
+      assetId: building,
+      unitId: buildingUnit.id,
+      code: buildingUnit.code,
+      type: "WHOLE_PROPERTY",
+    },
+    baseURL!,
+  );
+  expect(
+    (await one<{ type: string }>(`SELECT type FROM "Unit" WHERE id = $1`, [buildingUnit.id])).type,
+  ).not.toBe("WHOLE_PROPERTY");
 });

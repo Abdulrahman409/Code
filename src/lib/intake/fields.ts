@@ -5,7 +5,8 @@
  * Labels come from the "assetForm" messages.
  */
 
-export type AssetTypeName = "LAND" | "WAREHOUSE" | "BUILDING";
+export type { AssetTypeName } from "@/lib/register/constants";
+import type { AssetTypeName } from "@/lib/register/constants";
 
 export type FieldKind =
   "text" | "code" | "integer" | "decimal" | "yesNo" | "condition" | "priority";
@@ -47,6 +48,7 @@ const BY_TYPE: Record<AssetTypeName, FieldDef[]> = {
     { name: "fireSystems", label: "assetForm.building.fireSystems", kind: "text" },
     { name: "marketValue", label: "assetForm.building.marketValue", kind: "decimal" },
   ],
+  REST_HOUSE: [{ name: "marketValue", label: "assetForm.restHouse.marketValue", kind: "decimal" }],
 };
 
 /** Every field for an asset of this type. Latitude and longitude come from the location button. */

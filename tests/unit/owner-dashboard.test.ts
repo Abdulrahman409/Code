@@ -73,7 +73,7 @@ describe("summary", () => {
       asset("W1", { type: "WAREHOUSE", unitCount: 2, vacantUnitCount: 2 }),
     ]);
     expect(s.assetCount).toBe(3);
-    expect(s.byType).toEqual({ LAND: 1, WAREHOUSE: 1, BUILDING: 1 });
+    expect(s.byType).toEqual({ LAND: 1, WAREHOUSE: 1, BUILDING: 1, REST_HOUSE: 0 });
     expect(s.valueHalalas).toBe(2_380_000_000);
     expect(s.missingValue).toBe(1);
     expect(s.units).toBe(6);

@@ -106,7 +106,8 @@
     "types": {
       "LAND": "Land",
       "WAREHOUSE": "Warehouses",
-      "BUILDING": "Buildings"
+      "BUILDING": "Buildings",
+      "REST_HOUSE": "Rest houses"
     }
   },
   "assets": {
@@ -126,7 +127,8 @@
     "types": {
       "LAND": "Land",
       "WAREHOUSE": "Warehouse",
-      "BUILDING": "Building"
+      "BUILDING": "Building",
+      "REST_HOUSE": "Rest house"
     },
     "reviewStatus": {
       "DRAFT": "Draft",
@@ -250,7 +252,8 @@
     "type": "Type",
     "district": "District",
     "status": "Status",
-    "units": "Units"
+    "units": "Units",
+    "restHouseOneUnit": "A rest house has one unit only, standing for the whole property. Other units cannot be added."
   },
   "owner": {
     "title": "New owner",
@@ -318,7 +321,11 @@
       "POOR": "Poor"
     },
     "underDispute": "Under dispute",
-    "disputeNote": "Dispute note"
+    "disputeNote": "Dispute note",
+    "restHouse": {
+      "marketValue": "Market value (SAR)",
+      "wholeUnitNote": "A rest house is let as a whole. It has one unit, created automatically; its lease and occupancy are recorded on that unit."
+    }
   },
   "unitForm": {
     "code": "Unit code",
@@ -331,12 +338,14 @@
       "SHOP": "Shop",
       "OFFICE": "Office",
       "SUB_WAREHOUSE": "Sub-warehouse",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "WHOLE_PROPERTY": "Whole property"
     },
     "occupancyValues": {
       "OCCUPIED": "Occupied",
       "VACANT": "Vacant"
-    }
+    },
+    "wholePropertyNote": "This is the rest house's only unit and stands for the whole property. Only the area and occupancy can be changed."
   },
   "form": {
     "errors": {
@@ -377,7 +386,8 @@
       "markNeeded": "Choose correct or wrong.",
       "percent": "Enter a percentage from 0 to 100 with at most two decimals.",
       "area": "Enter an area above zero with at most two decimals.",
-      "months": "Enter a number of months from 1 to 12."
+      "months": "Enter a number of months from 1 to 12.",
+      "restHouseOneUnit": "Units cannot be added to a rest house; it has one unit for the whole property."
     }
   },
   "attachments": {
@@ -493,7 +503,8 @@
       "noAssetAbove": "Unit row with no asset above it",
       "assetRowRejected": "The asset row ({value}) is rejected",
       "notStoredForType": "\"{value}\" was not stored because this field does not apply to this asset type; the rest of the row was imported",
-      "coordinatesCell": "“{value}” is not a valid pair of coordinates. Write the latitude, then the longitude, separated by a comma."
+      "coordinatesCell": "“{value}” is not a valid pair of coordinates. Write the latitude, then the longitude, separated by a comma.",
+      "restHouseNoUnits": "A rest house is let as a whole and has no units; leave the unit number, type and area empty"
     },
     "fields": {
       "ownerName": "Owner",
@@ -522,7 +533,8 @@
       "type": {
         "LAND": "Land",
         "WAREHOUSE": "Warehouse",
-        "BUILDING": "Building"
+        "BUILDING": "Building",
+        "REST_HOUSE": "Rest house"
       },
       "technicalCondition": {
         "GOOD": "Good",

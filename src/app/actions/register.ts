@@ -7,6 +7,7 @@ import { can } from "@/lib/authz/permissions";
 import { protectedAction } from "@/lib/authz/guard";
 import { InputError } from "@/lib/authz/types";
 import type { ScopedDb } from "@/lib/db/scoped";
+import { createAssetDetails, upsertAssetDetails } from "@/lib/register/details";
 import { priorityCategories } from "@/lib/register/queries";
 import { assertMayEdit, statusAfterChange } from "@/lib/review/status";
 import {
@@ -15,6 +16,7 @@ import {
   splitAsset,
   unitSchema,
   updateAssetSchema,
+  WHOLE_PROPERTY_UNIT,
 } from "@/lib/register/schemas";
 
 /**
@@ -88,10 +90,7 @@ export const createAssetAction = protectedAction(
         } as Prisma.AssetUncheckedCreateInput,
       }),
     );
-    const detailData = { assetId: asset.id, ...details } as never;
-    if (input.type === "LAND") await db.landDetails.create({ data: detailData });
-    if (input.type === "WAREHOUSE") await db.warehouseDetails.create({ data: detailData });
-    if (input.type === "BUILDING") await db.buildingDetails.create({ data: detailData });
+    await createAssetDetails(db, asset.id, input.type, details);
 
     revalidatePath("/assets");
     redirect(`/assets/${asset.id}`);
@@ -121,14 +120,7 @@ export const updateAssetAction = protectedAction(
         data: { ...common, ...statusAfterChange(user, existing.reviewStatus) },
       }),
     );
-    const upsert = {
-      where: { assetId: existing.id },
-      create: { assetId: existing.id, ...details },
-      update: details,
-    } as never;
-    if (input.type === "LAND") await db.landDetails.upsert(upsert);
-    if (input.type === "WAREHOUSE") await db.warehouseDetails.upsert(upsert);
-    if (input.type === "BUILDING") await db.buildingDetails.upsert(upsert);
+    await upsertAssetDetails(db, existing.id, input.type, details);
 
     revalidatePath(`/assets/${existing.id}`);
     redirect(`/assets/${existing.id}`);
@@ -152,10 +144,16 @@ export const saveUnitAction = protectedAction(
     assertMayEdit(user, asset.reviewStatus);
     // Land has no units (FR-02).
     if (asset.type === "LAND") throw new InputError({ _form: "landHasNoUnits" });
+    // A rest house has only its built-in unit: it can be edited, not added to.
+    const restHouse = asset.type === "REST_HOUSE";
+    if (restHouse && !input.unitId) throw new InputError({ _form: "restHouseOneUnit" });
+    if (!restHouse && input.type === WHOLE_PROPERTY_UNIT.type) {
+      throw new InputError({ type: "invalid" });
+    }
 
     const data = {
-      code: input.code,
-      type: input.type,
+      code: restHouse ? WHOLE_PROPERTY_UNIT.code : input.code,
+      type: restHouse ? WHOLE_PROPERTY_UNIT.type : input.type,
       areaSqm: input.areaSqm,
       occupancy: input.occupancy,
       vacancyStartDate:
