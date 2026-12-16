@@ -415,6 +415,14 @@ Decisions by you (16 December 2026):
 - Phase 9 "done when" (the exported file matches the screen, and a restore from backup works) is met by tests.
 - Excel export checked on the Mac (16 December 2026). Phase 9 is done.
 
+## Closing Phases 3, 6 and 7 on invented data (decided 16 December 2026)
+
+Buyers will not share documents before they buy. Your decision: finish Phases 3, 6 and 7 on invented data instead of waiting. Every invented file is made up from scratch (no real names, ID numbers, deed numbers or phone numbers) and marked as a test sample. The checks on real data move into the pilot (Phase 10), after the sale.
+
+- Phase 7: compare invented plots with the ministry's public calculator (needs no client data).
+- Phase 3: an invented owner spreadsheet laid out the way owners usually keep them, with the usual mess (merged headings, Hijri dates, Arabic-Indic digits, mixed units, gaps).
+- Phase 6: 20 invented deed and lease images through phone intake to the review queue, and, with AI reading on, the share of correct fields measured.
+
 ## UI refresh (16 December 2026)
 
 Your choice: the UI/UX Pro Max checklist fixes plus a visual refresh. Its suggested style (dark theme, Latin-only fonts from Google) was not used: it does not suit an Arabic app and the fonts would load from an outside server. IBM Plex Sans Arabic stays, served from our own server.
