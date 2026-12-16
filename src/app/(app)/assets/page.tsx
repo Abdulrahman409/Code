@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader, Panel, ReviewBadge } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { can, ORG_WIDE_ROLES } from "@/lib/authz/permissions";
 import { todayInRiyadh } from "@/lib/leases/dates";
@@ -21,95 +22,116 @@ export default async function AssetsPage() {
     todayInRiyadh(),
   );
 
+  const canManageOwners = can(user.role, "owner:manage");
+  const canCreate = can(user.role, "asset:create");
+
   return (
-    <section data-testid="page-assets" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{t("register.title")}</h1>
-        <div className="flex gap-4">
-          {can(user.role, "owner:manage") && (
-            <Link
-              href="/owners"
-              data-testid="owners-link"
-              className="rounded border border-brand px-4 py-2 text-brand"
-            >
-              {t("register.owners")}
-            </Link>
-          )}
-          {can(user.role, "owner:manage") && (
-            <Link
-              href="/owners/new"
-              data-testid="new-owner"
-              className="rounded border border-brand px-4 py-2 text-brand"
-            >
-              {t("register.newOwner")}
-            </Link>
-          )}
-          {can(user.role, "asset:create") && (
-            <Link
-              href="/assets/new"
-              data-testid="new-asset"
-              className="rounded bg-brand px-4 py-2 text-white"
-            >
-              {t("register.newAsset")}
-            </Link>
-          )}
-        </div>
-      </div>
+    <section data-testid="page-assets" className="flex flex-col gap-6">
+      <PageHeader
+        title={t("register.title")}
+        lead={t("register.lead")}
+        actions={
+          <>
+            {canManageOwners && (
+              <Link href="/owners/new" data-testid="new-owner" className="btn btn-secondary">
+                {t("register.newOwner")}
+              </Link>
+            )}
+            {canCreate && (
+              <Link href="/assets/new" data-testid="new-asset" className="btn btn-primary">
+                {t("register.newAsset")}
+              </Link>
+            )}
+          </>
+        }
+      />
 
       {tree.length === 0 ? (
-        <p>{t("assets.empty")}</p>
+        <div className="card p-8 text-center text-sm text-gray-600">{t("assets.empty")}</div>
       ) : (
-        <ul data-testid="register-tree" className="flex flex-col gap-4">
+        <ul data-testid="register-tree" className="flex flex-col gap-6">
           {tree.map((owner) => (
-            <li
-              key={owner.id}
-              data-testid="tree-owner"
-              data-name={owner.name}
-              className="rounded-lg bg-white p-4 shadow-sm"
-            >
-              <h2 className="text-lg font-semibold">{owner.name}</h2>
-              {owner.assets.length === 0 ? (
-                <p className="text-sm text-gray-600">{t("assets.empty")}</p>
-              ) : (
-                <ul className="mt-2 flex flex-col gap-2 border-s-2 border-brand-light ps-4">
-                  {owner.assets.map((asset) => (
-                    <li key={asset.id} data-testid="tree-asset" data-code={asset.code}>
-                      <div className="flex flex-wrap items-baseline gap-x-3">
-                        <Link
-                          href={`/assets/${asset.id}`}
-                          className="font-semibold text-brand underline"
-                          data-testid="asset-row"
-                        >
-                          {asset.code}
-                        </Link>
-                        <span>{t(`assets.types.${asset.type}`)}</span>
-                        {asset.district && <span className="text-gray-600">{asset.district}</span>}
-                        <span className="text-xs text-gray-600">
-                          {t(`assets.reviewStatus.${asset.reviewStatus}`)}
-                        </span>
-                      </div>
-                      {asset.units.length > 0 && (
-                        <ul className="mt-1 flex flex-wrap gap-2 ps-4">
-                          {asset.units.map((unit) => (
-                            <li key={unit.id} data-testid="tree-unit" data-code={unit.code}>
-                              <Link
-                                href={`/assets/${asset.id}/units/${unit.id}`}
-                                className="block rounded bg-brand-light px-2 py-0.5 text-sm hover:underline"
-                              >
-                                <bdi dir="ltr">{unit.code}</bdi> ·{" "}
-                                {t(`unitForm.types.${unit.type}`)} ·{" "}
-                                {t(
-                                  `unitForm.occupancyValues.${occupancy.get(unit.id)?.occupancy ?? unit.occupancy}`,
-                                )}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
+            <li key={owner.id} data-testid="tree-owner" data-name={owner.name}>
+              <Panel
+                flush
+                title={owner.name}
+                actions={
+                  <span className="text-xs text-gray-600">
+                    {t("register.assetCount", { count: owner.assets.length })}
+                  </span>
+                }
+              >
+                {owner.assets.length === 0 ? (
+                  <p className="p-5 text-sm text-gray-600">{t("assets.empty")}</p>
+                ) : (
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>{t("register.code")}</th>
+                        <th>{t("register.type")}</th>
+                        <th>{t("register.district")}</th>
+                        <th>{t("register.status")}</th>
+                        <th>{t("register.units")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {owner.assets.map((asset) => (
+                        <tr key={asset.id} data-testid="tree-asset" data-code={asset.code}>
+                          <td className="whitespace-nowrap">
+                            <Link
+                              href={`/assets/${asset.id}`}
+                              className="link"
+                              data-testid="asset-row"
+                            >
+                              <bdi dir="ltr">{asset.code}</bdi>
+                            </Link>
+                          </td>
+                          <td>{t(`assets.types.${asset.type}`)}</td>
+                          <td className="text-gray-700">{asset.district ?? "—"}</td>
+                          <td>
+                            <ReviewBadge
+                              status={asset.reviewStatus}
+                              label={t(`assets.reviewStatus.${asset.reviewStatus}`)}
+                            />
+                          </td>
+                          <td>
+                            {asset.units.length === 0 ? (
+                              <span className="text-gray-400">—</span>
+                            ) : (
+                              <ul className="flex flex-wrap gap-1.5">
+                                {asset.units.map((unit) => {
+                                  const occ = occupancy.get(unit.id)?.occupancy ?? unit.occupancy;
+                                  return (
+                                    <li key={unit.id} data-testid="tree-unit" data-code={unit.code}>
+                                      <Link
+                                        href={`/assets/${asset.id}/units/${unit.id}`}
+                                        title={`${t(`unitForm.types.${unit.type}`)} · ${t(`unitForm.occupancyValues.${occ}`)}`}
+                                        className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs hover:border-brand ${
+                                          occ === "OCCUPIED"
+                                            ? "border-gray-200 bg-white text-gray-800"
+                                            : "border-amber-200 bg-amber-50 text-amber-900"
+                                        }`}
+                                      >
+                                        <bdi dir="ltr" className="font-medium">
+                                          {unit.code}
+                                        </bdi>
+                                        <span className="text-gray-500">
+                                          {t(`unitForm.types.${unit.type}`)} ·{" "}
+                                          {t(`unitForm.occupancyValues.${occ}`)}
+                                        </span>
+                                      </Link>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </Panel>
             </li>
           ))}
         </ul>

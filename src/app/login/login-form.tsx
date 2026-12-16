@@ -30,7 +30,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow-sm">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4 card p-6">
       <h2 className="text-lg font-semibold">{t("title")}</h2>
       <label className="flex flex-col gap-1">
         <span>{t("email")}</span>
@@ -63,7 +63,7 @@ export function LoginForm() {
         type="submit"
         data-testid="login-submit"
         disabled={pending}
-        className="rounded bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60"
+        className="btn btn-primary"
       >
         {t("submit")}
       </button>

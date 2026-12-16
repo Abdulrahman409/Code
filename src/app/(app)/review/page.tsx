@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { reviewQueue } from "@/lib/review/service";
 
@@ -40,14 +41,21 @@ export default async function ReviewPage() {
         }).format(d);
 
   return (
-    <section data-testid="page-review" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("review.title")}</h1>
-      <p data-testid="review-count">{t("review.pending", { count: queue.length })}</p>
+    <section data-testid="page-review" className="flex flex-col gap-6">
+      <PageHeader
+        title={t("review.title")}
+        lead={
+          <span data-testid="review-count">{t("review.pending", { count: queue.length })}</span>
+        }
+      />
+      {queue.length === 0 && (
+        <div className="card p-8 text-center text-sm text-gray-600">{t("review.empty")}</div>
+      )}
       {queue.length > 0 && (
-        <div className="overflow-x-auto rounded-lg bg-white p-4 shadow-sm">
-          <table className="w-full text-sm" data-testid="review-queue">
+        <div className="card overflow-x-auto">
+          <table className="data-table" data-testid="review-queue">
             <thead>
-              <tr className="text-gray-600">
+              <tr>
                 <th className="p-1 text-start">{t("assets.code")}</th>
                 <th className="p-1 text-start">{t("assets.type")}</th>
                 <th className="p-1 text-start">{t("assets.district")}</th>
@@ -60,13 +68,9 @@ export default async function ReviewPage() {
             </thead>
             <tbody>
               {queue.map((a) => (
-                <tr key={a.id} className="border-t" data-testid="review-row" data-code={a.code}>
+                <tr key={a.id} data-testid="review-row" data-code={a.code}>
                   <td className="p-1" dir="ltr">
-                    <Link
-                      href={`/review/${a.id}`}
-                      data-testid="review-link"
-                      className="text-brand underline"
-                    >
+                    <Link href={`/review/${a.id}`} data-testid="review-link" className="link">
                       {a.code}
                     </Link>
                   </td>

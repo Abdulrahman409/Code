@@ -16,8 +16,8 @@ export default async function EditUnitPage({
   if (!unit || !asset || !mayEdit(user, asset.reviewStatus)) return <AccessDenied />;
   const t = await getTranslations("register");
   return (
-    <section data-testid="page-unit-edit" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">
+    <section data-testid="page-unit-edit" className="flex flex-col gap-6">
+      <h1 className="page-title">
         {t("editUnit")} · {unit.code}
       </h1>
       <UnitForm assetId={id} initial={toFormValues(unit)} cancelHref={`/assets/${id}`} />

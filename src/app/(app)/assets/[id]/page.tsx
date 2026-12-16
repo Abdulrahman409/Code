@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
+import { ReviewBadge } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { UploadForm } from "@/components/attachments/upload-form";
 import { AssetMap } from "@/components/map/asset-map";
@@ -16,12 +17,12 @@ import { AssignAgentForm } from "./assign-agent-form";
 
 function Row({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
   return (
-    <>
-      <dt className="text-gray-600">{label}</dt>
-      <dd data-testid={testId}>
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-xs text-gray-500">{label}</dt>
+      <dd data-testid={testId} className="text-sm text-gray-900">
         {value === null || value === undefined || value === "" ? "—" : value}
       </dd>
-    </>
+    </div>
   );
 }
 
@@ -105,25 +106,30 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
     asset.reviewStatus === "RETURNED" && asset.returnedById
       ? await db.user.findFirst({ where: { id: asset.returnedById }, select: { name: true } })
       : null;
-  const card = "rounded-lg bg-white p-4 shadow-sm";
-  const grid = "grid grid-cols-[auto_1fr] gap-x-6 gap-y-2";
+  const card = "card panel";
+  const grid = "grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3";
 
   return (
-    <section data-testid="page-asset" data-asset-type={asset.type} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold" dir="ltr">
-          {asset.code}
-        </h1>
+    <section data-testid="page-asset" data-asset-type={asset.type} className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+        <div className="flex flex-col gap-1">
+          <Link href="/assets" className="text-xs text-gray-500 hover:text-brand">
+            {t("register.title")}
+          </Link>
+          <h1 className="page-title" dir="ltr">
+            {asset.code}
+          </h1>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href={`/assets/${id}/history`}
             data-testid="open-history"
-            className="text-brand underline"
+            className="btn btn-secondary"
           >
             {t("history.open")}
           </Link>
           {can(user.role, "review:read") && (
-            <Link href={`/review/${id}`} data-testid="open-review" className="text-brand underline">
+            <Link href={`/review/${id}`} data-testid="open-review" className="btn btn-secondary">
               {t("review.openReview")}
             </Link>
           )}
@@ -131,7 +137,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
             <Link
               href={`/assets/${id}/edit`}
               data-testid="edit-asset"
-              className="rounded border border-brand px-4 py-2 text-brand"
+              className="btn btn-secondary"
             >
               {t("register.edit")}
             </Link>
@@ -165,7 +171,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       )}
 
       <div className={card}>
-        <h2 className="mb-2 font-semibold">{t("register.details")}</h2>
+        <h2 className="panel-title">{t("register.details")}</h2>
         <dl className={grid}>
           <Row label={t("assets.owner")} value={owner?.name} />
           <Row
@@ -175,7 +181,12 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           />
           <Row
             label={t("assets.status")}
-            value={t(`assets.reviewStatus.${asset.reviewStatus}`)}
+            value={
+              <ReviewBadge
+                status={asset.reviewStatus}
+                label={t(`assets.reviewStatus.${asset.reviewStatus}`)}
+              />
+            }
             testId="review-status"
           />
           <Row label={t("assetForm.deedNumber")} value={asset.deedNumber} testId="deed-number" />
@@ -198,7 +209,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       </div>
 
       <div className={card} data-testid="type-details">
-        <h2 className="mb-2 font-semibold">{t("register.typeDetails")}</h2>
+        <h2 className="panel-title">{t("register.typeDetails")}</h2>
         <dl className={grid}>
           {land && (
             <>
@@ -247,11 +258,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-semibold">{t("assets.units")}</h2>
             {canWrite && (
-              <Link
-                href={`/assets/${id}/units/new`}
-                data-testid="add-unit"
-                className="text-brand underline"
-              >
+              <Link href={`/assets/${id}/units/new`} data-testid="add-unit" className="link">
                 {t("register.addUnit")}
               </Link>
             )}
@@ -259,9 +266,9 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           {units.length === 0 ? (
             <p className="text-sm text-gray-600">{t("register.noUnits")}</p>
           ) : (
-            <table className="w-full">
+            <table className="data-table">
               <thead>
-                <tr className="text-start text-gray-600">
+                <tr>
                   <th className="p-1 text-start">{t("unitForm.code")}</th>
                   <th className="p-1 text-start">{t("unitForm.type")}</th>
                   <th className="p-1 text-start">{t("unitForm.areaSqm")}</th>
@@ -272,12 +279,12 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
               </thead>
               <tbody>
                 {units.map((u) => (
-                  <tr key={u.id} className="border-t" data-testid="unit-row" data-code={u.code}>
+                  <tr key={u.id} data-testid="unit-row" data-code={u.code}>
                     <td className="p-1" dir="ltr">
                       <Link
                         href={`/assets/${id}/units/${u.id}`}
                         data-testid="unit-link"
-                        className="text-brand underline"
+                        className="link"
                       >
                         {u.code}
                       </Link>
@@ -292,10 +299,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                     </td>
                     {canWrite && (
                       <td className="p-1">
-                        <Link
-                          href={`/assets/${id}/units/${u.id}/edit`}
-                          className="text-brand underline"
-                        >
+                        <Link href={`/assets/${id}/units/${u.id}/edit`} className="link">
                           {t("register.edit")}
                         </Link>
                       </td>
@@ -309,7 +313,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       )}
 
       <div className={card} data-testid="attachments-section">
-        <h2 className="mb-2 font-semibold">{t("attachments.title")}</h2>
+        <h2 className="panel-title">{t("attachments.title")}</h2>
         {photos.length > 0 && (
           <ul className="mb-4 flex flex-wrap gap-3" aria-label={t("attachments.photos")}>
             {photos.map((p) => (
@@ -331,9 +335,9 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         {attachments.length === 0 ? (
           <p className="text-sm text-gray-600">{t("attachments.empty")}</p>
         ) : (
-          <table className="w-full text-start text-sm">
+          <table className="data-table">
             <thead>
-              <tr className="text-gray-600">
+              <tr>
                 <th className="py-1 text-start">{t("attachments.kind")}</th>
                 <th className="py-1 text-start">{t("attachments.file")}</th>
                 <th className="py-1 text-start">{t("attachments.size")}</th>
@@ -344,7 +348,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
             </thead>
             <tbody>
               {attachments.map((a) => (
-                <tr key={a.id} className="border-t" data-testid="attachment-row" data-kind={a.kind}>
+                <tr key={a.id} data-testid="attachment-row" data-kind={a.kind}>
                   <td className="py-1">{t(`attachments.kinds.${a.kind}`)}</td>
                   <td className="py-1" dir="auto" data-testid="attachment-name">
                     {a.fileName}
@@ -359,15 +363,12 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                       href={`/api/attachments/${a.id}`}
                       target="_blank"
                       rel="noopener"
-                      className="text-brand underline"
+                      className="link"
                     >
                       {t("attachments.open")}
                     </a>
                     <span className="mx-2 text-gray-400">·</span>
-                    <a
-                      href={`/api/attachments/${a.id}?download=1`}
-                      className="text-brand underline"
-                    >
+                    <a href={`/api/attachments/${a.id}?download=1`} className="link">
                       {t("attachments.download")}
                     </a>
                   </td>
@@ -382,7 +383,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       </div>
 
       <div className={card} data-testid="location-section">
-        <h2 className="mb-2 font-semibold">{t("register.location")}</h2>
+        <h2 className="panel-title">{t("register.location")}</h2>
         {asset.latitude !== null && asset.longitude !== null ? (
           <>
             <p dir="ltr" data-testid="coordinates" className="mb-3 text-start">

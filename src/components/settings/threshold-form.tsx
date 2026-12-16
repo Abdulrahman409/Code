@@ -11,11 +11,7 @@ export function ThresholdForm({ percent }: { percent: number | null }) {
   const [state, action, pending] = useActionState(updateAiThresholdAction, null);
   const s = state as FormState;
   return (
-    <form
-      action={action}
-      data-testid="threshold-form"
-      className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm"
-    >
+    <form action={action} data-testid="threshold-form" className="flex flex-col gap-3 card p-5">
       <h2 className="font-semibold">{t("aiReading")}</h2>
       <p className="text-sm text-gray-600">{t("thresholdHelp")}</p>
       {percent === null && (
@@ -42,7 +38,7 @@ export function ThresholdForm({ percent }: { percent: number | null }) {
         type="submit"
         disabled={pending}
         data-testid="threshold-save"
-        className="self-start rounded bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60"
+        className="self-start btn btn-primary"
       >
         {t("save")}
       </button>

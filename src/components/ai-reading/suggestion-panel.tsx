@@ -49,16 +49,16 @@ export function SuggestionPanel({
             href={`/api/attachments/${r.attachmentId}`}
             target="_blank"
             rel="noreferrer"
-            className="self-start text-sm text-brand underline"
+            className="self-start text-sm link"
           >
             <bdi>{r.fileName}</bdi>
           </a>
           {r.fields.length === 0 ? (
             <p className="text-sm">{t("aiReading.nothingRead")}</p>
           ) : (
-            <table className="w-full text-sm">
+            <table className="data-table">
               <thead>
-                <tr className="text-gray-600">
+                <tr>
                   <th className="p-1 text-start">{t("aiReading.field")}</th>
                   {current && <th className="p-1 text-start">{t("aiReading.current")}</th>}
                   <th className="p-1 text-start">{t("aiReading.read")}</th>
@@ -98,7 +98,7 @@ export function SuggestionPanel({
                           type="button"
                           data-testid="ai-use"
                           onClick={() => use(f.name, f.value)}
-                          className="rounded border border-brand px-2 py-1 text-brand"
+                          className="btn btn-secondary px-2 py-1"
                         >
                           {t("aiReading.use")}
                         </button>

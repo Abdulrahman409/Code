@@ -42,7 +42,7 @@ export function ImportUploadForm({ maxMb }: { maxMb: number }) {
     <form
       onSubmit={submit}
       data-testid="import-upload-form"
-      className="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow-sm"
+      className="flex flex-wrap items-end gap-3 card p-5"
     >
       <label className="flex flex-col gap-1">
         <span>{t("file")}</span>
@@ -58,7 +58,7 @@ export function ImportUploadForm({ maxMb }: { maxMb: number }) {
         type="submit"
         disabled={busy}
         data-testid="import-upload-submit"
-        className="rounded bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60"
+        className="btn btn-primary"
       >
         {busy ? t("uploading") : t("upload")}
       </button>

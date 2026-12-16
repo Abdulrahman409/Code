@@ -32,7 +32,7 @@ export function ReviewActions({
   const approved = approveState as FormState;
   const marksKey = useReplyKey(approved);
   return (
-    <div className="flex flex-col gap-4 rounded-lg bg-white p-4 shadow-sm">
+    <div className="flex flex-col gap-4 card p-5">
       <h2 className="font-semibold">{t("review.decision")}</h2>
       {canApprove && (
         <form action={approve} data-testid="approve-form" className="flex flex-col gap-2">
@@ -50,7 +50,7 @@ export function ReviewActions({
             type="submit"
             disabled={approving}
             data-testid="approve"
-            className="self-start rounded bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60"
+            className="self-start btn btn-primary"
           >
             {t("review.approve")}
           </button>
@@ -84,7 +84,7 @@ export function ReviewActions({
           type="submit"
           disabled={returning}
           data-testid="return"
-          className="self-start rounded border border-gray-400 px-4 py-2"
+          className="self-start btn btn-secondary"
         >
           {t("review.return")}
         </button>

@@ -288,11 +288,11 @@ export function AssetForm(props: {
           type="submit"
           data-testid="asset-save"
           disabled={pending || !type}
-          className="rounded bg-brand px-6 py-2 font-semibold text-white disabled:opacity-60"
+          className="btn btn-primary"
         >
           {t("save")}
         </button>
-        <Link href={props.cancelHref} className="text-brand underline">
+        <Link href={props.cancelHref} className="link">
           {t("cancel")}
         </Link>
       </div>

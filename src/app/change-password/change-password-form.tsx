@@ -9,7 +9,7 @@ export function ChangePasswordForm() {
   const [state, action, pending] = useActionState(changePasswordAction, null);
   const field = "rounded border px-3 py-2";
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow-sm">
+    <form action={action} className="flex flex-col gap-4 card p-6">
       <label className="flex flex-col gap-1">
         <span>{t("current")}</span>
         <input name="currentPassword" type="password" required dir="ltr" className={field} />
@@ -41,11 +41,7 @@ export function ChangePasswordForm() {
           {t(state.error)}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-brand px-4 py-2 font-semibold text-white"
-      >
+      <button type="submit" disabled={pending} className="btn btn-primary">
         {t("submit")}
       </button>
     </form>

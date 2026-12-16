@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader, ReviewBadge } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
@@ -19,12 +20,12 @@ export default async function LeasesPage() {
   const t = await getTranslations();
   const locale = await getLocale();
   const sar = (h: number) => formatSar(h, locale);
-  const card = "rounded border border-gray-200 bg-white p-4";
+  const card = "card panel";
   const th = "p-1 text-start font-normal text-gray-600";
 
   const where = (r: LeaseRow): ReactNode[] => [
     <td key="a" className="p-1" dir="ltr">
-      <Link href={`/assets/${r.assetId}`} className="text-brand underline">
+      <Link href={`/assets/${r.assetId}`} className="link">
         {r.assetCode}
       </Link>
     </td>,
@@ -32,10 +33,7 @@ export default async function LeasesPage() {
       {r.unitCode}
     </td>,
     <td key="t" className="p-1">
-      <Link
-        href={`/assets/${r.assetId}/units/${r.unitId}/leases/${r.leaseId}`}
-        className="text-brand underline"
-      >
+      <Link href={`/assets/${r.assetId}/units/${r.unitId}/leases/${r.leaseId}`} className="link">
         {r.tenantName}
       </Link>
     </td>,
@@ -54,17 +52,19 @@ export default async function LeasesPage() {
   const empty = (text: string) => <p className="text-sm text-gray-600">{text}</p>;
 
   return (
-    <section data-testid="page-leases" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("leaseLists.title")}</h1>
-      <p className="text-sm text-gray-600">{t("leaseLists.asOf", { date: isolateDate(today) })}</p>
+    <section data-testid="page-leases" className="flex flex-col gap-6">
+      <PageHeader
+        title={t("leaseLists.title")}
+        lead={t("leaseLists.asOf", { date: isolateDate(today) })}
+      />
 
       <div className={card} data-testid="alerts-list">
-        <h2 className="mb-1 font-semibold">{t("leaseLists.alertsTitle")}</h2>
-        <p className="mb-2 text-xs text-gray-600">{t("leaseLists.alertsNote")}</p>
+        <h2 className="panel-title">{t("leaseLists.alertsTitle")}</h2>
+        <p className="panel-lead">{t("leaseLists.alertsNote")}</p>
         {alerts.length === 0 ? (
           empty(t("leaseLists.noAlerts"))
         ) : (
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead>
               <tr>
                 {whereHead}
@@ -75,7 +75,7 @@ export default async function LeasesPage() {
             </thead>
             <tbody>
               {alerts.map((r) => (
-                <tr key={r.leaseId} className="border-t" data-testid="alert-row">
+                <tr key={r.leaseId} data-testid="alert-row">
                   {where(r)}
                   <td className="p-1">{isolateDate(r.endDate)}</td>
                   <td className="p-1" data-testid="alert-state">
@@ -83,7 +83,12 @@ export default async function LeasesPage() {
                       ? t("leaseLists.endedAgo", { days: -r.daysLeft })
                       : t("leaseLists.endsIn", { days: r.daysLeft })}
                   </td>
-                  <td className="p-1">{t(`assets.reviewStatus.${r.reviewStatus}`)}</td>
+                  <td>
+                    <ReviewBadge
+                      status={r.reviewStatus}
+                      label={t(`assets.reviewStatus.${r.reviewStatus}`)}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -92,12 +97,12 @@ export default async function LeasesPage() {
       </div>
 
       <div className={card} data-testid="arrears-list">
-        <h2 className="mb-1 font-semibold">{t("leaseLists.arrearsTitle")}</h2>
-        <p className="mb-2 text-xs text-gray-600">{t("leaseLists.approvedOnly")}</p>
+        <h2 className="panel-title">{t("leaseLists.arrearsTitle")}</h2>
+        <p className="panel-lead">{t("leaseLists.approvedOnly")}</p>
         {arrears.length === 0 ? (
           empty(t("leaseLists.noArrears"))
         ) : (
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead>
               <tr>
                 {whereHead}
@@ -110,7 +115,7 @@ export default async function LeasesPage() {
             </thead>
             <tbody>
               {arrears.map((r) => (
-                <tr key={r.leaseId} className="border-t" data-testid="arrears-row">
+                <tr key={r.leaseId} data-testid="arrears-row">
                   {where(r)}
                   <td className="p-1">{sar(r.ageing.upTo90)}</td>
                   <td className="p-1">{sar(r.ageing.upTo365)}</td>
@@ -137,12 +142,12 @@ export default async function LeasesPage() {
       </div>
 
       <div className={card} data-testid="uncollected-list">
-        <h2 className="mb-1 font-semibold">{t("leaseLists.uncollectedTitle")}</h2>
-        <p className="mb-2 text-xs text-gray-600">{t("leaseLists.uncollectedNote")}</p>
+        <h2 className="panel-title">{t("leaseLists.uncollectedTitle")}</h2>
+        <p className="panel-lead">{t("leaseLists.uncollectedNote")}</p>
         {uncollected.length === 0 ? (
           empty(t("leaseLists.noUncollected"))
         ) : (
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead>
               <tr>
                 {whereHead}
@@ -153,7 +158,7 @@ export default async function LeasesPage() {
             </thead>
             <tbody>
               {uncollected.map((r) => (
-                <tr key={r.leaseId} className="border-t" data-testid="uncollected-row">
+                <tr key={r.leaseId} data-testid="uncollected-row">
                   {where(r)}
                   <td className="p-1">{isolateDate(r.startDate)}</td>
                   <td className="p-1 font-semibold">{sar(r.ageing.total)}</td>

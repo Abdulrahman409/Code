@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { ConsentForm } from "@/components/owners/consent-form";
 import { pageAccess } from "@/lib/authz/guard";
 import { fromDbDate, todayInRiyadh } from "@/lib/leases/dates";
@@ -16,9 +17,8 @@ export default async function OwnerConsentPage({ params }: PageProps<"/owners/[i
   if (!owner) notFound();
   const t = await getTranslations("owners");
   return (
-    <section data-testid="page-owner-consent" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("consentTitle", { name: owner.name })}</h1>
-      <p className="text-sm text-gray-600">{t("consentExplain")}</p>
+    <section data-testid="page-owner-consent" className="flex flex-col gap-6">
+      <PageHeader title={t("consentTitle", { name: owner.name })} lead={t("consentExplain")} />
       <ConsentForm
         ownerId={owner.id}
         consent={owner.aiReadingConsent}

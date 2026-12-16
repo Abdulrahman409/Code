@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { CollectionForm } from "@/components/leases/collection-form";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
@@ -30,7 +31,7 @@ export default async function LeasePage({
   const locale = await getLocale();
   const sar = (h: number) => formatSar(h, locale);
   const canWrite = can(user.role, "lease:write");
-  const card = "rounded border border-gray-200 bg-white p-4";
+  const card = "card panel";
   const unitHref = `/assets/${id}/units/${unit.id}`;
   const row = (label: string, value: ReactNode, testId?: string) => (
     <>
@@ -40,18 +41,18 @@ export default async function LeasePage({
   );
 
   return (
-    <section data-testid="page-lease" className="flex flex-col gap-4">
+    <section data-testid="page-lease" className="flex flex-col gap-6">
       <div>
-        <Link href={unitHref} className="text-brand underline">
+        <Link href={unitHref} className="link">
           {t("leases.unitTitle")} <bdi dir="ltr">{unit.code}</bdi>
         </Link>
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">{t("leases.leaseTitle")}</h1>
+          <PageHeader title={t("leases.leaseTitle")} />
           {canWrite && (
             <Link
               href={`${unitHref}/leases/${lease.id}/edit`}
               data-testid="edit-lease"
-              className="text-brand underline"
+              className="link"
             >
               {t("leases.edit")}
             </Link>
@@ -59,7 +60,7 @@ export default async function LeasePage({
         </div>
       </div>
 
-      <dl className={`${card} grid grid-cols-[auto_1fr] gap-x-6 gap-y-2`}>
+      <dl className={`card p-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2`}>
         {row(t("leases.tenantName"), lease.tenantName, "lease-tenant")}
         {row(t("leases.startDate"), isolateDate(lease.startDate))}
         {row(t("leases.endDate"), isolateDate(lease.endDate))}
@@ -79,9 +80,7 @@ export default async function LeasePage({
       </dl>
 
       <div className={card} data-testid="ageing">
-        <h2 className="mb-2 font-semibold">
-          {t("leases.ageingTitle", { date: isolateDate(today) })}
-        </h2>
+        <h2 className="panel-title">{t("leases.ageingTitle", { date: isolateDate(today) })}</h2>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(["upTo90", "upTo365", "over365", "total"] as const).map((k) => (
             <div key={k} className="rounded bg-gray-50 p-2">
@@ -95,10 +94,10 @@ export default async function LeasePage({
       </div>
 
       <div className={card} data-testid="schedule">
-        <h2 className="mb-2 font-semibold">{t("leases.scheduleTitle")}</h2>
-        <table className="w-full text-sm">
+        <h2 className="panel-title">{t("leases.scheduleTitle")}</h2>
+        <table className="data-table">
           <thead>
-            <tr className="text-gray-600">
+            <tr>
               <th className="p-1 text-start">{t("leases.dueDate")}</th>
               <th className="p-1 text-start">{t("leases.amountDue")}</th>
               <th className="p-1 text-start">{t("leases.amountCollected")}</th>
@@ -112,12 +111,7 @@ export default async function LeasePage({
             {lease.lines.map((p) => {
               const status = lineStatus(p, today);
               return (
-                <tr
-                  key={p.id}
-                  className="border-t align-top"
-                  data-testid="payment-row"
-                  data-due={p.dueDate}
-                >
+                <tr key={p.id} className="align-top" data-testid="payment-row" data-due={p.dueDate}>
                   <td className="p-1">{isolateDate(p.dueDate)}</td>
                   <td className="p-1" data-testid="payment-due">
                     {sar(p.amountDue)}

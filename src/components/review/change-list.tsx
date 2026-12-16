@@ -27,9 +27,9 @@ export function ChangeList({
             {names.dateTime(c.at)} · {c.userId ? (names.users.get(c.userId) ?? "—") : "—"} ·{" "}
             {what(c.entity, c.entityId)} · {t(`review.action.${c.action}`)}
           </p>
-          <table className="mt-1 w-full text-sm">
+          <table className="data-table mt-1">
             <thead>
-              <tr className="text-gray-600">
+              <tr>
                 <th className="p-1 text-start">{t("review.field")}</th>
                 {c.action !== "CREATE" && <th className="p-1 text-start">{t("review.before")}</th>}
                 <th className="p-1 text-start">{t("review.after")}</th>
@@ -39,7 +39,7 @@ export function ChangeList({
               {c.fields.map((f) => (
                 <tr
                   key={f.field}
-                  className="border-t"
+
                   data-testid="change-field"
                   data-field={f.field}
                 >

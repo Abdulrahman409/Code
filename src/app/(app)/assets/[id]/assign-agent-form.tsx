@@ -17,12 +17,15 @@ export function AssignAgentForm({
     <form
       action={action}
       data-testid="assign-agent-form"
-      className="flex flex-wrap items-end gap-2 rounded-lg bg-white p-4 shadow-sm"
+      className="card flex flex-wrap items-end gap-3 p-5"
     >
       <input type="hidden" name="assetId" value={assetId} />
-      <label className="flex flex-col gap-1">
-        <span>{t("assets.assign")}</span>
-        <select name="agentId" className="rounded border px-3 py-2">
+      <label className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-gray-700">{t("assets.assign")}</span>
+        <select
+          name="agentId"
+          className="min-w-56 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+        >
           {agents.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -30,7 +33,7 @@ export function AssignAgentForm({
           ))}
         </select>
       </label>
-      <button type="submit" disabled={pending} className="rounded bg-brand px-4 py-2 text-white">
+      <button type="submit" disabled={pending} className="btn btn-primary">
         {t("assets.assignSubmit")}
       </button>
       {state && (

@@ -47,7 +47,7 @@ export function CollectionForm(props: { paymentId: string; owed: string; today: 
         type="submit"
         data-testid="collection-save"
         disabled={pending}
-        className="rounded bg-brand px-3 py-1 text-sm font-semibold text-white disabled:opacity-60"
+        className="btn btn-primary px-3 py-1"
       >
         {t("collect")}
       </button>

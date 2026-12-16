@@ -26,17 +26,17 @@ export default async function AssetHistoryPage({ params }: PageProps<"/assets/[i
   const what = await entityLabeller(db, asset.id, t);
 
   return (
-    <section data-testid="page-asset-history" className="flex flex-col gap-4">
+    <section data-testid="page-asset-history" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="page-title">
           {t("history.title")} · <span dir="ltr">{asset.code}</span>
         </h1>
-        <Link href={`/assets/${asset.id}`} className="text-brand underline">
+        <Link href={`/assets/${asset.id}`} className="link">
           {t("review.openAsset")}
         </Link>
       </div>
       <p className="text-sm text-gray-600">{t("history.note")}</p>
-      <div className="rounded-lg bg-white p-4 shadow-sm">
+      <div className="card p-5">
         {entries.length === 0 ? (
           <p className="text-sm text-gray-600">{t("history.empty")}</p>
         ) : (

@@ -99,7 +99,10 @@
   "census": {
     "title": "Census progress",
     "note": "Progress by agent and district is completed in Phase 5.",
-    "byStatus": "Assets by review status"
+    "byStatus": "Assets by review status",
+    "count": "Count",
+    "share": "Share",
+    "total": "Total"
   },
   "review": {
     "title": "Review queue",
@@ -156,7 +159,8 @@
     "returnedBanner": "{name} returned this asset for correction:",
     "returnedHint": "Correct the data, then send the asset for review again.",
     "pendingBanner": "This asset is waiting for review and does not count in totals until approved.",
-    "correctionNote": "You are correcting an asset that waits for review; it stays waiting for review after saving."
+    "correctionNote": "You are correcting an asset that waits for review; it stays waiting for review after saving.",
+    "empty": "No assets are waiting for review."
   },
   "reports": {
     "title": "Reports",
@@ -201,7 +205,14 @@
     "mapNotInstalled": "The map is not installed on this server yet. Run scripts/fetch-map.sh once to download it.",
     "mapFailed": "The map could not be shown. The coordinates above are correct.",
     "noLocation": "No coordinates recorded for this asset.",
-    "owners": "Owners"
+    "owners": "Owners",
+    "lead": "Assets grouped by owner, with review status and units.",
+    "assetCount": "{count, plural, =0 {No assets} one {# asset} other {# assets}}",
+    "code": "Code",
+    "type": "Type",
+    "district": "District",
+    "status": "Status",
+    "units": "Units"
   },
   "owner": {
     "title": "New owner",

@@ -72,12 +72,7 @@ export function UploadForm({ assetId, maxMb }: { assetId: string; maxMb: number 
         />
         <span className="text-xs text-gray-600">{t("fileHint", { maxMb })}</span>
       </label>
-      <button
-        type="submit"
-        disabled={busy}
-        data-testid="upload-submit"
-        className="rounded bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60"
-      >
+      <button type="submit" disabled={busy} data-testid="upload-submit" className="btn btn-primary">
         {busy ? t("uploading") : t("upload")}
       </button>
       {error && (

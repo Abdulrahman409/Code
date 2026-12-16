@@ -22,7 +22,7 @@ export function DuplicateActions({ id, canApply }: { id: string; canApply: boole
               type="submit"
               disabled={applying}
               data-testid="duplicate-apply"
-              className="rounded bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60"
+              className="btn btn-primary"
             >
               {t("apply")}
             </button>
@@ -34,7 +34,7 @@ export function DuplicateActions({ id, canApply }: { id: string; canApply: boole
             type="submit"
             disabled={dismissing}
             data-testid="duplicate-dismiss"
-            className="rounded border border-gray-400 px-4 py-2"
+            className="btn btn-secondary"
           >
             {t("dismiss")}
           </button>

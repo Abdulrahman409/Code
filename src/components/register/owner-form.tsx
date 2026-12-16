@@ -64,11 +64,11 @@ export function OwnerForm() {
           type="submit"
           data-testid="owner-save"
           disabled={pending}
-          className="rounded bg-brand px-6 py-2 font-semibold text-white"
+          className="btn btn-primary"
         >
           {tForm("save")}
         </button>
-        <Link href="/assets" className="text-brand underline">
+        <Link href="/assets" className="link">
           {tForm("cancel")}
         </Link>
       </div>

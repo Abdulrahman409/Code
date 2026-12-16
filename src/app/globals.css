@@ -3,15 +3,229 @@
 /*
  * Layout uses logical properties only (ms-, me-, ps-, pe-, start-, end-),
  * so the same classes work for Arabic (rtl) and English (ltr).
+ *
+ * The look is deliberately plain: one brand colour for actions and the
+ * current page, neutral greys for everything else, thin borders, small
+ * corner radii, no gradients or heavy shadows.
  */
 
 @theme inline {
   --font-sans: var(--font-plex-latin), var(--font-plex-arabic), system-ui, sans-serif;
   --color-brand: #0f4c5c;
-  --color-brand-light: #e6f0f2;
+  --color-brand-dark: #0b3a46;
+  --color-brand-light: #e8f1f3;
+  --color-line: #e4e7ec;
+  --color-surface: #f5f6f8;
+}
+
+/* Tailwind 4 draws plain borders in the text colour; keep them light grey. */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-line);
+  }
 }
 
 body {
-  background: #f7f8f9;
-  color: #1f2933;
+  background: var(--color-surface);
+  color: #1d2939;
+}
+
+@layer components {
+  /* Page header: title, one line of explanation, actions on the other side. */
+  .page-title {
+    @apply text-xl font-semibold text-gray-900;
+  }
+  .page-lead {
+    @apply text-sm text-gray-600;
+  }
+
+  /* A white panel with a thin border. */
+  .card {
+    @apply rounded-md border border-line bg-white;
+  }
+  .card-title {
+    @apply text-base font-semibold text-gray-900;
+  }
+
+  /* Buttons. One primary action per screen; the rest are secondary. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-secondary {
+    @apply border border-gray-300 bg-white text-gray-800 hover:bg-gray-50;
+  }
+  .btn-danger {
+    @apply border border-red-300 bg-white text-red-700 hover:bg-red-50;
+  }
+
+  .link {
+    @apply font-medium text-brand hover:underline;
+  }
+
+  /* Status pills: muted colours, one meaning each. */
+  .badge {
+    @apply inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+  }
+  .badge-success {
+    @apply border-green-200 bg-green-50 text-green-800;
+  }
+  .badge-warning {
+    @apply border-amber-200 bg-amber-50 text-amber-800;
+  }
+  .badge-danger {
+    @apply border-red-200 bg-red-50 text-red-800;
+  }
+  .badge-neutral {
+    @apply border-gray-200 bg-gray-50 text-gray-700;
+  }
+  .badge-info {
+    @apply border-sky-200 bg-sky-50 text-sky-800;
+  }
+
+  /* Summary figure tile. */
+  .stat-label {
+    @apply text-sm text-gray-600;
+  }
+  .stat-value {
+    @apply mt-1 text-2xl font-semibold text-gray-900 tabular-nums;
+  }
+}
+
+/*
+ * Tables. Unlayered on purpose: these rules win over the older per-cell
+ * padding classes, so every table in the app reads the same way.
+ */
+.data-table {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.data-table thead th {
+  background: #f9fafb;
+  color: #475467;
+  font-weight: 500;
+  text-align: start;
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+.data-table tbody td,
+.data-table tbody th {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid #eef0f3;
+  vertical-align: middle;
+}
+.data-table tbody tr:last-child td,
+.data-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.data-table tbody tr:hover {
+  background: #fafbfc;
+}
+.data-table tfoot td,
+.data-table tfoot th {
+  padding: 0.625rem 0.75rem;
+  border-top: 1px solid var(--color-line);
+  background: #f9fafb;
+  font-weight: 600;
+}
+
+/* Form fields share one look. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  border-radius: 0.375rem;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 0;
+}
+
+/* Codes and dates written left to right still line up with an Arabic column. */
+[dir="rtl"] .data-table td[dir="ltr"],
+[dir="rtl"] .data-table th[dir="ltr"] {
+  text-align: right;
+}
+
+/*
+ * A panel: a card whose title bar and tables run edge to edge. Used as
+ * <div class="card panel"><h2 class="panel-title"/><p class="panel-lead"/>…</div>.
+ */
+.panel {
+  overflow: hidden;
+}
+.panel > * {
+  padding-inline: 1.25rem;
+}
+.panel > table,
+.panel > .flush {
+  padding-inline: 0;
+}
+.panel > :last-child:not(table):not(.flush) {
+  padding-bottom: 1.25rem;
+}
+.panel > :first-child:not(.panel-title) {
+  padding-top: 1.25rem;
+}
+.panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #101828;
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 1rem;
+}
+.panel-lead {
+  font-size: 0.75rem;
+  color: #475467;
+  margin-top: -0.75rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 1rem;
+}
+.panel-title:has(+ .panel-lead) {
+  border-bottom: 0;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0;
+}
+.panel-title:has(+ table),
+.panel-lead:has(+ table) {
+  margin-bottom: 0;
+}
+.panel > table th:first-child,
+.panel > table td:first-child {
+  padding-inline-start: 1.25rem;
+}
+.panel > table th:last-child,
+.panel > table td:last-child {
+  padding-inline-end: 1.25rem;
+}
+
+/* The browser's file picker button, in the same style as secondary buttons. */
+input[type="file"] {
+  font-size: 0.875rem;
+}
+input[type="file"]::file-selector-button {
+  margin-inline-end: 0.75rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 0.375rem;
+  background: #fff;
+  padding: 0.375rem 0.75rem;
+  font: inherit;
+  font-weight: 500;
+  color: #1d2939;
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover {
+  background: #f9fafb;
 }

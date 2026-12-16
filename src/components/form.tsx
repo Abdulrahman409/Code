@@ -9,7 +9,8 @@ import { useState, type ReactNode } from "react";
  * properties so it works right-to-left and left-to-right.
  */
 
-const inputClass = "w-full rounded border border-gray-300 bg-white px-3 py-2";
+const inputClass =
+  "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-xs placeholder:text-gray-400";
 
 export type FormState = {
   ok: boolean;
@@ -62,8 +63,8 @@ export function TextField(props: {
   dir?: "ltr" | "rtl";
 }) {
   return (
-    <label className="flex flex-col gap-1">
-      <span>
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium text-gray-700">
         {props.label}
         {props.required && <span className="ms-1 text-red-700">*</span>}
       </span>
@@ -101,8 +102,8 @@ export function SelectField(props: {
   placeholder?: string;
 }) {
   return (
-    <label className="flex flex-col gap-1">
-      <span>
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium text-gray-700">
         {props.label}
         {props.required && <span className="ms-1 text-red-700">*</span>}
       </span>
@@ -136,12 +137,13 @@ export function Fieldset({
   testId?: string;
 }) {
   return (
-    <fieldset
-      data-testid={testId}
-      className="grid gap-4 rounded-lg border border-gray-200 bg-white p-4 sm:grid-cols-2"
-    >
-      <legend className="px-1 font-semibold">{legend}</legend>
-      {children}
+    <fieldset data-testid={testId} className="card">
+      {/* The legend is read by screen readers; the visible title bar matches the panels. */}
+      <legend className="sr-only">{legend}</legend>
+      <div aria-hidden="true" className="border-b border-line px-5 py-3 text-base font-semibold">
+        {legend}
+      </div>
+      <div className="grid gap-4 p-5 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
 }

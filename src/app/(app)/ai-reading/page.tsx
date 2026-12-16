@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { FIELD_LABELS } from "@/components/ai-reading/labels";
 import { pageAccess } from "@/lib/authz/guard";
 import { accuracyReport, share, type Tally } from "@/lib/ai-reading/report";
@@ -24,9 +25,9 @@ export default async function AiReadingPage() {
     const s = share(tally);
     return s === null ? "—" : `${s}%`;
   };
-  const card = "rounded-lg bg-white p-4 shadow-sm";
+  const card = "card panel";
   const row = (label: string, tally: Tally, testId?: string) => (
-    <tr key={label} className="border-b" data-testid={testId}>
+    <tr key={label} data-testid={testId}>
       <td className="p-2">{label}</td>
       <td className="p-2" data-testid="marked">
         {number.format(tally.marked)}
@@ -41,7 +42,7 @@ export default async function AiReadingPage() {
   );
   const head = (
     <thead>
-      <tr className="border-b text-gray-600">
+      <tr>
         <th className="p-2 text-start" />
         <th className="p-2 text-start">{t("aiReport.marked")}</th>
         <th className="p-2 text-start">{t("aiReport.correct")}</th>
@@ -51,13 +52,12 @@ export default async function AiReadingPage() {
   );
 
   return (
-    <section data-testid="page-ai-reading" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("aiReport.title")}</h1>
-      <p className="text-sm text-gray-600">{t("aiReport.note")}</p>
+    <section data-testid="page-ai-reading" className="flex flex-col gap-6">
+      <PageHeader title={t("aiReport.title")} lead={t("aiReport.note")} />
 
       <div className={card}>
-        <h2 className="mb-2 font-semibold">{t("aiReport.summary")}</h2>
-        <table className="w-full text-start">
+        <h2 className="panel-title">{t("aiReport.summary")}</h2>
+        <table className="data-table">
           {head}
           <tbody>
             {row(t("aiReport.all"), report.total, "total")}
@@ -70,8 +70,8 @@ export default async function AiReadingPage() {
       </div>
 
       <div className={card}>
-        <h2 className="mb-2 font-semibold">{t("aiReport.byField")}</h2>
-        <table className="w-full text-start">
+        <h2 className="panel-title">{t("aiReport.byField")}</h2>
+        <table className="data-table">
           {head}
           <tbody>
             {report.byField.map(({ field, tally }) =>
@@ -82,15 +82,15 @@ export default async function AiReadingPage() {
       </div>
 
       <div className={card}>
-        <h2 className="mb-2 font-semibold">{t("aiReport.byEntry")}</h2>
+        <h2 className="panel-title">{t("aiReport.byEntry")}</h2>
         {report.entries.length === 0 ? (
           <p className="text-sm text-gray-600" data-testid="no-entries">
             {t("aiReport.none")}
           </p>
         ) : (
-          <table className="w-full text-start">
+          <table className="data-table">
             <thead>
-              <tr className="border-b text-gray-600">
+              <tr>
                 <th className="p-2 text-start">{t("aiReport.asset")}</th>
                 <th className="p-2 text-start">{t("aiReport.sent")}</th>
                 <th className="p-2 text-start">{t("aiReport.marked")}</th>
@@ -100,10 +100,10 @@ export default async function AiReadingPage() {
             </thead>
             <tbody>
               {report.entries.map((e) => (
-                <tr key={e.submissionId} className="border-b" data-testid="entry-row">
+                <tr key={e.submissionId} data-testid="entry-row">
                   <td className="p-2">
                     {e.assetId ? (
-                      <Link href={`/assets/${e.assetId}`} className="text-brand underline">
+                      <Link href={`/assets/${e.assetId}`} className="link">
                         <bdi dir="ltr">{e.assetCode}</bdi>
                       </Link>
                     ) : (
@@ -124,7 +124,7 @@ export default async function AiReadingPage() {
       </div>
 
       <div className={card} data-testid="call-totals">
-        <h2 className="mb-2 font-semibold">{t("aiReport.calls")}</h2>
+        <h2 className="panel-title">{t("aiReport.calls")}</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
           <dt className="text-gray-600">{t("aiReport.filesRead")}</dt>
           <dd>{number.format(report.calls.files)}</dd>

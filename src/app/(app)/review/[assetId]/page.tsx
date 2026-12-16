@@ -45,19 +45,19 @@ export default async function ReviewAssetPage({ params }: PageProps<"/review/[as
   const mayAct = pending && can(user.role, "review:act");
   // Someone else must approve a portfolio manager's own changes (decided 15 December 2026).
   const ownChanges = user.role === "PORTFOLIO_MANAGER" && changedBy.has(user.userId);
-  const card = "rounded-lg bg-white p-4 shadow-sm";
+  const card = "card panel";
 
   return (
-    <section data-testid="page-review-asset" className="flex flex-col gap-4">
+    <section data-testid="page-review-asset" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="page-title">
           {t("review.assetTitle")} · <span dir="ltr">{asset.code}</span>
         </h1>
         <div className="flex gap-4">
-          <Link href={`/assets/${asset.id}/history`} className="text-brand underline">
+          <Link href={`/assets/${asset.id}/history`} className="link">
             {t("history.open")}
           </Link>
-          <Link href={`/assets/${asset.id}`} className="text-brand underline">
+          <Link href={`/assets/${asset.id}`} className="link">
             {t("review.openAsset")}
           </Link>
         </div>
@@ -96,7 +96,7 @@ export default async function ReviewAssetPage({ params }: PageProps<"/review/[as
       {(!mayAct || ownChanges) && <SuggestionPanel readings={deeds} current={current} />}
 
       <div className={card} data-testid="changes">
-        <h2 className="mb-2 font-semibold">
+        <h2 className="panel-title">
           {asset.approvedAt ? t("review.changesSince") : t("review.changesAll")}
         </h2>
         {changes.length === 0 ? (

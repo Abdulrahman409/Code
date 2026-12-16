@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { SuggestionPanel } from "@/components/ai-reading/suggestion-panel";
 import { AssetForm } from "@/components/register/asset-form";
 import { deedSuggestions } from "@/lib/ai-reading/queries";
@@ -25,8 +26,8 @@ export default async function EditAssetPage({ params }: PageProps<"/assets/[id]/
   const t = await getTranslations();
   const initial = toFormValues(land, warehouse, building, asset);
   return (
-    <section data-testid="page-asset-edit" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("assetForm.editTitle", { code: asset.code })}</h1>
+    <section data-testid="page-asset-edit" className="flex flex-col gap-6">
+      <PageHeader title={t("assetForm.editTitle", { code: asset.code })} />
       <p className="text-sm text-gray-600">
         {asset.reviewStatus === "PENDING" && can(user.role, "review:act")
           ? t("review.correctionNote")

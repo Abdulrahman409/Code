@@ -11,11 +11,7 @@ export function ConsentForm(props: { ownerId: string; consent: boolean; consentD
   const s = state as FormState;
   const [on, setOn] = useState(props.consent);
   return (
-    <form
-      action={action}
-      data-testid="consent-form"
-      className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm"
-    >
+    <form action={action} data-testid="consent-form" className="flex flex-col gap-3 card p-5">
       <FormError state={s} />
       <input type="hidden" name="ownerId" value={props.ownerId} />
       <fieldset className="flex flex-col gap-2">
@@ -59,7 +55,7 @@ export function ConsentForm(props: { ownerId: string; consent: boolean; consentD
         type="submit"
         disabled={pending}
         data-testid="consent-save"
-        className="self-start rounded bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60"
+        className="self-start btn btn-primary"
       >
         {t("save")}
       </button>

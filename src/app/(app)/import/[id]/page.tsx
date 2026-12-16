@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { ImportActions } from "@/components/import/import-actions";
 import { MappingForm } from "@/components/import/mapping-form";
 import { pageAccess } from "@/lib/authz/guard";
@@ -30,8 +31,8 @@ export default async function ImportBatchPage({ params }: PageProps<"/import/[id
 
   const header = (
     <div className="flex flex-wrap items-baseline justify-between gap-4">
-      <h1 className="text-2xl font-semibold">{t("import.batchTitle", { file: batch.fileName })}</h1>
-      <Link href="/import" className="text-brand underline">
+      <PageHeader title={t("import.batchTitle", { file: batch.fileName })} />
+      <Link href="/import" className="link">
         {t("import.backToList")}
       </Link>
     </div>
@@ -126,7 +127,7 @@ function Counts({ counts, t }: { counts: Record<string, number>; t: T }) {
   return (
     <dl data-testid="import-counts" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {keys.map((k) => (
-        <div key={k} className="rounded bg-white p-3 shadow-sm" data-testid={`count-${k}`}>
+        <div key={k} className="card p-4" data-testid={`count-${k}`}>
           <dt className="text-sm text-gray-600">{t(`import.counts.${k}`)}</dt>
           <dd className="text-xl font-semibold">{counts[k] ?? 0}</dd>
         </div>
@@ -138,7 +139,7 @@ function Counts({ counts, t }: { counts: Record<string, number>; t: T }) {
 function AssetList({ assets, t }: { assets: PlannedAsset[]; t: T }) {
   if (assets.length === 0) return null;
   return (
-    <details data-testid="accepted-assets" className="rounded bg-white p-3 shadow-sm">
+    <details data-testid="accepted-assets" className="card p-4">
       <summary className="cursor-pointer font-semibold">{t("import.acceptedAssets")}</summary>
       <ul className="mt-2 flex flex-col gap-1">
         {assets.map((a) => (
@@ -167,21 +168,21 @@ function RowTables({ rows, t, batchId }: { rows: RowResult[]; t: T; batchId: str
             <a
               href={`/api/imports/${batchId}/rejected`}
               data-testid="download-rejected"
-              className="text-brand underline"
+              className="link"
             >
               {t("import.downloadRejected")}
             </a>
           </div>
-          <table data-testid="rejected-rows" className="w-full bg-white text-sm shadow-sm">
+          <table data-testid="rejected-rows" className="data-table card overflow-hidden">
             <thead>
-              <tr className="border-b">
+              <tr>
                 <th className="p-2 text-start">{t("import.row")}</th>
                 <th className="p-2 text-start">{t("import.reasonColumn")}</th>
               </tr>
             </thead>
             <tbody>
               {rejected.map((r) => (
-                <tr key={r.row} className="border-b" data-testid="rejected-row" data-row={r.row}>
+                <tr key={r.row} data-testid="rejected-row" data-row={r.row}>
                   <td className="p-2">{r.row}</td>
                   <td className="p-2">{describeRow(t, r)}</td>
                 </tr>

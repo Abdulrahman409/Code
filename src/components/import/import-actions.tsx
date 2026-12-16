@@ -21,7 +21,7 @@ export function ImportActions({ batchId, canConfirm }: { batchId: string; canCon
             type="submit"
             disabled={!canConfirm || confirming}
             data-testid="import-confirm"
-            className="rounded bg-brand px-6 py-2 font-semibold text-white disabled:opacity-60"
+            className="btn btn-primary"
           >
             {confirming ? t("saving") : t("confirm")}
           </button>
@@ -32,7 +32,7 @@ export function ImportActions({ batchId, canConfirm }: { batchId: string; canCon
             type="submit"
             disabled={cancelling}
             data-testid="import-cancel"
-            className="rounded border border-gray-400 px-4 py-2"
+            className="btn btn-secondary"
           >
             {t("cancel")}
           </button>

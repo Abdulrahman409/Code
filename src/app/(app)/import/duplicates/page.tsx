@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { DuplicateActions } from "@/components/import/duplicate-actions";
 import { pageAccess } from "@/lib/authz/guard";
 import { pendingDuplicates, type CompareRow } from "@/lib/import/duplicates";
@@ -38,8 +39,8 @@ export default async function DuplicatesPage() {
   return (
     <section data-testid="page-duplicates" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{t("import.duplicates.title")}</h1>
-        <Link href="/import" className="text-brand underline">
+        <PageHeader title={t("import.duplicates.title")} />
+        <Link href="/import" className="link">
           {t("import.backToList")}
         </Link>
       </div>
@@ -52,7 +53,7 @@ export default async function DuplicatesPage() {
             key={d.id}
             data-testid="duplicate-item"
             data-code={d.code}
-            className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm"
+            className="flex flex-col gap-3 card p-5"
           >
             <h2 className="text-lg font-semibold">
               {d.code}{" "}
@@ -62,13 +63,13 @@ export default async function DuplicatesPage() {
               </span>
             </h2>
             {d.existing && (
-              <Link href={`/assets/${d.existing.id}`} className="text-brand underline">
+              <Link href={`/assets/${d.existing.id}`} className="link">
                 {t("import.duplicates.openAsset")}
               </Link>
             )}
-            <table className="w-full text-sm">
+            <table className="data-table">
               <thead>
-                <tr className="border-b">
+                <tr>
                   <th className="p-2 text-start">{t("import.duplicates.field")}</th>
                   <th className="p-2 text-start">{t("import.duplicates.inRegister")}</th>
                   <th className="p-2 text-start">{t("import.duplicates.inFile")}</th>

@@ -26,20 +26,20 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
   const occ = occupancy.get(unit.id)!;
   const canWrite = can(user.role, "lease:write");
   const sar = (h: number) => formatSar(h, locale);
-  const card = "rounded border border-gray-200 bg-white p-4";
+  const card = "card panel";
 
   return (
-    <section data-testid="page-unit" className="flex flex-col gap-4">
+    <section data-testid="page-unit" className="flex flex-col gap-6">
       <div>
-        <Link href={`/assets/${id}`} className="text-brand underline" dir="ltr">
+        <Link href={`/assets/${id}`} className="link" dir="ltr">
           {asset?.code}
         </Link>
-        <h1 className="text-2xl font-semibold">
+        <h1 className="page-title">
           {t("leases.unitTitle")} <bdi dir="ltr">{unit.code}</bdi>
         </h1>
       </div>
 
-      <dl className={`${card} grid grid-cols-[auto_1fr] gap-x-6 gap-y-2`}>
+      <dl className={`card p-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2`}>
         <dt className="text-gray-600">{t("unitForm.type")}</dt>
         <dd>{t(`unitForm.types.${unit.type}`)}</dd>
         <dt className="text-gray-600">{t("unitForm.occupancy")}</dt>
@@ -60,7 +60,7 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
             <Link
               href={`/assets/${id}/units/${unit.id}/leases/new`}
               data-testid="add-lease"
-              className="text-brand underline"
+              className="link"
             >
               {t("leases.add")}
             </Link>
@@ -69,9 +69,9 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
         {leases.length === 0 ? (
           <p className="text-sm text-gray-600">{t("leases.none")}</p>
         ) : (
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead>
-              <tr className="text-gray-600">
+              <tr>
                 <th className="p-1 text-start">{t("leases.tenantName")}</th>
                 <th className="p-1 text-start">{t("leases.term")}</th>
                 <th className="p-1 text-start">{t("leases.annualRent")}</th>
@@ -82,12 +82,9 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
             </thead>
             <tbody>
               {leases.map((l) => (
-                <tr key={l.id} className="border-t" data-testid="lease-row">
+                <tr key={l.id} data-testid="lease-row">
                   <td className="p-1">
-                    <Link
-                      href={`/assets/${id}/units/${unit.id}/leases/${l.id}`}
-                      className="text-brand underline"
-                    >
+                    <Link href={`/assets/${id}/units/${unit.id}/leases/${l.id}`} className="link">
                       {l.tenantName}
                     </Link>
                   </td>

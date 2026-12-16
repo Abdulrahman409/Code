@@ -35,13 +35,13 @@ export function MarkList({
             href={`/api/attachments/${r.attachmentId}`}
             target="_blank"
             rel="noreferrer"
-            className="self-start text-sm text-brand underline"
+            className="self-start text-sm link"
           >
             {t(`aiReading.kinds.${r.kind}`)} · <bdi>{r.fileName}</bdi>
           </a>
-          <table className="w-full text-sm">
+          <table className="data-table">
             <thead>
-              <tr className="text-gray-600">
+              <tr>
                 <th className="p-1 text-start">{t("aiReading.field")}</th>
                 {r.kind === "DEED" && <th className="p-1 text-start">{t("aiReading.current")}</th>}
                 <th className="p-1 text-start">{t("aiReading.read")}</th>

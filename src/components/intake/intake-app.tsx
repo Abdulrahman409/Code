@@ -238,7 +238,7 @@ export function IntakeApp({ userId }: { userId: string }) {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5" ref={formTop}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t("intake.title")}</h1>
+        <h1 className="page-title">{t("intake.title")}</h1>
         <span
           data-testid="network-status"
           data-online={online}
@@ -448,7 +448,7 @@ export function IntakeApp({ userId }: { userId: string }) {
         <button
           type="button"
           onClick={() => void send()}
-          className="self-start text-brand underline"
+          className="self-start link"
           data-testid="send-now"
         >
           {t("intake.sendNow")}

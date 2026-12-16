@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { AssetForm } from "@/components/register/asset-form";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
@@ -11,9 +12,8 @@ export default async function NewAssetPage() {
   const t = await getTranslations();
   const choices = await assetFormChoices(db);
   return (
-    <section data-testid="page-asset-new" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("assetForm.createTitle")}</h1>
-      <p className="text-sm text-gray-600">{t("register.draftNote")}</p>
+    <section data-testid="page-asset-new" className="flex flex-col gap-6">
+      <PageHeader title={t("assetForm.createTitle")} lead={t("register.draftNote")} />
       <AssetForm
         mode="create"
         initial={{}}

@@ -21,8 +21,8 @@ export default async function EditLeasePage({
   const t = await getTranslations("leases");
   const leaseHref = `/assets/${id}/units/${unit.id}/leases/${lease.id}`;
   return (
-    <section data-testid="page-lease-edit" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">
+    <section data-testid="page-lease-edit" className="flex flex-col gap-6">
+      <h1 className="page-title">
         {t("edit")} · <bdi dir="ltr">{unit.code}</bdi>
       </h1>
       <SuggestionPanel readings={await leaseSuggestions(db, id)} formTestId="lease-form" />

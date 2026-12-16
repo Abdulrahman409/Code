@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader, Stat } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 
 export default async function DashboardPage() {
@@ -11,21 +12,12 @@ export default async function DashboardPage() {
     db.asset.count({ where: { reviewStatus: { not: "APPROVED" } } }),
   ]);
   return (
-    <section data-testid="page-dashboard" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-600">{t("totalAssets")}</p>
-          <p className="text-3xl font-semibold" data-testid="approved-count">
-            {approved}
-          </p>
-        </div>
-        <div className="rounded-lg bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-600">{t("pendingAssets")}</p>
-          <p className="text-3xl font-semibold">{pending}</p>
-        </div>
+    <section data-testid="page-dashboard" className="flex flex-col gap-6">
+      <PageHeader title={t("title")} lead={t("note")} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label={t("totalAssets")} value={approved} testId="approved-count" />
+        <Stat label={t("pendingAssets")} value={pending} />
       </div>
-      <p className="text-sm text-gray-600">{t("note")}</p>
     </section>
   );
 }

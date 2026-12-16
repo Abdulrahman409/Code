@@ -30,7 +30,7 @@ export function MappingForm(props: MappingFormProps) {
       key={formKey}
       action={action}
       data-testid="mapping-form"
-      className="flex flex-col gap-4 rounded-lg bg-white p-4 shadow-sm"
+      className="flex flex-col gap-4 card p-5"
     >
       <h2 className="text-lg font-semibold">{t("mappingTitle")}</h2>
       <p className="text-sm text-gray-700">{t("mappingHint")}</p>
@@ -54,9 +54,9 @@ export function MappingForm(props: MappingFormProps) {
       </label>
 
       <div className="overflow-x-auto">
-        <table data-testid="mapping-table" className="w-full text-sm">
+        <table data-testid="mapping-table" className="data-table">
           <thead>
-            <tr className="border-b text-start">
+            <tr>
               <th className="p-2 text-start">{t("column")}</th>
               <th className="p-2 text-start">{t("sample")}</th>
               <th className="p-2 text-start">{t("field")}</th>
@@ -66,7 +66,7 @@ export function MappingForm(props: MappingFormProps) {
             {props.columns.map((c) => (
               <tr
                 key={c.index}
-                className="border-b"
+
                 data-testid="mapping-row"
                 data-header={c.header}
               >
@@ -128,7 +128,7 @@ export function MappingForm(props: MappingFormProps) {
           type="submit"
           disabled={pending}
           data-testid="mapping-save"
-          className="rounded border border-brand px-4 py-2 text-brand"
+          className="btn btn-secondary"
         >
           {t("updatePreview")}
         </button>

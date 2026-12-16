@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { PageHeader } from "@/components/ui";
 import { OwnerForm } from "@/components/register/owner-form";
 import { pageAccess } from "@/lib/authz/guard";
 
@@ -8,8 +9,8 @@ export default async function NewOwnerPage() {
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("owner");
   return (
-    <section data-testid="page-owner-new" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+    <section data-testid="page-owner-new" className="flex flex-col gap-6">
+      <PageHeader title={t("title")} />
       <OwnerForm />
     </section>
   );

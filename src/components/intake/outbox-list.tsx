@@ -79,7 +79,7 @@ export function OutboxList({
                   {e.status !== "refused" && (
                     <button
                       type="button"
-                      className="text-brand underline"
+                      className="link"
                       data-testid="outbox-fix"
                       onClick={() => onFix(e)}
                     >

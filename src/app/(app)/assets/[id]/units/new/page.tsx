@@ -16,8 +16,8 @@ export default async function NewUnitPage({ params }: PageProps<"/assets/[id]/un
   const t = await getTranslations("register");
   if (asset.type === "LAND") return <p>{t("landNoUnits")}</p>;
   return (
-    <section data-testid="page-unit-new" className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">
+    <section data-testid="page-unit-new" className="flex flex-col gap-6">
+      <h1 className="page-title">
         {t("addUnit")} · {asset.code}
       </h1>
       <UnitForm assetId={asset.id} initial={{}} cancelHref={`/assets/${asset.id}`} />

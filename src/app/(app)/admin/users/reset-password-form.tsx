@@ -10,7 +10,7 @@ export function ResetPasswordForm({ userId }: { userId: string }) {
   return (
     <form action={action} className="flex flex-col gap-1">
       <input type="hidden" name="userId" value={userId} />
-      <button type="submit" disabled={pending} className="text-sm text-brand underline">
+      <button type="submit" disabled={pending} className="text-sm link">
         {t("users.reset")}
       </button>
       {state?.ok && (
