@@ -460,3 +460,13 @@ main > * > :nth-child(n + 6) {
     text-decoration: none;
   }
 }
+
+/* Sign-in brand panel: a soft light from the top corner over a faint dot grid. */
+.login-brand {
+  background-image:
+    radial-gradient(120% 80% at 100% 0%, rgb(255 255 255 / 0.12), transparent 60%),
+    radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size:
+    auto,
+    22px 22px;
+}

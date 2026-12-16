@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Icon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
 
 export function LoginForm() {
@@ -10,6 +11,7 @@ export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [shown, setShown] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,8 +22,8 @@ export function LoginForm() {
       email: String(form.get("email")),
       password: String(form.get("password")),
     });
-    setPending(false);
     if (error) {
+      setPending(false);
       setError(error.status === 429 ? t("rateLimited") : t("failed"));
       return;
     }
@@ -30,32 +32,56 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 card p-6">
-      <h2 className="text-lg font-semibold">{t("title")}</h2>
-      <label className="flex flex-col gap-1">
-        <span>{t("email")}</span>
-        <input
-          name="email"
-          type="email"
-          required
-          dir="ltr"
-          autoComplete="username"
-          className="rounded border px-3 py-2"
-        />
+    <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
+      <label className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-gray-700">{t("email")}</span>
+        <span className="relative" dir="ltr">
+          <Icon
+            name="mail"
+            className="pointer-events-none absolute start-3 top-1/2 size-4.5 -translate-y-1/2 text-gray-500"
+          />
+          <input
+            name="email"
+            type="email"
+            required
+            dir="ltr"
+            autoComplete="username"
+            className="w-full rounded-md border border-gray-300 bg-white py-2.5 ps-10 pe-3 shadow-xs"
+          />
+        </span>
       </label>
-      <label className="flex flex-col gap-1">
-        <span>{t("password")}</span>
-        <input
-          name="password"
-          type="password"
-          required
-          dir="ltr"
-          autoComplete="current-password"
-          className="rounded border px-3 py-2"
-        />
+      <label className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-gray-700">{t("password")}</span>
+        <span className="relative" dir="ltr">
+          <Icon
+            name="lock"
+            className="pointer-events-none absolute start-3 top-1/2 size-4.5 -translate-y-1/2 text-gray-500"
+          />
+          <input
+            name="password"
+            type={shown ? "text" : "password"}
+            required
+            dir="ltr"
+            autoComplete="current-password"
+            className="w-full rounded-md border border-gray-300 bg-white py-2.5 ps-10 pe-11 shadow-xs"
+          />
+          <button
+            type="button"
+            onClick={() => setShown((v) => !v)}
+            aria-label={shown ? t("hidePassword") : t("showPassword")}
+            aria-pressed={shown}
+            data-testid="toggle-password"
+            className="absolute end-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+          >
+            <Icon name={shown ? "eyeOff" : "eye"} className="size-4.5" />
+          </button>
+        </span>
       </label>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+        >
           {error}
         </p>
       )}
@@ -63,9 +89,16 @@ export function LoginForm() {
         type="submit"
         data-testid="login-submit"
         disabled={pending}
-        className="btn btn-primary"
+        aria-busy={pending}
+        className="btn btn-primary mt-2 py-2.5"
       >
-        {t("submit")}
+        {pending && (
+          <span
+            aria-hidden
+            className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+          />
+        )}
+        {pending ? t("pending") : t("submit")}
       </button>
     </form>
   );

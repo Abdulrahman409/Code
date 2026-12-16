@@ -45,7 +45,16 @@
     "password": "Password",
     "submit": "Sign in",
     "failed": "Incorrect email or password.",
-    "rateLimited": "Too many attempts. Wait a minute and try again."
+    "rateLimited": "Too many attempts. Wait a minute and try again.",
+    "welcome": "Welcome back",
+    "intro": "Sign in to follow your assets and their leases.",
+    "tagline": "All your Riyadh property in one place, with clear figures.",
+    "pointMap": "Your land, warehouses and buildings on one map",
+    "pointRent": "Rent due and overdue, always up to date",
+    "pointFees": "Fees and classification from the approved settings",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "pending": "Signing in…"
   },
   "changePassword": {
     "title": "Change password",

@@ -99,3 +99,28 @@ test("sign-in and sign-out are logged", async ({ page }) => {
   expect(await auditCount("SIGN_IN", address)).toBe(inBefore + 1);
   expect(await auditCount("SIGN_OUT", address)).toBe(outBefore + 1);
 });
+
+test("the sign-in page shows the brand, can reveal the password and explains a failed sign-in", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await expect(page.getByTestId("page-login")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("منصة ضبط المحفظة العقارية");
+
+  const password = page.locator('input[name="password"]');
+  await page.fill('input[name="email"]', email("manager"));
+  await password.fill("not-the-password");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByTestId("toggle-password").click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(page.getByTestId("toggle-password")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("toggle-password").click();
+  await expect(password).toHaveAttribute("type", "password");
+
+  await page.getByTestId("login-submit").click();
+  await expect(page.locator("form [role=alert]")).toHaveText(
+    "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  );
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByTestId("login-submit")).toBeEnabled();
+});
