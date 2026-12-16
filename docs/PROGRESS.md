@@ -9,7 +9,7 @@
 | 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Built; waiting for a real spreadsheet  |
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
-| 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | In progress (steps 1 to 3 built)       |
+| 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                            |
 | 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
 | 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
@@ -285,17 +285,19 @@ You sent four client segments (property management companies, individual owners,
   - Checked on the Mac (16 December 2026): the owners page and the consent change work.
   - Not yet checked against a real document: that needs an API key and a consented owner on the Mac (step 4).
 
+- Step 4, measuring (16 December 2026): on the review screen, the approve form now lists every value AI read from the entries waiting for review, deeds and leases, each with "correct" and "wrong". Approval is refused until every value is marked; the marks already given stay on screen. Returning needs no marks. Marks are kept in a new `AiFieldMark` table with the confidence and whether it was below the threshold, but not the value itself, so a tenant's name is not stored a second time. The portfolio manager has a new "AI reading accuracy" page (link on the Owners page): the share of correct values per entry and in total, for deeds and leases, by field, and above or below the threshold (this shows whether 80% is the right line), plus the number of files read, calls, failed calls and tokens. Tests: `tests/integration/ai-reading.test.ts` (approval blocked without marks, return needs none, marks saved and counted, other organization), `tests/e2e/ai-suggestions.spec.ts` (marking on screen, report, roles). Vitest 150 passed; Playwright 98 passed.
+
 **Phase 6 plan**
 
 1. Intake on the server: one "submission" per entry, written into the asset and sent to the review queue. A retry from the phone never creates a second entry. Tests.
 2. The phone form: pick an assigned asset or add a new one, fields by type, photos from the camera. Works with a weak or no network: entries wait on the phone and send themselves when the network returns. Tests with the network cut.
 3. The AI reading adapter, off by default: a per-owner consent setting with date and who recorded it; when on, deed and lease images are read and suggestions with confidence scores appear on the review screen, low-confidence fields highlighted; every call is logged. Tests use a stand-in reader, never real documents. (Built.)
-4. Measuring: for AI-read entries, the share of suggested fields the reviewer kept, recorded per entry and shown as a total. Then the "done when" on the Mac: 20 real deeds and leases through intake to the review queue.
+4. Measuring: for AI-read entries, the share of correct fields from the reviewer's marks, per entry and as a total. (Built.) Then the "done when" on the Mac: 20 real deeds and leases through intake to the review queue.
 
-**Next (end of step 3)**
+**Next (end of step 4)**
 
 - To try AI reading on the Mac you need an Anthropic API key in `.env` (`ANTHROPIC_API_KEY`) and an owner whose written consent you have recorded. Without a key nothing is sent anywhere.
-- Step 4: measure how many suggested fields the reviewer kept, then the "done when" with 20 real deeds and leases.
+- The "done when" on the Mac: 20 real deeds and leases sent through the phone form, read with AI on, marked by a reviewer, and the share of correct values recorded here from the accuracy page.
 
 **Open questions**
 
