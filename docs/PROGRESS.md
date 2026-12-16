@@ -366,9 +366,9 @@ Started while the ministry comparison for Phase 7 waits for a real plot (your go
   - Seen by the owner and the portfolio manager (the Phase 1 dashboard permission). An owner sees only their own assets.
   - The demo warehouse now has a market value of SAR 6,000,000.
   - Tests: `tests/unit/owner-dashboard.test.ts` (hand-worked values and totals), `tests/e2e/owner-dashboard.spec.ts`. The "done when" test loads 40 buildings with 400 let units, leases and payments, then checks every figure changes by the expected amount, the page opens in under 3 seconds (0.27 seconds measured), and everything, the top ten included, fits a 1366 x 768 browser window without scrolling. Vitest 202 passed; Playwright 116 passed.
+  - Checked on the Mac (16 December 2026): the owner page shows. Safari first said it could not connect after the update while the server was answering; restarting Caddy (`docker compose restart caddy`) and opening https://localhost again fixed it.
 
 **Next (Phase 8)**
 
-- Check the owner page on the Mac.
 - Step 2, agent scorecards (FR-16): collection, vacancy and data completeness per agent. Rules one question at a time.
 - Phase 7 stays open until one real plot is compared with the ministry calculator.
