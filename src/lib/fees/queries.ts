@@ -1,5 +1,7 @@
 import type { ScopedDb } from "@/lib/db/scoped";
+import { occupancyByUnit } from "@/lib/leases/queries";
 import { feeParameterHistory, inForce } from "./parameters";
+import { buildingVacantFee, vacantSettings, type BuildingInput } from "./vacant";
 import { ownerWhiteLandFees, whiteLandSettings, type LandPlot, type OwnerFees } from "./white-land";
 
 /**
@@ -59,5 +61,62 @@ export async function whiteLandReport(db: ScopedDb, day: string, ownerId?: strin
     owners: rows,
     thresholdSqm: settings.thresholdSqm,
     totalFeeHalalas: rows.reduce((sum, r) => sum + r.totalFeeHalalas, 0),
+  };
+}
+
+/**
+ * Vacant property fee estimates for every building in the user's scope, at
+ * the values in force on `day` (Phase 7 step 3). Same permission as above.
+ */
+export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: string) {
+  const [params, owners, assets] = await Promise.all([
+    feeParameterHistory(db),
+    db.owner.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.asset.findMany({
+      where: { type: "BUILDING", ...(assetId ? { id: assetId } : {}) },
+      orderBy: { code: "asc" },
+      select: { id: true, code: true, ownerId: true, reviewStatus: true },
+    }),
+  ]);
+  const ids = assets.map((a) => a.id);
+  const [details, units] = await Promise.all([
+    db.buildingDetails.findMany({
+      where: { assetId: { in: ids } },
+      select: { assetId: true, marketValue: true },
+    }),
+    db.unit.findMany({
+      where: { assetId: { in: ids } },
+      orderBy: { code: "asc" },
+      select: { id: true, assetId: true, code: true, occupancy: true, vacancyStartDate: true },
+    }),
+  ]);
+  const occupancy = await occupancyByUnit(db, units, day);
+  const settings = vacantSettings(inForce(params, day));
+  const value = new Map(details.map((d) => [d.assetId, d.marketValue?.toString() ?? null]));
+  const ownerName = new Map(owners.map((o) => [o.id, o.name]));
+
+  const buildings = assets.map((a) => {
+    const input: BuildingInput = {
+      assetId: a.id,
+      code: a.code,
+      ownerId: a.ownerId,
+      approved: a.reviewStatus === "APPROVED",
+      marketValue: value.get(a.id) ?? null,
+      units: units
+        .filter((u) => u.assetId === a.id)
+        .map((u) => ({ code: u.code, occupancy: occupancy.get(u.id)! })),
+    };
+    return {
+      ...buildingVacantFee(input, settings, day),
+      ownerName: ownerName.get(a.ownerId) ?? "",
+      unitCount: input.units.length,
+      marketValue: input.marketValue,
+    };
+  });
+
+  return {
+    buildings,
+    settings,
+    totalFeeHalalas: buildings.reduce((sum, b) => sum + (b.status === "due" ? b.feeHalalas : 0), 0),
   };
 }

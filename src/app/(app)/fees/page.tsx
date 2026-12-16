@@ -3,19 +3,28 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { Badge, PageHeader, Panel, Stat } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
-import { whiteLandReport } from "@/lib/fees/queries";
+import { vacantFeeReport, whiteLandReport } from "@/lib/fees/queries";
+import { VacantFeeSection } from "./vacant-section";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { toHalalas } from "@/lib/leases/money";
 
-/** White land fees per owner and plot (Phase 7 step 2). Rules: src/lib/fees/white-land.ts. */
+/**
+ * Fees page (Phase 7): white land fees per owner and plot, then the vacant
+ * property fee estimate per building. Rules: src/lib/fees/white-land.ts and
+ * src/lib/fees/vacant.ts.
+ */
 export default async function FeesPage() {
   const { allowed, db } = await pageAccess("reports:read", "fees");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("whiteLand");
+  const tv = await getTranslations("vacantFee");
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const report = await whiteLandReport(db, today);
+  const [report, vacant] = await Promise.all([
+    whiteLandReport(db, today),
+    vacantFeeReport(db, today),
+  ]);
 
   const number = (v: string | null, digits = 0) =>
     v === null
@@ -29,22 +38,21 @@ export default async function FeesPage() {
 
   return (
     <section data-testid="page-fees" className="flex flex-col gap-6">
-      <PageHeader
-        title={t("title")}
-        lead={
-          <>
-            {t("lead", { date: isolateDate(today) })}{" "}
-            {report.thresholdSqm === null
-              ? t("noThreshold")
-              : t("threshold", { area: number(report.thresholdSqm) })}
-          </>
-        }
-      />
+      <PageHeader title={t("pageTitle")} lead={t("pageLead", { date: isolateDate(today) })} />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label={t("ownersCount")} value={report.owners.length} />
         <Stat label={t("ownersOver")} value={overCount} testId="fees-owners-over" />
         <Stat label={t("totalDue")} value={sar(report.totalFeeHalalas)} testId="fees-total" />
+        <Stat label={tv("totalDue")} value={sar(vacant.totalFeeHalalas)} testId="vacant-total" />
+      </div>
+
+      <div>
+        <h2 className="text-base font-semibold text-gray-900">{t("title")}</h2>
+        <p className="mt-0.5 text-sm text-gray-600">
+          {report.thresholdSqm === null
+            ? t("noThreshold")
+            : t("threshold", { area: number(report.thresholdSqm) })}
+        </p>
       </div>
 
       {report.owners.length === 0 && (
@@ -148,6 +156,7 @@ export default async function FeesPage() {
           </div>
         </Panel>
       ))}
+      <VacantFeeSection report={vacant} locale={locale} />
     </section>
   );
 }

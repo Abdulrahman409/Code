@@ -8,7 +8,7 @@
     "assets": "Assets",
     "census": "Census progress",
     "review": "Review",
-    "fees": "White land fees",
+    "fees": "Fees",
     "reports": "Reports",
     "users": "Users",
     "settings": "Settings",
@@ -772,12 +772,10 @@
   },
   "whiteLand": {
     "title": "White land fees",
-    "lead": "Yearly fee for each owner's land plots at the rates in force on {date}. Only approved plots are used.",
     "threshold": "The fee applies when an owner's land, added together, is over {area} m².",
     "noThreshold": "No area threshold is set in the fee settings, so no fee is due yet.",
     "ownersOver": "Owners over the threshold",
-    "totalDue": "Total yearly fees",
-    "ownersCount": "Owners with land",
+    "totalDue": "White land fees",
     "countedArea": "Counted land: {area} m²",
     "over": "Over the threshold",
     "notOver": "Not over the threshold",
@@ -805,6 +803,36 @@
     },
     "assetLine": "White land fee (yearly)",
     "assetNotDue": "Not due: the owner's land is not over the threshold",
-    "seeAll": "All fees"
+    "seeAll": "All fees",
+    "pageTitle": "Fees",
+    "pageLead": "Yearly fees at the values in force on {date}. Only approved assets are used."
+  },
+  "vacantFee": {
+    "title": "Vacant property fees (estimate)",
+    "lead": "Buildings only. The fee is due when every unit has been vacant for longer than {months, plural, one {# month} other {# months}}, and is the vacant fee rate times the building's market value.",
+    "rate": "Vacant fee rate: {rate}",
+    "estimate": "Estimate",
+    "noSettings": "The vacant fee rate or the legal vacancy period is not set in the fee settings.",
+    "building": "Building",
+    "owner": "Owner",
+    "units": "Units",
+    "value": "Market value",
+    "fee": "Yearly fee",
+    "total": "Total",
+    "totalDue": "Vacant fees (estimate)",
+    "empty": "No buildings in your view yet.",
+    "status": {
+      "awaitingApproval": "Awaiting approval",
+      "missingData": "Missing: {fields}",
+      "partlyLet": "{let} of {units} units let",
+      "noSettings": "Settings not complete",
+      "notYet": "All units vacant; due after {date}"
+    },
+    "missing": {
+      "marketValue": "market value",
+      "units": "units",
+      "vacancyStartDate": "vacancy start date (units {codes})"
+    },
+    "assetLine": "Vacant property fee (yearly, estimate)"
   }
 }

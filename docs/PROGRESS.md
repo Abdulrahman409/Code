@@ -10,7 +10,7 @@
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
-| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (steps 1 and 2 built)      |
+| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (steps 1 to 3 built)       |
 | 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
 | 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
 | 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                            |
@@ -327,8 +327,19 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
   - Tests: `tests/unit/white-land.test.ts` (hand-worked numbers), `tests/e2e/white-land-fees.spec.ts`. Vitest 168 passed.
   - Checked on the Mac (16 December 2026): after entering the price and approving, the demo plot shows SAR 697,500. A comparison with the ministry calculator on a real plot is still to do.
 
+- Step 3, vacant property fee estimate (16 December 2026). Rules decided by you:
+  - Buildings only; warehouses never get this fee. Only approved buildings; one waiting for review shows "awaiting approval".
+  - The fee is due only when every unit of the building has been vacant for longer than the legal vacancy period in the fee settings. A partly let building pays nothing. The building becomes due once its most recently vacated unit passes the period.
+  - The yearly fee is the vacant fee rate times the building's market value, rounded once to the halala. The rate is always shown as an estimate.
+  - Vacancy dates come from leases, as on the lease screens. A vacant unit with no start date (never leased and none entered), a building with no units, or a building with no market value shows as missing data. Nothing is guessed.
+  - The menu item is now "Fees" (الرسوم): white land fees first, then the vacant fee estimate per building with its status. The same roles see the building's estimate on its asset page.
+  - The demo vacant rate is 0 per cent, so the demo shows SAR 0 until a real rate is entered.
+  - Tests: `tests/unit/vacant-fee.test.ts` (hand-worked numbers), `tests/e2e/vacant-fees.spec.ts`. Vitest 178 passed; Playwright 109 passed.
+
 **Next (Phase 7)**
 
 - Compare one real plot's fee with the ministry calculator (Phase 7 "done when").
-- Step 3, the vacant property fee estimate, then the classification rules table and the Phase 7 "done when" test. Rules again one question at a time.
+- Check step 3 on the Mac.
+- Step 4, the classification rules table, then the Phase 7 "done when" test. Rules again one question at a time.
+- The real vacant fee rate replaces the demo 0 per cent before the pilot.
 - The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.

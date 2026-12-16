@@ -7,7 +7,8 @@ import { pageAccess } from "@/lib/authz/guard";
 import { UploadForm } from "@/components/attachments/upload-form";
 import { AssetMap } from "@/components/map/asset-map";
 import { can } from "@/lib/authz/permissions";
-import { whiteLandReport } from "@/lib/fees/queries";
+import { vacantFeeReport, whiteLandReport } from "@/lib/fees/queries";
+import { VacantStatus } from "@/components/fees/vacant-status";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar } from "@/lib/leases/format";
 import { occupancyByUnit } from "@/lib/leases/queries";
@@ -110,6 +111,11 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       : null;
   // The plot's white land fee, only for roles that read fee reports: they see
   // all of the owner's land, so the owner total behind it is complete.
+  // The building's vacant fee estimate, for the same roles as the land fee.
+  const vacantFee =
+    asset.type === "BUILDING" && can(user.role, "reports:read")
+      ? (await vacantFeeReport(db, todayInRiyadh(), asset.id)).buildings[0]
+      : undefined;
   const landFee =
     asset.type === "LAND" && can(user.role, "reports:read")
       ? (await whiteLandReport(db, todayInRiyadh(), asset.ownerId)).owners[0]?.plots.find(
@@ -293,6 +299,20 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
               <Row label={t("assetForm.building.unitsCount")} value={building.unitsCount} />
               <Row label={t("assetForm.building.yearBuilt")} value={building.yearBuilt} />
               <Row label={t("assetForm.building.marketValue")} value={sar(building.marketValue)} />
+              {vacantFee && (
+                <Row
+                  label={t("vacantFee.assetLine")}
+                  testId="vacant-fee"
+                  value={
+                    <span className="flex flex-wrap items-center gap-2">
+                      <VacantStatus fee={vacantFee} locale={locale} />
+                      <Link href="/fees" className="link text-xs">
+                        {t("whiteLand.seeAll")}
+                      </Link>
+                    </span>
+                  }
+                />
+              )}
               <Row
                 label={t("assetForm.building.hvacSystem")}
                 value={building.hvacSystem}
