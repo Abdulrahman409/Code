@@ -425,6 +425,7 @@ Your choice: the UI/UX Pro Max checklist fixes plus a visual refresh. Its sugges
   - One card per approved asset: its latest photo (served through the attachments route, with its access checks), or a large type picture in the type's colour when there is none; code, type, district, status, value, value at risk and units let.
   - Same figures as the owner page (it reads the same rows). The demo building now has a location in Al Olaya, seed only.
   - Tests: `tests/unit/monthly-collection.test.ts` (months, cut-off at today, overpayment, year change) and `tests/e2e/overview.spec.ts` (every approved asset as a card and pin; latest photo or type picture; figures equal the owner page; the owner and organization B see only their own; agent, reviewer, finance and admin refused and logged). Vitest 226 passed; Playwright 132 passed.
+  - Checked on the Mac (16 December 2026): the overview page works.
 
 ## Short-term rental operators (decided 16 December 2026)
 
