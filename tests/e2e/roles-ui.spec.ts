@@ -6,6 +6,7 @@ import { email, expect, freshIp, ROLE_KEYS, signIn, test, type RoleKey } from ".
  */
 
 const PAGES = {
+  overview: "/overview",
   dashboard: "/dashboard",
   intake: "/intake",
   assets: "/assets",
@@ -27,8 +28,19 @@ type PageKey = keyof typeof PAGES;
 const testId = (key: PageKey) => (key === "aiReading" ? "ai-reading" : key);
 
 const ALLOWED: Record<RoleKey, PageKey[]> = {
-  owner: ["dashboard", "assets", "leases", "census", "review", "fees", "classification", "reports"],
+  owner: [
+    "overview",
+    "dashboard",
+    "assets",
+    "leases",
+    "census",
+    "review",
+    "fees",
+    "classification",
+    "reports",
+  ],
   manager: [
+    "overview",
     "dashboard",
     "intake",
     "assets",

@@ -107,8 +107,8 @@ export function summarize(assets: DashboardAsset[]) {
   };
 }
 
-/** Everything the owner page shows, for the assets the user may see. */
-export async function ownerDashboard(db: ScopedDb, day: DateText) {
+/** One row per approved asset the user may see, ranked by value at risk. */
+export async function dashboardAssets(db: ScopedDb, day: DateText) {
   const [report, assets, land, warehouses, buildings] = await Promise.all([
     classificationReport(db, day),
     db.asset.findMany({
@@ -150,5 +150,11 @@ export async function ownerDashboard(db: ScopedDb, day: DateText) {
         : { type: a.type, marketValue: market.get(a.assetId) ?? null },
     ),
   }));
-  return { ...summarize(rows), awaitingApproval: report.awaitingApproval };
+  return { rows, awaitingApproval: report.awaitingApproval };
+}
+
+/** Everything the owner page shows, for the assets the user may see. */
+export async function ownerDashboard(db: ScopedDb, day: DateText) {
+  const { rows, awaitingApproval } = await dashboardAssets(db, day);
+  return { ...summarize(rows), awaitingApproval };
 }

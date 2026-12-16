@@ -9,6 +9,7 @@ export const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
   {
     key: "portfolio",
     items: [
+      { href: "/overview", key: "overview", permission: "dashboard:read", icon: "pin" },
       { href: "/dashboard", key: "dashboard", permission: "dashboard:read", icon: "home" },
       { href: "/assets", key: "assets", permission: "asset:read", icon: "building" },
       { href: "/owners", key: "owners", permission: "owner:manage", icon: "users" },

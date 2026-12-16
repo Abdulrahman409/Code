@@ -28,7 +28,8 @@
       "analysis": "Analysis",
       "admin": "Administration"
     },
-    "scorecards": "Agent scorecards"
+    "scorecards": "Agent scorecards",
+    "overview": "Overview"
   },
   "roles": {
     "OWNER": "Owner",
@@ -984,5 +985,38 @@
     "missingFields": "Missing data",
     "threshold": "Area threshold",
     "status": "Status"
+  },
+  "overview": {
+    "title": "Portfolio overview",
+    "subtitle": "Your approved assets on the map, and rent collection over the last twelve months",
+    "properties": "Properties",
+    "marketValue": "Market value",
+    "occupancy": "Occupancy",
+    "letOf": "{let} of {total} units let",
+    "noUnits": "No units",
+    "collectedYear": "Collected this year",
+    "collectedRate": "{rate}% of rent due",
+    "nothingDue": "Nothing due this year",
+    "map": "Assets on the map",
+    "mapLabel": "Map of Riyadh with the portfolio's assets",
+    "mapFailed": "The map could not be loaded. Locations are saved and the assets are listed below.",
+    "open": "Open asset",
+    "noLocation": "{count, plural, one {One asset has no location} other {# assets have no location}}",
+    "addLocation": "Add location",
+    "trend": "Rent collection by month",
+    "trendNote": "Rent due each month up to today, and how much of it was collected",
+    "due": "Due",
+    "collected": "Collected",
+    "axis": "In SAR",
+    "monthLabel": "{month}: due {due}, collected {collected}",
+    "cards": "Properties",
+    "value": "Value",
+    "atRisk": "At risk",
+    "units": "Units let",
+    "noValue": "Not recorded",
+    "none": "None",
+    "empty": "No approved assets yet.",
+    "legend": "Colours by type",
+    "mapMissing": "The map is not installed on this server yet. Run scripts/fetch-map.sh once to show it."
   }
 }

@@ -178,6 +178,9 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
       type: "BUILDING",
       deedNumber: `DEMO-${L}-3001`,
       district: "العليا",
+      // Demo location in Al Olaya, so the overview map has more than one pin.
+      latitude: "24.695000",
+      longitude: "46.685000",
       areaSqm: "1200.00",
       agentId: agent1.id,
       reviewerId: users.REVIEWER,
