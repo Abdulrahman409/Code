@@ -15,6 +15,7 @@ const PATHS = {
   clipboard: "M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12l2 2 4-4M9 17h6",
   check: "M12 21a9 9 0 100-18 9 9 0 000 18zM8 12l3 3 5-6",
   chart: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
+  receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
   sparkle: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4",
   userCog:
     "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 019-5.2M18 14v-1M18 21v-1M15 17h-1M22 17h-1M18 20a3 3 0 100-6 3 3 0 000 6z",

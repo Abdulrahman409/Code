@@ -8,6 +8,7 @@
     "assets": "Assets",
     "census": "Census progress",
     "review": "Review",
+    "fees": "White land fees",
     "reports": "Reports",
     "users": "Users",
     "settings": "Settings",
@@ -768,5 +769,42 @@
       "upcoming": "Upcoming",
       "replaced": "Replaced"
     }
+  },
+  "whiteLand": {
+    "title": "White land fees",
+    "lead": "Yearly fee for each owner's land plots at the rates in force on {date}. Only approved plots are used.",
+    "threshold": "The fee applies when an owner's land, added together, is over {area} m².",
+    "noThreshold": "No area threshold is set in the fee settings, so no fee is due yet.",
+    "ownersOver": "Owners over the threshold",
+    "totalDue": "Total yearly fees",
+    "ownersCount": "Owners with land",
+    "countedArea": "Counted land: {area} m²",
+    "over": "Over the threshold",
+    "notOver": "Not over the threshold",
+    "code": "Plot",
+    "zone": "Priority category",
+    "area": "Area (m²)",
+    "price": "Price per m²",
+    "value": "Value",
+    "rate": "Rate",
+    "fee": "Yearly fee",
+    "ownerTotal": "Owner total",
+    "awaitingNote": "{count, plural, one {One plot is} other {# plots are}} awaiting approval and not counted.",
+    "noAreaNote": "{count, plural, one {One approved plot has} other {# approved plots have}} no area, so the counted land may be too low.",
+    "empty": "No land plots in your view yet.",
+    "status": {
+      "awaitingApproval": "Awaiting approval",
+      "missingData": "Missing: {fields}",
+      "noRate": "No rate in force for priority category {zone}",
+      "notDue": "Not due"
+    },
+    "missing": {
+      "areaSqm": "area",
+      "priorityCategory": "priority category",
+      "pricePerSqm": "price per m²"
+    },
+    "assetLine": "White land fee (yearly)",
+    "assetNotDue": "Not due: the owner's land is not over the threshold",
+    "seeAll": "All fees"
   }
 }

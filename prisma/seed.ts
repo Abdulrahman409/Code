@@ -132,6 +132,7 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
       insideUrbanBoundary: true,
       priorityCategory: 2,
       estimatedValue: "9300000.00",
+      pricePerSqm: "1500.00",
       fencing: "partial",
     },
   });

@@ -10,7 +10,7 @@
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
-| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (step 1 built)             |
+| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (steps 1 and 2 built)      |
 | 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
 | 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
 | 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                            |
@@ -316,8 +316,18 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
 - Step 1, fee settings (16 December 2026): the Settings page shows the fee parameters in force today (white land rate per priority category, land area threshold, vacant property fee rate, legal vacancy months), a form to add a value from a date, and the full history marked in force, upcoming or replaced. A new value never overwrites an earlier one; saving a value for a date that already has one corrects it, and the audit log records the change. The vacant fee rate is always marked as an estimate. Priority category numbers are typed in with their rates, so no zone numbering is built into the code. Only the system administrator can change them (the Phase 1 permission for settings). Tests: `tests/unit/fee-parameters.test.ts`, `tests/integration/fee-parameters.test.ts`, `tests/e2e/fee-settings.spec.ts`. Vitest 158 passed; Playwright 101 passed.
   - Checked on the Mac (16 December 2026): the fee settings page works and a future rate shows as upcoming. Docker Desktop stopped once (its VM was killed); restarting Docker and running `./scripts/up.sh` brought everything back.
 
+- Step 2, white land fee (16 December 2026). Rules decided by you, one question at a time, with the Ministry of Municipalities and Housing white land calculator as the reference:
+  - Value is the plot's area times its price per m2. The price per m2 is a new land field on the asset form and phone form, reviewed like the other fields.
+  - The fee applies when the owner's land, added together, is over the area threshold in the fee settings. Plots in every zone count, including zones at 0 per cent.
+  - The yearly fee uses the rates in force today. It is rounded once, to the nearest halala.
+  - Only approved plots are used. A plot waiting for approval has no fee and is not added to the owner's total. A plot missing its area, zone or price shows as missing data, never as zero.
+  - Only land plots count; warehouses and buildings never do.
+  - The new "White land fees" page (Analysis menu) lists each owner's counted area, whether they are over the threshold, each plot's value, rate and fee, and the totals. It uses the existing fee reports access: owner, portfolio manager and finance. The same roles see the plot's fee on its asset page; agents and reviewers do not, because they see only their assigned plots and the owner total would be incomplete.
+  - The demo land plot now has a price of SAR 1,500 per m2 (from its demo value), so it shows a fee of SAR 697,500.
+  - Tests: `tests/unit/white-land.test.ts` (hand-worked numbers), `tests/e2e/white-land-fees.spec.ts`. Vitest 168 passed.
+
 **Next (Phase 7)**
 
-- Step 2, the fee calculation. I need the reference calculator and a few rules from you first, one question at a time (for example: where the land value comes from, and how the 5,000 m2 threshold counts land across owners).
+- Check step 2 on the Mac: add or edit a land plot's price per m2, approve it, and compare the fee with the ministry calculator.
+- Step 3, the vacant property fee estimate, then the classification rules table and the Phase 7 "done when" test. Rules again one question at a time.
 - The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.
-

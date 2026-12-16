@@ -2,12 +2,14 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
-import { ReviewBadge } from "@/components/ui";
+import { Badge, ReviewBadge } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { UploadForm } from "@/components/attachments/upload-form";
 import { AssetMap } from "@/components/map/asset-map";
 import { can } from "@/lib/authz/permissions";
+import { whiteLandReport } from "@/lib/fees/queries";
 import { todayInRiyadh } from "@/lib/leases/dates";
+import { formatSar } from "@/lib/leases/format";
 import { occupancyByUnit } from "@/lib/leases/queries";
 import { mapAvailable } from "@/lib/map/files";
 import { maxUploadBytes } from "@/lib/storage/file-type";
@@ -106,6 +108,41 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
     asset.reviewStatus === "RETURNED" && asset.returnedById
       ? await db.user.findFirst({ where: { id: asset.returnedById }, select: { name: true } })
       : null;
+  // The plot's white land fee, only for roles that read fee reports: they see
+  // all of the owner's land, so the owner total behind it is complete.
+  const landFee =
+    asset.type === "LAND" && can(user.role, "reports:read")
+      ? (await whiteLandReport(db, todayInRiyadh(), asset.ownerId)).owners[0]?.plots.find(
+          (p) => p.assetId === asset.id,
+        )
+      : undefined;
+  const feeText = (() => {
+    if (!landFee) return null;
+    switch (landFee.status) {
+      case "due":
+        return formatSar(landFee.feeHalalas, locale);
+      case "notDue":
+        return t("whiteLand.assetNotDue");
+      case "awaitingApproval":
+        return <Badge tone="info">{t("whiteLand.status.awaitingApproval")}</Badge>;
+      case "noRate":
+        return (
+          <Badge tone="danger">
+            {t("whiteLand.status.noRate", { zone: landFee.priorityCategory })}
+          </Badge>
+        );
+      case "missingData":
+        return (
+          <Badge tone="danger">
+            {t("whiteLand.status.missingData", {
+              fields: landFee.missing
+                .map((m) => t(`whiteLand.missing.${m}`))
+                .join(locale === "ar" ? "، " : ", "),
+            })}
+          </Badge>
+        );
+    }
+  })();
   const card = "card panel";
   const grid = "grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3";
 
@@ -222,6 +259,20 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
               <Row label={t("assetForm.land.priorityCategory")} value={land.priorityCategory} />
               <Row label={t("assetForm.land.estimatedValue")} value={sar(land.estimatedValue)} />
               <Row label={t("assetForm.land.pricePerSqm")} value={sar(land.pricePerSqm)} />
+              {landFee && (
+                <Row
+                  label={t("whiteLand.assetLine")}
+                  testId="white-land-fee"
+                  value={
+                    <span className="flex flex-wrap items-center gap-2">
+                      {feeText}
+                      <Link href="/fees" className="link text-xs">
+                        {t("whiteLand.seeAll")}
+                      </Link>
+                    </span>
+                  }
+                />
+              )}
               <Row label={t("assetForm.land.fencing")} value={land.fencing} />
               <Row label={t("assetForm.land.encroachments")} value={land.encroachments} />
             </>
