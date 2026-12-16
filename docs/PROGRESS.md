@@ -325,9 +325,10 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
   - The new "White land fees" page (Analysis menu) lists each owner's counted area, whether they are over the threshold, each plot's value, rate and fee, and the totals. It uses the existing fee reports access: owner, portfolio manager and finance. The same roles see the plot's fee on its asset page; agents and reviewers do not, because they see only their assigned plots and the owner total would be incomplete.
   - The demo land plot now has a price of SAR 1,500 per m2 (from its demo value), so it shows a fee of SAR 697,500.
   - Tests: `tests/unit/white-land.test.ts` (hand-worked numbers), `tests/e2e/white-land-fees.spec.ts`. Vitest 168 passed.
+  - Checked on the Mac (16 December 2026): after entering the price and approving, the demo plot shows SAR 697,500. A comparison with the ministry calculator on a real plot is still to do.
 
 **Next (Phase 7)**
 
-- Check step 2 on the Mac: add or edit a land plot's price per m2, approve it, and compare the fee with the ministry calculator.
+- Compare one real plot's fee with the ministry calculator (Phase 7 "done when").
 - Step 3, the vacant property fee estimate, then the classification rules table and the Phase 7 "done when" test. Rules again one question at a time.
 - The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.
