@@ -2,18 +2,18 @@
 
 ## Build phases
 
-| Phase | What gets built                                                                                                 | Done when                                                                                                                        | Status                                   |
-| ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Done (checked on the Mac, 15 Dec 2026)   |
-| 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026)   |
-| 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Done on invented data (Mac, 16 Dec 2026) |
-| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026)   |
-| 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026)   |
-| 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents     |
-| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Done on hand calculation (16 Dec 2026)   |
-| 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Done (checked on the Mac, 16 Dec 2026)   |
-| 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Done (checked on the Mac, 16 Dec 2026)   |
-| 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                              |
+| Phase | What gets built                                                                                                 | Done when                                                                                                                        | Status                                                            |
+| ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Done (checked on the Mac, 15 Dec 2026)                            |
+| 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026)                            |
+| 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Done on invented data (Mac, 16 Dec 2026)                          |
+| 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026)                            |
+| 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026)                            |
+| 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Intake checked on 20 invented documents; AI accuracy not measured |
+| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Done on hand calculation (16 Dec 2026)                            |
+| 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Done (checked on the Mac, 16 Dec 2026)                            |
+| 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Done (checked on the Mac, 16 Dec 2026)                            |
+| 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                                                       |
 
 The pilot can start after Phase 4.
 
@@ -519,3 +519,21 @@ Open questions (before the pilot):
 - Co-owned land: the regulation splits the fee by ownership share (Article 2(3)); the register has no shares.
 - The vacant property fee rate is still not announced.
 - Which fees apply to a rest house, if any.
+
+### Session 4, continued (16 December 2026): Phase 6 on invented documents
+
+- Your decision: run the Phase 6 check on invented documents, without the AI accuracy measurement for now (it needs an API key and costs money).
+- 20 invented images: 10 deeds and 10 leases, with an answer key (`tests/fixtures/intake/`). Every value is made up; each image carries a test-sample banner and watermark and no official logo or seal. Each document tests one thing a real reading meets: Arabic-Indic digits, thousands separators, a tilted photo, a faded copy, Hijri-only dates, monthly rent only, a two-year total, no Ejar number, boundary lengths beside the area. See `invented-documents.md`.
+- New browser test `tests/e2e/intake-documents.spec.ts`: an agent sends 10 new assets from the phone form, each with its deed and lease; all 20 files arrive once, the assets wait for review with the keyed deed values, and the portfolio manager sees all ten in the review queue.
+- Gap found by the test and fixed: the review screen did not show the documents, so a reviewer had to leave it to compare values with the deed. It now shows the deeds and leases from the entries waiting for review (served only through the permission-checked file route).
+- Vitest 259 passed; Playwright 136 passed.
+
+Next:
+
+- You: update the Mac and send two entries from the field entry page with sample images from `tests/fixtures/intake/`, then open them on the review screen.
+- Phase 6 stays open on the AI half: measuring the share of correct fields needs an Anthropic API key and your go-ahead for the cost. The answer key is ready for it.
+
+Open questions (before the pilot):
+
+- Co-owned land shares, the vacant property fee rate, and rest house fees (unchanged).
+- New assets from the phone have no reviewer yet, so they appear only in the portfolio manager's queue until a reviewer is assigned. This is how it was built; say if a reviewer should be assigned automatically.

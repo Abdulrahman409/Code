@@ -8,6 +8,7 @@ import { can } from "@/lib/authz/permissions";
 import { pageAccess } from "@/lib/authz/guard";
 import { entityLabeller, namesFor } from "@/lib/review/names";
 import { ChangeList } from "@/components/review/change-list";
+import { EntryDocuments } from "@/components/review/entry-documents";
 import { changesSinceApproval } from "@/lib/review/service";
 
 /**
@@ -26,6 +27,16 @@ export default async function ReviewAssetPage({ params }: PageProps<"/review/[as
   const { changes, changedBy, lastChangeId } = await changesSinceApproval(db, asset);
   const deeds = await deedSuggestions(db, asset.id);
   const toMark = await readingsToMark(db, asset.id);
+  // Files from the entries waiting for review (phone intake), newest first.
+  const openEntries = await db.submission.findMany({
+    where: { assetId: asset.id, status: "PENDING" },
+    select: { id: true },
+  });
+  const documents = await db.attachment.findMany({
+    where: { submissionId: { in: openEntries.map((s) => s.id) }, kind: { in: ["DEED", "LEASE"] } },
+    select: { id: true, kind: true, fileName: true, mimeType: true },
+    orderBy: [{ uploadedAt: "desc" }, { kind: "asc" }],
+  });
   const current = {
     deedNumber: asset.deedNumber ?? "",
     district: asset.district ?? "",
@@ -91,6 +102,8 @@ export default async function ReviewAssetPage({ params }: PageProps<"/review/[as
           )}
         </dl>
       </div>
+
+      <EntryDocuments documents={documents} />
 
       {/* Those who can approve see the values in the approve form, with marks. */}
       {(!mayAct || ownChanges) && <SuggestionPanel readings={deeds} current={current} />}

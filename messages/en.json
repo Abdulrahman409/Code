@@ -201,7 +201,9 @@
     "returnedHint": "Correct the data, then send the asset for review again.",
     "pendingBanner": "This asset is waiting for review and does not count in totals until approved.",
     "correctionNote": "You are correcting an asset that waits for review; it stays waiting for review after saving.",
-    "empty": "No assets are waiting for review."
+    "empty": "No assets are waiting for review.",
+    "documents": "Documents in this entry",
+    "documentsHint": "The deeds and leases sent from the phone. Compare them with the values before approving."
   },
   "reports": {
     "title": "Reports",

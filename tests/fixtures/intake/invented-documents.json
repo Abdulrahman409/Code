@@ -1,0 +1,323 @@
+{
+  "note": "Invented documents for the Phase 6 check. Every value is made up.",
+  "assets": [
+    {
+      "code": "TEST-DOC-01",
+      "type": "LAND",
+      "deed": "D01",
+      "lease": "L01"
+    },
+    {
+      "code": "TEST-DOC-02",
+      "type": "LAND",
+      "deed": "D02",
+      "lease": "L02"
+    },
+    {
+      "code": "TEST-DOC-03",
+      "type": "WAREHOUSE",
+      "deed": "D03",
+      "lease": "L03"
+    },
+    {
+      "code": "TEST-DOC-04",
+      "type": "WAREHOUSE",
+      "deed": "D04",
+      "lease": "L04"
+    },
+    {
+      "code": "TEST-DOC-05",
+      "type": "BUILDING",
+      "deed": "D05",
+      "lease": "L05"
+    },
+    {
+      "code": "TEST-DOC-06",
+      "type": "BUILDING",
+      "deed": "D06",
+      "lease": "L06"
+    },
+    {
+      "code": "TEST-DOC-07",
+      "type": "REST_HOUSE",
+      "deed": "D07",
+      "lease": "L07"
+    },
+    {
+      "code": "TEST-DOC-08",
+      "type": "LAND",
+      "deed": "D08",
+      "lease": "L08"
+    },
+    {
+      "code": "TEST-DOC-09",
+      "type": "WAREHOUSE",
+      "deed": "D09",
+      "lease": "L09"
+    },
+    {
+      "code": "TEST-DOC-10",
+      "type": "REST_HOUSE",
+      "deed": "D10",
+      "lease": "L10"
+    }
+  ],
+  "documents": [
+    {
+      "id": "D01",
+      "file": "d01-deed.jpg",
+      "kind": "DEED",
+      "tests": "Clean, plain layout.",
+      "expect": {
+        "deedNumber": "999100200301",
+        "district": "النرجس",
+        "areaSqm": "1500"
+      }
+    },
+    {
+      "id": "D02",
+      "file": "d02-deed.jpg",
+      "kind": "DEED",
+      "tests": "Number and area in Arabic-Indic digits.",
+      "expect": {
+        "deedNumber": "999100200302",
+        "district": "الياسمين",
+        "areaSqm": "2750.5"
+      }
+    },
+    {
+      "id": "D03",
+      "file": "d03-deed.jpg",
+      "kind": "DEED",
+      "tests": "Area with thousands separators.",
+      "expect": {
+        "deedNumber": "999100200303",
+        "district": "السلي",
+        "areaSqm": "12450.75"
+      }
+    },
+    {
+      "id": "D04",
+      "file": "d04-deed.jpg",
+      "kind": "DEED",
+      "tests": "Area in Arabic-Indic digits with an Arabic thousands mark and the unit.",
+      "expect": {
+        "deedNumber": "999100200304",
+        "district": "المصانع",
+        "areaSqm": "3200"
+      }
+    },
+    {
+      "id": "D05",
+      "file": "d05-deed.jpg",
+      "kind": "DEED",
+      "tests": "Photographed at a slight angle.",
+      "expect": {
+        "deedNumber": "999100200305",
+        "district": "الملقا",
+        "areaSqm": "900"
+      }
+    },
+    {
+      "id": "D06",
+      "file": "d06-deed.jpg",
+      "kind": "DEED",
+      "tests": "Faded, low-contrast copy.",
+      "expect": {
+        "deedNumber": "999100200306",
+        "district": "العارض",
+        "areaSqm": "640.25"
+      }
+    },
+    {
+      "id": "D07",
+      "file": "d07-deed.jpg",
+      "kind": "DEED",
+      "tests": "District written with the word حي in front.",
+      "expect": {
+        "deedNumber": "999100200307",
+        "district": "القيروان",
+        "areaSqm": "1250"
+      },
+      "alsoCorrect": {
+        "district": ["حي القيروان"]
+      }
+    },
+    {
+      "id": "D08",
+      "file": "d08-deed.jpg",
+      "kind": "DEED",
+      "tests": "Deed date in Hijri only; the date is not one of the fields read.",
+      "expect": {
+        "deedNumber": "999100200308",
+        "district": "الرمال",
+        "areaSqm": "5000"
+      }
+    },
+    {
+      "id": "D09",
+      "file": "d09-deed.jpg",
+      "kind": "DEED",
+      "tests": "Small print on a grey photographed background.",
+      "expect": {
+        "deedNumber": "999100200309",
+        "district": "بنبان",
+        "areaSqm": "20000"
+      }
+    },
+    {
+      "id": "D10",
+      "file": "d10-deed.jpg",
+      "kind": "DEED",
+      "tests": "Boundary lengths printed beside the total area, to tempt a wrong number.",
+      "expect": {
+        "deedNumber": "999100200310",
+        "district": "الدرعية الجديدة",
+        "areaSqm": "3600"
+      }
+    },
+    {
+      "id": "L01",
+      "file": "l01-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Annual rent stated, paid once a year.",
+      "expect": {
+        "tenantName": "شركة رمال الاختبار للتجارة",
+        "startDate": "2026-01-01",
+        "endDate": "2026-12-31",
+        "annualRent": "120000",
+        "paymentFrequency": "ANNUAL",
+        "ejarContractNumber": "99920260001"
+      }
+    },
+    {
+      "id": "L02",
+      "file": "l02-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Only the monthly rent is stated; the annual rent follows from it.",
+      "expect": {
+        "tenantName": "مؤسسة الواحة التجريبية للخدمات",
+        "startDate": "2026-03-01",
+        "endDate": "2027-02-28",
+        "annualRent": "54000",
+        "paymentFrequency": "MONTHLY",
+        "ejarContractNumber": "99920260002"
+      }
+    },
+    {
+      "id": "L03",
+      "file": "l03-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Dates in Hijri only; the reading must convert them.",
+      "expect": {
+        "tenantName": "شركة الندى للتجربة المحدودة",
+        "startDate": "2026-06-16",
+        "endDate": "2027-06-05",
+        "annualRent": "80000",
+        "paymentFrequency": "SEMI_ANNUAL",
+        "ejarContractNumber": "99920260003"
+      }
+    },
+    {
+      "id": "L04",
+      "file": "l04-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Two-year contract; only the total value is stated.",
+      "expect": {
+        "tenantName": "شركة السدرة الوهمية للتخزين",
+        "startDate": "2026-02-01",
+        "endDate": "2028-01-31",
+        "annualRent": "150000",
+        "paymentFrequency": "SEMI_ANNUAL",
+        "ejarContractNumber": "99920260004"
+      }
+    },
+    {
+      "id": "L05",
+      "file": "l05-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Arabic-Indic digits throughout; quarterly payments.",
+      "expect": {
+        "tenantName": "مؤسسة الغيم التجريبية",
+        "startDate": "2026-04-01",
+        "endDate": "2027-03-31",
+        "annualRent": "60000",
+        "paymentFrequency": "QUARTERLY",
+        "ejarContractNumber": "99920260005"
+      }
+    },
+    {
+      "id": "L06",
+      "file": "l06-lease.jpg",
+      "kind": "LEASE",
+      "tests": "A paper contract with no Ejar number.",
+      "expect": {
+        "tenantName": "شركة المرجان للاختبار",
+        "startDate": "2026-05-01",
+        "endDate": "2027-04-30",
+        "annualRent": "45000",
+        "paymentFrequency": "MONTHLY",
+        "ejarContractNumber": null
+      }
+    },
+    {
+      "id": "L07",
+      "file": "l07-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Rent with separators and halalas.",
+      "expect": {
+        "tenantName": "مؤسسة الضياء الوهمية للتجارة",
+        "startDate": "2026-07-01",
+        "endDate": "2027-06-30",
+        "annualRent": "96000",
+        "paymentFrequency": "ANNUAL",
+        "ejarContractNumber": "99920260007"
+      },
+      "alsoCorrect": {
+        "annualRent": ["96000.00"]
+      }
+    },
+    {
+      "id": "L08",
+      "file": "l08-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Photographed at an angle.",
+      "expect": {
+        "tenantName": "شركة الأفق التجريبية للمقاولات",
+        "startDate": "2026-08-15",
+        "endDate": "2027-08-14",
+        "annualRent": "72000",
+        "paymentFrequency": "QUARTERLY",
+        "ejarContractNumber": "99920260008"
+      }
+    },
+    {
+      "id": "L09",
+      "file": "l09-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Gregorian dates written day/month/year.",
+      "expect": {
+        "tenantName": "مؤسسة النسيم للاختبار",
+        "startDate": "2026-09-10",
+        "endDate": "2027-09-09",
+        "annualRent": "38000",
+        "paymentFrequency": "SEMI_ANNUAL",
+        "ejarContractNumber": "99920260009"
+      }
+    },
+    {
+      "id": "L10",
+      "file": "l10-lease.jpg",
+      "kind": "LEASE",
+      "tests": "Both Hijri and Gregorian dates shown; faded copy.",
+      "expect": {
+        "tenantName": "شركة الربوة الوهمية",
+        "startDate": "2026-10-01",
+        "endDate": "2027-09-30",
+        "annualRent": "210000",
+        "paymentFrequency": "MONTHLY",
+        "ejarContractNumber": "99920260010"
+      }
+    }
+  ]
+}
