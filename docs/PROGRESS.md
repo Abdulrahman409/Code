@@ -10,7 +10,7 @@
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
-| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (steps 1 to 3 built)       |
+| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (steps 1 to 4 built)       |
 | 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
 | 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
 | 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                            |
@@ -336,10 +336,19 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
   - The demo vacant rate is 0 per cent, so the demo shows SAR 0 until a real rate is entered.
   - Tests: `tests/unit/vacant-fee.test.ts` (hand-worked numbers), `tests/e2e/vacant-fees.spec.ts`. Vitest 178 passed; Playwright 109 passed.
 
+- Step 4, classification (16 December 2026). Rules decided by you:
+  - Each rule is one fixed check, kept in a settings table the system administrator edits: under dispute; unpaid rent older than a number of days; all units vacant today; asset type; any asset. Each rule has an order, a status, a proposed action, an active switch and a date from which it applies. Rules are never deleted; a rule is switched off instead.
+  - Rules are tried from the lowest order number up. The first rule that matches gives the asset its status and proposed action. An asset no rule matches shows as unclassified, never guessed.
+  - "Under dispute" is a new yes/no field with a note on the asset form and phone form, reviewed like the other fields.
+  - "All units vacant" counts buildings and warehouses with at least one unit, every unit empty today.
+  - Starting rules (order, check, status, action): 10 under dispute, disputed, refer to legal and follow up the case; 20 unpaid rent older than 90 days, collection distressed, start collection and notify the tenant; 30 all units vacant, vacant, market the units for lease; 40 land, undeveloped land, study development, lease or sale; 50 any other asset, income producing, keep and monitor collection. The seed loads them for the demo organizations. A new organization starts with none; the Settings page then offers a button to load them.
+  - Only approved assets are classified. The new "Classification" page (Analysis menu) ranks them by value at risk: unpaid rent plus the yearly white land fee or vacant fee estimate. Same roles as the fees page: owner, portfolio manager and finance. The same roles see the status and action on the asset page.
+  - Tests: `tests/unit/classification.test.ts`, `tests/integration/classification.test.ts` (every approved asset has a status, the plot's fee, ranking, other organization), `tests/e2e/classification.spec.ts` (manager view, administrator adds and switches off a rule and the page follows, wrong roles refused also when the action is called directly, other organization). Vitest 196 passed; Playwright 113 passed.
+  - The "every approved asset has a status" half of the Phase 7 "done when" passes. The other half, matching the ministry calculator, needs one real plot.
+
 **Next (Phase 7)**
 
-- Compare one real plot's fee with the ministry calculator (Phase 7 "done when").
-- Step 3 checked on the Mac (16 December 2026).
-- Step 4, the classification rules table, then the Phase 7 "done when" test. Rules again one question at a time.
+- Check step 4 on the Mac. If its database has no rules, sign in as the system administrator and press "Load the starting rules" on the Settings page.
+- Compare one real plot's fee with the ministry calculator (Phase 7 "done when"). Then Phase 7 can be closed.
 - The real vacant fee rate replaces the demo 0 per cent before the pilot.
 - The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.
