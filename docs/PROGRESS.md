@@ -289,6 +289,7 @@ You sent four client segments (property management companies, individual owners,
   - Checked on the Mac (16 December 2026): the accuracy page opens from the Owners page and shows that no values are marked yet.
 
 - Interface refresh (16 December 2026, your request, between phases): the top bar became a side menu grouped into Portfolio, Census, Analysis and Administration, with icons and the current page marked; on a phone it folds behind a menu button. Owners and AI reading accuracy are now in the menu. Every page shares one restrained look: a page header with title, one line of explanation and actions; white panels with thin borders; tables with a light header row and aligned numbers; review status as coloured pills; one primary button style and one secondary. No gradients, heavy shadows or decorative effects; icons are drawn inline, so nothing is loaded from outside. The phone menu button stays disabled until the page can respond. Agents still land on the phone form after signing in. Vitest 150 passed; Playwright 99 passed.
+  - Checked on the Mac (16 December 2026): the new look works.
 
 **Phase 6 plan**
 
