@@ -70,11 +70,7 @@
   "dashboard": {
     "title": "Owner dashboard",
     "asOf": "As of {date}",
-    "atRisk": "Value at risk",
-    "splitLabel": "Where the value at risk comes from",
-    "losses": "Unpaid rent",
-    "whiteLandFees": "White land fees",
-    "vacantFees": "Vacant property fees",
+    "atRisk": "Total value at risk",
     "totalAssets": "Approved assets",
     "byType": "Land {LAND}, warehouses {WAREHOUSE}, buildings {BUILDING}",
     "marketValue": "Market value",
@@ -85,7 +81,15 @@
     "pending": "{count, plural, one {One asset awaiting approval} other {# assets awaiting approval}}",
     "topActions": "Top ten actions",
     "noActions": "No assets have value at risk.",
-    "footnote": "Approved assets only. Fees are yearly estimates at today's rates."
+    "footnote": "Approved assets only. Fees are yearly estimates at today's rates.",
+    "byCause": "Where the money is leaking",
+    "causes": {
+      "rentUpTo90": "Rent late up to 90 days",
+      "rentUpTo365": "Rent late 91 to 365 days",
+      "rentOver365": "Rent late over a year",
+      "whiteLand": "White land fees",
+      "vacant": "Vacant property fees"
+    }
   },
   "assets": {
     "title": "Assets",

@@ -14,6 +14,9 @@ import { toHalalas } from "@/lib/leases/money";
  * - Losses are unpaid rent only (nothing estimated). Fees are shown apart.
  * - Top ten actions: the classification ranking by value at risk, leaving out
  *   assets with nothing at risk.
+ * - Where the money is lost, by cause, largest first: unpaid rent in the age
+ *   bands of the arrears screens (up to 90 days, 91 to 365, over a year),
+ *   the white land fee and the vacant fee estimate.
  */
 
 export type AssetType = "LAND" | "WAREHOUSE" | "BUILDING";
@@ -39,6 +42,7 @@ export type DashboardAsset = {
   status: ClassificationStatus | null;
   proposedAction: string | null;
   arrearsHalalas: number;
+  arrearsAgeing: { upTo90: number; upTo365: number; over365: number };
   whiteLandFeeHalalas: number;
   vacantFeeHalalas: number;
   valueAtRiskHalalas: number;
@@ -48,6 +52,9 @@ export type DashboardAsset = {
 };
 
 export const TOP_ACTIONS = 10;
+
+export const CAUSES = ["rentUpTo90", "rentUpTo365", "rentOver365", "whiteLand", "vacant"] as const;
+export type Cause = (typeof CAUSES)[number];
 
 /** Adds up the approved assets. `assets` must already be ranked by value at risk. */
 export function summarize(assets: DashboardAsset[]) {
@@ -59,7 +66,11 @@ export function summarize(assets: DashboardAsset[]) {
   let arrearsHalalas = 0;
   let whiteLandFeeHalalas = 0;
   let vacantFeeHalalas = 0;
+  const rent = { upTo90: 0, upTo365: 0, over365: 0 };
   for (const a of assets) {
+    rent.upTo90 += a.arrearsAgeing.upTo90;
+    rent.upTo365 += a.arrearsAgeing.upTo365;
+    rent.over365 += a.arrearsAgeing.over365;
     byType[a.type] += 1;
     if (a.valueHalalas === null) missingValue += 1;
     else valueHalalas += a.valueHalalas;
@@ -69,8 +80,20 @@ export function summarize(assets: DashboardAsset[]) {
     whiteLandFeeHalalas += a.whiteLandFeeHalalas;
     vacantFeeHalalas += a.vacantFeeHalalas;
   }
+  const amounts: Record<Cause, number> = {
+    rentUpTo90: rent.upTo90,
+    rentUpTo365: rent.upTo365,
+    rentOver365: rent.over365,
+    whiteLand: whiteLandFeeHalalas,
+    vacant: vacantFeeHalalas,
+  };
+  // Largest first; equal amounts keep the fixed order above.
+  const causes = CAUSES.map((cause) => ({ cause, halalas: amounts[cause] })).sort(
+    (x, y) => y.halalas - x.halalas || CAUSES.indexOf(x.cause) - CAUSES.indexOf(y.cause),
+  );
   return {
     assetCount: assets.length,
+    causes,
     byType,
     valueHalalas,
     missingValue,
@@ -111,6 +134,7 @@ export async function ownerDashboard(db: ScopedDb, day: DateText) {
     status: a.status,
     proposedAction: a.proposedAction,
     arrearsHalalas: a.arrearsHalalas,
+    arrearsAgeing: a.arrearsAgeing,
     whiteLandFeeHalalas: a.whiteLandFeeHalalas,
     vacantFeeHalalas: a.vacantFeeHalalas,
     valueAtRiskHalalas: a.valueAtRiskHalalas,

@@ -177,7 +177,8 @@ export async function classificationReport(db: ScopedDb, day: DateText, assetId?
       (r) => r.ownerId === null || r.ownerId === a.ownerId,
     );
     const rule = classify(facts, rulesForOwner);
-    const arrearsHalalas = ageArrears(lines, day).total;
+    const ageing = ageArrears(lines, day);
+    const arrearsHalalas = ageing.total;
     const whiteLandFeeHalalas = landFee.get(a.id) ?? 0;
     const vacantFeeHalalas = vacantFee.get(a.id) ?? 0;
     classified.push({
@@ -189,6 +190,7 @@ export async function classificationReport(db: ScopedDb, day: DateText, assetId?
       proposedAction: rule?.proposedAction ?? null,
       ruleName: rule?.name ?? null,
       arrearsHalalas,
+      arrearsAgeing: ageing,
       whiteLandFeeHalalas,
       vacantFeeHalalas,
       feesHalalas: whiteLandFeeHalalas + vacantFeeHalalas,

@@ -26,16 +26,7 @@ export default async function DashboardPage() {
   const d = await ownerDashboard(db, today);
   const sar = (halalas: number) => formatSar(halalas, locale);
 
-  const parts = [
-    { key: "losses", testId: "losses", value: d.arrearsHalalas, color: "bg-brand" },
-    {
-      key: "whiteLandFees",
-      testId: "white-land-fees",
-      value: d.whiteLandFeeHalalas,
-      color: "bg-gray-400",
-    },
-    { key: "vacantFees", testId: "vacant-fees", value: d.vacantFeeHalalas, color: "bg-gray-300" },
-  ] as const;
+  const biggest = d.causes[0].halalas;
   const letShare = d.units === 0 ? 0 : (d.letUnits / d.units) * 100;
   const topRisk = d.topActions[0]?.valueAtRiskHalalas ?? 0;
   const manyOwners = new Set(d.topActions.map((a) => a.ownerName)).size > 1;
@@ -49,46 +40,51 @@ export default async function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card p-5 lg:col-span-2">
-          <p className="text-sm text-gray-600">{t("atRisk")}</p>
-          <p
-            className="mt-1 text-4xl font-semibold text-gray-900 tabular-nums"
-            data-testid="at-risk"
-          >
-            <span dir="ltr">{sar(d.atRiskHalalas)}</span>
-          </p>
-          {d.atRiskHalalas > 0 && (
-            <div
-              className="mt-4 flex h-3 overflow-hidden rounded-sm bg-gray-100"
-              role="img"
-              aria-label={t("splitLabel")}
-            >
-              {parts
-                .filter((p) => p.value > 0)
-                .map((p) => (
-                  <div
-                    key={p.key}
-                    className={p.color}
-                    style={{ width: `${(p.value / d.atRiskHalalas) * 100}%` }}
-                  />
-                ))}
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="card-title">{t("byCause")}</h2>
+              <p className="text-xs text-gray-500">{t("atRisk")}</p>
             </div>
-          )}
-          <dl className="mt-3 grid grid-cols-3 gap-4">
-            {parts.map((p) => (
-              <div key={p.key}>
-                <dt className="flex items-center gap-1.5 text-xs text-gray-600">
-                  <span className={`inline-block size-2.5 rounded-sm ${p.color}`} />
-                  {t(p.key)}
-                </dt>
-                <dd
-                  className={`mt-0.5 text-base tabular-nums ${p.key === "losses" ? "font-semibold text-brand" : "text-gray-800"}`}
-                  data-testid={p.testId}
+            <p className="text-3xl font-semibold text-gray-900 tabular-nums" data-testid="at-risk">
+              <span dir="ltr">{sar(d.atRiskHalalas)}</span>
+            </p>
+          </div>
+          <ul className="mt-4 flex flex-col gap-1.5" data-testid="causes">
+            {d.causes.map((c, i) => {
+              const lead = i === 0 && c.halalas > 0;
+              const share = d.atRiskHalalas === 0 ? 0 : (c.halalas / d.atRiskHalalas) * 100;
+              return (
+                <li
+                  key={c.cause}
+                  className="grid grid-cols-[11rem_1fr_8.5rem_2.5rem] items-center gap-3 text-sm"
+                  data-testid="cause"
+                  data-cause={c.cause}
                 >
-                  <span dir="ltr">{sar(p.value)}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
+                  <span className={lead ? "font-semibold text-gray-900" : "text-gray-600"}>
+                    {t(`causes.${c.cause}`)}
+                  </span>
+                  <span className="h-2.5" aria-hidden>
+                    {c.halalas > 0 && (
+                      <span
+                        className={`block h-full rounded-sm ${lead ? "bg-brand" : "bg-gray-300"}`}
+                        style={{ width: `${(c.halalas / biggest) * 100}%` }}
+                      />
+                    )}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className={`text-end tabular-nums ${lead ? "font-semibold text-brand" : c.halalas > 0 ? "text-gray-800" : "text-gray-400"}`}
+                    data-testid="cause-amount"
+                  >
+                    {sar(c.halalas)}
+                  </span>
+                  <span className="text-end text-xs text-gray-500 tabular-nums">
+                    {c.halalas > 0 && <span dir="ltr">{Math.round(share)}%</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         <div className="card flex flex-col p-5">
@@ -125,11 +121,14 @@ export default async function DashboardPage() {
               </div>
             </div>
           </dl>
-          {d.awaitingApproval > 0 && (
-            <Link href="/review" className="link mt-auto pt-3 text-sm" data-testid="pending-count">
-              {t("pending", { count: d.awaitingApproval })}
-            </Link>
-          )}
+          <div className="mt-auto flex flex-col gap-1 pt-3">
+            {d.awaitingApproval > 0 && (
+              <Link href="/review" className="link text-sm" data-testid="pending-count">
+                {t("pending", { count: d.awaitingApproval })}
+              </Link>
+            )}
+            <p className="text-xs text-gray-500">{t("footnote")}</p>
+          </div>
         </div>
       </div>
 
@@ -191,8 +190,6 @@ export default async function DashboardPage() {
           </div>
         )}
       </section>
-
-      <p className="text-xs text-gray-500">{t("footnote")}</p>
     </section>
   );
 }

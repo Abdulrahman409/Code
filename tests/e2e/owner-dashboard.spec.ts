@@ -102,6 +102,17 @@ const amount = async (page: Page, testId: string) =>
       "",
     ),
   );
+const causeAmount = async (page: Page, cause: string) =>
+  Number(
+    (
+      (
+        await page
+          .locator(`[data-testid="cause"][data-cause="${cause}"]`)
+          .getByTestId("cause-amount")
+          .innerText()
+      ).match(/[\d,]+\.\d{2}/)?.[0] ?? ""
+    ).replace(/,/g, ""),
+  );
 const counts = async (page: Page, testId: string) =>
   ((await page.getByTestId(testId).innerText()).match(/\d+/g) ?? []).map(Number);
 
@@ -119,7 +130,7 @@ test("at pilot scale the owner page opens in under 3 seconds and fits one deskto
     value: await amount(page, "market-value"),
     // "No units" reads as none let out of none.
     units: [...(await counts(page, "units-let")), 0, 0].slice(0, 2),
-    losses: await amount(page, "losses"),
+    recentRent: await causeAmount(page, "rentUpTo90"),
   };
 
   await loadPilotScale();
@@ -136,8 +147,8 @@ test("at pilot scale the owner page opens in under 3 seconds and fits one deskto
     before.units[0] + BUILDINGS * UNITS,
     before.units[1] + BUILDINGS * UNITS,
   ]);
-  // One unpaid SAR 1,000 instalment per unit.
-  expect(await amount(page, "losses")).toBe(before.losses + BUILDINGS * UNITS * 1000);
+  // One unpaid SAR 1,000 instalment per unit, 10 days late.
+  expect(await causeAmount(page, "rentUpTo90")).toBe(before.recentRent + BUILDINGS * UNITS * 1000);
   await expect(page.getByTestId("top-action")).toHaveCount(10);
 
   // Everything, the top ten list included, is above the fold: no scrolling.

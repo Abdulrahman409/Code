@@ -11,7 +11,7 @@
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (steps 1 to 4 built)       |
-| 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | In progress (owner page built)         |
+| 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Built, waiting for the Mac check       |
 | 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
 | 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                            |
 
@@ -369,8 +369,17 @@ Started while the ministry comparison for Phase 7 waits for a real plot (your go
   - Checked on the Mac (16 December 2026): the owner page shows. Safari first said it could not connect after the update while the server was answering; restarting Caddy (`docker compose restart caddy`) and opening https://localhost again fixed it.
   - Redesigned after your review (16 December 2026: flat, too much text, cramped table, no visuals). The total at risk now leads, large, with one bar splitting it into unpaid rent, white land fees and vacant fees. The brand colour marks only unpaid rent and the ranking bars; the rest is grey. Assets, market value and an occupancy bar sit in a quiet panel beside it, with pending approval as one link. The top ten table has normal rows, a bar beside each value at risk, and no owner column when every row has the same owner. The notes under each figure were replaced by one footnote. Still fits 1366 x 768 at pilot scale.
   - Redesign checked on the Mac (16 December 2026).
+  - Where the money leaks (your choice, 16 December 2026): the split bar became one bar per cause, largest first, with its amount and share: unpaid rent in the arrears screens' age bands (up to 90 days, 91 to 365 days, over a year), white land fees and vacant fees. Only the largest is in the brand colour. Still fits 1366 x 768 at pilot scale.
+
+- Step 2, agent scorecards (FR-16, 16 December 2026). Rules decided by you:
+  - One card per agent, covering the agent's approved assets. Only the portfolio manager sees the page (new permission `scorecards:read`, as the brief says). Approved assets without an agent are counted in a note above the cards.
+  - Collection: collected / due for instalments due from 1 January of this year to today, with both amounts. An overpaid instalment does not cover another one. No instalments due shows no rate.
+  - Vacancy: vacant units / all units today on the agent's buildings and warehouses, from leases as on the lease screens.
+  - Data completeness: the share of the agent's approved assets with nothing missing for the figures. Land needs area, priority category and price per m2; buildings and warehouses need a market value, at least one unit, and a start date for every vacant unit. The card lists each incomplete asset and what it lacks.
+  - Percentages round to whole numbers; 0% and 100% show only when exact. No targets are set, so nothing is coloured good or bad.
+  - Tests: `tests/unit/scorecards.test.ts` (hand-worked figures), `tests/e2e/scorecards.spec.ts` (a test agent's card shows 50% collection, 25% vacancy and 50% completeness with the missing price listed; other organization; other roles refused and logged). Vitest 210 passed; Playwright 119 passed.
 
 **Next (Phase 8)**
 
-- Step 2, agent scorecards (FR-16): collection, vacancy and data completeness per agent. Rules one question at a time.
+- Check the "where the money leaks" bars and the agent scorecards on the Mac. Then Phase 8 can be closed.
 - Phase 7 stays open until one real plot is compared with the ministry calculator.

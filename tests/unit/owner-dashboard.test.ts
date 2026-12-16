@@ -17,6 +17,7 @@ function asset(code: string, over: Partial<DashboardAsset> = {}): DashboardAsset
     status: "INCOME_PRODUCING",
     proposedAction: "Keep",
     arrearsHalalas: 0,
+    arrearsAgeing: { upTo90: 0, upTo365: 0, over365: 0 },
     whiteLandFeeHalalas: 0,
     vacantFeeHalalas: 0,
     valueAtRiskHalalas: 0,
@@ -62,6 +63,7 @@ describe("summary", () => {
       }),
       asset("B1", {
         arrearsHalalas: 3_000_000,
+        arrearsAgeing: { upTo90: 1_000_000, upTo365: 0, over365: 2_000_000 },
         vacantFeeHalalas: 500_000,
         valueAtRiskHalalas: 3_500_000,
         unitCount: 4,
@@ -80,6 +82,14 @@ describe("summary", () => {
     expect(s.whiteLandFeeHalalas).toBe(69_750_000);
     expect(s.vacantFeeHalalas).toBe(500_000);
     expect(s.atRiskHalalas).toBe(73_250_000);
+    // Largest first; the two zero bands keep their fixed order at the end.
+    expect(s.causes).toEqual([
+      { cause: "whiteLand", halalas: 69_750_000 },
+      { cause: "rentOver365", halalas: 2_000_000 },
+      { cause: "rentUpTo90", halalas: 1_000_000 },
+      { cause: "vacant", halalas: 500_000 },
+      { cause: "rentUpTo365", halalas: 0 },
+    ]);
   });
 
   it("top actions keep the ranking, leave out nothing-at-risk, and stop at ten", () => {
