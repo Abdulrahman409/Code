@@ -11,7 +11,7 @@
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (steps 1 to 4 built)       |
-| 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
+| 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | In progress (owner page built)         |
 | 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
 | 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                            |
 
@@ -352,3 +352,23 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
 - Compare one real plot's fee with the ministry calculator (Phase 7 "done when"). Then Phase 7 can be closed.
 - The real vacant fee rate replaces the demo 0 per cent before the pilot.
 - The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.
+
+## Phase 8: Owner dashboard and agent scorecards (started 16 December 2026)
+
+Started while the ministry comparison for Phase 7 waits for a real plot (your go-ahead, 16 December 2026).
+
+- Step 1, owner page (FR-17, 16 December 2026). Rules decided by you:
+  - Approved assets only. Pending assets show as a count that is not added to anything.
+  - Total assets: the count by type, the total market value and the units let today. Buildings use their market value; warehouses use a new reviewed "market value" field on the asset and phone forms; land uses area times price per m2, the same value as the white land fee. An asset without a value is counted as missing, never as zero.
+  - Losses are unpaid rent only, as on the arrears screens. Nothing is estimated for empty units.
+  - Fees: the yearly white land fee and the vacant fee estimate, shown apart from losses. Total at risk is losses plus fees.
+  - Top ten actions: the first ten from the classification ranking, leaving out assets with nothing at risk.
+  - Seen by the owner and the portfolio manager (the Phase 1 dashboard permission). An owner sees only their own assets.
+  - The demo warehouse now has a market value of SAR 6,000,000.
+  - Tests: `tests/unit/owner-dashboard.test.ts` (hand-worked values and totals), `tests/e2e/owner-dashboard.spec.ts`. The "done when" test loads 40 buildings with 400 let units, leases and payments, then checks every figure changes by the expected amount, the page opens in under 3 seconds (0.27 seconds measured), and everything, the top ten included, fits a 1366 x 768 browser window without scrolling. Vitest 202 passed; Playwright 116 passed.
+
+**Next (Phase 8)**
+
+- Check the owner page on the Mac.
+- Step 2, agent scorecards (FR-16): collection, vacancy and data completeness per agent. Rules one question at a time.
+- Phase 7 stays open until one real plot is compared with the ministry calculator.
