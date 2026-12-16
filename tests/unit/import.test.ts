@@ -275,9 +275,11 @@ describe("cells in columns that do not belong to the asset type (decided 15 Dece
       },
     );
     expect(p.rows.map((r) => r.status)).toEqual(["accepted", "accepted", "accepted"]);
-    expect(p.rows[0].notes).toEqual([
-      { field: "value", message: "notStoredForType", value: "500000" },
-    ]);
+    // Warehouses have kept a market value since Phase 8, so nothing is left out.
+    expect(p.rows[0].notes).toEqual([]);
+    expect(p.assets.find((a) => a.asset.code === "W-1")!.asset).toMatchObject({
+      marketValue: "500000",
+    });
     expect(p.rows[1].notes).toEqual([
       { field: "insideUrbanBoundary", message: "notStoredForType", value: "نعم" },
     ]);

@@ -62,6 +62,7 @@ export const POST = protectedRoute(
           storageKey: key,
           sizeBytes: bytes.length,
           checksumSha256: sha256(bytes),
+          sheetName: sheet.sheetName,
           headerRow,
           columns,
           values: saved?.values ?? {},

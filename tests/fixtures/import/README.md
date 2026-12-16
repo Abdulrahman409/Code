@@ -6,7 +6,10 @@ testing the Phase 3 Excel import. Every name, code and deed number is invented
 phone numbers or ID numbers.
 
 Its layout is a guess at a typical owner spreadsheet, not the client's real
-format. Phase 3 is only done when a real owner spreadsheet loads.
+format. A second, messier invented file is described in
+[invented-owner-file.md](invented-owner-file.md). Phase 3 was closed on these
+invented files (decided 16 December 2026); loading a real owner spreadsheet
+moved to the pilot (Phase 10).
 
 ## Layout
 

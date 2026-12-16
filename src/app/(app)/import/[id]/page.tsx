@@ -56,7 +56,11 @@ export default async function ImportBatchPage({ params }: PageProps<"/import/[id
     );
   }
 
-  const { grid, headers, plan, unknownWords } = await planBatch(db, user, batch);
+  const { grid, sheetName, sheetNames, headers, plan, unknownWords } = await planBatch(
+    db,
+    user,
+    batch,
+  );
   const columns = columnsOf(batch);
   const missing = missingFields(columns);
   const firstData = grid[batch.headerRow + 1] ?? [];
@@ -67,6 +71,8 @@ export default async function ImportBatchPage({ params }: PageProps<"/import/[id
       {header}
       <MappingForm
         batchId={batch.id}
+        sheet={sheetName}
+        sheets={sheetNames}
         headerRow={batch.headerRow}
         headerRows={grid.slice(0, 20).map((row, i) => ({
           value: String(i),

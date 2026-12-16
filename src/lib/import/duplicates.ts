@@ -50,8 +50,8 @@ const ASSET_FIELDS = [
   "technicalCondition",
 ];
 const DETAIL_FIELDS: Record<string, string[]> = {
-  LAND: ["insideUrbanBoundary", "use", "estimatedValue"],
-  WAREHOUSE: [],
+  LAND: ["insideUrbanBoundary", "use", "estimatedValue", "pricePerSqm"],
+  WAREHOUSE: ["marketValue"],
   BUILDING: ["marketValue", "floors", "yearBuilt"],
 };
 const UNIT_FIELDS = ["type", "areaSqm", "occupancy", "vacancyStartDate"];

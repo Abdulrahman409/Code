@@ -6,7 +6,7 @@
 | ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | 1     | Project setup, database design, login and roles, deployment (target changed to local Mac, see session log)      | A test user for each role logs in and sees only what the role allows                                                             | Done (checked on the Mac, 15 Dec 2026) |
 | 2     | Register: owner, asset, unit hierarchy; fields by type; attachments                                             | A plot, a warehouse and a building with its units are created and displayed                                                      | Done (checked on the Mac, 15 Dec 2026) |
-| 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Built; waiting for a real spreadsheet  |
+| 3     | Excel import with a column-mapping step and an error report                                                     | A real owner spreadsheet loads, and rejected rows show with their reasons                                                        | Passing on invented data; Mac check    |
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
@@ -57,15 +57,17 @@ The pilot can start after Phase 4.
 
 ### Phase 3 exit criteria
 
-| Check                                                                                                                                 | Status                  |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| Done when (sample file): every row of `sample-register-ar.xlsx` gives the result listed in its README (`import.test.ts`)              | Passing                 |
-| Done when (sample file, in the app): upload, mapping, preview, rejected rows with reasons, Excel download, confirm (`import.spec.ts`) | Passing                 |
-| Agent imports are assigned to that agent; unknown words can be translated and are remembered (`import.spec.ts`)                       | Passing                 |
-| Duplicates go to the portfolio manager, who applies or dismisses each one (`import.spec.ts`)                                          | Passing                 |
-| New pages, actions and routes refuse the wrong role, another organization and another agent's import (`import.spec.ts`)               | Passing                 |
-| Done when (real file): a real owner spreadsheet loads, and rejected rows show with their reasons                                      | Waiting for a real file |
-| You run an import on the Mac                                                                                                          | Done (15 Dec 2026)      |
+| Check                                                                                                                                                     | Status                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Done when (sample file): every row of `sample-register-ar.xlsx` gives the result listed in its README (`import.test.ts`)                                  | Passing                       |
+| Done when (sample file, in the app): upload, mapping, preview, rejected rows with reasons, Excel download, confirm (`import.spec.ts`)                     | Passing                       |
+| Agent imports are assigned to that agent; unknown words can be translated and are remembered (`import.spec.ts`)                                           | Passing                       |
+| Duplicates go to the portfolio manager, who applies or dismisses each one (`import.spec.ts`)                                                              | Passing                       |
+| New pages, actions and routes refuse the wrong role, another organization and another agent's import (`import.spec.ts`)                                   | Passing                       |
+| Done when (invented file, decided 16 Dec 2026): every row of `invented-owner-file-ar.xlsx` gives the result in its notes (`import-invented.test.ts`)      | Passing                       |
+| Invented file in the app: the register sheet is chosen over the summary sheet, the user can switch sheets, another organization cannot (`import.spec.ts`) | Passing                       |
+| Real owner spreadsheet                                                                                                                                    | Moved to the pilot (Phase 10) |
+| You run an import on the Mac                                                                                                                              | Done (15 Dec 2026)            |
 
 ## Session log
 
@@ -420,7 +422,14 @@ Decisions by you (16 December 2026):
 Buyers will not share documents before they buy. Your decision: finish Phases 3, 6 and 7 on invented data instead of waiting. Every invented file is made up from scratch (no real names, ID numbers, deed numbers or phone numbers) and marked as a test sample. The checks on real data move into the pilot (Phase 10), after the sale.
 
 - Phase 7: compare invented plots with the ministry's public calculator (needs no client data).
-- Phase 3: an invented owner spreadsheet laid out the way owners usually keep them, with the usual mess (merged headings, Hijri dates, Arabic-Indic digits, mixed units, gaps).
+- Phase 3: an invented owner spreadsheet laid out the way owners usually keep them, with the usual mess (merged headings, Hijri dates, Arabic-Indic digits, mixed units, gaps). Built: `tests/fixtures/import/invented-owner-file-ar.xlsx`, with expected results per row in `invented-owner-file.md`. It found six gaps, all fixed:
+  - Only the first sheet was read. Now the sheet whose column names best match the register is read, and the mapping screen has a sheet list to pick another (your choice, 16 Dec 2026). Changing the sheet suggests the header row and columns again.
+  - Headers with units ("المساحة م2", "قيمة الأصل (ريال)") and a few common names ("الحالة الإيجارية", "شاغرة منذ") were not recognised. Units are ignored when matching headers.
+  - "8000 م²" and "750,000 ريال" were refused. The unit the column expects is removed first; any other word still fails the check.
+  - Latitude and longitude in one cell are now split.
+  - A warehouse's value was dropped; it now fills the warehouse market value added in Phase 8.
+  - Land's price per square metre (used by the white land fee) can now be imported.
+  - Left for you on the mapping screen, on purpose: colloquial words such as "فاضي", which you translate once and the app remembers.
 - Phase 6: 20 invented deed and lease images through phone intake to the review queue, and, with AI reading on, the share of correct fields measured.
 
 ## UI refresh (16 December 2026)
@@ -448,3 +457,21 @@ Your choice: the UI/UX Pro Max checklist fixes plus a visual refresh. Its sugges
 ## Short-term rental operators (decided 16 December 2026)
 
 A prospect owns 62 apartments across Riyadh and rents them short term. You want the tool to cover both oversight and operations for him, and to start now, before the pilot ends. Recorded as a segment and as backlog items 11 and 12 in docs/DIRECTION.md. The pilot track (Phase 9 step 3, then Phase 10) is paused while this is scoped. Facts needed from him before rules are written: see the questions in the session reply.
+
+### Session 4, continued (16 December 2026): Phase 3 on invented data
+
+Done:
+
+- Invented owner spreadsheet built, with its expected results. The import gaps it found were fixed, as listed under "Closing Phases 3, 6 and 7 on invented data".
+- Sheet choice in the import: the best-matching sheet is read, shown on the mapping screen, and can be changed. New column `ImportBatch.sheetName` (migration `20261216180000_import_sheet_name`).
+- Tests: `tests/unit/import-invented.test.ts` (18 tests) and a new browser test in `import.spec.ts`. Two older tests updated because warehouses now keep their value. All checks pass: 248 unit and integration tests, 134 browser tests.
+
+Next:
+
+- You: update the Mac, then import `tests/fixtures/import/invented-owner-file-ar.xlsx` on the import page and check the sheet list and the counts (14 rows, 9 accepted, 4 rejected, 1 duplicate). Cancel the import afterwards so the demo data stays clean.
+- Phase 7: waiting for the inputs the ministry's white land calculator asks for.
+- Phase 6: 20 invented deed and lease images.
+
+Open questions:
+
+- "استراحة" (a rest house) is not a register type. Should it be added as a type, or treated as land or a building? Until decided, such rows are rejected with the reason shown.

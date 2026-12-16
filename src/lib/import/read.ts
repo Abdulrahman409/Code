@@ -1,18 +1,27 @@
 import ExcelJS from "exceljs";
-import { IMPORT_FIELDS, matchKey } from "./fields";
+import { IMPORT_FIELDS, headerKey } from "./fields";
 import { cellText, type Cell } from "./normalize";
 
 /**
  * Reads an uploaded spreadsheet into a plain grid of cells.
  *
- * Only the first sheet is read. Formulas give their last saved result (or
+ * A workbook may hold several sheets (a summary page, then the register).
+ * Without a chosen sheet, the one whose header row matches the most known
+ * column names is read; the user can pick another on the mapping screen.
+ * Formulas give their last saved result (or
  * empty when the file has none). Rows and columns are counted from zero here;
  * reports add one so they match the numbers Excel shows.
  */
 
 export type Grid = Cell[][];
 
-export type SheetFile = { kind: "xlsx" | "csv"; sheetName: string | null; rows: Grid };
+export type SheetFile = {
+  kind: "xlsx" | "csv";
+  sheetName: string | null;
+  /** Every sheet in the workbook, in order (empty for CSV). */
+  sheetNames: string[];
+  rows: Grid;
+};
 
 export class ImportFileError extends Error {
   constructor(public readonly code: "unreadable" | "empty" | "tooManyRows") {
@@ -59,15 +68,7 @@ function excelCell(value: ExcelJS.CellValue): Cell {
   return null;
 }
 
-async function readXlsx(bytes: Uint8Array): Promise<SheetFile> {
-  const workbook = new ExcelJS.Workbook();
-  try {
-    await workbook.xlsx.load(bytes as unknown as ArrayBuffer);
-  } catch {
-    throw new ImportFileError("unreadable");
-  }
-  const sheet = workbook.worksheets[0];
-  if (!sheet) throw new ImportFileError("empty");
+function sheetGrid(sheet: ExcelJS.Worksheet): Grid {
   if (sheet.rowCount > MAX_ROWS + 50) throw new ImportFileError("tooManyRows");
   const rows: Grid = [];
   const width = sheet.columnCount;
@@ -77,7 +78,33 @@ async function readXlsx(bytes: Uint8Array): Promise<SheetFile> {
     for (let c = 1; c <= width; c++) cells.push(excelCell(row.getCell(c).value));
     rows.push(cells);
   }
-  return { kind: "xlsx", sheetName: sheet.name, rows };
+  return rows;
+}
+
+async function readXlsx(bytes: Uint8Array, wanted?: string | null): Promise<SheetFile> {
+  const workbook = new ExcelJS.Workbook();
+  try {
+    await workbook.xlsx.load(bytes as unknown as ArrayBuffer);
+  } catch {
+    throw new ImportFileError("unreadable");
+  }
+  const sheets = workbook.worksheets;
+  if (sheets.length === 0) throw new ImportFileError("empty");
+  const sheetNames = sheets.map((s) => s.name);
+
+  const named = wanted ? sheets.find((s) => s.name === wanted) : undefined;
+  if (named) return { kind: "xlsx", sheetName: named.name, sheetNames, rows: sheetGrid(named) };
+
+  // No choice yet (or the chosen sheet is gone): take the best-matching sheet.
+  let best: { sheet: ExcelJS.Worksheet; rows: Grid; score: number } | null = null;
+  for (const sheet of sheets) {
+    if (sheet.rowCount > MAX_ROWS + 50) continue;
+    const rows = sheetGrid(sheet);
+    const score = headerScore(rows);
+    if (!best || score > best.score) best = { sheet, rows, score };
+  }
+  if (!best) throw new ImportFileError("tooManyRows");
+  return { kind: "xlsx", sheetName: best.sheet.name, sheetNames, rows: best.rows };
 }
 
 /** RFC 4180 CSV: quoted fields, doubled quotes, commas or semicolons. */
@@ -117,13 +144,16 @@ export function parseCsv(text: string): Grid {
   return rows;
 }
 
-export async function readSpreadsheet(bytes: Uint8Array): Promise<SheetFile> {
+export async function readSpreadsheet(
+  bytes: Uint8Array,
+  sheetName?: string | null,
+): Promise<SheetFile> {
   const kind = detectKind(bytes);
   if (kind === null) throw new ImportFileError("unreadable");
-  const file =
+  const file: SheetFile =
     kind === "xlsx"
-      ? await readXlsx(bytes)
-      : { kind, sheetName: null, rows: parseCsv(new TextDecoder().decode(bytes)) };
+      ? await readXlsx(bytes, sheetName)
+      : { kind, sheetName: null, sheetNames: [], rows: parseCsv(new TextDecoder().decode(bytes)) };
   if (file.rows.length > MAX_ROWS + 50) throw new ImportFileError("tooManyRows");
   if (!file.rows.some((r) => r.some((c) => cellText(c) !== ""))) {
     throw new ImportFileError("empty");
@@ -135,7 +165,7 @@ export async function readSpreadsheet(bytes: Uint8Array): Promise<SheetFile> {
 // Header row
 // ---------------------------------------------------------------------------
 
-const KNOWN_HEADERS = new Set(IMPORT_FIELDS.flatMap((f) => f.headers.map(matchKey)));
+const KNOWN_HEADERS = new Set(IMPORT_FIELDS.flatMap((f) => f.headers.map(headerKey)));
 
 /**
  * Finds the header row: owner files often start with a title and a date.
@@ -143,12 +173,21 @@ const KNOWN_HEADERS = new Set(IMPORT_FIELDS.flatMap((f) => f.headers.map(matchKe
  * match a known column name; if none match, the first row with three or
  * more text cells. The user can change it on the mapping screen.
  */
+function rowScore(row: Cell[]): number {
+  return row.filter((c) => KNOWN_HEADERS.has(headerKey(cellText(c)))).length;
+}
+
+/** Known column names in the best of the first 20 rows; used to pick a sheet. */
+export function headerScore(rows: Grid): number {
+  return Math.max(0, ...rows.slice(0, 20).map(rowScore));
+}
+
 export function detectHeaderRow(rows: Grid): number {
   let best = -1;
   let bestScore = 0;
   const limit = Math.min(rows.length, 20);
   for (let r = 0; r < limit; r++) {
-    const score = rows[r].filter((c) => KNOWN_HEADERS.has(matchKey(cellText(c)))).length;
+    const score = rowScore(rows[r]);
     if (score > bestScore) {
       best = r;
       bestScore = score;

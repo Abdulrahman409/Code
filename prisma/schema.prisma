@@ -726,8 +726,10 @@ model ImportBatch {
   sizeBytes      Int
   checksumSha256 String
 
-  /// Zero-based row of the column headers, and the confirmed mapping.
-  headerRow Int  @default(0)
+  /// Sheet read from a workbook (null for CSV), zero-based row of the column
+  /// headers, and the confirmed mapping.
+  sheetName String?
+  headerRow Int     @default(0)
   columns   Json
   values    Json
 

@@ -24,6 +24,8 @@ export type ImportField = {
   headers: string[];
   /** Register value -> words found in files. */
   values?: Record<string, string[]>;
+  /** Unit word a number cell may carry ("8000 م²", "9,600,000 ريال"), removed before the check. */
+  unit?: "sqm" | "sar";
 };
 
 export const IMPORT_FIELDS = [
@@ -61,7 +63,8 @@ export const IMPORT_FIELDS = [
     key: "areaSqm",
     level: "asset",
     kind: "number",
-    headers: ["المساحة", "مساحة الأصل", "المساحة الإجمالية", "area", "area sqm"],
+    headers: ["المساحة", "مساحة الأصل", "المساحة الإجمالية", "مساحة الأرض", "area", "area sqm"],
+    unit: "sqm",
   },
   {
     key: "latitude",
@@ -74,6 +77,13 @@ export const IMPORT_FIELDS = [
     level: "asset",
     kind: "number",
     headers: ["خط الطول", "longitude", "long", "lng"],
+  },
+  {
+    // Latitude and longitude written together in one cell, "24.8012, 46.6158".
+    key: "coordinates",
+    level: "asset",
+    kind: "text",
+    headers: ["الإحداثيات", "الاحداثيات", "coordinates"],
   },
   {
     key: "technicalCondition",
@@ -102,19 +112,31 @@ export const IMPORT_FIELDS = [
     headers: ["الاستخدام", "استخدام الأرض", "use"],
   },
   {
-    // Stored as the land's estimated value or the building's market value.
+    // Stored as the land's estimated value, or the warehouse's or building's market value.
     key: "value",
     level: "asset",
     kind: "number",
-    types: ["LAND", "BUILDING"],
+    types: ["LAND", "WAREHOUSE", "BUILDING"],
     headers: [
       "القيمة التقديرية",
       "القيمة السوقية",
       "القيمة",
+      "قيمة الأصل",
+      "قيمة العقار",
       "estimated value",
       "market value",
       "value",
     ],
+    unit: "sar",
+  },
+  {
+    // The land price per m2 used for the white land fee and the land's value.
+    key: "pricePerSqm",
+    level: "asset",
+    kind: "number",
+    types: ["LAND"],
+    headers: ["سعر المتر", "سعر المتر المربع", "قيمة المتر", "price per sqm"],
+    unit: "sar",
   },
   {
     key: "floors",
@@ -157,16 +179,24 @@ export const IMPORT_FIELDS = [
     kind: "number",
     types: ["WAREHOUSE", "BUILDING"],
     headers: ["مساحة الوحدة", "unit area"],
+    unit: "sqm",
   },
   {
     key: "occupancy",
     level: "unit",
     kind: "choice",
     types: ["WAREHOUSE", "BUILDING"],
-    headers: ["حالة الإشغال", "الإشغال", "occupancy"],
+    headers: [
+      "حالة الإشغال",
+      "الإشغال",
+      "الحالة الإيجارية",
+      "حالة التأجير",
+      "حالة الوحدة",
+      "occupancy",
+    ],
     values: {
       OCCUPIED: ["مؤجرة", "مؤجر", "مشغولة", "occupied", "leased"],
-      VACANT: ["شاغرة", "شاغر", "فارغة", "vacant"],
+      VACANT: ["شاغرة", "شاغر", "فارغة", "فارغ", "vacant"],
     },
   },
   {
@@ -174,7 +204,14 @@ export const IMPORT_FIELDS = [
     level: "unit",
     kind: "date",
     types: ["WAREHOUSE", "BUILDING"],
-    headers: ["تاريخ بداية الشغور", "تاريخ الشغور", "vacancy start date", "vacant since"],
+    headers: [
+      "تاريخ بداية الشغور",
+      "تاريخ الشغور",
+      "شاغرة منذ",
+      "شاغر منذ",
+      "vacancy start date",
+      "vacant since",
+    ],
   },
 ] as const satisfies readonly ImportField[];
 
@@ -219,6 +256,15 @@ export type ValueMapping = Partial<Record<FieldKey, Record<string, string>>>;
 /** What the organization saved last time: header text -> field, and value words. */
 export type SavedMapping = { columns: Record<string, FieldKey | null>; values: ValueMapping };
 
+/** Unit words in a header ("المساحة م2", "القيمة بالريال") do not change which field it is. */
+const HEADER_UNITS =
+  /(^|\s)(م2|م²|م ٢|متر مربع|بالمتر المربع|ريال|بالريال|ر\.?س|sar|sqm|m2)(?=\s|$)/gu;
+
+/** A header reduced for matching: matchKey without unit words. */
+export function headerKey(text: string): string {
+  return matchKey(text).replace(HEADER_UNITS, " ").replace(/\s+/g, " ").trim();
+}
+
 /**
  * Suggests a field for each header. A header saved earlier by the
  * organization wins; then an exact known name; each field is used once.
@@ -227,11 +273,11 @@ export function suggestColumns(headers: string[], saved?: SavedMapping): ColumnM
   const result: ColumnMapping = {};
   const used = new Set<FieldKey>();
   const savedByKey = new Map(
-    Object.entries(saved?.columns ?? {}).map(([h, f]) => [matchKey(h), f] as const),
+    Object.entries(saved?.columns ?? {}).map(([h, f]) => [headerKey(h), f] as const),
   );
 
   headers.forEach((header, index) => {
-    const key = matchKey(header);
+    const key = headerKey(header);
     if (key === "") return;
     if (savedByKey.has(key)) {
       const field = savedByKey.get(key) ?? null;
@@ -244,10 +290,10 @@ export function suggestColumns(headers: string[], saved?: SavedMapping): ColumnM
   });
   headers.forEach((header, index) => {
     if (index in result) return;
-    const key = matchKey(header);
+    const key = headerKey(header);
     if (key === "") return;
     const field = IMPORT_FIELDS.find(
-      (f) => !used.has(f.key) && f.headers.some((h) => matchKey(h) === key),
+      (f) => !used.has(f.key) && f.headers.some((h) => headerKey(h) === key),
     );
     result[index] = field?.key ?? null;
     if (field) used.add(field.key);

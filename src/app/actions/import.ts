@@ -13,10 +13,18 @@ import {
   suggestColumns,
   type ColumnMapping,
   type FieldKey,
+  type SavedMapping,
 } from "@/lib/import/fields";
 import { applyDuplicate, dismissDuplicate } from "@/lib/import/duplicates";
-import { headersOf } from "@/lib/import/read";
-import { columnsOf, confirmBatch, loadGrid, missingFields, valuesOf } from "@/lib/import/service";
+import { ImportFileError, detectHeaderRow, headersOf } from "@/lib/import/read";
+import {
+  columnsOf,
+  confirmBatch,
+  loadGrid,
+  loadSheet,
+  missingFields,
+  valuesOf,
+} from "@/lib/import/service";
 
 /**
  * Import actions: correct the mapping, confirm, or cancel.
@@ -36,12 +44,13 @@ async function openBatch(db: ScopedDb, batchId: string) {
 }
 
 /**
- * Form fields: headerRow; col_<index> = field key or ""; for unknown words,
+ * Form fields: sheet (workbooks only); headerRow; col_<index> = field key or ""; for unknown words,
  * word_<field>_<n> = the word and wordval_<field>_<n> = the register value.
  */
 const mappingSchema = z
   .object({
     batchId: z.string().min(1),
+    sheet: z.string().max(200).optional(),
     headerRow: z.coerce.number().int().min(0).max(19),
   })
   .catchall(z.string());
@@ -55,7 +64,26 @@ export const updateMappingAction = protectedAction(
     const extra = input as unknown as Record<string, string>;
 
     let columns: ColumnMapping = {};
-    if (input.headerRow !== batch.headerRow) {
+    let sheetName = batch.sheetName;
+    let headerRow = input.headerRow;
+    if (input.sheet !== undefined && input.sheet !== "" && input.sheet !== batch.sheetName) {
+      // Another sheet: find its header row and suggest its columns afresh.
+      let sheet;
+      try {
+        sheet = await loadSheet(batch, input.sheet);
+      } catch (err) {
+        if (err instanceof ImportFileError) throw new InputError({ _form: "emptySheet" });
+        throw err;
+      }
+      if (sheet.sheetName !== input.sheet) throw new InputError({ _form: "invalid" });
+      sheetName = sheet.sheetName;
+      headerRow = detectHeaderRow(sheet.rows);
+      const saved = await db.importMapping.findFirst({ select: { columns: true } });
+      columns = suggestColumns(
+        headersOf(sheet.rows, headerRow),
+        (saved ?? undefined) as SavedMapping | undefined,
+      );
+    } else if (input.headerRow !== batch.headerRow) {
       // A new header row means new column names: suggest again from them.
       const grid = await loadGrid(batch);
       columns = suggestColumns(headersOf(grid, input.headerRow));
@@ -93,7 +121,7 @@ export const updateMappingAction = protectedAction(
 
     await db.importBatch.update({
       where: { id: batch.id },
-      data: { headerRow: input.headerRow, columns, values } as never,
+      data: { sheetName, headerRow, columns, values } as never,
     });
     revalidatePath(`/import/${batch.id}`);
   },

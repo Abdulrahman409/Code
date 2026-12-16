@@ -41,14 +41,21 @@ export function cellText(cell: Cell): string {
     .trim();
 }
 
+const UNIT_WORDS = {
+  sqm: /^(م2|م²|م ٢|متر مربع|مترمربع|متر|م|sqm|m2)\s*|\s*(م2|م²|م ٢|متر مربع|مترمربع|متر|م|sqm|m2)\.?$/iu,
+  sar: /^(ريال|ر\.?\s?س\.?|sar)\s*|\s*(ريال سعودي|ريال|ر\.?\s?س\.?|sar)$/iu,
+};
+
 /**
  * A number cell or numeric text, as a plain decimal string.
  * Removes thousands separators only when they are in the right places
  * ("4,750,000.50"), so "4,75" is left as it is and fails the check.
  */
-export function numberText(cell: Cell): string {
-  const text = cellText(cell);
+export function numberText(cell: Cell, unit?: "sqm" | "sar"): string {
+  let text = cellText(cell);
   if (text === "") return "";
+  // The unit the column is in may be written beside the number; any other word stays and fails.
+  if (unit) text = text.replace(UNIT_WORDS[unit], "").trim();
   const compact = text.replace(/\s/g, "");
   if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(compact)) return compact.replace(/,/g, "");
   return compact;

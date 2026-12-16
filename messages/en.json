@@ -354,6 +354,7 @@
       "landHasNoUnits": "Units cannot be added to land.",
       "typeLocked": "The asset type cannot change after creation.",
       "mappedTwice": "The same field is mapped to more than one column.",
+      "emptySheet": "This sheet has no data. Choose another sheet.",
       "missing": "Map the required fields before confirming.",
       "assetMissing": "The asset with this code is no longer in the register. It can only be dismissed.",
       "typeChanged": "The asset type in the file differs from the register and the type cannot change. It can only be dismissed.",
@@ -419,7 +420,7 @@
     "title": "Import from Excel",
     "intro": "Upload an Excel or CSV file with an owner's assets. You check the column mapping and the result before anything is saved. Imported assets are saved as drafts.",
     "file": "File",
-    "fileHint": ".xlsx or .csv up to {maxMb} MB. Only the first sheet is read.",
+    "fileHint": ".xlsx or .csv up to {maxMb} MB. In a workbook with several sheets, the sheet that looks like the register is read; you can choose another.",
     "upload": "Upload and read file",
     "uploading": "Reading…",
     "uploadErrors": {
@@ -448,6 +449,8 @@
     "backToList": "Back to imports",
     "mappingTitle": "Column mapping",
     "mappingHint": "A field is suggested for each column from its name. Correct what is needed, then press \"Update preview\". The mapping is kept for the next import.",
+    "sheet": "Sheet",
+    "sheetHint": "The sheet whose column names best match the register was chosen. Changing the sheet suggests the header row and columns again.",
     "headerRow": "Column header row",
     "column": "Column",
     "sample": "Example from the first row",
@@ -489,7 +492,8 @@
       "unitRepeated": "Unit \"{value}\" is repeated for the same asset",
       "noAssetAbove": "Unit row with no asset above it",
       "assetRowRejected": "The asset row ({value}) is rejected",
-      "notStoredForType": "\"{value}\" was not stored because this field does not apply to this asset type; the rest of the row was imported"
+      "notStoredForType": "\"{value}\" was not stored because this field does not apply to this asset type; the rest of the row was imported",
+      "coordinatesCell": "“{value}” is not a valid pair of coordinates. Write the latitude, then the longitude, separated by a comma."
     },
     "fields": {
       "ownerName": "Owner",
@@ -510,7 +514,9 @@
       "unitType": "Unit type",
       "unitAreaSqm": "Unit area (m²)",
       "occupancy": "Occupancy",
-      "vacancyStartDate": "Vacancy start date"
+      "vacancyStartDate": "Vacancy start date",
+      "coordinates": "Coordinates (latitude, longitude)",
+      "pricePerSqm": "Price per m² (SAR)"
     },
     "values": {
       "type": {

@@ -9,6 +9,9 @@ type Option = { value: string; label: string };
 
 export type MappingFormProps = {
   batchId: string;
+  /** Sheets of a workbook; the select shows only when there are two or more. */
+  sheet: string | null;
+  sheets: string[];
   headerRow: number;
   headerRows: Option[];
   columns: { index: number; header: string; sample: string; field: string }[];
@@ -36,6 +39,25 @@ export function MappingForm(props: MappingFormProps) {
       <p className="text-sm text-gray-700">{t("mappingHint")}</p>
       <FormError state={s} />
       <input type="hidden" name="batchId" value={props.batchId} />
+
+      {props.sheets.length > 1 && (
+        <label className="flex max-w-md flex-col gap-1">
+          <span>{t("sheet")}</span>
+          <select
+            name="sheet"
+            defaultValue={props.sheet ?? ""}
+            data-testid="sheet-select"
+            className={selectClass}
+          >
+            {props.sheets.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <span className="text-sm text-gray-600">{t("sheetHint")}</span>
+        </label>
+      )}
 
       <label className="flex max-w-md flex-col gap-1">
         <span>{t("headerRow")}</span>

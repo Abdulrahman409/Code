@@ -17,7 +17,7 @@ import {
 } from "./fields";
 import { cellText } from "./normalize";
 import { buildPlan, type ImportPlan, type PlannedAsset, type RowResult } from "./plan";
-import { headersOf, readSpreadsheet, type Grid } from "./read";
+import { headersOf, readSpreadsheet, type Grid, type SheetFile } from "./read";
 
 /**
  * Server side of the import: loads the stored file, builds the plan with the
@@ -30,6 +30,7 @@ export type BatchRow = {
   fileName: string;
   storageKey: string;
   checksumSha256: string;
+  sheetName: string | null;
   headerRow: number;
   columns: unknown;
   values: unknown;
@@ -37,13 +38,21 @@ export type BatchRow = {
 
 export class ImportStoreError extends Error {}
 
-/** The uploaded file as a grid, after checking it is the file we stored. */
-export async function loadGrid(batch: BatchRow): Promise<Grid> {
+/**
+ * The uploaded file, after checking it is the file we stored. Reads the given
+ * sheet, else the batch's sheet, else the best-matching one.
+ */
+export async function loadSheet(batch: BatchRow, sheetName?: string): Promise<SheetFile> {
   const bytes = await getStorage().get(batch.storageKey);
   if (!bytes || sha256(bytes) !== batch.checksumSha256) {
     throw new ImportStoreError("The stored import file is missing or changed");
   }
-  return (await readSpreadsheet(new Uint8Array(bytes))).rows;
+  return readSpreadsheet(new Uint8Array(bytes), sheetName ?? batch.sheetName);
+}
+
+/** The batch's sheet as a grid. */
+export async function loadGrid(batch: BatchRow): Promise<Grid> {
+  return (await loadSheet(batch)).rows;
 }
 
 export function columnsOf(batch: BatchRow): ColumnMapping {
@@ -73,6 +82,9 @@ function codesInFile(grid: Grid, headerRow: number, columns: ColumnMapping): str
 
 export type BatchPlan = {
   grid: Grid;
+  /** The sheet read, and every sheet in the workbook (empty for CSV). */
+  sheetName: string | null;
+  sheetNames: string[];
   headers: string[];
   plan: ImportPlan;
   /** Codes this import already saved (an earlier confirm stopped part way). */
@@ -83,7 +95,8 @@ export type BatchPlan = {
 
 /** Builds the plan for a batch against the register as it is now. */
 export async function planBatch(db: ScopedDb, user: UserContext, batch: BatchRow) {
-  const grid = await loadGrid(batch);
+  const sheet = await loadSheet(batch);
+  const grid = sheet.rows;
   const columns = columnsOf(batch);
   const codes = codesInFile(grid, batch.headerRow, columns);
 
@@ -116,6 +129,8 @@ export async function planBatch(db: ScopedDb, user: UserContext, batch: BatchRow
 
   return {
     grid,
+    sheetName: sheet.sheetName,
+    sheetNames: sheet.sheetNames,
     headers: headersOf(grid, batch.headerRow),
     plan,
     alreadySaved,

@@ -25,6 +25,7 @@ import {
  */
 
 const SAMPLE = path.resolve(__dirname, "../fixtures/import/sample-register-ar.xlsx");
+const INVENTED = path.resolve(__dirname, "../fixtures/import/invented-owner-file-ar.xlsx");
 
 async function pageAs(browser: Browser, baseURL: string, role: RoleKey, org: "a" | "b" = "a") {
   const ctx = await browser.newContext({
@@ -391,12 +392,78 @@ test("cells that do not belong to the asset type are left out and noted", async 
   );
   await expect(count(page, "accepted")).toHaveText("1");
   await expect(count(page, "rejected")).toHaveText("0");
-  await expect(page.locator('[data-testid="row-note"][data-row="2"]')).toContainText(
-    "القيمة (ريال): «500000» لم تُحفظ",
-  );
-  await expect(page.locator('[data-testid="row-note"][data-row="2"]')).toContainText(
-    "داخل النطاق العمراني: «نعم» لم تُحفظ",
-  );
+  // A warehouse keeps its value (Phase 8); only the urban boundary is left out.
+  const note = page.locator('[data-testid="row-note"][data-row="2"]');
+  await expect(note).toContainText("داخل النطاق العمراني: «نعم» لم تُحفظ");
+  await expect(note).not.toContainText("القيمة");
   await page.getByTestId("import-cancel").click();
   await page.waitForURL(/\/import$/);
+});
+
+test("the invented owner file: the register sheet is chosen and the user can switch", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await pageAs(browser, baseURL!, "manager");
+  const batchId = await uploadFile(
+    page,
+    "invented-owner-file-ar.xlsx",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    await readFile(INVENTED),
+  );
+
+  // The summary sheet comes first; the register sheet was picked instead.
+  const sheet = page.getByTestId("sheet-select");
+  await expect(sheet).toHaveValue("الأملاك");
+  await expect(page.getByTestId("header-row")).toHaveValue("3");
+  for (const header of ["اسم المستأجر", "جوال المستأجر"]) {
+    await expect(
+      page.locator(`[data-testid="mapping-row"][data-header="${header}"] select`),
+    ).toHaveValue("");
+  }
+  await expect(count(page, "rows")).toHaveText("14");
+  await expect(count(page, "accepted")).toHaveText("9");
+  await expect(count(page, "rejected")).toHaveText("4");
+  await expect(count(page, "duplicate")).toHaveText("1");
+
+  // Another organization's manager cannot change the sheet.
+  // Load the page in full so the form carries its server action reference.
+  const preview = `/import/${batchId}`;
+  await page.goto(preview);
+  const fields = await formFields(page, '[data-testid="mapping-form"]');
+  const other = await pageAs(browser, baseURL!, "manager", "b");
+  const uid = await userId(email("manager", "b"));
+  const denied = await deniedCount(uid, "action:updateImportMapping");
+  await postAction(other.request, preview, { ...fields, sheet: "ملخص" }, baseURL!);
+  expect(await deniedCount(uid, "action:updateImportMapping")).toBe(denied + 1);
+  await other.context().close();
+  const stored = await one<{ sheetName: string }>(
+    `SELECT "sheetName" FROM "ImportBatch" WHERE id = $1`,
+    [batchId],
+  );
+  expect(stored.sheetName).toBe("الأملاك");
+
+  // The colloquial word is translated once on the mapping screen.
+  await page.getByLabel("حالة الإشغال: فاضي").selectOption("VACANT");
+  await page.getByTestId("mapping-save").click();
+  await expect(count(page, "rejected")).toHaveText("3");
+
+  // Switching to the summary sheet suggests its columns afresh: nothing to import.
+  await sheet.selectOption("ملخص");
+  await page.getByTestId("mapping-save").click();
+  await expect(page.getByTestId("sheet-select")).toHaveValue("ملخص");
+  await expect(page.getByTestId("import-missing")).toBeVisible();
+  await expect(page.getByTestId("import-confirm")).toBeDisabled();
+
+  // And back: the header row and columns are found again.
+  await page.getByTestId("sheet-select").selectOption("الأملاك");
+  await page.getByTestId("mapping-save").click();
+  await expect(page.getByTestId("sheet-select")).toHaveValue("الأملاك");
+  await expect(page.getByTestId("header-row")).toHaveValue("3");
+  await expect(count(page, "accepted")).toHaveText("10");
+  await expect(count(page, "rejected")).toHaveText("3");
+
+  await page.getByTestId("import-cancel").click();
+  await page.waitForURL(/\/import$/);
+  await page.context().close();
 });

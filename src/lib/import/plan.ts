@@ -104,13 +104,23 @@ function rawRow(cells: Cell[], columns: ColumnMapping): RawRow {
 }
 
 const text = (raw: RawRow, key: FieldKey) => cellText(raw[key] ?? null);
+const unitOf = (key: FieldKey) => (FIELDS_BY_KEY[key] as { unit?: "sqm" | "sar" }).unit;
+
+/**
+ * "24.8012, 46.6158" (or with a space, Arabic comma or semicolon between) as
+ * latitude and longitude. Null when the cell is not two numbers.
+ */
+export function splitCoordinates(cell: string): { latitude: string; longitude: string } | null {
+  const m = /^(-?\d{1,3}(?:\.\d+)?)\s*[,،;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/.exec(cell.trim());
+  return m ? { latitude: m[1], longitude: m[2] } : null;
+}
 const filled = (raw: RawRow, keys: FieldKey[]) => keys.some((k) => text(raw, k) !== "");
 
 /** The asset columns of a row as one comparable string. */
 function assetSignature(raw: RawRow): string {
   return ASSET_LEVEL.map((k) => {
     const def = FIELDS_BY_KEY[k];
-    const value = def.kind === "number" ? numberText(raw[k] ?? null) : text(raw, k);
+    const value = def.kind === "number" ? numberText(raw[k] ?? null, unitOf(k)) : text(raw, k);
     return matchKey(value);
   }).join("\u0001");
 }
@@ -127,7 +137,7 @@ function formValue(
 ): string {
   const def = FIELDS_BY_KEY[key];
   const cell = raw[key] ?? null;
-  if (def.kind === "number") return numberText(cell);
+  if (def.kind === "number") return numberText(cell, unitOf(key));
   if (def.kind === "date") {
     const d = dateValue(cell);
     if (d.ok && d.hijri) converted.push({ field: key, hijri: d.hijri, gregorian: d.value });
@@ -146,6 +156,7 @@ function formValue(
 const PATH_TO_FIELD: Record<string, FieldKey> = {
   estimatedValue: "value",
   marketValue: "value",
+  pricePerSqm: "pricePerSqm",
   code: "code",
   type: "type",
   areaSqm: "areaSqm",
@@ -203,14 +214,25 @@ function checkAsset(
   }
   if (issues.length > before) return null;
 
+  // Coordinates in one cell are used when the separate columns are empty.
+  let latitude = v("latitude");
+  let longitude = v("longitude");
+  const together = text(raw, "coordinates");
+  if (together !== "" && latitude === "" && longitude === "") {
+    const pair = splitCoordinates(together);
+    if (pair) ({ latitude, longitude } = pair);
+    else issues.push({ field: "coordinates", message: "coordinatesCell", value: together });
+  }
+  if (issues.length > before) return null;
+
   const input: Record<string, unknown> = {
     type,
     code: v("code"),
     deedNumber: v("deedNumber"),
     district: v("district"),
     areaSqm: v("areaSqm"),
-    latitude: v("latitude"),
-    longitude: v("longitude"),
+    latitude,
+    longitude,
     technicalCondition: v("technicalCondition"),
   };
   if (type === "LAND") {
@@ -218,8 +240,10 @@ function checkAsset(
       insideUrbanBoundary: v("insideUrbanBoundary"),
       use: v("use"),
       estimatedValue: v("value"),
+      pricePerSqm: v("pricePerSqm"),
     });
   }
+  if (type === "WAREHOUSE") Object.assign(input, { marketValue: v("value") });
   if (type === "BUILDING") {
     Object.assign(input, {
       marketValue: v("value"),
