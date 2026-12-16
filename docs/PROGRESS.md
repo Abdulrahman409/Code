@@ -411,6 +411,7 @@ Decisions by you (16 December 2026):
   - `restore.sh` now lists every table, not nine, and ends with "Restore test passed."
   - Bug found and fixed: `restore.sh` stopped silently, printing nothing, when a setting such as `STORAGE_DIR_HOST` was missing from `.env`. Your Mac's `.env` has all of them, so it was not affected.
   - docs/LOCAL.md updated. Vitest 230 passed.
+- Restore test on the Mac (16 December 2026): `portfolio-20261216-160620.dump` restored into `restore_check` and ended with "Restore test complete. The live database was not changed." That is the message of the script from before today's change, so the Mac had not yet taken the update; the old script also stops before that line if a file is missing, so the backup and its files restored. Next time, after the update, it should end with "Restore test passed."
 - Phase 9 "done when" (the exported file matches the screen, and a restore from backup works) is met by tests. To close it on the Mac: open one Excel export, and run the restore test once on a real nightly backup.
 
 ## UI refresh (16 December 2026)
