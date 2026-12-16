@@ -236,3 +236,34 @@ input[type="file"]::file-selector-button {
 input[type="file"]::file-selector-button:hover {
   background: #f9fafb;
 }
+
+/*
+ * Print layout, used for "Export PDF" (Phase 9, FR-18): A4, no menu or
+ * buttons, white background, rows kept whole across pages. Tenant names are
+ * marked print:hidden where they appear, so they never leave in an export.
+ */
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+
+@media print {
+  body {
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .card {
+    break-inside: avoid;
+  }
+  .data-table tr {
+    break-inside: avoid;
+  }
+  .data-table thead {
+    display: table-header-group;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

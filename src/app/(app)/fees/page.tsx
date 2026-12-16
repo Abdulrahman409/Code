@@ -2,7 +2,9 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { Badge, PageHeader, Panel, Stat } from "@/components/ui";
+import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
 import { vacantFeeReport, whiteLandReport } from "@/lib/fees/queries";
 import { VacantFeeSection } from "./vacant-section";
 import { todayInRiyadh } from "@/lib/leases/dates";
@@ -15,7 +17,7 @@ import { toHalalas } from "@/lib/leases/money";
  * src/lib/fees/vacant.ts.
  */
 export default async function FeesPage() {
-  const { allowed, db } = await pageAccess("reports:read", "fees");
+  const { allowed, db, user } = await pageAccess("reports:read", "fees");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("whiteLand");
   const tv = await getTranslations("vacantFee");
@@ -38,7 +40,13 @@ export default async function FeesPage() {
 
   return (
     <section data-testid="page-fees" className="flex flex-col gap-6">
-      <PageHeader title={t("pageTitle")} lead={t("pageLead", { date: isolateDate(today) })} />
+      <PageHeader
+        title={t("pageTitle")}
+        lead={t("pageLead", { date: isolateDate(today) })}
+        actions={
+          can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label={t("ownersOver")} value={overCount} testId="fees-owners-over" />

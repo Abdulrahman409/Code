@@ -2,7 +2,9 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { StatusBadge } from "@/components/classification/status-badge";
+import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
 import { ownerDashboard } from "@/lib/dashboard/owner";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
@@ -17,7 +19,7 @@ import { formatSar, isolateDate } from "@/lib/leases/format";
  * grey, so the eye lands on the loss first.
  */
 export default async function DashboardPage() {
-  const { allowed, db } = await pageAccess("dashboard:read", "dashboard");
+  const { allowed, db, user } = await pageAccess("dashboard:read", "dashboard");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("dashboard");
   const tc = await getTranslations("classification");
@@ -35,7 +37,10 @@ export default async function DashboardPage() {
     <section data-testid="page-dashboard" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="page-title">{t("title")}</h1>
-        <p className="text-sm text-gray-500">{t("asOf", { date: isolateDate(today) })}</p>
+        <div className="flex items-center gap-3">
+          <p className="text-sm text-gray-500">{t("asOf", { date: isolateDate(today) })}</p>
+          {can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />}
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

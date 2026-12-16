@@ -45,8 +45,8 @@ export function AppShell({
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <div className="min-h-screen lg:flex">
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-brand px-4 py-3 text-white lg:hidden">
+    <div className="min-h-screen lg:flex print:block">
+      <header className="sticky top-0 z-30 flex print:hidden items-center justify-between bg-brand px-4 py-3 text-white lg:hidden">
         <Link href="/" className="font-semibold">
           {t("app.shortName")}
         </Link>
@@ -65,14 +65,14 @@ export function AppShell({
 
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden print:hidden"
           onClick={() => setOpen(false)}
           aria-hidden="true"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-brand text-white transition-transform lg:sticky lg:top-0 lg:h-screen ${
+        className={`print:hidden fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-brand text-white transition-transform lg:sticky lg:top-0 lg:h-screen ${
           open ? "" : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >
@@ -126,7 +126,9 @@ export function AppShell({
         <div className="border-t border-white/15 px-5 py-4 text-sm">{footer}</div>
       </aside>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
+        {children}
+      </main>
     </div>
   );
 }

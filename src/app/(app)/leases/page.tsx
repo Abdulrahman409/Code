@@ -3,7 +3,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader, ReviewBadge } from "@/components/ui";
+import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { leaseLists, type LeaseRow } from "@/lib/leases/lists";
@@ -13,7 +15,7 @@ import { leaseLists, type LeaseRow } from "@/lib/leases/lists";
  * within the user's scope. Worked out on every visit, so always current.
  */
 export default async function LeasesPage() {
-  const { allowed, db } = await pageAccess("leases:lists", "leases");
+  const { allowed, db, user } = await pageAccess("leases:lists", "leases");
   if (!allowed) return <AccessDenied />;
   const today = todayInRiyadh();
   const { alerts, arrears, arrearsTotal, uncollected } = await leaseLists(db, today);
@@ -32,7 +34,7 @@ export default async function LeasesPage() {
     <td key="u" className="p-1" dir="ltr">
       {r.unitCode}
     </td>,
-    <td key="t" className="p-1">
+    <td key="t" className="p-1 print:hidden">
       <Link href={`/assets/${r.assetId}/units/${r.unitId}/leases/${r.leaseId}`} className="link">
         {r.tenantName}
       </Link>
@@ -45,7 +47,7 @@ export default async function LeasesPage() {
     <th key="u" className={th}>
       {t("leaseLists.unit")}
     </th>,
-    <th key="t" className={th}>
+    <th key="t" className={`${th} print:hidden`}>
       {t("leases.tenantName")}
     </th>,
   ];
@@ -56,6 +58,9 @@ export default async function LeasesPage() {
       <PageHeader
         title={t("leaseLists.title")}
         lead={t("leaseLists.asOf", { date: isolateDate(today) })}
+        actions={
+          can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />
+        }
       />
 
       <div className={card} data-testid="alerts-list">
@@ -117,10 +122,10 @@ export default async function LeasesPage() {
               {arrears.map((r) => (
                 <tr key={r.leaseId} data-testid="arrears-row">
                   {where(r)}
-                  <td className="p-1">{sar(r.ageing.upTo90)}</td>
-                  <td className="p-1">{sar(r.ageing.upTo365)}</td>
-                  <td className="p-1">{sar(r.ageing.over365)}</td>
-                  <td className="p-1 font-semibold" data-testid="arrears-total">
+                  <td className="p-1 whitespace-nowrap">{sar(r.ageing.upTo90)}</td>
+                  <td className="p-1 whitespace-nowrap">{sar(r.ageing.upTo365)}</td>
+                  <td className="p-1 whitespace-nowrap">{sar(r.ageing.over365)}</td>
+                  <td className="p-1 font-semibold whitespace-nowrap" data-testid="arrears-total">
                     {sar(r.ageing.total)}
                   </td>
                 </tr>
@@ -128,13 +133,14 @@ export default async function LeasesPage() {
             </tbody>
             <tfoot>
               <tr className="border-t-2 font-semibold" data-testid="arrears-sum">
-                <td className="p-1" colSpan={3}>
+                <td className="p-1" colSpan={2}>
                   {t("leaseLists.total")}
                 </td>
-                <td className="p-1">{sar(arrearsTotal.upTo90)}</td>
-                <td className="p-1">{sar(arrearsTotal.upTo365)}</td>
-                <td className="p-1">{sar(arrearsTotal.over365)}</td>
-                <td className="p-1">{sar(arrearsTotal.total)}</td>
+                <td className="p-1 print:hidden" />
+                <td className="p-1 whitespace-nowrap">{sar(arrearsTotal.upTo90)}</td>
+                <td className="p-1 whitespace-nowrap">{sar(arrearsTotal.upTo365)}</td>
+                <td className="p-1 whitespace-nowrap">{sar(arrearsTotal.over365)}</td>
+                <td className="p-1 whitespace-nowrap">{sar(arrearsTotal.total)}</td>
               </tr>
             </tfoot>
           </table>

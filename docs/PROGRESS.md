@@ -12,7 +12,7 @@
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
 | 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (steps 1 to 4 built)       |
 | 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Done (checked on the Mac, 16 Dec 2026) |
-| 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
+| 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | In progress (step 1 built)             |
 | 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                            |
 
 The pilot can start after Phase 4.
@@ -383,3 +383,23 @@ Started while the ministry comparison for Phase 7 waits for a real plot (your go
 
 - Checked on the Mac (16 December 2026): the leak bars and the agent scorecards work. Phase 8 is done: its "done when" test passes (owner page under 3 seconds and on one screen at pilot scale).
 - Phase 7 stays open until one real plot is compared with the ministry calculator.
+
+## Phase 9: Export, backups and restore test (started 16 December 2026)
+
+Started while Phase 7 waits for the ministry comparison (your go-ahead, 16 December 2026).
+
+Decisions by you (16 December 2026):
+
+- PDF is made by the browser's own "Print, Save as PDF". Nothing is added to the server, and Arabic prints exactly as on screen.
+- Exports leave tenant names out. Assets and units identify each row.
+- Export uses the existing `reports:export` permission (owner, portfolio manager, finance), and only on pages that role can already open.
+- Business intelligence (history, trends, filters, drill-down, targets) waits until after the pilot. Recorded as item 10 in docs/DIRECTION.md.
+
+- Step 1, PDF (16 December 2026). An "Export PDF" button on the owner page, the agent scorecards, white land and vacant fees, classification, leases and arrears, and the census page opens the print dialog. The print layout is A4 and drops the side menu, the phone header and the buttons; it keeps the page colours, never splits a card or table row across pages, repeats table headings on each page, and adds "exported on" with the date. On the leases page the tenant column is on screen only.
+  - Test: `tests/e2e/export-pdf.spec.ts`. On each of the six pages the manager's button opens printing; the print view hides the menu and buttons and shows the export date; a real A4 PDF is produced; the tenant name shows on screen and not in print; an agent has no button, and the owner and finance do. Vitest 210 passed; Playwright 122 passed.
+
+**Next (Phase 9)**
+
+- Check on the Mac: open a report, press "Export PDF", choose "Save as PDF". For page numbers, open "Show details" in Safari's print dialog and tick "Print headers and footers".
+- Step 2, Excel: an "Export Excel" button downloads a file with the same tables as the screen, amounts as numbers, dates as dates, the sheet right to left in Arabic, no tenant names. Uses ExcelJS, a common library.
+- Step 3, backups: a test that restores last night's backup into an empty database and checks the row counts match.

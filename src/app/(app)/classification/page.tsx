@@ -3,7 +3,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { StatusBadge } from "@/components/classification/status-badge";
 import { PageHeader, Panel, Stat } from "@/components/ui";
+import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
 import { classificationReport } from "@/lib/classification/service";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
@@ -14,7 +16,7 @@ import { formatSar, isolateDate } from "@/lib/leases/format";
  * Rules: src/lib/classification/rules.ts.
  */
 export default async function ClassificationPage() {
-  const { allowed, db } = await pageAccess("reports:read", "classification");
+  const { allowed, db, user } = await pageAccess("reports:read", "classification");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("classification");
   const locale = await getLocale();
@@ -25,7 +27,13 @@ export default async function ClassificationPage() {
 
   return (
     <section data-testid="page-classification" className="flex flex-col gap-6">
-      <PageHeader title={t("title")} lead={t("lead", { date: isolateDate(today) })} />
+      <PageHeader
+        title={t("title")}
+        lead={t("lead", { date: isolateDate(today) })}
+        actions={
+          can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />
+        }
+      />
 
       {report.ruleCount === 0 && (
         <div role="alert" className="card p-4 text-sm text-red-800" data-testid="no-rules">

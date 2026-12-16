@@ -952,5 +952,10 @@
     "withoutAgent": "{count, plural, one {One approved asset has no agent and is on no card.} other {# approved assets have no agent and are on no card.}}",
     "empty": "No agents are registered.",
     "footnote": "Approved assets only. Collection covers instalments due from 1 January to today. Complete means the data the fees and occupancy need is there."
+  },
+  "export": {
+    "pdf": "Export PDF",
+    "excel": "Export Excel",
+    "printedOn": "Exported on {date}"
   }
 }

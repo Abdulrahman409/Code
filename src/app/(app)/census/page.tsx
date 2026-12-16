@@ -1,14 +1,19 @@
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader, Panel, ReviewBadge } from "@/components/ui";
+import { ExportButtons } from "@/components/export/export-buttons";
+import { todayInRiyadh } from "@/lib/leases/dates";
+import { isolateDate } from "@/lib/leases/format";
 import { pageAccess } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
 
 const ORDER = ["DRAFT", "PENDING", "RETURNED", "APPROVED"];
 
 export default async function CensusPage() {
-  const { allowed, db } = await pageAccess("census:read", "census");
+  const { allowed, db, user } = await pageAccess("census:read", "census");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations();
+  const today = todayInRiyadh();
   const groups = await db.asset.groupBy({ by: ["reviewStatus"], _count: { _all: true } });
   const total = groups.reduce((sum, g) => sum + g._count._all, 0);
   const sorted = [...groups].sort(
@@ -16,7 +21,13 @@ export default async function CensusPage() {
   );
   return (
     <section data-testid="page-census" className="flex flex-col gap-6">
-      <PageHeader title={t("census.title")} lead={t("census.note")} />
+      <PageHeader
+        title={t("census.title")}
+        lead={t("census.note")}
+        actions={
+          can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />
+        }
+      />
       <Panel title={t("census.byStatus")} flush>
         <table className="data-table">
           <thead>

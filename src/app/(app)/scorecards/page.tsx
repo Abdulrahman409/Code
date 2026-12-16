@@ -1,6 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
 import { agentScorecards, shown, type Scorecard } from "@/lib/dashboard/scorecards";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
@@ -15,7 +17,7 @@ import { formatSar, isolateDate } from "@/lib/leases/format";
  * when they are exact (0.4% shows as 1%, 99.6% as 99%).
  */
 export default async function ScorecardsPage() {
-  const { allowed, db } = await pageAccess("scorecards:read", "scorecards");
+  const { allowed, db, user } = await pageAccess("scorecards:read", "scorecards");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("scorecards");
   const locale = await getLocale();
@@ -28,7 +30,10 @@ export default async function ScorecardsPage() {
     <section data-testid="page-scorecards" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="page-title">{t("title")}</h1>
-        <p className="text-sm text-gray-500">{t("asOf", { date: isolateDate(today) })}</p>
+        <div className="flex items-center gap-3">
+          <p className="text-sm text-gray-500">{t("asOf", { date: isolateDate(today) })}</p>
+          {can(user.role, "reports:export") && <ExportButtons printedOn={isolateDate(today)} />}
+        </div>
       </div>
 
       {withoutAgent > 0 && (
