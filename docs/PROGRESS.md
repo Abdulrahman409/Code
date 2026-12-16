@@ -269,6 +269,8 @@ You sent four client segments (property management companies, individual owners,
 - AI reading package (decided by you, 15 December 2026): Anthropic's official package (`@anthropic-ai/sdk`) is added for the optional AI reading adapter.
 - Low-confidence threshold (decided by you, 15 December 2026): 80%. A field read below it is highlighted for the reviewer and read again by the fallback model. Stored in a settings table, not in code.
 - Lease images (decided by you, 15 December 2026): with AI reading on, deeds and leases are both read. Deed values are shown to the reviewer next to the asset fields they can correct. Lease values (tenant, dates, rent, frequency, Ejar number) are shown as suggestions on the unit's lease form for the agent or manager to accept. Reviewers still do not edit leases (Phase 5 rule kept).
+- Measuring AI accuracy (decided by you, 16 December 2026): the reviewer marks each AI-read value as correct or wrong by hand. The share of correct fields is counted from those marks.
+- Marks before approval (decided by you, 16 December 2026): when a deed has AI-read values, the reviewer must mark every one before the asset can be approved. Returning an asset needs no marks.
 
 **Phase 6 build**
 
