@@ -9,8 +9,10 @@ import type { FeeParameterRow } from "./parameters";
  * - The yearly fee for a plot is its value times the rate for its priority
  *   zone, at the rates in force on the day asked for (today on screen).
  * - Value is area times the reviewed price per m2.
- * - The fee applies only when the owner's land, added together, is over the
- *   area threshold. Plots in every zone count toward that total, including
+ * - The fee applies only when the owner's land, added together, reaches the
+ *   area threshold: "not less than" 5,000 m2 in Article 7(4) of the executive
+ *   regulation (Umm al-Qura, 22 August 2025), so exactly the threshold is
+ *   charged (changed 16 December 2026; it was "over" before). Plots in every zone count toward that total, including
  *   zones whose rate is 0.
  * - Only approved land plots are used. A plot waiting for approval has no fee
  *   and does not count toward the total.
@@ -38,7 +40,7 @@ export type PlotFee =
   | { assetId: string; code: string; status: "missingData"; missing: MissingField[] }
   /** The zone has no rate in force on the day. */
   | { assetId: string; code: string; status: "noRate"; priorityCategory: number }
-  /** The owner's total is at or under the threshold, or the threshold is not set. */
+  /** The owner's total is under the threshold, or the threshold is not set. */
   | {
       assetId: string;
       code: string;
@@ -64,7 +66,7 @@ export type OwnerFees = {
   awaitingApproval: number;
   /** null when no threshold is in force on the day. */
   thresholdSqm: string | null;
-  overThreshold: boolean;
+  meetsThreshold: boolean;
   totalFeeHalalas: number;
   plots: PlotFee[];
 };
@@ -121,8 +123,8 @@ export function ownerWhiteLandFees(
     (sum, p) => (p.areaSqm === null ? sum : sum + scaled(p.areaSqm, CENTS)),
     BigInt(0),
   );
-  const overThreshold =
-    settings.thresholdSqm !== null && countedCents > scaled(settings.thresholdSqm, CENTS);
+  const meetsThreshold =
+    settings.thresholdSqm !== null && countedCents >= scaled(settings.thresholdSqm, CENTS);
 
   let total = 0;
   const fees: PlotFee[] = plots.map((plot) => {
@@ -137,7 +139,7 @@ export function ownerWhiteLandFees(
     if (rate === undefined) return { ...base, status: "noRate", priorityCategory: category };
     const valueHalalas = plotValueHalalas(area, price);
     const ratePercent = rate;
-    if (!overThreshold) return { ...base, status: "notDue", valueHalalas, ratePercent };
+    if (!meetsThreshold) return { ...base, status: "notDue", valueHalalas, ratePercent };
     const feeHalalas = plotFeeHalalas(area, price, rate);
     total += feeHalalas;
     return { ...base, status: "due", valueHalalas, ratePercent, feeHalalas };
@@ -149,7 +151,7 @@ export function ownerWhiteLandFees(
     plotsWithoutArea: approved.filter((p) => p.areaSqm === null).length,
     awaitingApproval: plots.length - approved.length,
     thresholdSqm: settings.thresholdSqm,
-    overThreshold,
+    meetsThreshold,
     totalFeeHalalas: total,
     plots: fees,
   };

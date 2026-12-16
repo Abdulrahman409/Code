@@ -36,7 +36,7 @@ export default async function FeesPage() {
           maximumFractionDigits: 2,
         }).format(Number(v));
   const sar = (halalas: number) => formatSar(halalas, locale);
-  const overCount = report.owners.filter((o) => o.overThreshold).length;
+  const overCount = report.owners.filter((o) => o.meetsThreshold).length;
 
   return (
     <section data-testid="page-fees" className="flex flex-col gap-6">
@@ -86,8 +86,8 @@ export default async function FeesPage() {
             </>
           }
           actions={
-            <Badge tone={owner.overThreshold ? "warning" : "neutral"} testId="fees-threshold">
-              {owner.overThreshold ? t("over") : t("notOver")}
+            <Badge tone={owner.meetsThreshold ? "warning" : "neutral"} testId="fees-threshold">
+              {owner.meetsThreshold ? t("over") : t("notOver")}
             </Badge>
           }
           flush

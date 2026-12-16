@@ -65,16 +65,23 @@ describe("one plot", () => {
 });
 
 describe("owner total and threshold", () => {
-  it("exactly 5,000 m2 is not over the threshold; nothing is due", () => {
+  it("exactly 5,000 m2 reaches the threshold (Article 7(4): not less than 5,000 m2)", () => {
     const r = ownerWhiteLandFees(
       "o1",
       [plot({ areaSqm: "4000.00" }), plot({ areaSqm: "1000.00", priorityCategory: 5 })],
       settings,
     );
     expect(r.countedAreaSqm).toBe("5000.00");
-    expect(r.overThreshold).toBe(false);
-    expect(r.totalFeeHalalas).toBe(0);
-    expect(r.plots.map((p) => p.status)).toEqual(["notDue", "notDue"]);
+    expect(r.meetsThreshold).toBe(true);
+    // 4,000 x 1,000 x 10% = SAR 400,000; zone 5 is 0%
+    expect(r.totalFeeHalalas).toBe(40_000_000);
+    expect(r.plots.map((p) => p.status)).toEqual(["due", "due"]);
+  });
+
+  it("one hundredth of a m2 under is not enough", () => {
+    const r = ownerWhiteLandFees("o1", [plot({ areaSqm: "4999.99" })], settings);
+    expect(r.meetsThreshold).toBe(false);
+    expect(r.plots[0].status).toBe("notDue");
   });
 
   it("zone 5 land counts toward the total and pushes zone 1 over", () => {
@@ -84,16 +91,11 @@ describe("owner total and threshold", () => {
       settings,
     );
     expect(r.countedAreaSqm).toBe("5500.00");
-    expect(r.overThreshold).toBe(true);
+    expect(r.meetsThreshold).toBe(true);
     // 4,000 x 1,000 x 10% = SAR 400,000; zone 5 is 0%
     expect(r.plots[0]).toMatchObject({ status: "due", feeHalalas: 40_000_000 });
     expect(r.plots[1]).toMatchObject({ status: "due", feeHalalas: 0 });
     expect(r.totalFeeHalalas).toBe(40_000_000);
-  });
-
-  it("one hundredth of a m2 over is enough", () => {
-    const r = ownerWhiteLandFees("o1", [plot({ areaSqm: "5000.01" })], settings);
-    expect(r.overThreshold).toBe(true);
   });
 
   it("a plot awaiting approval has no fee and does not count toward the total", () => {
@@ -104,7 +106,7 @@ describe("owner total and threshold", () => {
     );
     expect(r.countedAreaSqm).toBe("3000.00");
     expect(r.awaitingApproval).toBe(1);
-    expect(r.overThreshold).toBe(false);
+    expect(r.meetsThreshold).toBe(false);
     expect(r.plots.map((p) => p.status)).toEqual(["notDue", "awaitingApproval"]);
   });
 
@@ -149,7 +151,7 @@ describe("owner total and threshold", () => {
     const noThreshold = whiteLandSettings([row("WHITE_LAND_RATE", "10.0000", 1)]);
     const r = ownerWhiteLandFees("o1", [plot({ areaSqm: "9000.00" })], noThreshold);
     expect(r.thresholdSqm).toBeNull();
-    expect(r.overThreshold).toBe(false);
+    expect(r.meetsThreshold).toBe(false);
     expect(r.plots[0].status).toBe("notDue");
   });
 });

@@ -353,7 +353,7 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
 
 - Compare one real plot's fee with the ministry calculator (Phase 7 "done when"). Then Phase 7 can be closed.
 - The real vacant fee rate replaces the demo 0 per cent before the pilot.
-- The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.
+- The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot. (16 Dec 2026: these rates match Article 6(2) of the regulation; only the zone map remains.)
 
 ## Phase 8: Owner dashboard and agent scorecards (started 16 December 2026)
 
@@ -500,3 +500,21 @@ Open questions:
 
 - Which fees apply to a rest house, if any.
 - Phase 7's reference for the fee check, now that the ministry calculator needs Nafath.
+
+### Session 4, continued (16 December 2026): Phase 7 fee check by hand
+
+- The ministry calculator needs a Nafath sign-in. Your decision: check the fee by hand from the published executive regulation (Umm al-Qura, 22 August 2025) instead. Real plots are checked in the pilot.
+- The regulation says the fee applies when the owner's land is "not less than" 5,000 m² (Article 7(4)). The app charged only above 5,000 m². Your decision: follow the regulation. Exactly 5,000 m² is now charged; the fees page wording changed to match.
+- The regulation's rates (10, 7.5, 5, 2.5 and 0 per cent for zones 1 to 5, Article 6(2)) are the same as the demo values, so they no longer need replacing.
+- Three invented owners worked step by step in `docs/fee-check-white-land.md`; the app gives the same figures to the halala (`tests/unit/white-land-reference.test.ts`).
+- Phase 7 "done when" now passes on both halves: fees match the hand calculation, and every approved asset has a status.
+
+Next:
+
+- You: read `docs/fee-check-white-land.md` and check the arithmetic and the rules. Then update the Mac and confirm the fees page shows "at or over the threshold".
+
+Open questions (before the pilot):
+
+- Co-owned land: the regulation splits the fee by ownership share (Article 2(3)); the register has no shares.
+- The vacant property fee rate is still not announced.
+- Which fees apply to a rest house, if any.

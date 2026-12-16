@@ -230,7 +230,7 @@ const fees: Report = {
             const valued = plot.status === "due" || plot.status === "notDue";
             return [
               owner.ownerName,
-              owner.overThreshold ? t("whiteLand.over") : t("whiteLand.notOver"),
+              owner.meetsThreshold ? t("whiteLand.over") : t("whiteLand.notOver"),
               plot.code,
               plot.input.priorityCategory,
               plot.input.areaSqm,
