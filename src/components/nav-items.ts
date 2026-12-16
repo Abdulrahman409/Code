@@ -59,6 +59,6 @@ const LANDING_ORDER = [
   "settings",
 ];
 
-export const LANDING_ITEMS: NavItem[] = LANDING_ORDER.map(
-  (key) => NAV_ITEMS.find((item) => item.key === key)!,
+export const LANDING_ITEMS: NavItem[] = LANDING_ORDER.map((key) =>
+  NAV_ITEMS.find((item) => item.key === key)!,
 );
