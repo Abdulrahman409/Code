@@ -1,3 +1,4 @@
+import { CENTS, RATE_SCALE, divideRounded, scaled, toNumber } from "./decimal";
 import type { FeeParameterRow } from "./parameters";
 
 /**
@@ -67,34 +68,6 @@ export type OwnerFees = {
   totalFeeHalalas: number;
   plots: PlotFee[];
 };
-
-const CENTS = BigInt(100);
-/** Rates are stored with four decimals: 7.5 percent is 75000. */
-const RATE_SCALE = BigInt(10_000);
-
-/** "1234.5" to 123450 hundredths. Accepts the numeric(14,2) and (14,4) forms Prisma returns. */
-function scaled(value: string, scale: bigint): bigint {
-  const digits = scale.toString().length - 1;
-  const negative = value.startsWith("-");
-  const [whole, rawFraction = ""] = (negative ? value.slice(1) : value).split(".");
-  // numeric(14,4) values such as "5000.0000" carry zeros past the scale.
-  const fraction = rawFraction.length > digits ? rawFraction.replace(/0+$/, "") : rawFraction;
-  if (!/^\d+$/.test(whole) || !/^\d*$/.test(fraction) || fraction.length > digits) {
-    throw new Error("Not a decimal with at most " + digits + " places");
-  }
-  const n = BigInt(whole) * scale + BigInt(fraction.padEnd(digits, "0") || "0");
-  return negative ? -n : n;
-}
-
-/** a / b rounded to the nearest whole number, halves up. Both positive. */
-function divideRounded(a: bigint, b: bigint): bigint {
-  return (a * BigInt(2) + b) / (BigInt(2) * b);
-}
-
-function toNumber(n: bigint): number {
-  if (n > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Amount too large");
-  return Number(n);
-}
 
 /** The rate and threshold in force, from rows already filtered with inForce(). */
 export function whiteLandSettings(rowsInForce: FeeParameterRow[]) {
