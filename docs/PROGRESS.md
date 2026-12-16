@@ -10,7 +10,7 @@
 | 4     | Leases, payment schedule, arrears ageing, expiry alerts                                                         | Each lease's arrears match a manual calculation on test data                                                                     | Done (checked on the Mac, 15 Dec 2026) |
 | 5     | Review: queue, approve, correct, return with reason, audit log                                                  | No record enters totals before approval, and every change is logged                                                              | Done (checked on the Mac, 15 Dec 2026) |
 | 6     | Web upload intake from phone (offline-capable), plus the optional AI reading adapter behind the consent setting | 20 real deeds and leases go through intake to the review queue; with AI on, the share of correct fields is measured and recorded | Built; waiting for 20 real documents   |
-| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | Not started                            |
+| 7     | Fee estimates and the classification rules table                                                                | Fees match the reference calculator for the same inputs, and every approved asset has a status                                   | In progress (step 1 built)             |
 | 8     | Owner dashboard and agent scorecards                                                                            | The owner page opens in under 3 seconds and fits one desktop screen                                                              | Not started                            |
 | 9     | Export (PDF and Excel), backups, restore test                                                                   | The exported file matches the screen, and a restore from backup works                                                            | Not started                            |
 | 10    | Load pilot data, fixes, onboarding session with the client                                                      | A client reviewer completes a full cycle from intake to dashboard without help                                                   | Not started                            |
@@ -308,3 +308,15 @@ You sent four client segments (property management companies, individual owners,
 - What is the client's other asset system, and can it export to Excel or CSV? (You do not know yet.)
 - Priority zone numbering and rates (needed before Phase 7).
 - Oracle home region (needed before the move to Oracle).
+
+## Phase 7: Fee estimates and classification rules (started 16 December 2026)
+
+Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 2026).
+
+- Step 1, fee settings (16 December 2026): the Settings page shows the fee parameters in force today (white land rate per priority category, land area threshold, vacant property fee rate, legal vacancy months), a form to add a value from a date, and the full history marked in force, upcoming or replaced. A new value never overwrites an earlier one; saving a value for a date that already has one corrects it, and the audit log records the change. The vacant fee rate is always marked as an estimate. Priority category numbers are typed in with their rates, so no zone numbering is built into the code. Only the system administrator can change them (the Phase 1 permission for settings). Tests: `tests/unit/fee-parameters.test.ts`, `tests/integration/fee-parameters.test.ts`, `tests/e2e/fee-settings.spec.ts`. Vitest 158 passed; Playwright 101 passed.
+
+**Next (Phase 7)**
+
+- Step 2, the fee calculation. I need the reference calculator and a few rules from you first, one question at a time (for example: where the land value comes from, and how the 5,000 m2 threshold counts land across owners).
+- The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.
+

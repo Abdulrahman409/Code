@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { FeeParameterKey } from "@/generated/prisma/client";
 import type { ScopedDb } from "@/lib/db/scoped";
+import { fromDbDate } from "@/lib/leases/dates";
 import { requiredDate } from "@/lib/leases/schemas";
 import { optionalInt, optionalText } from "@/lib/register/schemas";
 
@@ -58,11 +59,6 @@ export type FeeParameterRow = {
   note: string | null;
 };
 
-/** Today as "yyyy-mm-dd" in Riyadh, where the portfolio is. */
-export function riyadhToday(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(now);
-}
-
 /** Every stored value, newest date first within each key and category. */
 export async function feeParameterHistory(db: ScopedDb): Promise<FeeParameterRow[]> {
   const rows = await db.feeParameter.findMany({
@@ -80,7 +76,7 @@ export async function feeParameterHistory(db: ScopedDb): Promise<FeeParameterRow
   return rows.map((r) => ({
     ...r,
     value: r.value.toString(),
-    effectiveFrom: r.effectiveFrom.toISOString().slice(0, 10),
+    effectiveFrom: fromDbDate(r.effectiveFrom),
   }));
 }
 
@@ -123,4 +119,11 @@ export async function saveFeeParameter(
       data: { organizationId, key: input.key, priorityCategory, effectiveFrom, ...data },
     });
   }
+}
+
+/** Where each stored value stands on a day: in force, not yet in force, or replaced. */
+export function standing(rows: FeeParameterRow[], day: string) {
+  const current = new Set(inForce(rows, day).map((r) => r.id));
+  return (row: FeeParameterRow): "inForce" | "upcoming" | "replaced" =>
+    current.has(row.id) ? "inForce" : row.effectiveFrom > day ? "upcoming" : "replaced";
 }

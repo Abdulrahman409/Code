@@ -178,7 +178,6 @@
   },
   "settings": {
     "title": "Settings",
-    "note": "Fee parameters and classification rules are built in Phase 7.",
     "aiReading": "AI document reading",
     "thresholdHelp": "A field read with confidence below this percentage is highlighted for the reviewer and read again by the fallback model.",
     "thresholdMissing": "The threshold is not set yet. AI reading will not run until it is set.",
@@ -331,7 +330,10 @@
       "needsOtherApprover": "You changed this asset yourself, so someone else must approve it.",
       "assetChangedMeanwhile": "The asset changed after this page was opened. Refresh the page and check the new changes before approving.",
       "aiMarksMissing": "Mark every AI-read value correct or wrong before approving.",
-      "markNeeded": "Choose correct or wrong."
+      "markNeeded": "Choose correct or wrong.",
+      "percent": "Enter a percentage from 0 to 100 with at most two decimals.",
+      "area": "Enter an area above zero with at most two decimals.",
+      "months": "Enter a number of months from 1 to 12."
     }
   },
   "attachments": {
@@ -727,5 +729,43 @@
     "callCount": "Calls",
     "failed": "Failed calls",
     "tokens": "Tokens (input / output)"
+  },
+  "fees": {
+    "title": "Fee parameters",
+    "lead": "Values in force today ({date}). Used to estimate white land and vacant property fees.",
+    "missing": "No fee parameters are set yet. Fees are not calculated until they are added.",
+    "parameter": "Parameter",
+    "value": "Value",
+    "effectiveFrom": "In force from",
+    "note": "Note",
+    "standing": "Status",
+    "addTitle": "Add or correct a value",
+    "addLead": "A new value applies from its date and earlier values stay on record. Saving a value for a parameter and date that already has one corrects it.",
+    "historyTitle": "Value history",
+    "key": "Parameter",
+    "category": "Priority category",
+    "categoryHint": "The category number as in the white land regulation zones.",
+    "categoryShort": "Category {category}",
+    "estimate": "Estimate",
+    "estimateHint": "This rate is not announced yet, so it is always shown as an estimate.",
+    "saved": "Value saved.",
+    "save": "Save",
+    "keys": {
+      "WHITE_LAND_RATE": "White land fee rate",
+      "WHITE_LAND_THRESHOLD_SQM": "Land area threshold",
+      "VACANT_FEE_RATE": "Vacant property fee rate",
+      "LEGAL_VACANCY_MONTHS": "Legal vacancy period"
+    },
+    "units": {
+      "WHITE_LAND_RATE": "% of land value a year",
+      "WHITE_LAND_THRESHOLD_SQM": "m²",
+      "VACANT_FEE_RATE": "%",
+      "LEGAL_VACANCY_MONTHS": "months"
+    },
+    "standings": {
+      "inForce": "In force",
+      "upcoming": "Upcoming",
+      "replaced": "Replaced"
+    }
   }
 }
