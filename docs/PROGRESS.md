@@ -286,6 +286,7 @@ You sent four client segments (property management companies, individual owners,
   - Not yet checked against a real document: that needs an API key and a consented owner on the Mac (step 4).
 
 - Step 4, measuring (16 December 2026): on the review screen, the approve form now lists every value AI read from the entries waiting for review, deeds and leases, each with "correct" and "wrong". Approval is refused until every value is marked; the marks already given stay on screen. Returning needs no marks. Marks are kept in a new `AiFieldMark` table with the confidence and whether it was below the threshold, but not the value itself, so a tenant's name is not stored a second time. The portfolio manager has a new "AI reading accuracy" page (link on the Owners page): the share of correct values per entry and in total, for deeds and leases, by field, and above or below the threshold (this shows whether 80% is the right line), plus the number of files read, calls, failed calls and tokens. Tests: `tests/integration/ai-reading.test.ts` (approval blocked without marks, return needs none, marks saved and counted, other organization), `tests/e2e/ai-suggestions.spec.ts` (marking on screen, report, roles). Vitest 150 passed; Playwright 98 passed.
+  - Checked on the Mac (16 December 2026): the accuracy page opens from the Owners page and shows that no values are marked yet.
 
 **Phase 6 plan**
 
