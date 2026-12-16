@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { AccessDenied } from "@/components/access-denied";
+import { StatusBadge } from "@/components/classification/status-badge";
+import { PageHeader, Panel, Stat } from "@/components/ui";
+import { pageAccess } from "@/lib/authz/guard";
+import { classificationReport } from "@/lib/classification/service";
+import { todayInRiyadh } from "@/lib/leases/dates";
+import { formatSar, isolateDate } from "@/lib/leases/format";
+
+/**
+ * Classification (Phase 7 step 4, FR-14 and FR-15): every approved asset with
+ * its status and proposed action, ranked by value at risk.
+ * Rules: src/lib/classification/rules.ts.
+ */
+export default async function ClassificationPage() {
+  const { allowed, db } = await pageAccess("reports:read", "classification");
+  if (!allowed) return <AccessDenied />;
+  const t = await getTranslations("classification");
+  const locale = await getLocale();
+  const today = todayInRiyadh();
+  const report = await classificationReport(db, today);
+  const sar = (halalas: number) => formatSar(halalas, locale);
+  const total = report.assets.reduce((sum, a) => sum + a.valueAtRiskHalalas, 0);
+
+  return (
+    <section data-testid="page-classification" className="flex flex-col gap-6">
+      <PageHeader title={t("title")} lead={t("lead", { date: isolateDate(today) })} />
+
+      {report.ruleCount === 0 && (
+        <div role="alert" className="card p-4 text-sm text-red-800" data-testid="no-rules">
+          {t("noRules")}
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Stat label={t("approvedCount")} value={report.assets.length} />
+        <Stat label={t("totalAtRisk")} value={sar(total)} testId="classification-total" />
+      </div>
+
+      {(report.awaitingApproval > 0 || report.unclassified > 0) && (
+        <div className="flex flex-col gap-1 text-sm text-gray-600">
+          {report.awaitingApproval > 0 && (
+            <p>{t("awaitingNote", { count: report.awaitingApproval })}</p>
+          )}
+          {report.unclassified > 0 && (
+            <p className="text-red-800" data-testid="unclassified-note">
+              {t("unclassifiedNote", { count: report.unclassified })}
+            </p>
+          )}
+        </div>
+      )}
+
+      {report.assets.length === 0 ? (
+        <div className="card p-8 text-center text-sm text-gray-600">{t("empty")}</div>
+      ) : (
+        <Panel flush>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{t("rank")}</th>
+                  <th>{t("asset")}</th>
+                  <th>{t("owner")}</th>
+                  <th>{t("status")}</th>
+                  <th>{t("action")}</th>
+                  <th>{t("arrears")}</th>
+                  <th>{t("fees")}</th>
+                  <th>{t("valueAtRisk")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.assets.map((a, i) => (
+                  <tr
+                    key={a.assetId}
+                    data-testid="classified-asset"
+                    data-code={a.code}
+                    data-status={a.status ?? "NONE"}
+                  >
+                    <td>{i + 1}</td>
+                    <td>
+                      <Link href={`/assets/${a.assetId}`} className="link" dir="ltr">
+                        {a.code}
+                      </Link>
+                    </td>
+                    <td>{a.ownerName}</td>
+                    <td>
+                      <StatusBadge status={a.status} />
+                    </td>
+                    <td className="min-w-48">{a.proposedAction ?? "—"}</td>
+                    <td dir="ltr">{sar(a.arrearsHalalas)}</td>
+                    <td dir="ltr">{sar(a.feesHalalas)}</td>
+                    <td dir="ltr" className="font-medium" data-testid="value-at-risk">
+                      {sar(a.valueAtRiskHalalas)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+    </section>
+  );
+}

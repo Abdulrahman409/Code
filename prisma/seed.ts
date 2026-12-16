@@ -12,6 +12,7 @@ import "dotenv/config";
 import { hashPassword } from "better-auth/crypto";
 import { rootDb as db } from "../src/lib/db/client";
 import type { Role } from "../src/generated/prisma/enums";
+import { STARTING_RULES } from "../src/lib/classification/rules";
 
 const PASSWORD = process.env.SEED_PASSWORD ?? "Demo-Pass-2027";
 const ROLES: Role[] = ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE", "ADMIN"];
@@ -278,6 +279,19 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
         note: "Not announced yet. Placeholder until the rate is published.",
       },
     ],
+  });
+
+  // The starting classification rules (decided 16 December 2026), in Arabic.
+  await db.classificationRule.createMany({
+    data: STARTING_RULES.map((r) => ({
+      organizationId: org.id,
+      priority: r.priority,
+      name: r.name.ar,
+      condition: r.condition,
+      status: r.status,
+      proposedAction: r.proposedAction.ar,
+      effectiveFrom,
+    })),
   });
 
   return { org, owner };

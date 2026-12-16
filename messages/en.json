@@ -9,6 +9,7 @@
     "census": "Census progress",
     "review": "Review",
     "fees": "Fees",
+    "classification": "Classification",
     "reports": "Reports",
     "users": "Users",
     "settings": "Settings",
@@ -837,5 +838,73 @@
       "vacancyStartDate": "vacancy start date (units {codes})"
     },
     "assetLine": "Vacant property fee (yearly, estimate)"
+  },
+  "classification": {
+    "title": "Classification",
+    "lead": "Each approved asset's status and proposed action, ranked by value at risk: unpaid rent plus estimated yearly fees, on {date}.",
+    "statuses": {
+      "INCOME_PRODUCING": "Income-producing",
+      "COLLECTION_DISTRESSED": "Collection-distressed",
+      "VACANT": "Vacant",
+      "UNDEVELOPED_LAND": "Undeveloped land",
+      "DISPUTED": "Disputed"
+    },
+    "unclassified": "Unclassified",
+    "awaitingNote": "{count, plural, one {One asset is} other {# assets are}} awaiting approval and not classified yet.",
+    "unclassifiedNote": "{count, plural, one {One approved asset matches} other {# approved assets match}} no rule. Add a catch-all rule in the settings.",
+    "noRules": "No classification rules are in force. The system administrator can load the starting rules in the settings.",
+    "rank": "#",
+    "asset": "Asset",
+    "owner": "Owner",
+    "status": "Status",
+    "action": "Proposed action",
+    "arrears": "Unpaid rent",
+    "fees": "Estimated fees",
+    "valueAtRisk": "Value at risk",
+    "empty": "No approved assets in your view yet.",
+    "assetLine": "Classification",
+    "assetAwaiting": "Classified once approved",
+    "totalAtRisk": "Total value at risk",
+    "approvedCount": "Classified assets",
+    "seeAll": "Full list"
+  },
+  "rules": {
+    "title": "Classification rules",
+    "lead": "Rules are tried in order, lowest number first. The first rule that matches gives the asset its status and proposed action.",
+    "priority": "Order",
+    "name": "Name",
+    "check": "Check",
+    "days": "Days",
+    "assetType": "Asset type",
+    "status": "Status",
+    "action": "Proposed action",
+    "active": "Active",
+    "effectiveFrom": "In force from",
+    "checks": {
+      "UNDER_DISPUTE": "Asset is under dispute",
+      "ARREARS_OLDER_THAN": "Unpaid rent older than N days",
+      "ALL_UNITS_VACANT": "Every unit vacant today",
+      "ASSET_TYPE": "Asset is of a type",
+      "ANY": "Any asset (catch-all)"
+    },
+    "conditionText": {
+      "UNDER_DISPUTE": "Under dispute",
+      "ARREARS_OLDER_THAN": "Unpaid rent older than {days} days",
+      "ALL_UNITS_VACANT": "Every unit vacant today",
+      "ASSET_TYPE": "Type: {type}",
+      "ANY": "Any asset"
+    },
+    "unreadable": "Unreadable condition",
+    "inactive": "Inactive",
+    "upcoming": "From {date}",
+    "edit": "Edit",
+    "new": "Add a rule",
+    "editing": "Edit rule",
+    "cancel": "Cancel editing",
+    "save": "Save rule",
+    "saved": "Rule saved.",
+    "empty": "No rules yet.",
+    "loadStarting": "Load the starting rules",
+    "loaded": "Starting rules loaded."
   }
 }

@@ -8,6 +8,8 @@ import { UploadForm } from "@/components/attachments/upload-form";
 import { AssetMap } from "@/components/map/asset-map";
 import { can } from "@/lib/authz/permissions";
 import { vacantFeeReport, whiteLandReport } from "@/lib/fees/queries";
+import { classificationReport } from "@/lib/classification/service";
+import { StatusBadge } from "@/components/classification/status-badge";
 import { VacantStatus } from "@/components/fees/vacant-status";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar } from "@/lib/leases/format";
@@ -111,6 +113,11 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       : null;
   // The plot's white land fee, only for roles that read fee reports: they see
   // all of the owner's land, so the owner total behind it is complete.
+  // Classification, for the same roles as the fees (Phase 7 step 4).
+  const canSeeRisk = can(user.role, "reports:read");
+  const classified = canSeeRisk
+    ? (await classificationReport(db, todayInRiyadh(), asset.id)).assets[0]
+    : undefined;
   // The building's vacant fee estimate, for the same roles as the land fee.
   const vacantFee =
     asset.type === "BUILDING" && can(user.role, "reports:read")
@@ -257,6 +264,29 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
             }
             testId="under-dispute"
           />
+          {canSeeRisk && (
+            <Row
+              label={t("classification.assetLine")}
+              testId="asset-classification"
+              value={
+                classified ? (
+                  <span className="flex flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <StatusBadge status={classified.status} />
+                      <Link href="/classification" className="link text-xs">
+                        {t("classification.seeAll")}
+                      </Link>
+                    </span>
+                    {classified.proposedAction && (
+                      <span className="text-gray-700">{classified.proposedAction}</span>
+                    )}
+                  </span>
+                ) : (
+                  t("classification.assetAwaiting")
+                )
+              }
+            />
+          )}
           <Row
             label={t("assets.agent")}
             value={agent?.name ?? t("assets.unassigned")}

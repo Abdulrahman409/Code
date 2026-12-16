@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import Link from "next/link";
 import { FeeForm } from "@/components/settings/fee-form";
+import { LoadStartingRules, RuleForm } from "@/components/settings/rule-form";
 import { ThresholdForm } from "@/components/settings/threshold-form";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
@@ -8,15 +10,32 @@ import { feeParameterHistory, inForce, standing } from "@/lib/fees/parameters";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { isolateDate } from "@/lib/leases/format";
 import { aiThreshold } from "@/lib/settings/service";
+import { ruleList, type RuleRow } from "@/lib/classification/service";
 
 const TONE = { inForce: "success", upcoming: "info", replaced: "neutral" } as const;
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   const { allowed, db } = await pageAccess("settings:manage", "settings");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations();
   const today = todayInRiyadh();
-  const [threshold, history] = await Promise.all([aiThreshold(db), feeParameterHistory(db)]);
+  const [threshold, history, rules] = await Promise.all([
+    aiThreshold(db),
+    feeParameterHistory(db),
+    ruleList(db),
+  ]);
+  const ruleParam = (await searchParams).rule;
+  const editing = rules.find((r) => r.id === ruleParam);
+  const conditionText = (r: RuleRow) => {
+    if (!r.condition) return t("rules.unreadable");
+    const c = r.condition;
+    if (c.check === "ARREARS_OLDER_THAN")
+      return t("rules.conditionText.ARREARS_OLDER_THAN", { days: c.days });
+    if (c.check === "ASSET_TYPE")
+      return t("rules.conditionText.ASSET_TYPE", { type: t(`assets.types.${c.type}`) });
+    return t(`rules.conditionText.${c.check}`);
+  };
+  const nextPriority = (rules.at(-1)?.priority ?? 0) + 10;
   const current = inForce(history, today);
   const standingOf = standing(history, today);
   // Stored with four decimals; shown without trailing zeros (7.5000 reads 7.5).
@@ -106,6 +125,106 @@ export default async function SettingsPage() {
           </table>
         </Panel>
       )}
+
+      <Panel
+        title={t("rules.title")}
+        lead={t("rules.lead")}
+        actions={rules.length === 0 ? <LoadStartingRules /> : undefined}
+        flush
+      >
+        <div id="rules" />
+        {rules.length === 0 ? (
+          <p className="p-5 text-sm text-amber-800" data-testid="rules-empty">
+            {t("rules.empty")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="data-table" data-testid="rules-table">
+              <thead>
+                <tr>
+                  <th>{t("rules.priority")}</th>
+                  <th>{t("rules.name")}</th>
+                  <th>{t("rules.check")}</th>
+                  <th>{t("rules.status")}</th>
+                  <th>{t("rules.action")}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {rules.map((r) => (
+                  <tr key={r.id} data-testid="rule-row" data-priority={r.priority}>
+                    <td>{r.priority}</td>
+                    <td>
+                      {r.name}
+                      {!r.active && (
+                        <span className="ms-2">
+                          <Badge>{t("rules.inactive")}</Badge>
+                        </span>
+                      )}
+                      {r.active && r.effectiveFrom > today && (
+                        <span className="ms-2">
+                          <Badge tone="info">
+                            {t("rules.upcoming", { date: isolateDate(r.effectiveFrom) })}
+                          </Badge>
+                        </span>
+                      )}
+                    </td>
+                    <td>{conditionText(r)}</td>
+                    <td>{t(`classification.statuses.${r.status}`)}</td>
+                    <td className="min-w-48">{r.proposedAction}</td>
+                    <td>
+                      <Link
+                        href={`/settings?rule=${r.id}#rule-form`}
+                        className="link"
+                        data-testid="rule-edit"
+                      >
+                        {t("rules.edit")}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
+      <Panel title={editing ? t("rules.editing") : t("rules.new")}>
+        <RuleForm
+          key={editing?.id ?? "new"}
+          initial={
+            editing
+              ? {
+                  ruleId: editing.id,
+                  priority: String(editing.priority),
+                  name: editing.name,
+                  check: editing.condition?.check ?? "ANY",
+                  days:
+                    editing.condition?.check === "ARREARS_OLDER_THAN"
+                      ? String(editing.condition.days)
+                      : "",
+                  assetType:
+                    editing.condition?.check === "ASSET_TYPE" ? editing.condition.type : "",
+                  status: editing.status,
+                  proposedAction: editing.proposedAction,
+                  active: editing.active,
+                  effectiveFrom: editing.effectiveFrom,
+                }
+              : {
+                  ruleId: "",
+                  priority: String(nextPriority),
+                  name: "",
+                  check: "ARREARS_OLDER_THAN",
+                  days: "",
+                  assetType: "",
+                  status: "COLLECTION_DISTRESSED",
+                  proposedAction: "",
+                  active: true,
+                  effectiveFrom: today,
+                }
+          }
+        />
+      </Panel>
 
       <ThresholdForm percent={threshold === null ? null : Math.round(threshold * 100)} />
     </section>

@@ -1,7 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getLocale } from "next-intl/server";
+import { z } from "zod";
 import { protectedAction } from "@/lib/authz/guard";
+import { InputError } from "@/lib/authz/types";
+import { ruleFormSchema } from "@/lib/classification/rules";
+import { loadStartingRules, saveRule } from "@/lib/classification/service";
+import { todayInRiyadh } from "@/lib/leases/dates";
 import { feeParameterSchema, saveFeeParameter } from "@/lib/fees/parameters";
 import { setAiThreshold, thresholdSchema } from "@/lib/settings/service";
 
@@ -26,5 +32,33 @@ export const saveFeeParameterAction = protectedAction(
     await saveFeeParameter(db, user.organizationId, input);
     revalidatePath("/settings");
     return { key: input.key };
+  },
+);
+
+/** The administrator adds or edits a classification rule. */
+export const saveClassificationRuleAction = protectedAction(
+  "saveClassificationRule",
+  "settings:manage",
+  ruleFormSchema,
+  async ({ db, user, input }) => {
+    const id = await saveRule(db, user.organizationId, input);
+    if (!id) throw new InputError({ _form: "notFound" });
+    revalidatePath("/settings");
+    revalidatePath("/classification");
+    return { id };
+  },
+);
+
+/** The administrator loads the starting rule set into an organization that has none. */
+export const loadStartingRulesAction = protectedAction(
+  "loadStartingRules",
+  "settings:manage",
+  z.object({}),
+  async ({ db, user }) => {
+    const locale = (await getLocale()) === "en" ? "en" : "ar";
+    const added = await loadStartingRules(db, user.organizationId, locale, todayInRiyadh());
+    revalidatePath("/settings");
+    revalidatePath("/classification");
+    return { added };
   },
 );

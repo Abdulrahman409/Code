@@ -15,6 +15,7 @@ const PAGES = {
   census: "/census",
   review: "/review",
   fees: "/fees",
+  classification: "/classification",
   reports: "/reports",
   aiReading: "/ai-reading",
   users: "/admin/users",
@@ -25,7 +26,7 @@ type PageKey = keyof typeof PAGES;
 const testId = (key: PageKey) => (key === "aiReading" ? "ai-reading" : key);
 
 const ALLOWED: Record<RoleKey, PageKey[]> = {
-  owner: ["dashboard", "assets", "leases", "census", "review", "fees", "reports"],
+  owner: ["dashboard", "assets", "leases", "census", "review", "fees", "classification", "reports"],
   manager: [
     "dashboard",
     "intake",
@@ -36,12 +37,13 @@ const ALLOWED: Record<RoleKey, PageKey[]> = {
     "census",
     "review",
     "fees",
+    "classification",
     "reports",
     "aiReading",
   ],
   agent: ["intake", "assets", "leases", "import"],
   reviewer: ["assets", "review"],
-  finance: ["assets", "leases", "fees", "reports"],
+  finance: ["assets", "leases", "fees", "classification", "reports"],
   admin: ["users", "settings"],
 };
 
