@@ -164,7 +164,7 @@ function Measure({
         </p>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-sm bg-gray-200" aria-hidden>
-        <div className="h-full bg-gray-500" style={{ width: `${percent ?? 0}%` }} />
+        <div className="bar h-full bg-gray-500" style={{ width: `${percent ?? 0}%` }} />
       </div>
       <p className="mt-1 text-xs text-gray-500">{detail}</p>
     </div>

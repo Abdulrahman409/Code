@@ -152,6 +152,8 @@ test("at pilot scale the owner page opens in under 3 seconds and fits one deskto
   await expect(page.getByTestId("top-action")).toHaveCount(10);
 
   // Everything, the top ten list included, is above the fold: no scrolling.
+  // Measured once the page's entrance motion has settled.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   const fits = await page.evaluate(() => {
     const scroller = document.scrollingElement!;
     const main = document.querySelector('[data-testid="page-dashboard"]')!;

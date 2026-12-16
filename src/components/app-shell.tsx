@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Icon } from "@/components/icons";
 import type { NavItem } from "@/components/nav-items";
 
@@ -43,6 +50,37 @@ export function AppShell({
   }, [open]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  // The highlight behind the current page slides to the new entry when the
+  // page changes. Until the scripts run, the entry itself carries the
+  // highlight, so the menu is right from the first paint.
+  const listRef = useRef<HTMLDivElement>(null);
+  const markerRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const marker = markerRef.current;
+    if (!list || !marker) return;
+    const place = (instant: boolean) => {
+      const current = list.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!current) {
+        marker.style.opacity = "0";
+        return;
+      }
+      if (instant) marker.style.transition = "none";
+      marker.style.transform = `translateY(${current.offsetTop}px)`;
+      marker.style.height = `${current.offsetHeight}px`;
+      marker.style.opacity = "1";
+      if (instant) {
+        void marker.offsetHeight;
+        marker.style.transition = "";
+      }
+    };
+    place(list.dataset.marker !== "on");
+    list.dataset.marker = "on";
+    const resized = new ResizeObserver(() => place(true));
+    resized.observe(list);
+    return () => resized.disconnect();
+  }, [pathname]);
 
   return (
     <div className="min-h-screen lg:flex print:block">
@@ -97,36 +135,43 @@ export function AppShell({
         </div>
 
         <nav data-testid="main-nav" className="flex-1 overflow-y-auto px-3 pb-4">
-          {groups.map((group) => (
-            <div key={group.key} className="mt-4 first:mt-0">
-              <p className="px-3 pb-1.5 text-xs font-medium text-brand-200">
-                {t(`nav.groups.${group.key}`)}
-              </p>
-              <ul className="flex flex-col gap-0.5">
-                {group.items.map((item) => {
-                  const active = isActive(item.href);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        data-testid={`nav-${item.key}`}
-                        aria-current={active ? "page" : undefined}
-                        onClick={() => setOpen(false)}
-                        className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-150 ${
-                          active
-                            ? "bg-white/12 font-semibold text-white before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand-200"
-                            : "text-brand-100 hover:bg-white/8 hover:text-white"
-                        }`}
-                      >
-                        <Icon name={item.icon} />
-                        {t(`nav.${item.key}`)}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          <div ref={listRef} className="group/menu relative">
+            <span
+              ref={markerRef}
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 rounded-md bg-white/12 opacity-0 transition-[transform,height,opacity] duration-300 ease-out before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand-200"
+            />
+            {groups.map((group) => (
+              <div key={group.key} className="mt-4 first:mt-0">
+                <p className="px-3 pb-1.5 text-xs font-medium text-brand-200">
+                  {t(`nav.groups.${group.key}`)}
+                </p>
+                <ul className="flex flex-col gap-0.5">
+                  {group.items.map((item) => {
+                    const active = isActive(item.href);
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          data-testid={`nav-${item.key}`}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setOpen(false)}
+                          className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-150 [&_svg]:transition-opacity ${
+                            active
+                              ? "bg-white/12 font-semibold text-white before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand-200 group-data-[marker=on]/menu:bg-transparent group-data-[marker=on]/menu:before:hidden"
+                              : "text-brand-100 hover:bg-white/8 hover:text-white [&_svg]:opacity-75 hover:[&_svg]:opacity-100"
+                          }`}
+                        >
+                          <Icon name={item.icon} />
+                          {t(`nav.${item.key}`)}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
         </nav>
 
         <div className="border-t border-white/10 px-4 py-4 text-sm">{footer}</div>

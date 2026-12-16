@@ -73,7 +73,7 @@ export default async function DashboardPage() {
                   <span className="h-2.5" aria-hidden>
                     {c.halalas > 0 && (
                       <span
-                        className={`block h-full rounded-sm ${lead ? "bg-brand" : "bg-gray-300"}`}
+                        className={`bar block h-full rounded-sm ${lead ? "bg-brand" : "bg-gray-300"}`}
                         style={{ width: `${(c.halalas / biggest) * 100}%` }}
                       />
                     )}
@@ -124,7 +124,7 @@ export default async function DashboardPage() {
                 </dd>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-sm bg-gray-200" aria-hidden>
-                <div className="h-full bg-gray-500" style={{ width: `${letShare}%` }} />
+                <div className="bar h-full bg-gray-500" style={{ width: `${letShare}%` }} />
               </div>
             </div>
           </dl>
@@ -181,7 +181,7 @@ export default async function DashboardPage() {
                       <div className="flex items-center gap-3">
                         <div className="h-2 flex-1" aria-hidden>
                           <div
-                            className="h-full rounded-sm bg-brand/70"
+                            className="bar h-full rounded-sm bg-brand/70"
                             style={{ width: `${(a.valueAtRiskHalalas / topRisk) * 100}%` }}
                           />
                         </div>
