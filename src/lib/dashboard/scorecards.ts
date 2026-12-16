@@ -15,6 +15,15 @@ import { occupancyByUnit } from "@/lib/leases/queries";
  *   for every vacant unit.
  */
 
+/** Whole percent; 0 and 100 only when exact. */
+export function shown(percent: number | null): number | null {
+  if (percent === null) return null;
+  const r = Math.round(percent);
+  if (r === 0 && percent > 0) return 1;
+  if (r === 100 && percent < 100) return 99;
+  return r;
+}
+
 export type Instalment = { dueDate: DateText; amountDue: number; amountCollected: number };
 
 /** Instalments due from 1 January of `today`'s year up to today. */

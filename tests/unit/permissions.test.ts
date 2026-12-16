@@ -32,6 +32,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "review:send",
     "intake:submit",
     "ai:report",
+    "scorecards:read",
   ],
   AGENT: [
     "asset:read",

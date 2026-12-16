@@ -48,6 +48,8 @@ export const PERMISSIONS = {
   "review:read": ["OWNER", "PORTFOLIO_MANAGER", "REVIEWER"],
   /** Census progress by agent and district (FR-06). */
   "census:read": ["OWNER", "PORTFOLIO_MANAGER"],
+  /** Agent scorecards: collection, vacancy, data completeness (FR-16). */
+  "scorecards:read": ["PORTFOLIO_MANAGER"],
   /** Owner dashboard (FR-17). */
   "dashboard:read": ["OWNER", "PORTFOLIO_MANAGER"],
   /** Arrears and fee reports. */

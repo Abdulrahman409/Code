@@ -27,7 +27,8 @@
       "census": "Census",
       "analysis": "Analysis",
       "admin": "Administration"
-    }
+    },
+    "scorecards": "Agent scorecards"
   },
   "roles": {
     "OWNER": "Owner",
@@ -921,5 +922,31 @@
     "empty": "No rules yet.",
     "loadStarting": "Load the starting rules",
     "loaded": "Starting rules loaded."
+  },
+  "scorecards": {
+    "title": "Agent scorecards",
+    "asOf": "As of {date}",
+    "assets": "{count, plural, =0 {No approved assets} one {One approved asset} other {# approved assets}}",
+    "collection": "Collection this year",
+    "collectionDetail": "{collected} collected of {due} due",
+    "noDue": "No instalments due this year",
+    "vacancy": "Vacancy today",
+    "vacancyDetail": "{vacant} of {units} units vacant",
+    "noUnits": "No units on buildings or warehouses",
+    "completeness": "Data completeness",
+    "completenessDetail": "{complete} of {total} assets complete",
+    "noAssets": "No approved assets for this agent",
+    "missingTitle": "{count, plural, one {One asset is missing data} other {# assets are missing data}}",
+    "missing": {
+      "areaSqm": "area",
+      "priorityCategory": "priority category",
+      "pricePerSqm": "price per m²",
+      "marketValue": "market value",
+      "units": "units",
+      "vacancyStartDate": "vacancy start date"
+    },
+    "withoutAgent": "{count, plural, one {One approved asset has no agent and is on no card.} other {# approved assets have no agent and are on no card.}}",
+    "empty": "No agents are registered.",
+    "footnote": "Approved assets only. Collection covers instalments due from 1 January to today. Complete means the data the fees and occupancy need is there."
   }
 }
