@@ -381,5 +381,5 @@ Started while the ministry comparison for Phase 7 waits for a real plot (your go
 
 **Next (Phase 8)**
 
-- Check the "where the money leaks" bars and the agent scorecards on the Mac. Then Phase 8 can be closed.
+- Checked on the Mac (16 December 2026): the leak bars and the agent scorecards work. Phase 8 is done: its "done when" test passes (owner page under 3 seconds and on one screen at pilot scale).
 - Phase 7 stays open until one real plot is compared with the ministry calculator.
