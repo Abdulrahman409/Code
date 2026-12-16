@@ -68,9 +68,27 @@
   },
   "dashboard": {
     "title": "Owner dashboard",
+    "lead": "Approved assets only, on {date}. Losses are unpaid rent; fees are yearly estimates at today's rates.",
     "totalAssets": "Approved assets",
-    "pendingAssets": "Assets awaiting approval",
-    "note": "Only approved assets are counted. The full dashboard comes in Phase 8."
+    "byType": "Land: {LAND}, warehouses: {WAREHOUSE}, buildings: {BUILDING}",
+    "marketValue": "Market value",
+    "missingValue": "{count, plural, one {One asset has no recorded value} other {# assets have no recorded value}}",
+    "occupancy": "Units let",
+    "letPercent": "{percent}% of units let today",
+    "noUnits": "No units recorded",
+    "pendingAssets": "Awaiting approval",
+    "pendingNote": "Not counted on this page",
+    "losses": "Losses",
+    "lossesNote": "Rent due and not collected",
+    "whiteLandFees": "White land fees",
+    "vacantFees": "Vacant property fees",
+    "yearly": "Yearly",
+    "estimate": "Yearly estimate",
+    "atRisk": "Total value at risk",
+    "atRiskNote": "Losses plus fees",
+    "topActions": "Top ten actions",
+    "noActions": "No assets have value at risk.",
+    "letOf": "{let} of {total}"
   },
   "assets": {
     "title": "Assets",
@@ -258,7 +276,8 @@
     "warehouse": {
       "numberOfUnits": "Number of units",
       "leasableAreaSqm": "Leasable area (m²)",
-      "services": "Services"
+      "services": "Services",
+      "marketValue": "Market value (SAR)"
     },
     "building": {
       "floors": "Floors",

@@ -93,16 +93,19 @@ export function Stat({
   value,
   testId,
   note,
+  compact = false,
 }: {
   label: ReactNode;
   value: ReactNode;
   testId?: string;
   note?: ReactNode;
+  /** Less padding and a smaller figure, for pages that must fit one screen. */
+  compact?: boolean;
 }) {
   return (
-    <div className="card p-5">
+    <div className={compact ? "card px-4 py-3" : "card p-5"}>
       <p className="stat-label">{label}</p>
-      <p className="stat-value" data-testid={testId}>
+      <p className={compact ? "stat-value stat-value-compact" : "stat-value"} data-testid={testId}>
         {value}
       </p>
       {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}

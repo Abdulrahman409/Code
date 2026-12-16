@@ -418,6 +418,9 @@ model WarehouseDetails {
   numberOfUnits   Int?
   leasableAreaSqm Decimal?     @db.Decimal(14, 2)
   services        String?
+  /// Market value in SAR, reviewed like the other fields (added 16 Dec 2026
+  /// for the owner dashboard's total value).
+  marketValue     Decimal?     @db.Decimal(14, 2)
 
   @@index([organizationId])
 }

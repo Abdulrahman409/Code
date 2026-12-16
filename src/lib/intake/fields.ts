@@ -36,6 +36,7 @@ const BY_TYPE: Record<AssetTypeName, FieldDef[]> = {
     { name: "numberOfUnits", label: "assetForm.warehouse.numberOfUnits", kind: "integer" },
     { name: "leasableAreaSqm", label: "assetForm.warehouse.leasableAreaSqm", kind: "decimal" },
     { name: "services", label: "assetForm.warehouse.services", kind: "text" },
+    { name: "marketValue", label: "assetForm.warehouse.marketValue", kind: "decimal" },
   ],
   BUILDING: [
     { name: "floors", label: "assetForm.building.floors", kind: "integer" },

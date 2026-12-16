@@ -157,6 +157,7 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
       organizationId: org.id,
       numberOfUnits: 2,
       leasableAreaSqm: "2800.00",
+      marketValue: "6000000.00",
     },
   });
   await db.unit.createMany({

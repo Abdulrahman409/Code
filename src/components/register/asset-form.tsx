@@ -234,6 +234,13 @@ export function AssetForm(props: {
             defaultValue={v("services")}
             error={e("services")}
           />
+          <NumberField
+            name="marketValue"
+            label={t("warehouse.marketValue")}
+            decimal
+            defaultValue={v("marketValue")}
+            error={e("marketValue")}
+          />
         </Fieldset>
       )}
 

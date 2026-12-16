@@ -335,6 +335,10 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                 value={number(warehouse.leasableAreaSqm, 2)}
               />
               <Row label={t("assetForm.warehouse.services")} value={warehouse.services} />
+              <Row
+                label={t("assetForm.warehouse.marketValue")}
+                value={sar(warehouse.marketValue)}
+              />
             </>
           )}
           {building && (

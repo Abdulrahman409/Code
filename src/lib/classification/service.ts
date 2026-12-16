@@ -189,7 +189,11 @@ export async function classificationReport(db: ScopedDb, day: DateText, assetId?
       proposedAction: rule?.proposedAction ?? null,
       ruleName: rule?.name ?? null,
       arrearsHalalas,
+      whiteLandFeeHalalas,
+      vacantFeeHalalas,
       feesHalalas: whiteLandFeeHalalas + vacantFeeHalalas,
+      unitCount: facts.unitCount,
+      vacantUnitCount: facts.vacantUnitCount,
       valueAtRiskHalalas: valueAtRisk({ arrearsHalalas, whiteLandFeeHalalas, vacantFeeHalalas }),
     });
   }

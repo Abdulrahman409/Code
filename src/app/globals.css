@@ -96,6 +96,9 @@ body {
   .stat-value {
     @apply mt-1 text-2xl font-semibold text-gray-900 tabular-nums;
   }
+  .stat-value-compact {
+    @apply mt-0.5 text-xl;
+  }
 }
 
 /*
@@ -127,6 +130,13 @@ body {
 .data-table tbody tr:last-child th {
   border-bottom: 0;
 }
+/* Shorter rows, for pages that must fit one screen (the owner page). */
+.data-table-compact thead th,
+.data-table-compact tbody td,
+.data-table-compact tbody th {
+  padding-block: 0.25rem;
+}
+
 .data-table tbody tr:hover {
   background: #fafbfc;
 }

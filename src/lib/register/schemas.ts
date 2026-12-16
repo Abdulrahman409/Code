@@ -152,6 +152,7 @@ export const warehouseFields = {
   numberOfUnits: optionalInt(0, 10000),
   leasableAreaSqm: area,
   services: optionalText(500),
+  marketValue: money,
 };
 
 export const buildingFields = {
