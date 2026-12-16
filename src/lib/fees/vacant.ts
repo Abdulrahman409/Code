@@ -11,7 +11,8 @@ import type { FeeParameterRow } from "./parameters";
  * - Buildings only; warehouses never get this fee.
  * - Only approved buildings. A building waiting for review has no fee.
  * - The fee is due only when every unit of the building has been vacant for
- *   longer than the legal vacancy period in the fee settings. A partly let
+ *   the legal vacancy period in the fee settings or more (FR-13, confirmed
+ *   16 December 2026: 6 months or more). A partly let
  *   building pays nothing.
  * - The yearly fee is the vacant fee rate times the building's market value,
  *   at the values in force on the day asked for. The rate is an estimate.
@@ -44,8 +45,8 @@ export type BuildingFee =
   | { assetId: string; code: string; status: "partlyLet"; letUnits: number; units: number }
   /** The rate or the legal vacancy period is not set in the fee settings. */
   | { assetId: string; code: string; status: "noSettings" }
-  /** Every unit is vacant, but not all for longer than the legal period yet. */
-  | { assetId: string; code: string; status: "notYet"; dueAfter: DateText }
+  /** Every unit is vacant, but not all for the full legal period yet. */
+  | { assetId: string; code: string; status: "notYet"; dueFrom: DateText }
   | {
       assetId: string;
       code: string;
@@ -79,11 +80,10 @@ export function vacantFeeHalalas(marketValue: string, ratePercent: string): numb
 }
 
 /**
- * The last day a vacancy that started on `start` is still within the legal
- * period: vacant from 1 January with 6 months is within it up to 1 July and
- * longer than it from 2 July.
+ * The first day a vacancy that started on `start` has lasted the full legal
+ * period: vacant from 1 January with 6 months is legally vacant from 1 July.
  */
-export function legalPeriodEnd(start: DateText, months: number): DateText {
+export function legallyVacantFrom(start: DateText, months: number): DateText {
   return addMonths(start, months);
 }
 
@@ -118,8 +118,8 @@ export function buildingVacantFee(
     .map((u) => u.occupancy.vacancyStartDate!)
     .sort()
     .at(-1)!;
-  const dueAfter = legalPeriodEnd(latestStart, settings.legalMonths);
-  if (today <= dueAfter) return { ...base, status: "notYet", dueAfter };
+  const dueFrom = legallyVacantFrom(latestStart, settings.legalMonths);
+  if (today < dueFrom) return { ...base, status: "notYet", dueFrom };
 
   return {
     ...base,

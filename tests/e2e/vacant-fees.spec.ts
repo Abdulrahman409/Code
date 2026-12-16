@@ -99,6 +99,10 @@ test("a fully vacant building past the legal period shows its fee; a let one doe
   const page = await as(browser, baseURL!, "manager");
   await page.goto("/fees");
   await expect(row(page, "A-BLD-E2E")).toHaveAttribute("data-status", "due");
+  // FR-13: a building vacant for the legal period shows "legally vacant".
+  await expect(row(page, "A-BLD-E2E").getByTestId("vacant-building-fee")).toContainText(
+    "شاغر نظامًا",
+  );
   await expect(row(page, "A-BLD-E2E").getByTestId("vacant-building-fee")).toContainText(
     "362,500.00",
   );

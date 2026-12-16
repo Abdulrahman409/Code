@@ -50,12 +50,12 @@ describe("fee amount", () => {
 });
 
 describe("when a building is due", () => {
-  it("vacant since 1 January with 6 months: not yet on 1 July, due on 2 July", () => {
-    expect(buildingVacantFee(building({}), settings, "2026-07-01")).toMatchObject({
+  it("vacant since 1 January with 6 months: not yet on 30 June, legally vacant on 1 July", () => {
+    expect(buildingVacantFee(building({}), settings, "2026-06-30")).toMatchObject({
       status: "notYet",
-      dueAfter: "2026-07-01",
+      dueFrom: "2026-07-01",
     });
-    expect(buildingVacantFee(building({}), settings, "2026-07-02")).toMatchObject({
+    expect(buildingVacantFee(building({}), settings, "2026-07-01")).toMatchObject({
       status: "due",
       valueHalalas: 1_450_000_000,
       feeHalalas: 36_250_000,
@@ -71,17 +71,17 @@ describe("when a building is due", () => {
     });
     expect(buildingVacantFee(b, settings, "2026-08-01")).toMatchObject({
       status: "notYet",
-      dueAfter: "2026-09-15",
+      dueFrom: "2026-09-15",
     });
   });
 
   it("a period ending in a short month ends on its last day", () => {
     const b = building({ units: [{ code: "101", occupancy: vacant("2026-08-31") }] });
-    expect(buildingVacantFee(b, settings, "2027-02-28")).toMatchObject({
+    expect(buildingVacantFee(b, settings, "2027-02-27")).toMatchObject({
       status: "notYet",
-      dueAfter: "2027-02-28",
+      dueFrom: "2027-02-28",
     });
-    expect(buildingVacantFee(b, settings, "2027-03-01").status).toBe("due");
+    expect(buildingVacantFee(b, settings, "2027-02-28").status).toBe("due");
   });
 
   it("one let unit means no fee for the whole building", () => {

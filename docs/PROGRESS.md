@@ -329,7 +329,7 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
 
 - Step 3, vacant property fee estimate (16 December 2026). Rules decided by you:
   - Buildings only; warehouses never get this fee. Only approved buildings; one waiting for review shows "awaiting approval".
-  - The fee is due only when every unit of the building has been vacant for longer than the legal vacancy period in the fee settings. A partly let building pays nothing. The building becomes due once its most recently vacated unit passes the period.
+  - The fee is due only when every unit of the building has been vacant for the legal vacancy period in the fee settings or more (6 months or more, as FR-13 says; confirmed 16 December 2026). Such a building shows "legally vacant". A partly let building pays nothing. The building becomes due once its most recently vacated unit passes the period.
   - The yearly fee is the vacant fee rate times the building's market value, rounded once to the halala. The rate is always shown as an estimate.
   - Vacancy dates come from leases, as on the lease screens. A vacant unit with no start date (never leased and none entered), a building with no units, or a building with no market value shows as missing data. Nothing is guessed.
   - The menu item is now "Fees" (الرسوم): white land fees first, then the vacant fee estimate per building with its status. The same roles see the building's estimate on its asset page.
@@ -339,7 +339,7 @@ Started while Phases 3 and 6 wait for real material (your go-ahead, 16 December 
 **Next (Phase 7)**
 
 - Compare one real plot's fee with the ministry calculator (Phase 7 "done when").
-- Check step 3 on the Mac.
+- Step 3 checked on the Mac (16 December 2026).
 - Step 4, the classification rules table, then the Phase 7 "done when" test. Rules again one question at a time.
 - The real vacant fee rate replaces the demo 0 per cent before the pilot.
 - The real zone numbers and rates replace the demo values (10, 7.5, 5, 2.5 and 0 per cent for categories 1 to 5) before the pilot.

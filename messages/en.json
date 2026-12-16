@@ -809,7 +809,7 @@
   },
   "vacantFee": {
     "title": "Vacant property fees (estimate)",
-    "lead": "Buildings only. The fee is due when every unit has been vacant for longer than {months, plural, one {# month} other {# months}}, and is the vacant fee rate times the building's market value.",
+    "lead": "Buildings only. The fee is due when every unit has been vacant for {months, plural, one {# month} other {# months}} or more, and is the vacant fee rate times the building's market value.",
     "rate": "Vacant fee rate: {rate}",
     "estimate": "Estimate",
     "noSettings": "The vacant fee rate or the legal vacancy period is not set in the fee settings.",
@@ -826,7 +826,8 @@
       "missingData": "Missing: {fields}",
       "partlyLet": "{let} of {units} units let",
       "noSettings": "Settings not complete",
-      "notYet": "All units vacant; due after {date}"
+      "notYet": "All units vacant; legally vacant from {date}",
+      "legallyVacant": "Legally vacant"
     },
     "missing": {
       "marketValue": "market value",

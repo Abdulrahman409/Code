@@ -9,13 +9,18 @@ export async function VacantStatus({ fee, locale }: { fee: BuildingFee; locale: 
   const join = (items: string[]) => items.join(locale === "ar" ? "، " : ", ");
   switch (fee.status) {
     case "due":
-      return <span dir="ltr">{formatSar(fee.feeHalalas, locale)}</span>;
+      return (
+        <span className="flex flex-wrap items-center gap-2">
+          <Badge tone="warning">{t("status.legallyVacant")}</Badge>
+          <span dir="ltr">{formatSar(fee.feeHalalas, locale)}</span>
+        </span>
+      );
     case "awaitingApproval":
       return <Badge tone="info">{t("status.awaitingApproval")}</Badge>;
     case "partlyLet":
       return <Badge>{t("status.partlyLet", { let: fee.letUnits, units: fee.units })}</Badge>;
     case "notYet":
-      return <Badge>{t("status.notYet", { date: isolateDate(fee.dueAfter) })}</Badge>;
+      return <Badge>{t("status.notYet", { date: isolateDate(fee.dueFrom) })}</Badge>;
     case "noSettings":
       return <Badge tone="danger">{t("status.noSettings")}</Badge>;
     case "missingData":
