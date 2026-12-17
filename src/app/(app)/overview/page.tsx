@@ -246,7 +246,7 @@ function Kpi(props: {
       </span>
       <div className="min-w-0">
         <p className="text-sm text-gray-600">{props.label}</p>
-        <p className="text-xl font-semibold whitespace-nowrap text-gray-900 tabular-nums">
+        <p className="text-xl font-semibold text-gray-900 tabular-nums xl:text-lg 2xl:text-xl">
           {props.children}
         </p>
       </div>

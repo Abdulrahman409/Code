@@ -119,7 +119,7 @@ export default async function DashboardPage() {
                 <CountUp value={d.assetCount} locale={locale} testId="approved-count" />
               </dd>
             </div>
-            <ul className="-mt-1 grid grid-cols-3 gap-2" aria-label={t("byType", d.byType)}>
+            <ul className="-mt-1 grid grid-cols-2 gap-2" aria-label={t("byType", d.byType)}>
               {ASSET_TYPES.map((type) => (
                 <li
                   key={type}
