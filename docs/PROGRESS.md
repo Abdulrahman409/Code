@@ -665,4 +665,4 @@ Done when:
 - Tests: `tests/e2e/expenses.spec.ts` (10 passed): manager and finance record with a receipt and correct it, with the audit row checked; a fake image, a future date and a missing amount save nothing; agent, reviewer, owner and admin refused on both routes and logged; another company's asset and expense IDs refused and logged; the owner sees expenses and opens a receipt, agents and reviewers see neither; the 12-month total leaves out an expense dated exactly a year ago.
 - Full suites: 271 unit and 181 end-to-end passed.
 - Decided (17 December 2026): expenses and receipts stay hidden from agents and reviewers.
-- Next: check on the Mac, then step 2 (purchase price field).
+- Checked on the Mac (17 December 2026): the expenses section works.
