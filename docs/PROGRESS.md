@@ -593,3 +593,4 @@ Open questions (before the pilot): unchanged. Co-owned land shares, the vacant p
 - You saw text spilling out of boxes on the Mac. A scan of every page with the showcase data at 1280 px wide found two places: the asset-type chips on the owner page (four types squeezed into three columns) and the large amounts in the overview cards (kept on one line in narrow cards).
 - Fixed: the chips are now two by two; the overview amounts are one size smaller when four cards share a row and may wrap before "ريال". A rescan at 1024, 1280 and 1440 px found nothing. Overview and owner page tests: 8 passed, including the owner page still fitting one desktop screen.
 - The scan used Chromium; Safari can draw Arabic slightly wider. If you still see a spot in Safari, send the page name.
+- Checked on the Mac (17 December 2026): after the update the boxes look fine in Safari.
