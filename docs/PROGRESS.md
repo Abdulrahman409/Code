@@ -604,3 +604,10 @@ Open questions (before the pilot): unchanged. Co-owned land shares, the vacant p
 
 Open questions (before the pilot): co-owned land shares, the vacant property fee rate, rest house fees.
 - Checked on the Mac (17 December 2026): the agents page works after the update.
+
+### Session 4, continued (17 December 2026): rest house fees
+
+- Your decision: rest houses pay neither the white land fee nor the vacant property fee. The code already worked this way (the white land fee covers land only, the vacant fee buildings only); it was a temporary default and is now confirmed.
+- New test `tests/integration/rest-house-fees.test.ts` (3 passed): a vacant, approved rest house with a market value and 20,000 m², with a vacant fee rate in force, appears in neither estimate.
+
+Open questions (before the pilot): co-owned land shares, the vacant property fee rate.
