@@ -244,3 +244,33 @@ npm run test:e2e          # Playwright (creates portfolio_e2e itself)
 
 Set `TEST_DATABASE_URL` and `E2E_DATABASE_URL` if your PostgreSQL user or
 password differ from the defaults in `vitest.config.ts` and `playwright.config.ts`.
+
+## Checking AI reading on the invented documents
+
+This measures how well AI reading does on the 20 invented deeds and leases in
+`tests/fixtures/intake/`. It sends them to the Claude API, so it needs an
+Anthropic API key and costs a little money. All the data in them is made up.
+
+1. Add your key to `.env` (`ANTHROPIC_API_KEY=...`), then run
+   `docker compose up -d app` so the app picks it up, and
+   `docker compose restart caddy`.
+2. In the app, on the Owners page, record AI reading consent for a test owner
+   (the demo owner is fine). Check that the low-confidence threshold is set on
+   the settings page.
+3. Send the documents and wait for the readings (a few minutes):
+
+   ```bash
+   docker compose run --rm --no-deps migrate npx tsx scripts/ai-reading-check.ts send
+   ```
+
+4. Print the result:
+
+   ```bash
+   docker compose run --rm --no-deps migrate npx tsx scripts/ai-reading-check.ts report
+   ```
+
+The send step signs in as the demo agent (`agent.a@example.test`, password
+from `SEED_PASSWORD`). Use `CHECK_EMAIL` and `CHECK_PASSWORD` for another user,
+and `CHECK_OWNER` to pick the owner by name. The ten test assets it creates
+(codes starting with `TEST-AI-`) stay in the register, as assets are never
+deleted.

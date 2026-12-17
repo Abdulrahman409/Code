@@ -542,3 +542,14 @@ Open questions (before the pilot):
 
 - After an update, https://localhost stopped answering on the Mac while the app was healthy: Caddy still pointed at the old app container. `docker compose restart caddy` fixed it.
 - Your request: `scripts/update.sh` now restarts Caddy as its last step and waits until https://localhost/login answers, then prints "Ready". The first update after this change still runs the old script, so the restart takes effect from the update after it.
+
+### Session 4, continued (17 December 2026): measuring AI reading on the invented documents
+
+- Your decision: measure AI reading now, on the 20 invented documents (no real data goes to the API).
+- New command `scripts/ai-reading-check.ts` (steps in docs/LOCAL.md): `send` signs in as a user and sends 10 test assets (codes `TEST-AI-…`), each with a deed and a lease, through the same route the phone form uses; the app reads them with its own key. `report` compares the readings with the answer key and prints the share of correct values in total, for deeds and leases, by field, and above or below the threshold, with calls and tokens.
+- The comparison (`src/lib/ai-reading/answer-key.ts`) accepts numbers in any digits or separators and the listed alternatives; tests in `tests/unit/answer-key.test.ts` (7 passed). Tried here against a local copy of the app without a key, with stand-in readings for the report.
+- The reviewer's marks in the app stay the official record; the report is the check against a known answer.
+
+Next:
+
+- You: add the API key on the Mac, record consent for a test owner, run `send` then `report`, and send me the report. The figure goes here and closes Phase 6.
