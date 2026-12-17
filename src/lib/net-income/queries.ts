@@ -1,0 +1,87 @@
+import type { ScopedDb } from "@/lib/db/scoped";
+import { assetValueHalalas } from "@/lib/dashboard/owner";
+import { addMonths, toDbDate, type DateText } from "@/lib/leases/dates";
+import { toHalalas } from "@/lib/leases/money";
+import { netIncome, type NetIncomeInput } from "./calc";
+
+/**
+ * The net income page's figures for the approved assets the user may see,
+ * the same assets as the owner dashboard. Values come from the same
+ * function as the dashboard's market value.
+ */
+export async function netIncomeReport(db: ScopedDb, today: DateText) {
+  const from = addMonths(today, -12);
+  const [assets, awaitingApproval, land, warehouses, buildings, restHouses] = await Promise.all([
+    db.asset.findMany({
+      where: { reviewStatus: "APPROVED" },
+      select: {
+        id: true,
+        code: true,
+        type: true,
+        ownerId: true,
+        areaSqm: true,
+        purchasePrice: true,
+      },
+      orderBy: { code: "asc" },
+    }),
+    db.asset.count({ where: { reviewStatus: { not: "APPROVED" } } }),
+    db.landDetails.findMany({ select: { assetId: true, pricePerSqm: true } }),
+    db.warehouseDetails.findMany({ select: { assetId: true, marketValue: true } }),
+    db.buildingDetails.findMany({ select: { assetId: true, marketValue: true } }),
+    db.restHouseDetails.findMany({ select: { assetId: true, marketValue: true } }),
+  ]);
+  const ids = assets.map((a) => a.id);
+  const text = (v: { toString(): string } | null | undefined) => (v == null ? null : v.toString());
+  const price = new Map(land.map((l) => [l.assetId, text(l.pricePerSqm)]));
+  const market = new Map(
+    [...warehouses, ...buildings, ...restHouses].map((d) => [d.assetId, text(d.marketValue)]),
+  );
+
+  const [owners, units, expenses] = await Promise.all([
+    db.owner.findMany({
+      where: { id: { in: [...new Set(assets.map((a) => a.ownerId))] } },
+      select: { id: true, name: true },
+    }),
+    db.unit.findMany({ where: { assetId: { in: ids } }, select: { id: true, assetId: true } }),
+    db.expense.findMany({
+      where: { assetId: { in: ids }, date: { gt: toDbDate(from), lte: toDbDate(today) } },
+      select: { assetId: true, amount: true },
+    }),
+  ]);
+  const leases = await db.lease.findMany({
+    where: { unitId: { in: units.map((u) => u.id) } },
+    select: { id: true, unitId: true },
+  });
+  const payments = await db.payment.findMany({
+    where: {
+      leaseId: { in: leases.map((l) => l.id) },
+      collectionDate: { gt: toDbDate(from), lte: toDbDate(today) },
+    },
+    select: { leaseId: true, amountCollected: true },
+  });
+  const unitAsset = new Map(units.map((u) => [u.id, u.assetId]));
+  const leaseAsset = new Map(leases.map((l) => [l.id, unitAsset.get(l.unitId)!]));
+  const ownerName = new Map(owners.map((o) => [o.id, o.name]));
+
+  const inputs: NetIncomeInput[] = assets.map((a) => ({
+    assetId: a.id,
+    code: a.code,
+    type: a.type,
+    ownerName: ownerName.get(a.ownerId) ?? "—",
+    valueHalalas: assetValueHalalas(
+      a.type === "LAND"
+        ? { type: "LAND", areaSqm: text(a.areaSqm), pricePerSqm: price.get(a.id) ?? null }
+        : { type: a.type, marketValue: market.get(a.id) ?? null },
+    ),
+    purchaseHalalas: a.purchasePrice === null ? null : toHalalas(a.purchasePrice),
+  }));
+  const result = netIncome(
+    inputs,
+    payments.map((p) => ({
+      assetId: leaseAsset.get(p.leaseId)!,
+      halalas: toHalalas(p.amountCollected),
+    })),
+    expenses.map((e) => ({ assetId: e.assetId, halalas: toHalalas(e.amount) })),
+  );
+  return { ...result, from, today, awaitingApproval };
+}

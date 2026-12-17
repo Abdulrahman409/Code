@@ -17,6 +17,7 @@ const PAGES = {
   scorecards: "/scorecards",
   agents: "/agents",
   review: "/review",
+  netIncome: "/net-income",
   fees: "/fees",
   classification: "/classification",
   reports: "/reports",
@@ -26,7 +27,8 @@ const PAGES = {
 } as const;
 type PageKey = keyof typeof PAGES;
 /** Page test ids follow the address, so "aiReading" is "page-ai-reading". */
-const testId = (key: PageKey) => (key === "aiReading" ? "ai-reading" : key);
+const testId = (key: PageKey) =>
+  key === "aiReading" ? "ai-reading" : key === "netIncome" ? "net-income" : key;
 
 const ALLOWED: Record<RoleKey, PageKey[]> = {
   owner: [
@@ -36,6 +38,7 @@ const ALLOWED: Record<RoleKey, PageKey[]> = {
     "leases",
     "census",
     "review",
+    "netIncome",
     "fees",
     "classification",
     "reports",
@@ -52,6 +55,7 @@ const ALLOWED: Record<RoleKey, PageKey[]> = {
     "scorecards",
     "agents",
     "review",
+    "netIncome",
     "fees",
     "classification",
     "reports",
@@ -59,7 +63,7 @@ const ALLOWED: Record<RoleKey, PageKey[]> = {
   ],
   agent: ["intake", "assets", "leases", "import"],
   reviewer: ["assets", "review"],
-  finance: ["assets", "leases", "fees", "classification", "reports"],
+  finance: ["assets", "leases", "netIncome", "fees", "classification", "reports"],
   admin: ["users", "settings"],
 };
 

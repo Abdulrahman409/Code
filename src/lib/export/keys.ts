@@ -6,6 +6,7 @@ export const REPORT_KEYS = [
   "classification",
   "leases",
   "census",
+  "net-income",
 ] as const;
 
 export type ReportKey = (typeof REPORT_KEYS)[number];

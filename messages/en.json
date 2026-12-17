@@ -30,7 +30,8 @@
     },
     "scorecards": "Agent scorecards",
     "overview": "Overview",
-    "agents": "Agents"
+    "agents": "Agents",
+    "netIncome": "Net income"
   },
   "roles": {
     "OWNER": "Owner",
@@ -1136,5 +1137,32 @@
       "MANAGEMENT": "Management fees",
       "INSURANCE_GOVERNMENT": "Insurance and government fees"
     }
+  },
+  "netIncome": {
+    "title": "Net income and yield",
+    "lead": "Last 12 months: {from} to {to}.",
+    "period": "Period: after {from} up to {to}",
+    "collected": "Rent collected",
+    "expenses": "Expenses",
+    "net": "Net income",
+    "yields": "Net yield",
+    "yieldsNote": "Each yield counts only the properties that have that value.",
+    "byAsset": "By property",
+    "rule": "Net income = rent collected in the period minus expenses dated in it. Yield = net income ÷ value. Approved properties only.",
+    "missingValue": "{count, plural, one {# property without a market value} other {# properties without a market value}}",
+    "missingCost": "{count, plural, one {# property without a purchase price} other {# properties without a purchase price}}",
+    "awaiting": "{count, plural, one {# property awaiting approval not included} other {# properties awaiting approval not included}}",
+    "empty": "No approved properties yet.",
+    "code": "Property code",
+    "type": "Type",
+    "owner": "Owner",
+    "value": "Market value",
+    "yieldOnValue": "Yield on value",
+    "purchasePrice": "Purchase price",
+    "yieldOnCost": "Yield on cost",
+    "total": "Total",
+    "onValue": "On market value",
+    "onCost": "On purchase price",
+    "inSar": "{label} (SAR)"
   }
 }

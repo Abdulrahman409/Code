@@ -9,6 +9,7 @@ import { vacantFeeReport, whiteLandReport } from "@/lib/fees/queries";
 import type { BuildingFee } from "@/lib/fees/vacant";
 import type { DateText } from "@/lib/leases/dates";
 import { leaseLists } from "@/lib/leases/lists";
+import { netIncomeReport } from "@/lib/net-income/queries";
 import type { ReportKey } from "./keys";
 import type { CellInput, SheetSpec } from "./workbook";
 
@@ -460,6 +461,56 @@ const census: Report = {
   },
 };
 
+const netIncome: Report = {
+  permission: "reports:read",
+  async build({ db, today, t }) {
+    const r = await netIncomeReport(db, today);
+    return [
+      {
+        name: t("netIncome.title"),
+        title: t("netIncome.title"),
+        notes: [t("netIncome.period", { from: r.from, to: r.today }), t("netIncome.rule")],
+        columns: [
+          { header: t("netIncome.code"), kind: "code" },
+          { header: t("netIncome.type"), kind: "text" },
+          { header: t("netIncome.owner"), kind: "text" },
+          { header: sarHeader(t, t("netIncome.collected")), kind: "money" },
+          { header: sarHeader(t, t("netIncome.expenses")), kind: "money" },
+          { header: sarHeader(t, t("netIncome.net")), kind: "money" },
+          { header: sarHeader(t, t("netIncome.value")), kind: "money" },
+          { header: t("netIncome.yieldOnValue"), kind: "percent" },
+          { header: sarHeader(t, t("netIncome.purchasePrice")), kind: "money" },
+          { header: t("netIncome.yieldOnCost"), kind: "percent" },
+        ],
+        rows: r.rows.map((a) => [
+          a.code,
+          t(`assets.types.${a.type}`),
+          a.ownerName,
+          a.collectedHalalas,
+          a.expensesHalalas,
+          a.netHalalas,
+          a.valueHalalas,
+          a.yieldOnValue,
+          a.purchaseHalalas,
+          a.yieldOnCost,
+        ]),
+        total: [
+          t("netIncome.total"),
+          null,
+          null,
+          r.totals.collectedHalalas,
+          r.totals.expensesHalalas,
+          r.totals.netHalalas,
+          r.totals.valueHalalas,
+          r.totals.yieldOnValue,
+          r.totals.purchaseHalalas,
+          r.totals.yieldOnCost,
+        ],
+      },
+    ];
+  },
+};
+
 export const REPORTS: Record<ReportKey, Report> = {
   dashboard,
   scorecards,
@@ -467,6 +518,7 @@ export const REPORTS: Record<ReportKey, Report> = {
   classification,
   leases,
   census,
+  "net-income": netIncome,
 };
 
 /** The report's sheets, in the user's language. */
