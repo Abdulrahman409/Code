@@ -679,3 +679,4 @@ Done when:
 - Full suites: 275 unit and 187 end-to-end passed.
 - Item 2 meets its "done when".
 - Checked on the Mac (17 December 2026): the net income page works.
+- Decided (17 December 2026): keep the five calculation rules of the net income page as built (listed under step 3 above).
