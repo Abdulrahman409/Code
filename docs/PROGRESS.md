@@ -622,3 +622,4 @@ Open questions (before the pilot): co-owned land shares, the vacant property fee
 - Screens checked at 1280 wide (owner page and overview): no text leaves its box.
 - Next: check on the Mac; refresh the deck screenshots of the owner page if wanted (they show the old four tiles).
 - Checked on the Mac (17 December 2026): rest houses show under buildings after the update.
+- Client packs: the owner page and overview screenshots were retaken with the three type tiles, and the three decks rebuilt (all pass the file check). The investor and short-term demo scripts now tell the presenter that the buildings tile includes rest houses.
