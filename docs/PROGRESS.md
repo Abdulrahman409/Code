@@ -668,4 +668,4 @@ Done when:
 - Checked on the Mac (17 December 2026): the expenses section works.
 - Step 2 done: purchase price. A new optional field "سعر الشراء (ريال)" on every asset type (migration `20261217220000_asset_purchase_price`), on the asset form under the area, shown on the asset page, and reviewed like the other fields: saving it sends the change through review and it appears in the change history. The spreadsheet import reads it from a column such as "سعر الشراء" or "تكلفة الشراء", and the duplicates list compares it. The phone form does not ask for it (field agents rarely know it), and a phone entry keeps the value already saved. Like market value, amounts are typed without thousands commas.
 - Tests: `tests/e2e/purchase-price.spec.ts` (2 passed): the manager enters it and sees it on the page, in the audit log and in the history, and a bad amount is refused; a phone entry keeps it. A new unit test reads the column for land and a rest house. Full suites: 272 unit and 183 end-to-end passed.
-- Next: check on the Mac, then step 3 (net income page).
+- Checked on the Mac (17 December 2026): the purchase price shows on the property page.
