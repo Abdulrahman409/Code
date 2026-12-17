@@ -46,6 +46,7 @@ const ASSET_FIELDS = [
   "deedNumber",
   "district",
   "areaSqm",
+  "purchasePrice",
   "latitude",
   "longitude",
   "technicalCondition",

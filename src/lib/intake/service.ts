@@ -56,6 +56,8 @@ const COMMON_FIELDS = [
   "latitude",
   "longitude",
   "areaSqm",
+  // Not on the phone form; listed so an entry keeps the value already saved.
+  "purchasePrice",
   "technicalCondition",
   "underDispute",
   "disputeNote",

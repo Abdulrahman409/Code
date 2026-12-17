@@ -131,6 +131,14 @@ export const IMPORT_FIELDS = [
     unit: "sar",
   },
   {
+    // What the owner paid; every type (after-pilot item 2).
+    key: "purchasePrice",
+    level: "asset",
+    kind: "number",
+    headers: ["سعر الشراء", "قيمة الشراء", "تكلفة الشراء", "تكلفة الاستحواذ", "purchase price"],
+    unit: "sar",
+  },
+  {
     // The land price per m2 used for the white land fee and the land's value.
     key: "pricePerSqm",
     level: "asset",

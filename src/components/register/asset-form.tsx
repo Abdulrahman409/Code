@@ -124,6 +124,14 @@ export function AssetForm(props: {
           error={e("areaSqm")}
         />
         <NumberField
+          name="purchasePrice"
+          label={t("purchasePrice")}
+          decimal
+          defaultValue={v("purchasePrice")}
+          error={e("purchasePrice")}
+          hint={t("purchasePriceHint")}
+        />
+        <NumberField
           name="latitude"
           label={t("latitude")}
           decimal

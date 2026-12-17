@@ -331,7 +331,9 @@
     "restHouse": {
       "marketValue": "Market value (SAR)",
       "wholeUnitNote": "A rest house is let as a whole. It has one unit, created automatically; its lease and occupancy are recorded on that unit."
-    }
+    },
+    "purchasePrice": "Purchase price (SAR)",
+    "purchasePriceHint": "Optional. What the owner paid for the property; used for the yield on cost."
   },
   "unitForm": {
     "code": "Unit code",
@@ -538,7 +540,8 @@
       "occupancy": "Occupancy",
       "vacancyStartDate": "Vacancy start date",
       "coordinates": "Coordinates (latitude, longitude)",
-      "pricePerSqm": "Price per m² (SAR)"
+      "pricePerSqm": "Price per m² (SAR)",
+      "purchasePrice": "Purchase price (SAR)"
     },
     "values": {
       "type": {

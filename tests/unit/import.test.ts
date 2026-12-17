@@ -315,3 +315,17 @@ describe("totals row (decided 15 December 2026)", () => {
     expect(plan.counts.rows).toBe(18);
   });
 });
+
+describe("purchase price column (after-pilot item 2)", () => {
+  it("is suggested from its Arabic header and read for every asset type", () => {
+    const headers = ["المالك", "رمز الأصل", "نوع الأصل", "سعر الشراء"];
+    const columns = suggestColumns(headers);
+    expect(columns[3]).toBe("purchasePrice");
+    const p = buildPlan(
+      [headers, ["مالك", "L-1", "أرض", "1,250,000"], ["مالك", "R-1", "استراحة", "٨٠٠٠٠٠"]],
+      { headerRow: 0, columns, existingCodes: new Set(), owners: [] },
+    );
+    expect(p.rows.map((r) => r.status)).toEqual(["accepted", "accepted"]);
+    expect(p.assets.map((a) => a.asset.purchasePrice)).toEqual(["1250000", "800000"]);
+  });
+});

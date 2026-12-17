@@ -362,6 +362,9 @@ model Asset {
   latitude       Decimal?     @db.Decimal(9, 6)
   longitude      Decimal?     @db.Decimal(9, 6)
   areaSqm        Decimal?     @db.Decimal(14, 2)
+  /// What the owner paid, in SAR. Optional, reviewed like the other fields;
+  /// the net income page shows the yield on it (after-pilot item 2).
+  purchasePrice  Decimal?     @db.Decimal(14, 2)
 
   agentId    String?
   agent      Agent?  @relation(fields: [agentId], references: [id])

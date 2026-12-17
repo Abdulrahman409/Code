@@ -275,6 +275,11 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           <Row label={t("assets.district")} value={asset.district} />
           <Row label={t("assetForm.areaSqm")} value={number(asset.areaSqm, 2)} />
           <Row
+            label={t("assetForm.purchasePrice")}
+            value={sar(asset.purchasePrice)}
+            testId="purchase-price"
+          />
+          <Row
             label={t("assetForm.technicalCondition")}
             value={
               asset.technicalCondition &&
