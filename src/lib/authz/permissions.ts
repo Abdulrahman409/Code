@@ -33,7 +33,7 @@ export const PERMISSIONS = {
   /**
    * Record and correct expenses (after-pilot item 2, decided 17 December 2026).
    * Expenses and their receipts are shown to roles with "reports:read"
-   * (owner, manager, finance), not to agents or reviewers.
+   * (owner, manager, finance), not to agents or reviewers (confirmed 17 December 2026).
    */
   "expense:write": ["PORTFOLIO_MANAGER", "FINANCE"],
   /** Register a new asset under an owner. */
