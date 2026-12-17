@@ -121,6 +121,21 @@ async function previous(db: ScopedDb, user: UserContext, clientRequestId: string
   return found?.assetId ? { submissionId: found.id, assetId: found.assetId, repeated: true } : null;
 }
 
+/** The reviewer set for the sending agent, if it is still an active reviewer. */
+async function agentReviewer(db: ScopedDb, user: UserContext): Promise<string | null> {
+  if (user.role !== "AGENT" || !user.agentId) return null;
+  const agent = await db.agent.findFirst({
+    where: { id: user.agentId },
+    select: { defaultReviewerId: true },
+  });
+  if (!agent?.defaultReviewerId) return null;
+  const reviewer = await db.user.findFirst({
+    where: { id: agent.defaultReviewerId, role: "REVIEWER", active: true },
+    select: { id: true },
+  });
+  return reviewer?.id ?? null;
+}
+
 export async function submitEntry(
   db: ScopedDb,
   user: UserContext,
@@ -180,6 +195,10 @@ export async function submitEntry(
     }
   }
 
+  // A new asset from the field goes to the sending agent's reviewer, if the
+  // manager set one (decided 17 Dec 2026); otherwise it waits for the manager.
+  const reviewerId = existing ? existing.reviewerId : await agentReviewer(db, user);
+
   // 2. Claim the request id. A retry that arrives meanwhile finds this record.
   let submissionId: string;
   try {
@@ -190,7 +209,7 @@ export async function submitEntry(
         clientRequestId: entry.clientRequestId,
         submittedById: user.userId,
         enteredValues: entry.newAsset ? { ...entered, ...entry.newAsset } : entered,
-        reviewerId: existing?.reviewerId ?? null,
+        reviewerId,
         status: "PENDING",
       } as Prisma.SubmissionUncheckedCreateInput,
       select: { id: true },
@@ -226,7 +245,7 @@ export async function submitEntry(
           ownerId: entry.newAsset!.ownerId,
           // A new asset from the field belongs to the agent who found it.
           agentId: user.role === "AGENT" ? user.agentId : null,
-          reviewerId: null,
+          reviewerId,
           ...sent,
         } as Prisma.AssetUncheckedCreateInput,
         select: { id: true },

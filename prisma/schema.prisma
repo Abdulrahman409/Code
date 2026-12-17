@@ -229,6 +229,8 @@ model User {
   sessions            Session[]
   accounts            Account[]
   reviewedAssets      Asset[]           @relation("AssetReviewer")
+  /// Agents whose phone entries this reviewer receives by default.
+  defaultForAgents    Agent[]           @relation("AgentDefaultReviewer")
   approvedAssets      Asset[]           @relation("AssetApprovedBy")
   submittedAssets     Asset[]           @relation("AssetSubmittedBy")
   returnedAssets      Asset[]           @relation("AssetReturnedBy")
@@ -309,20 +311,25 @@ model RateLimit {
 
 /// A property manager who collects data and manages assets in the field.
 model Agent {
-  id               String             @id @default(cuid())
-  organizationId   String
-  organization     Organization       @relation(fields: [organizationId], references: [id])
-  name             String
-  relationshipType AgentRelationship?
-  contactPhone     String?
-  contactEmail     String?
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  id                String             @id @default(cuid())
+  organizationId    String
+  organization      Organization       @relation(fields: [organizationId], references: [id])
+  name              String
+  relationshipType  AgentRelationship?
+  contactPhone      String?
+  contactEmail      String?
+  /// Reviewer who receives the new assets this agent sends from the phone
+  /// (decided 17 Dec 2026). When empty they wait for the portfolio manager.
+  defaultReviewerId String?
+  defaultReviewer   User?              @relation("AgentDefaultReviewer", fields: [defaultReviewerId], references: [id])
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   user   User?
   assets Asset[]
 
   @@index([organizationId])
+  @@index([defaultReviewerId])
 }
 
 model Asset {

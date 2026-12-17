@@ -23,6 +23,7 @@ export const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
       { href: "/import", key: "import", permission: "import:run", icon: "upload" },
       { href: "/census", key: "census", permission: "census:read", icon: "clipboard" },
       { href: "/scorecards", key: "scorecards", permission: "scorecards:read", icon: "users" },
+      { href: "/agents", key: "agents", permission: "asset:assign", icon: "userCog" },
       { href: "/review", key: "review", permission: "review:read", icon: "check" },
     ],
   },

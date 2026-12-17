@@ -29,7 +29,8 @@
       "admin": "Administration"
     },
     "scorecards": "Agent scorecards",
-    "overview": "Overview"
+    "overview": "Overview",
+    "agents": "Agents"
   },
   "roles": {
     "OWNER": "Owner",
@@ -1047,5 +1048,13 @@
     "empty": "No approved assets yet.",
     "legend": "Colours by type",
     "mapMissing": "The map is not installed on this server yet. Run scripts/fetch-map.sh once to show it."
+  },
+  "agents": {
+    "title": "Agents and reviewers",
+    "lead": "Choose the reviewer who receives the new assets each agent sends from the phone. Without one, they stay in the portfolio manager's queue.",
+    "agent": "Agent",
+    "reviewer": "Reviewer for field entries",
+    "manager": "Portfolio manager (no reviewer)",
+    "empty": "No agents yet."
   }
 }

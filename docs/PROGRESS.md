@@ -594,3 +594,12 @@ Open questions (before the pilot): unchanged. Co-owned land shares, the vacant p
 - Fixed: the chips are now two by two; the overview amounts are one size smaller when four cards share a row and may wrap before "ريال". A rescan at 1024, 1280 and 1440 px found nothing. Overview and owner page tests: 8 passed, including the owner page still fitting one desktop screen.
 - The scan used Chromium; Safari can draw Arabic slightly wider. If you still see a spot in Safari, send the page name.
 - Checked on the Mac (17 December 2026): after the update the boxes look fine in Safari.
+
+### Session 4, continued (17 December 2026): reviewer for phone entries
+
+- Your decision: a new asset sent from the phone goes to the sending agent's reviewer. The portfolio manager sets one reviewer for each agent; without one the entry waits in the manager's queue, as before. This answers the open question on automatic reviewer assignment.
+- Built: `Agent.defaultReviewerId` (migration `20261217120000_agent_default_reviewer`); a new page **الوكلاء** (`/agents`, portfolio manager only, under "الحصر") with a reviewer list for each agent; the phone route uses it for new assets only. Existing assets keep the reviewer the manager chose. Only active users with the reviewer role can be set; the scoped client keeps it inside the organization.
+- Tests (`tests/e2e/agent-reviewer.spec.ts`, 10 passed; full suites 266 unit and 141 end-to-end passed): the entry reaches the agent's reviewer and shows in their queue; without a reviewer it stays with the manager; a reviewer or agent from another organization and a non-reviewer are refused; five other roles calling the action directly are refused and logged. The role menu test now includes the page.
+- The demo seed leaves the reviewer empty, so demos behave as before (the manager reviews phone entries).
+
+Open questions (before the pilot): co-owned land shares, the vacant property fee rate, rest house fees.

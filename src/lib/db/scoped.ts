@@ -119,6 +119,7 @@ const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall"]);
 const PARENT_KEYS: Record<string, Record<string, string>> = {
   Owner: { aiConsentRecordedById: "User" },
   User: { ownerId: "Owner", agentId: "Agent" },
+  Agent: { defaultReviewerId: "User" },
   Asset: {
     ownerId: "Owner",
     agentId: "Agent",
