@@ -726,3 +726,32 @@ Open questions: none new. Still open before the pilot: co-owned land shares, and
 Follow-up (17 December 2026): you decided the portfolio manager may also set the days late before a case opens by itself. New permission "case:threshold" (portfolio manager and admin). The admin keeps the form in Settings; the portfolio manager has the same form at the bottom of the cases page. Every change goes to the audit log. Corrected the cases page text, which wrongly said the portfolio manager sets it in Settings. Test added to tests/e2e/cases-access.spec.ts: admin and manager save it, agent, finance, owner and reviewer are refused and each refusal is logged.
 
 Mac check (17 December 2026): you confirmed the portfolio manager can set the days late from the cases page. Item 3 (arrears case files) is done.
+
+## After-pilot item 1: maintenance (scoped 17 December 2026)
+
+Your decisions (17 December 2026):
+- Requests are raised by agents and the portfolio manager, and by tenants through a link (or QR code) per unit, with no tenant account. A tenant's submission waits until a staff member accepts it.
+- The tenant form asks for the problem type, a short description, up to 3 photos and a phone number. The phone number is personal data: kept out of logs, error messages and the audit log.
+- A company list of contractors, with agreed prices per job type and promised response times, so late or over-price work is flagged.
+- Work orders above a cost limit (a setting) wait for the portfolio manager's approval; below it, agents go ahead.
+- A finished work order adds a maintenance expense with its final cost and invoice file, so it counts in net income. Finance can still correct the expense.
+- Access like arrears cases: agents work on their assigned properties, the manager on all; finance and owners read (owners their own properties only); reviewers do not see maintenance.
+- Steps: received, accepted, waiting approval (only above the limit), sent to contractor, visited, done (final cost and invoice), or cancelled with a reason. One request has one work order. The response time is measured from "sent to contractor" to "visited".
+
+Working assumptions, to confirm:
+- Job types (plumbing, electrical, air conditioning and so on) are a list kept in settings, not fixed in code. The seed adds a few examples you can change.
+- The portfolio manager keeps the contractor list and the cost limit (the admin can also set the limit in Settings, as with the case days).
+- "Over price" means the final cost is above the contractor's agreed price for that job type; "late" means the visit came after the promised response time.
+
+Plan:
+1. Data and rules: job types, contractors with prices and response times, the cost limit setting, requests and work orders (never deleted, audited, phone numbers masked), and the late and over-price rules with unit tests.
+2. Staff screens: maintenance list (open first, late and over-price flagged), the request page with each step, the approval, the "done" form that adds the expense, cancel with a reason; the contractors page.
+3. Tenant link: a secret link per unit (the manager can replace it if it leaks), a QR code on the unit page, the public form with file checks and limits against abuse, and the staff inbox to accept or reject submissions.
+4. Tests and checks: Playwright for each role, other company IDs, the public form's limits, then the Mac.
+
+Done when:
+- An agent raises a request on an assigned property, sends it to a contractor below the limit, records the visit and finishes it with a cost and invoice; the expense appears on the property and in net income.
+- Above the limit the work order waits until the portfolio manager approves; nobody else can approve.
+- A tenant submits from the unit's link without signing in; the submission appears for staff and becomes a request only when accepted. A wrong or replaced link shows nothing about the property.
+- Late visits and costs above the agreed price are flagged on the list and the contractor's page.
+- Reviewers see nothing; owners see only their own properties; another company's IDs are refused and logged; phone numbers never appear in the audit log.
