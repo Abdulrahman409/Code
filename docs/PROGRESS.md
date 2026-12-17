@@ -738,7 +738,7 @@ Your decisions (17 December 2026):
 - Access like arrears cases: agents work on their assigned properties, the manager on all; finance and owners read (owners their own properties only); reviewers do not see maintenance.
 - Steps: received, accepted, waiting approval (only above the limit), sent to contractor, visited, done (final cost and invoice), or cancelled with a reason. One request has one work order. The response time is measured from "sent to contractor" to "visited".
 
-Working assumptions, to confirm:
+Working assumptions (confirmed by you, 17 December 2026):
 - Job types (plumbing, electrical, air conditioning and so on) are a list kept in settings, not fixed in code. The seed adds a few examples you can change.
 - The portfolio manager keeps the contractor list and the cost limit (the admin can also set the limit in Settings, as with the case days).
 - "Over price" means the final cost is above the contractor's agreed price for that job type; "late" means the visit came after the promised response time.
