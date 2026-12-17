@@ -774,3 +774,20 @@ Choices I made (tell me if you want them different):
 - A staff request starts at "accepted"; only tenant requests start at "received".
 
 Next: step 2, the staff screens. Step 3 will add the secret link field on units (another small migration) and needs the `qrcode` package, which I will ask about first.
+
+### Maintenance step 2: staff screens (17 December 2026)
+
+Done:
+- Maintenance page (new menu item): raise a request (property, unit or whole property, job type, description, up to 3 photos); open requests with late ones first, then those waiting for a decision; finished and cancelled requests with the "above agreed price" flag. The manager also sees the approval limit and job types here.
+- Request page: the problem and photos, the work order, and the next step for the user's role: accept (tenant requests), choose contractor and estimate, approve (manager only), record the visit (Riyadh time, not in the future, not before sending), finish with final cost and invoice, or cancel with a reason.
+- Finishing adds a maintenance expense to the property for the final cost, with the invoice as its receipt, so it shows on the property and in net income.
+- Contractors page: add and edit contractors, agreed price and response hours per job type, and each contractor's finished, open, late and above-price counts. A page per contractor lists its orders with the flags. Phone numbers show only to agents and the manager.
+- Photos and invoices are served only to roles that read maintenance; they are not listed among the property's documents.
+- Tests: tests/e2e/maintenance.spec.ts (6 tests): the full agent flow with the expense on the property; approval above the limit (agent, finance, owner and reviewer refused and logged, and an order cannot be placed again with a lower estimate to skip approval); late and above-price flags on the list and the contractor's pages; cancelling; reviewers, unassigned properties and company B refused and logged; the description never reaches the audit log. Full run: 209 passed.
+
+Choices I made:
+- An order can only be sent from "accepted". Once it waits for approval, the agent cannot lower the estimate to skip the manager; they cancel and raise it again if needed.
+- The finished expense is dated the day the order is finished, with no note (the request page links to it).
+- A cancelled order is never counted late.
+
+Next: step 3, the tenant link and QR code. It needs the `qrcode` package; I will ask before adding it.

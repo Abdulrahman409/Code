@@ -74,7 +74,10 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       can(user.role, "asset:assign") ? db.agent.findMany({ orderBy: { name: "asc" } }) : [],
       db.attachment.findMany({
         // Receipts are listed with their expense, not here.
-        where: { assetId: id, kind: { notIn: ["RECEIPT", "NOTICE"] } },
+        where: {
+          assetId: id,
+          kind: { notIn: ["RECEIPT", "NOTICE", "MAINTENANCE_PHOTO", "INVOICE"] },
+        },
         orderBy: { uploadedAt: "desc" },
         select: {
           id: true,
@@ -177,7 +180,8 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           select: { id: true, type: true, date: true, amount: true, note: true },
         }),
         db.attachment.findMany({
-          where: { assetId: id, kind: "RECEIPT" },
+          // A finished maintenance order's invoice is its expense's receipt.
+          where: { assetId: id, kind: { in: ["RECEIPT", "INVOICE"] } },
           orderBy: { uploadedAt: "asc" },
           select: { id: true, expenseId: true },
         }),
@@ -544,7 +548,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       </div>
 
       {canSeeExpenses && (
-        <div className={card} data-testid="expenses-section">
+        <div className={card} id="expenses" data-testid="expenses-section">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="panel-title">{t("expenses.title")}</h2>
             <p className="text-sm text-gray-600">
