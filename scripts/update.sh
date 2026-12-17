@@ -22,7 +22,13 @@ main() {
 
   echo "1/5 Downloading the latest code..."
   curl -fsSL "$url" -o "$tmp/code.zip"
-  unzip -q "$tmp/code.zip" -d "$tmp/unpacked"
+  # ditto (built into macOS) keeps non-English file names intact; the Mac's
+  # unzip mangles them and stops with a false "disk full" error.
+  if command -v ditto >/dev/null 2>&1; then
+    ditto -x -k "$tmp/code.zip" "$tmp/unpacked"
+  else
+    unzip -q "$tmp/code.zip" -d "$tmp/unpacked"
+  fi
   src=$(find "$tmp/unpacked" -mindepth 1 -maxdepth 1 -type d | head -n 1)
   if [ -z "$src" ] || [ ! -f "$src/compose.yaml" ]; then
     echo "The download does not look like the project. Nothing was changed."

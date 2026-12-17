@@ -10,7 +10,7 @@ const PILLARS = [
 const NOTE_INVENTED = "كل البيانات في الصور بيانات تجريبية مخترعة.";
 
 const shortTerm = {
-  file: "short-term/عرض-مشغل-الإيجار-قصير-المدى.pptx",
+  file: "short-term/deck.pptx",
   title: "عرض لمشغل الإيجار قصير المدى",
   date: DATE,
   cover: {
@@ -116,7 +116,7 @@ const shortTerm = {
 };
 
 const company = {
-  file: "company/عرض-شركات-إدارة-الأملاك.pptx",
+  file: "company/deck.pptx",
   title: "عرض لشركات ومكاتب إدارة الأملاك",
   date: DATE,
   cover: {
@@ -219,7 +219,7 @@ const company = {
 };
 
 const investor = {
-  file: "investor/عرض-الملاك-والمستثمرين.pptx",
+  file: "investor/deck.pptx",
   title: "عرض للملاك والمستثمرين",
   date: DATE,
   cover: {

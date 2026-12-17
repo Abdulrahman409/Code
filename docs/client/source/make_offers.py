@@ -146,7 +146,7 @@ def build(o):
 
 OFFERS = [
     {
-        "file": "short-term/عرض-التجربة.docx",
+        "file": "short-term/pilot-offer.docx",
         "title": "عرض تجربة: شققك في سجل واحد",
         "for": "مقدم لمالك شقق مؤجرة إيجاراً قصير المدى في الرياض",
         "unit": "شقة",
@@ -177,7 +177,7 @@ OFFERS = [
         ],
     },
     {
-        "file": "company/عرض-التجربة.docx",
+        "file": "company/pilot-offer.docx",
         "title": "عرض تجربة: أملاك عملائك في منصة واحدة",
         "for": "مقدم لشركة أو مكتب إدارة أملاك في الرياض",
         "unit": "أصل",
@@ -208,7 +208,7 @@ OFFERS = [
         ],
     },
     {
-        "file": "investor/عرض-التجربة.docx",
+        "file": "investor/pilot-offer.docx",
         "title": "عرض تجربة: محفظتك في صورة واحدة",
         "for": "مقدم لمالك أو مستثمر عقاري في الرياض",
         "unit": "أصل",
