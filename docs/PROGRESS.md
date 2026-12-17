@@ -646,3 +646,18 @@ Done when:
 - Checked on the Mac (17 December 2026): owner sign-in and the logo work. The admin `admin.a` could not sign in: its password had been reset (it was marked "must change password"), most likely from the reset button on its own row of the users page, which signs the admin out with a password they never saw.
 - Fix: the users page no longer offers a reset on your own row (it links to "تغيير كلمة مروري"), and the action refuses it and logs the attempt. New server command `scripts/reset-password.ts` gives any user a new one-time password when nobody can reset it in the app (docs/LOCAL.md, "A lost password"). Tests: `tests/integration/reset-password.test.ts` (2 passed), a new test in `tests/e2e/auth.spec.ts`; sign-in and role specs 15 passed; unit and integration 271 passed.
 - Checked on the Mac (17 December 2026): after the reset command, admin sign-in works again.
+
+## After-pilot item 2: expenses, net income and net yield (started 17 December 2026)
+
+Your decisions (17 December 2026): four expense types (maintenance and repairs; utilities; management fees; insurance and government fees). One record per expense, with an optional receipt. The portfolio manager and finance record and correct expenses; owners, agents and reviewers see them within their scope; expenses are never deleted. Net income and net yield over the last 12 months. Net yield on market value and, when entered, on purchase price, side by side.
+
+Plan:
+1. Expenses: a new record (asset, type, date, amount, note) on the asset page, with an optional receipt file. Corrections are edits, kept in the audit log.
+2. Purchase price: a new optional field on every asset type, entered and reviewed like market value.
+3. Net income page: for each asset, rent collected and expenses paid in the last 12 months, net income, market value and net yield, purchase price and yield on cost, with portfolio totals. PDF and Excel like the other reports. Owners, the portfolio manager and finance see it.
+
+Done when:
+- The manager or finance records an expense with a receipt and corrects it; the change is in the audit log; no one can delete it.
+- Agents, reviewers and owners cannot record expenses; another company's asset or expense IDs are refused and logged.
+- The net income page matches a hand-checked example: collected rent minus expenses in the last 12 months, divided by market value, and by purchase price when present.
+- The owner sees only their own assets on it, and the Excel file's totals match the screen.
