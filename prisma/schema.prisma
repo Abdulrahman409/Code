@@ -117,6 +117,10 @@ enum AttachmentKind {
   RECEIPT
   /// A formal notice sent to a late tenant (after-pilot item 3).
   NOTICE
+  /// A photo of a maintenance problem (after-pilot item 1).
+  MAINTENANCE_PHOTO
+  /// A contractor's invoice for a finished work order; also the expense's receipt.
+  INVOICE
 }
 
 /// Steps of an arrears case (after-pilot item 3, decided 17 December 2026).
@@ -208,6 +212,10 @@ model Organization {
   expenses            Expense[]
   arrearsCases        ArrearsCase[]
   caseContacts        CaseContact[]
+  jobTypes            JobType[]
+  contractors         Contractor[]
+  contractorRates     ContractorRate[]
+  maintenanceRequests MaintenanceRequest[]
   settings            Setting[]
   auditLogs           AuditLog[]
   landDetails         LandDetails[]
@@ -271,26 +279,30 @@ model User {
   mustChangePassword Boolean      @default(false)
   active             Boolean      @default(true)
 
-  sessions            Session[]
-  accounts            Account[]
-  reviewedAssets      Asset[]           @relation("AssetReviewer")
+  sessions             Session[]
+  accounts             Account[]
+  reviewedAssets       Asset[]              @relation("AssetReviewer")
   /// Agents whose phone entries this reviewer receives by default.
-  defaultForAgents    Agent[]           @relation("AgentDefaultReviewer")
-  expensesCreated     Expense[]         @relation("ExpenseCreatedBy")
-  casesOpened         ArrearsCase[]     @relation("CaseOpenedBy")
-  casesClosed         ArrearsCase[]     @relation("CaseClosedBy")
-  caseContacts        CaseContact[]     @relation("CaseContactBy")
-  approvedAssets      Asset[]           @relation("AssetApprovedBy")
-  submittedAssets     Asset[]           @relation("AssetSubmittedBy")
-  returnedAssets      Asset[]           @relation("AssetReturnedBy")
-  submissions         Submission[]      @relation("SubmissionSubmittedBy")
-  reviewedSubmissions Submission[]      @relation("SubmissionReviewer")
-  uploadedAttachments Attachment[]
-  aiConsentsRecorded  Owner[]           @relation("AiConsentRecordedBy")
-  aiFieldMarks        AiFieldMark[]     @relation("AiFieldMarkedBy")
-  auditLogs           AuditLog[]
-  importBatches       ImportBatch[]     @relation("ImportCreatedBy")
-  resolvedDuplicates  ImportDuplicate[] @relation("DuplicateResolvedBy")
+  defaultForAgents     Agent[]              @relation("AgentDefaultReviewer")
+  expensesCreated      Expense[]            @relation("ExpenseCreatedBy")
+  casesOpened          ArrearsCase[]        @relation("CaseOpenedBy")
+  casesClosed          ArrearsCase[]        @relation("CaseClosedBy")
+  caseContacts         CaseContact[]        @relation("CaseContactBy")
+  maintenanceCreated   MaintenanceRequest[] @relation("MaintenanceCreatedBy")
+  maintenanceAccepted  MaintenanceRequest[] @relation("MaintenanceAcceptedBy")
+  maintenanceApproved  MaintenanceRequest[] @relation("MaintenanceApprovedBy")
+  maintenanceCancelled MaintenanceRequest[] @relation("MaintenanceCancelledBy")
+  approvedAssets       Asset[]              @relation("AssetApprovedBy")
+  submittedAssets      Asset[]              @relation("AssetSubmittedBy")
+  returnedAssets       Asset[]              @relation("AssetReturnedBy")
+  submissions          Submission[]         @relation("SubmissionSubmittedBy")
+  reviewedSubmissions  Submission[]         @relation("SubmissionReviewer")
+  uploadedAttachments  Attachment[]
+  aiConsentsRecorded   Owner[]              @relation("AiConsentRecordedBy")
+  aiFieldMarks         AiFieldMark[]        @relation("AiFieldMarkedBy")
+  auditLogs            AuditLog[]
+  importBatches        ImportBatch[]        @relation("ImportCreatedBy")
+  resolvedDuplicates   ImportDuplicate[]    @relation("DuplicateResolvedBy")
 
   @@index([organizationId])
   @@map("user")
@@ -447,6 +459,7 @@ model Asset {
   expenses     Expense[]
   arrearsCases ArrearsCase[]
   caseContacts CaseContact[]
+  maintenance  MaintenanceRequest[]
   submissions  Submission[]
   aiCalls      AiReadingCall[]
 
@@ -535,7 +548,8 @@ model Unit {
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
-  leases Lease[]
+  leases      Lease[]
+  maintenance MaintenanceRequest[]
 
   @@unique([assetId, code])
   @@index([organizationId])
@@ -585,30 +599,32 @@ model Payment {
 /// Deed, lease or photo. The file lives in OCI Object Storage (Riyadh);
 /// this row records where it is and who uploaded it.
 model Attachment {
-  id             String         @id @default(cuid())
-  organizationId String
-  organization   Organization   @relation(fields: [organizationId], references: [id])
-  assetId        String?
-  asset          Asset?         @relation(fields: [assetId], references: [id])
-  leaseId        String?
-  lease          Lease?         @relation(fields: [leaseId], references: [id])
-  submissionId   String?
-  submission     Submission?    @relation(fields: [submissionId], references: [id])
+  id                   String              @id @default(cuid())
+  organizationId       String
+  organization         Organization        @relation(fields: [organizationId], references: [id])
+  assetId              String?
+  asset                Asset?              @relation(fields: [assetId], references: [id])
+  leaseId              String?
+  lease                Lease?              @relation(fields: [leaseId], references: [id])
+  submissionId         String?
+  submission           Submission?         @relation(fields: [submissionId], references: [id])
   /// Set for a receipt: the expense it proves. assetId is set too.
-  expenseId      String?
-  expense        Expense?       @relation(fields: [expenseId], references: [id])
+  expenseId            String?
+  expense              Expense?            @relation(fields: [expenseId], references: [id])
   /// Set for a formal notice: the contact it records. assetId is set too.
-  caseContactId  String?
-  caseContact    CaseContact?   @relation(fields: [caseContactId], references: [id])
-  kind           AttachmentKind
-  storageKey     String         @unique
-  fileName       String
-  mimeType       String
-  sizeBytes      Int
-  checksumSha256 String
-  uploadedById   String
-  uploadedBy     User           @relation(fields: [uploadedById], references: [id])
-  uploadedAt     DateTime       @default(now())
+  caseContactId        String?
+  caseContact          CaseContact?        @relation(fields: [caseContactId], references: [id])
+  maintenanceRequestId String?
+  maintenanceRequest   MaintenanceRequest? @relation(fields: [maintenanceRequestId], references: [id])
+  kind                 AttachmentKind
+  storageKey           String              @unique
+  fileName             String
+  mimeType             String
+  sizeBytes            Int
+  checksumSha256       String
+  uploadedById         String
+  uploadedBy           User                @relation(fields: [uploadedById], references: [id])
+  uploadedAt           DateTime            @default(now())
 
   aiCalls AiReadingCall[]
   aiMarks AiFieldMark[]
@@ -617,6 +633,7 @@ model Attachment {
   @@index([assetId])
   @@index([leaseId])
   @@index([caseContactId])
+  @@index([maintenanceRequestId])
   @@index([expenseId])
 }
 
@@ -737,6 +754,9 @@ enum SettingKey {
   /// Arrears cases: a case opens by itself once a lease's oldest unpaid
   /// instalment is this many days late. No automatic cases while unset.
   ARREARS_CASE_DAYS
+  /// Maintenance: a work order whose estimated cost is above this amount (SAR)
+  /// waits for the portfolio manager's approval. While unset, every work order waits.
+  MAINTENANCE_APPROVAL_LIMIT
 }
 
 model Setting {
@@ -895,6 +915,8 @@ model Expense {
   updatedAt      DateTime     @updatedAt
 
   attachments Attachment[]
+  /// Set when a finished work order added this expense.
+  maintenance MaintenanceRequest?
 
   @@index([organizationId])
   @@index([assetId, date])
@@ -957,4 +979,137 @@ model CaseContact {
 
   @@index([organizationId])
   @@index([caseId, date])
+}
+
+// ---------------------------------------------------------------------------
+// Maintenance (after-pilot item 1, decided 17 December 2026)
+// ---------------------------------------------------------------------------
+
+enum MaintenanceSource {
+  /// Raised by an agent or the portfolio manager.
+  STAFF
+  /// Sent by a tenant through the unit's link; waits until staff accept it.
+  TENANT
+}
+
+enum MaintenanceStatus {
+  RECEIVED
+  ACCEPTED
+  /// Only when the estimated cost is above the approval limit.
+  WAITING_APPROVAL
+  SENT
+  VISITED
+  DONE
+  CANCELLED
+}
+
+/// A kind of job (plumbing, electrical...). A company list kept in settings; never deleted.
+model JobType {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String
+  active         Boolean      @default(true)
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  rates    ContractorRate[]
+  requests MaintenanceRequest[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+/// A contractor the company works with. Kept by the portfolio manager; never deleted.
+model Contractor {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String
+  /// Kept out of the audit log like other contact details.
+  phone          String?
+  note           String?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  rates    ContractorRate[]
+  requests MaintenanceRequest[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+/// A contractor's agreed price and promised response time for one job type.
+model ContractorRate {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  contractorId   String
+  contractor     Contractor   @relation(fields: [contractorId], references: [id])
+  jobTypeId      String
+  jobType        JobType      @relation(fields: [jobTypeId], references: [id])
+  agreedPrice    Decimal      @db.Decimal(14, 2)
+  /// Hours from "sent to contractor" to the visit.
+  responseHours  Int
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([contractorId, jobTypeId])
+  @@index([organizationId])
+}
+
+/// A maintenance request and its single work order. Never deleted; cancelled with a reason.
+model MaintenanceRequest {
+  id             String            @id @default(cuid())
+  organizationId String
+  organization   Organization      @relation(fields: [organizationId], references: [id])
+  assetId        String
+  asset          Asset             @relation(fields: [assetId], references: [id])
+  unitId         String?
+  unit           Unit?             @relation(fields: [unitId], references: [id])
+  jobTypeId      String
+  jobType        JobType           @relation(fields: [jobTypeId], references: [id])
+  source         MaintenanceSource
+  status         MaintenanceStatus @default(RECEIVED)
+  /// What is wrong. Kept out of the audit log: it may hold personal details.
+  description    String
+  /// The tenant's phone number (tenant requests only). Personal data.
+  tenantPhone    String?
+  createdById    String?
+  createdBy      User?             @relation("MaintenanceCreatedBy", fields: [createdById], references: [id])
+  acceptedAt     DateTime?
+  acceptedById   String?
+  acceptedBy     User?             @relation("MaintenanceAcceptedBy", fields: [acceptedById], references: [id])
+
+  // The work order.
+  contractorId  String?
+  contractor    Contractor? @relation(fields: [contractorId], references: [id])
+  estimatedCost Decimal?    @db.Decimal(14, 2)
+  /// The contractor's agreed price and response time when the order was sent, kept as they were.
+  agreedPrice   Decimal?    @db.Decimal(14, 2)
+  responseHours Int?
+  approvedAt    DateTime?
+  approvedById  String?
+  approvedBy    User?       @relation("MaintenanceApprovedBy", fields: [approvedById], references: [id])
+  sentAt        DateTime?
+  visitedAt     DateTime?
+  finalCost     Decimal?    @db.Decimal(14, 2)
+  doneAt        DateTime?
+  /// The expense the finished work order added.
+  expenseId     String?     @unique
+  expense       Expense?    @relation(fields: [expenseId], references: [id])
+  cancelledAt   DateTime?
+  cancelledById String?
+  cancelledBy   User?       @relation("MaintenanceCancelledBy", fields: [cancelledById], references: [id])
+  cancelReason  String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  attachments Attachment[]
+
+  @@index([organizationId, status])
+  @@index([assetId])
+  @@index([contractorId])
 }

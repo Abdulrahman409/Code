@@ -414,7 +414,8 @@
       "noticeTooLarge": "The notice file is larger than the allowed size.",
       "noOpenCase": "This lease has no open case. Refresh the page.",
       "caseAlreadyOpen": "This lease already has an open case. Refresh the page.",
-      "nothingOverdue": "A case can only be opened on a lease with rent overdue."
+      "nothingOverdue": "A case can only be opened on a lease with rent overdue.",
+      "jobTypeTaken": "A job type with this name already exists."
     }
   },
   "attachments": {
@@ -427,7 +428,9 @@
       "OTHER": "Other",
       "LEASE": "Lease",
       "RECEIPT": "Receipt",
-      "NOTICE": "Formal notice"
+      "NOTICE": "Formal notice",
+      "MAINTENANCE_PHOTO": "Maintenance photo",
+      "INVOICE": "Contractor invoice"
     },
     "file": "File",
     "fileHint": "PDF or image (JPEG, PNG, WebP or HEIC), up to {maxMb} MB.",
@@ -1255,5 +1258,23 @@
     "cancel": "Cancel",
     "closedSummary": "Opened {opened}, closed {closed}: {reason}",
     "caseFile": "Case file"
+  },
+  "maintenanceSetup": {
+    "title": "Maintenance",
+    "lead": "The approval limit and the list of job types. The portfolio manager can also set them on the maintenance page.",
+    "limitTitle": "Approval limit",
+    "limitHelp": "A work order whose estimated cost is above this amount waits for the portfolio manager's approval before it goes to the contractor.",
+    "limitMissing": "No limit is set yet, so every work order waits for the portfolio manager's approval.",
+    "limit": "Limit (SAR)",
+    "limitSaved": "The approval limit was saved.",
+    "jobTypesTitle": "Job types",
+    "jobTypesHelp": "Shown on the request form and in contractor prices. A type is never deleted; switch it off when no longer used.",
+    "jobTypesEmpty": "No job types yet.",
+    "jobTypeName": "Name",
+    "jobTypeActive": "In use",
+    "jobTypeNew": "New job type",
+    "jobTypeSaved": "Saved.",
+    "add": "Add",
+    "save": "Save"
   }
 }

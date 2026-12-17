@@ -42,6 +42,10 @@ async function wipe() {
   await db.attachment.deleteMany();
   await db.caseContact.deleteMany();
   await db.arrearsCase.deleteMany();
+  await db.maintenanceRequest.deleteMany();
+  await db.contractorRate.deleteMany();
+  await db.contractor.deleteMany();
+  await db.jobType.deleteMany();
   await db.expense.deleteMany();
   await db.submission.deleteMany();
   await db.payment.deleteMany();
@@ -251,6 +255,18 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
   // Arrears cases open by themselves after 30 days late (demo value, set in settings).
   await db.setting.create({
     data: { organizationId: org.id, key: "ARREARS_CASE_DAYS", value: "30" },
+  });
+  // Maintenance: work orders above 5,000 SAR wait for the manager (demo value),
+  // and example job types the company can rename or switch off.
+  await db.setting.create({
+    data: { organizationId: org.id, key: "MAINTENANCE_APPROVAL_LIMIT", value: "5000" },
+  });
+  await db.jobType.createMany({
+    data: ["سباكة", "كهرباء", "تكييف", "نجارة", "دهان", "أخرى"].map((name, i) => ({
+      organizationId: org.id,
+      name,
+      sortOrder: i + 1,
+    })),
   });
 
   // Fee parameters. These are demo values to be confirmed before the pilot.

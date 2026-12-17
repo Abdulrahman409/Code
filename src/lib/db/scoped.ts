@@ -55,6 +55,10 @@ const TENANT_MODELS = new Set([
   "Expense",
   "ArrearsCase",
   "CaseContact",
+  "JobType",
+  "Contractor",
+  "ContractorRate",
+  "MaintenanceRequest",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -82,6 +86,10 @@ const NO_DELETE_MODELS = new Set([
   "Expense",
   "ArrearsCase",
   "CaseContact",
+  "JobType",
+  "Contractor",
+  "ContractorRate",
+  "MaintenanceRequest",
 ]);
 
 /**
@@ -94,6 +102,9 @@ const PERSONAL_FIELDS: Record<string, string[]> = {
   // Case notes may hold what the tenant said, phone numbers or addresses.
   ArrearsCase: ["nextStep", "closeNote"],
   CaseContact: ["note", "nextStep"],
+  // Maintenance requests may hold what the tenant wrote and their phone number.
+  MaintenanceRequest: ["description", "tenantPhone", "cancelReason"],
+  Contractor: ["phone"],
   Owner: ["contactPhone"],
   Agent: ["contactPhone"],
   // AI lease readings hold the tenant's name.
@@ -142,6 +153,18 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   Expense: { assetId: "Asset", createdById: "User" },
   ArrearsCase: { assetId: "Asset", leaseId: "Lease", openedById: "User", closedById: "User" },
   CaseContact: { caseId: "ArrearsCase", assetId: "Asset", createdById: "User" },
+  ContractorRate: { contractorId: "Contractor", jobTypeId: "JobType" },
+  MaintenanceRequest: {
+    assetId: "Asset",
+    unitId: "Unit",
+    jobTypeId: "JobType",
+    contractorId: "Contractor",
+    expenseId: "Expense",
+    createdById: "User",
+    acceptedById: "User",
+    approvedById: "User",
+    cancelledById: "User",
+  },
   Asset: {
     ownerId: "Owner",
     agentId: "Agent",
@@ -164,6 +187,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
     submissionId: "Submission",
     expenseId: "Expense",
     caseContactId: "CaseContact",
+    maintenanceRequestId: "MaintenanceRequest",
     uploadedById: "User",
   },
   Submission: { assetId: "Asset", submittedById: "User", reviewerId: "User" },

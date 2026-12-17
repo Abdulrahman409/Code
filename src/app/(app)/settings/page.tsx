@@ -6,13 +6,15 @@ import { LogoForm } from "@/components/settings/logo-form";
 import { companyBrand, maxLogoBytes } from "@/lib/branding";
 import { LoadStartingRules, RuleForm } from "@/components/settings/rule-form";
 import { CaseDaysForm } from "@/components/settings/case-days-form";
+import { ApprovalLimitForm, JobTypesForm } from "@/components/settings/maintenance-setup";
+import { listJobTypes } from "@/lib/maintenance/job-types";
 import { ThresholdForm } from "@/components/settings/threshold-form";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { feeParameterHistory, inForce, standing } from "@/lib/fees/parameters";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { isolateDate } from "@/lib/leases/format";
-import { aiThreshold, caseDays } from "@/lib/settings/service";
+import { aiThreshold, approvalLimit, caseDays } from "@/lib/settings/service";
 import { ruleList, type RuleRow } from "@/lib/classification/service";
 
 const TONE = { inForce: "success", upcoming: "info", replaced: "neutral" } as const;
@@ -22,12 +24,14 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations();
   const today = todayInRiyadh();
-  const [threshold, history, rules, brand, daysLate] = await Promise.all([
+  const [threshold, history, rules, brand, daysLate, limit, jobTypes] = await Promise.all([
     aiThreshold(db),
     feeParameterHistory(db),
     ruleList(db),
     companyBrand(db),
     caseDays(db),
+    approvalLimit(db),
+    listJobTypes(db),
   ]);
   const ruleParam = (await searchParams).rule;
   const editing = rules.find((r) => r.id === ruleParam);
@@ -236,6 +240,13 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       </Panel>
 
       <CaseDaysForm days={daysLate} />
+
+      <Panel title={t("maintenanceSetup.title")} lead={t("maintenanceSetup.lead")}>
+        <div className="flex flex-col gap-6" data-testid="maintenance-setup">
+          <ApprovalLimitForm limit={limit} />
+          <JobTypesForm rows={jobTypes} />
+        </div>
+      </Panel>
 
       <ThresholdForm percent={threshold === null ? null : Math.round(threshold * 100)} />
     </section>

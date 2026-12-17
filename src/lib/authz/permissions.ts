@@ -81,6 +81,19 @@ export const PERMISSIONS = {
    * Settings, and the portfolio manager on the cases page (decided 17 December 2026).
    */
   "case:threshold": ["PORTFOLIO_MANAGER", "ADMIN"],
+  /**
+   * Maintenance (after-pilot item 1, decided 17 December 2026). Seen like
+   * arrears cases: reviewers see nothing.
+   */
+  "maintenance:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "FINANCE"],
+  /** Raise requests, accept tenant requests, send to a contractor, record the visit and the end. */
+  "maintenance:work": ["PORTFOLIO_MANAGER", "AGENT"],
+  /** Approve a work order above the cost limit. */
+  "maintenance:approve": ["PORTFOLIO_MANAGER"],
+  /** Keep the contractor list with prices and response times. */
+  "contractor:manage": ["PORTFOLIO_MANAGER"],
+  /** Set the approval limit and the job types: the manager, and the admin in Settings. */
+  "maintenance:setup": ["PORTFOLIO_MANAGER", "ADMIN"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

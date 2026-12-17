@@ -7,6 +7,7 @@ const EXPECTED: Record<Role, Permission[]> = {
   OWNER: [
     "branding:read",
     "case:read",
+    "maintenance:read",
     "asset:read",
     "review:read",
     "census:read",
@@ -21,6 +22,11 @@ const EXPECTED: Record<Role, Permission[]> = {
     "case:work",
     "case:close",
     "case:threshold",
+    "maintenance:read",
+    "maintenance:work",
+    "maintenance:approve",
+    "maintenance:setup",
+    "contractor:manage",
     "expense:write",
     "asset:read",
     "asset:write",
@@ -46,6 +52,8 @@ const EXPECTED: Record<Role, Permission[]> = {
     "branding:read",
     "case:read",
     "case:work",
+    "maintenance:read",
+    "maintenance:work",
     "asset:read",
     "asset:write",
     "asset:create",
@@ -60,13 +68,20 @@ const EXPECTED: Record<Role, Permission[]> = {
   FINANCE: [
     "branding:read",
     "case:read",
+    "maintenance:read",
     "expense:write",
     "asset:read",
     "reports:read",
     "reports:export",
     "leases:lists",
   ],
-  ADMIN: ["branding:read", "users:manage", "settings:manage", "case:threshold"],
+  ADMIN: [
+    "branding:read",
+    "users:manage",
+    "settings:manage",
+    "case:threshold",
+    "maintenance:setup",
+  ],
 };
 
 describe("role permissions", () => {

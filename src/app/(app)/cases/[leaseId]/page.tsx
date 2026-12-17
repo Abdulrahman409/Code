@@ -27,7 +27,6 @@ export default async function CasePage({ params }: PageProps<"/cases/[leaseId]">
     return <AccessDenied />;
   }
   const t = await getTranslations("cases");
-  const tl = await getTranslations();
   const locale = await getLocale();
   const sar = (h: number) => formatSar(h, locale);
   const th = "p-1 text-start font-normal text-gray-600";

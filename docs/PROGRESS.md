@@ -755,3 +755,22 @@ Done when:
 - A tenant submits from the unit's link without signing in; the submission appears for staff and becomes a request only when accepted. A wrong or replaced link shows nothing about the property.
 - Late visits and costs above the agreed price are flagged on the list and the contractor's page.
 - Reviewers see nothing; owners see only their own properties; another company's IDs are refused and logged; phone numbers never appear in the audit log.
+
+### Maintenance step 1: data and rules (17 December 2026)
+
+Done:
+- New tables: job types, contractors, contractor prices (agreed price and response hours per job type), and maintenance requests, each holding its one work order. All belong to a company, go through the scoped client, are audited and are never deleted. The tenant's phone number, the problem description, the cancel reason and the contractor's phone are masked in the audit log.
+- Two new file kinds: maintenance photo and contractor invoice.
+- Rules with unit tests (src/lib/maintenance/rules.ts): the allowed steps, approval above the limit, late visits and costs above the agreed price.
+- Permissions: everyone except reviewers and the admin reads maintenance; agents and the manager work on it; only the manager approves and keeps contractors; the manager and the admin set the limit and the job types.
+- Settings page (admin): a Maintenance panel with the approval limit and the job types (add, rename, switch off). The manager gets the same on the maintenance page in step 2.
+- Seed: limit 5,000 SAR and six example job types (plumbing, electrical, air conditioning, carpentry, painting, other).
+- Tests: tests/unit/maintenance-rules.test.ts, and tests/e2e/maintenance-setup.spec.ts (the admin sets both, four other roles are refused and logged, another company's job type is refused and logged).
+
+Choices I made (tell me if you want them different):
+- While no limit is set, every work order waits for the manager's approval. A limit of zero does the same.
+- An estimate exactly at the limit goes ahead without approval; only above it waits.
+- A visit exactly at the promised hours is on time; one minute later is late.
+- A staff request starts at "accepted"; only tenant requests start at "received".
+
+Next: step 2, the staff screens. Step 3 will add the secret link field on units (another small migration) and needs the `qrcode` package, which I will ask about first.

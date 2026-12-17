@@ -9,9 +9,12 @@ import { ruleFormSchema } from "@/lib/classification/rules";
 import { loadStartingRules, saveRule } from "@/lib/classification/service";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { feeParameterSchema, saveFeeParameter } from "@/lib/fees/parameters";
+import { jobTypeSchema, saveJobType } from "@/lib/maintenance/job-types";
 import {
+  approvalLimitSchema,
   caseDaysSchema,
   setAiThreshold,
+  setApprovalLimit,
   setCaseDays,
   thresholdSchema,
 } from "@/lib/settings/service";
@@ -38,6 +41,35 @@ export const updateCaseDaysAction = protectedAction(
     revalidatePath("/settings");
     revalidatePath("/cases");
     return { days: input.days };
+  },
+);
+
+/**
+ * Maintenance: the estimated cost above which a work order waits for the
+ * portfolio manager. Set by the manager, or the admin in Settings.
+ */
+export const updateApprovalLimitAction = protectedAction(
+  "updateApprovalLimit",
+  "maintenance:setup",
+  approvalLimitSchema,
+  async ({ db, user, input }) => {
+    await setApprovalLimit(db, user.organizationId, input.limit);
+    revalidatePath("/settings");
+    revalidatePath("/maintenance");
+    return { limit: input.limit };
+  },
+);
+
+/** Maintenance: add a job type, or rename one or switch it off. */
+export const saveJobTypeAction = protectedAction(
+  "saveJobType",
+  "maintenance:setup",
+  jobTypeSchema,
+  async ({ db, user, input }) => {
+    const id = await saveJobType(db, user.organizationId, input);
+    revalidatePath("/settings");
+    revalidatePath("/maintenance");
+    return { id };
   },
 );
 

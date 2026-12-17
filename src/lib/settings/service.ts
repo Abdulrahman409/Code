@@ -75,3 +75,39 @@ export async function setCaseDays(db: ScopedDb, organizationId: string, days: nu
     await db.setting.create({ data: { organizationId, key: "ARREARS_CASE_DAYS", value } });
   }
 }
+
+/**
+ * Maintenance: the estimated cost (SAR) above which a work order waits for
+ * the portfolio manager (after-pilot item 1), as "5000.00", or null when not
+ * set. While unset, every work order waits (src/lib/maintenance/rules.ts).
+ */
+export async function approvalLimit(db: ScopedDb): Promise<string | null> {
+  const row = await db.setting.findFirst({
+    where: { key: "MAINTENANCE_APPROVAL_LIMIT" },
+    select: { value: true },
+  });
+  return row ? row.value.toFixed(2) : null;
+}
+
+/** An amount in SAR with up to 2 decimals; zero is allowed (every order waits). */
+export const approvalLimitSchema = z.object({
+  limit: z
+    .string({ message: "err.required" })
+    .trim()
+    .min(1, { message: "err.required" })
+    .regex(/^\d{1,12}(\.\d{1,2})?$/, { message: "err.money" }),
+});
+
+export async function setApprovalLimit(db: ScopedDb, organizationId: string, limit: string) {
+  const existing = await db.setting.findFirst({
+    where: { key: "MAINTENANCE_APPROVAL_LIMIT" },
+    select: { id: true },
+  });
+  if (existing) {
+    await db.setting.update({ where: { id: existing.id }, data: { value: limit } });
+  } else {
+    await db.setting.create({
+      data: { organizationId, key: "MAINTENANCE_APPROVAL_LIMIT", value: limit },
+    });
+  }
+}
