@@ -6,6 +6,7 @@ import type { Role } from "@/generated/prisma/enums";
 const EXPECTED: Record<Role, Permission[]> = {
   OWNER: [
     "branding:read",
+    "case:read",
     "asset:read",
     "review:read",
     "census:read",
@@ -16,6 +17,9 @@ const EXPECTED: Record<Role, Permission[]> = {
   ],
   PORTFOLIO_MANAGER: [
     "branding:read",
+    "case:read",
+    "case:work",
+    "case:close",
     "expense:write",
     "asset:read",
     "asset:write",
@@ -39,6 +43,8 @@ const EXPECTED: Record<Role, Permission[]> = {
   ],
   AGENT: [
     "branding:read",
+    "case:read",
+    "case:work",
     "asset:read",
     "asset:write",
     "asset:create",
@@ -52,6 +58,7 @@ const EXPECTED: Record<Role, Permission[]> = {
   REVIEWER: ["branding:read", "asset:read", "asset:write", "review:act", "review:read"],
   FINANCE: [
     "branding:read",
+    "case:read",
     "expense:write",
     "asset:read",
     "reports:read",

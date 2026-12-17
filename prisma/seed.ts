@@ -40,6 +40,9 @@ async function wipe() {
   await db.auditLog.deleteMany();
   await db.aiReadingCall.deleteMany();
   await db.attachment.deleteMany();
+  await db.caseContact.deleteMany();
+  await db.arrearsCase.deleteMany();
+  await db.expense.deleteMany();
   await db.submission.deleteMany();
   await db.payment.deleteMany();
   await db.lease.deleteMany();
@@ -244,6 +247,10 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
   // AI reading threshold (decided 15 December 2026: 80%).
   await db.setting.create({
     data: { organizationId: org.id, key: "AI_LOW_CONFIDENCE_THRESHOLD", value: "0.80" },
+  });
+  // Arrears cases open by themselves after 30 days late (demo value, set in settings).
+  await db.setting.create({
+    data: { organizationId: org.id, key: "ARREARS_CASE_DAYS", value: "30" },
   });
 
   // Fee parameters. These are demo values to be confirmed before the pilot.

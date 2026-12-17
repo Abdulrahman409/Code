@@ -41,3 +41,37 @@ export async function setAiThreshold(db: ScopedDb, organizationId: string, perce
     });
   }
 }
+
+/**
+ * Arrears cases: days late before a case opens by itself (after-pilot item 3),
+ * or null when not set. With no value, no case opens by itself.
+ */
+export async function caseDays(db: ScopedDb): Promise<number | null> {
+  const row = await db.setting.findFirst({
+    where: { key: "ARREARS_CASE_DAYS" },
+    select: { value: true },
+  });
+  return row ? Number(row.value) : null;
+}
+
+/** Whole days from 1 to 365. */
+export const caseDaysSchema = z.object({
+  days: z.coerce
+    .number({ message: "err.number" })
+    .int({ message: "err.number" })
+    .min(1, { message: "err.number" })
+    .max(365, { message: "err.number" }),
+});
+
+export async function setCaseDays(db: ScopedDb, organizationId: string, days: number) {
+  const value = String(days);
+  const existing = await db.setting.findFirst({
+    where: { key: "ARREARS_CASE_DAYS" },
+    select: { id: true },
+  });
+  if (existing) {
+    await db.setting.update({ where: { id: existing.id }, data: { value } });
+  } else {
+    await db.setting.create({ data: { organizationId, key: "ARREARS_CASE_DAYS", value } });
+  }
+}

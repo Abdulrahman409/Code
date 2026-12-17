@@ -53,6 +53,8 @@ const TENANT_MODELS = new Set([
   "ImportMapping",
   "ImportDuplicate",
   "Expense",
+  "ArrearsCase",
+  "CaseContact",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -78,6 +80,8 @@ const NO_DELETE_MODELS = new Set([
   "ImportBatch",
   "ImportDuplicate",
   "Expense",
+  "ArrearsCase",
+  "CaseContact",
 ]);
 
 /**
@@ -87,6 +91,9 @@ const NO_DELETE_MODELS = new Set([
  */
 const PERSONAL_FIELDS: Record<string, string[]> = {
   Lease: ["tenantName"],
+  // Case notes may hold what the tenant said, phone numbers or addresses.
+  ArrearsCase: ["nextStep", "closeNote"],
+  CaseContact: ["note", "nextStep"],
   Owner: ["contactPhone"],
   Agent: ["contactPhone"],
   // AI lease readings hold the tenant's name.
@@ -133,6 +140,8 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   User: { ownerId: "Owner", agentId: "Agent" },
   Agent: { defaultReviewerId: "User" },
   Expense: { assetId: "Asset", createdById: "User" },
+  ArrearsCase: { assetId: "Asset", leaseId: "Lease", openedById: "User", closedById: "User" },
+  CaseContact: { caseId: "ArrearsCase", assetId: "Asset", createdById: "User" },
   Asset: {
     ownerId: "Owner",
     agentId: "Agent",
@@ -154,6 +163,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
     leaseId: "Lease",
     submissionId: "Submission",
     expenseId: "Expense",
+    caseContactId: "CaseContact",
     uploadedById: "User",
   },
   Submission: { assetId: "Asset", submittedById: "User", reviewerId: "User" },

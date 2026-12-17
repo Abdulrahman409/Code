@@ -9,7 +9,12 @@ import { ruleFormSchema } from "@/lib/classification/rules";
 import { loadStartingRules, saveRule } from "@/lib/classification/service";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { feeParameterSchema, saveFeeParameter } from "@/lib/fees/parameters";
-import { setAiThreshold, thresholdSchema } from "@/lib/settings/service";
+import {
+  caseDaysSchema,
+  setAiThreshold,
+  setCaseDays,
+  thresholdSchema,
+} from "@/lib/settings/service";
 
 /** The administrator changes the AI reading threshold (a whole percentage). */
 export const updateAiThresholdAction = protectedAction(
@@ -20,6 +25,19 @@ export const updateAiThresholdAction = protectedAction(
     await setAiThreshold(db, user.organizationId, input.percent);
     revalidatePath("/settings");
     return { percent: input.percent };
+  },
+);
+
+/** The administrator sets how many days late opens an arrears case by itself. */
+export const updateCaseDaysAction = protectedAction(
+  "updateCaseDays",
+  "settings:manage",
+  caseDaysSchema,
+  async ({ db, user, input }) => {
+    await setCaseDays(db, user.organizationId, input.days);
+    revalidatePath("/settings");
+    revalidatePath("/cases");
+    return { days: input.days };
   },
 );
 

@@ -115,6 +115,33 @@ enum AttachmentKind {
   OTHER
   /// Receipt for an expense (after-pilot item 2).
   RECEIPT
+  /// A formal notice sent to a late tenant (after-pilot item 3).
+  NOTICE
+}
+
+/// Steps of an arrears case (after-pilot item 3, decided 17 December 2026).
+enum CaseStage {
+  OPEN
+  CONTACTED
+  PROMISE
+  NOTICE
+  CLOSED
+}
+
+/// Why a case was closed. Legal work itself stays outside the app.
+enum CaseCloseReason {
+  PAID
+  INSTALMENTS
+  TENANT_LEFT
+  LEGAL
+}
+
+/// How the tenant was contacted.
+enum ContactType {
+  CALL
+  VISIT
+  MESSAGE
+  NOTICE
 }
 
 /// Expense types (after-pilot item 2, decided 17 December 2026).
@@ -179,6 +206,8 @@ model Organization {
   classificationRules ClassificationRule[]
   feeParameters       FeeParameter[]
   expenses            Expense[]
+  arrearsCases        ArrearsCase[]
+  caseContacts        CaseContact[]
   settings            Setting[]
   auditLogs           AuditLog[]
   landDetails         LandDetails[]
@@ -248,6 +277,9 @@ model User {
   /// Agents whose phone entries this reviewer receives by default.
   defaultForAgents    Agent[]           @relation("AgentDefaultReviewer")
   expensesCreated     Expense[]         @relation("ExpenseCreatedBy")
+  casesOpened         ArrearsCase[]     @relation("CaseOpenedBy")
+  casesClosed         ArrearsCase[]     @relation("CaseClosedBy")
+  caseContacts        CaseContact[]     @relation("CaseContactBy")
   approvedAssets      Asset[]           @relation("AssetApprovedBy")
   submittedAssets     Asset[]           @relation("AssetSubmittedBy")
   returnedAssets      Asset[]           @relation("AssetReturnedBy")
@@ -406,15 +438,17 @@ model Asset {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  land        LandDetails?
-  warehouse   WarehouseDetails?
-  building    BuildingDetails?
-  restHouse   RestHouseDetails?
-  units       Unit[]
-  attachments Attachment[]
-  expenses    Expense[]
-  submissions Submission[]
-  aiCalls     AiReadingCall[]
+  land         LandDetails?
+  warehouse    WarehouseDetails?
+  building     BuildingDetails?
+  restHouse    RestHouseDetails?
+  units        Unit[]
+  attachments  Attachment[]
+  expenses     Expense[]
+  arrearsCases ArrearsCase[]
+  caseContacts CaseContact[]
+  submissions  Submission[]
+  aiCalls      AiReadingCall[]
 
   @@unique([organizationId, code])
   @@index([organizationId, ownerId])
@@ -523,8 +557,9 @@ model Lease {
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 
-  payments    Payment[]
-  attachments Attachment[]
+  payments     Payment[]
+  attachments  Attachment[]
+  arrearsCases ArrearsCase[]
 
   @@index([organizationId])
   @@index([unitId])
@@ -562,6 +597,9 @@ model Attachment {
   /// Set for a receipt: the expense it proves. assetId is set too.
   expenseId      String?
   expense        Expense?       @relation(fields: [expenseId], references: [id])
+  /// Set for a formal notice: the contact it records. assetId is set too.
+  caseContactId  String?
+  caseContact    CaseContact?   @relation(fields: [caseContactId], references: [id])
   kind           AttachmentKind
   storageKey     String         @unique
   fileName       String
@@ -578,6 +616,7 @@ model Attachment {
   @@index([organizationId])
   @@index([assetId])
   @@index([leaseId])
+  @@index([caseContactId])
   @@index([expenseId])
 }
 
@@ -695,6 +734,9 @@ enum SettingKey {
   /// AI reading: a field read with lower confidence than this (0 to 1) is
   /// highlighted for the reviewer and read again by the fallback model.
   AI_LOW_CONFIDENCE_THRESHOLD
+  /// Arrears cases: a case opens by itself once a lease's oldest unpaid
+  /// instalment is this many days late. No automatic cases while unset.
+  ARREARS_CASE_DAYS
 }
 
 model Setting {
@@ -856,4 +898,63 @@ model Expense {
 
   @@index([organizationId])
   @@index([assetId, date])
+}
+
+/// An arrears case file for one lease (after-pilot item 3). Never deleted.
+/// At most one open case per lease (partial unique index in the migration).
+model ArrearsCase {
+  id                  String           @id @default(cuid())
+  organizationId      String
+  organization        Organization     @relation(fields: [organizationId], references: [id])
+  assetId             String
+  asset               Asset            @relation(fields: [assetId], references: [id])
+  leaseId             String
+  lease               Lease            @relation(fields: [leaseId], references: [id])
+  stage               CaseStage        @default(OPEN)
+  /// True when the threshold opened it; false when someone opened it by hand.
+  openedAutomatically Boolean
+  /// The day it opened (Gregorian): the day the threshold was passed, or the day opened by hand.
+  openedOn            DateTime         @db.Date
+  openedById          String?
+  openedBy            User?            @relation("CaseOpenedBy", fields: [openedById], references: [id])
+  nextStep            String?
+  nextStepDue         DateTime?        @db.Date
+  closedAt            DateTime?
+  closedById          String?
+  closedBy            User?            @relation("CaseClosedBy", fields: [closedById], references: [id])
+  closeReason         CaseCloseReason?
+  closeNote           String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  contacts CaseContact[]
+
+  @@index([organizationId])
+  @@index([leaseId])
+  @@index([assetId])
+}
+
+/// One contact with the tenant on a case: call, visit, message or formal notice.
+model CaseContact {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  caseId         String
+  case           ArrearsCase  @relation(fields: [caseId], references: [id])
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id])
+  type           ContactType
+  date           DateTime     @db.Date
+  note           String
+  nextStep       String?
+  nextStepDue    DateTime?    @db.Date
+  createdById    String
+  createdBy      User         @relation("CaseContactBy", fields: [createdById], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  attachments Attachment[]
+
+  @@index([organizationId])
+  @@index([caseId, date])
 }

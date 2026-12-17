@@ -36,6 +36,14 @@ export const PERMISSIONS = {
    * (owner, manager, finance), not to agents or reviewers (confirmed 17 December 2026).
    */
   "expense:write": ["PORTFOLIO_MANAGER", "FINANCE"],
+  /**
+   * Arrears case files (after-pilot item 3, decided 17 December 2026).
+   * Agents work cases on their assigned properties; only the portfolio
+   * manager closes one; finance and owners read; reviewers do not see them.
+   */
+  "case:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "FINANCE"],
+  "case:work": ["PORTFOLIO_MANAGER", "AGENT"],
+  "case:close": ["PORTFOLIO_MANAGER"],
   /** Register a new asset under an owner. */
   "asset:create": ["PORTFOLIO_MANAGER", "AGENT"],
   /** AI reading accuracy: the reviewers' marks and the call log (Phase 6). */

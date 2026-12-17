@@ -231,7 +231,12 @@
     "thresholdMissing": "The threshold is not set yet. AI reading will not run until it is set.",
     "threshold": "Low-confidence threshold (percent)",
     "saved": "Threshold saved.",
-    "save": "Save"
+    "save": "Save",
+    "caseDaysTitle": "Arrears case files",
+    "caseDaysHelp": "A case opens by itself for a lease once its oldest unpaid instalment is this many days late. A case can be opened by hand before that.",
+    "caseDaysMissing": "Not set yet. No case opens by itself until it is set.",
+    "caseDays": "Days late",
+    "caseDaysSaved": "The number of days was saved."
   },
   "register": {
     "title": "Asset register",
