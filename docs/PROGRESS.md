@@ -530,7 +530,7 @@ Open questions (before the pilot):
 
 Next:
 
-- You: update the Mac and send two entries from the field entry page with sample images from `tests/fixtures/intake/`, then open them on the review screen.
+- Checked on the Mac (17 December 2026): two entries sent from the field entry page with invented deeds and leases show both documents on the review screen.
 - Phase 6 stays open on the AI half: measuring the share of correct fields needs an Anthropic API key and your go-ahead for the cost. The answer key is ready for it.
 
 Open questions (before the pilot):
