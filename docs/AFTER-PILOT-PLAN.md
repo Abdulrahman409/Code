@@ -7,6 +7,7 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 ## Progress
 
 - 17 December 2026: you chose to start the backlog before the pilot. Item 4 (owner portal) is built: owner access from the owners page and the company's name and logo. See docs/PROGRESS.md.
+- 17 December 2026: item 2 is built: expenses with receipts, purchase price, and the net income and yield page. See docs/PROGRESS.md.
 
 ## What already exists
 
