@@ -621,3 +621,4 @@ Open questions (before the pilot): co-owned land shares, the vacant property fee
 - Full suites: 269 unit and 150 end-to-end passed. While running them, the phone entry tests were found to leave test assets behind, which broke two other tests on a second run; they now clean up after themselves. The earlier report of 141 end-to-end passing had missed 5 failures from this cause.
 - Screens checked at 1280 wide (owner page and overview): no text leaves its box.
 - Next: check on the Mac; refresh the deck screenshots of the owner page if wanted (they show the old four tiles).
+- Checked on the Mac (17 December 2026): rest houses show under buildings after the update.
