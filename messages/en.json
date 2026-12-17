@@ -392,7 +392,8 @@
       "percent": "Enter a percentage from 0 to 100 with at most two decimals.",
       "area": "Enter an area above zero with at most two decimals.",
       "months": "Enter a number of months from 1 to 12.",
-      "restHouseOneUnit": "Units cannot be added to a rest house; it has one unit for the whole property."
+      "restHouseOneUnit": "Units cannot be added to a rest house; it has one unit for the whole property.",
+      "emailTaken": "This email is already used by another account."
     }
   },
   "attachments": {
@@ -752,7 +753,10 @@
     "given": "The owner has given written consent",
     "notGiven": "The owner has not given consent",
     "save": "Save",
-    "accuracy": "AI reading accuracy"
+    "accuracy": "AI reading accuracy",
+    "access": "Owner access",
+    "giveAccess": "Give access",
+    "accessCount": "{count, plural, one {# account} other {# accounts}}"
   },
   "aiReading": {
     "title": "AI reading of the document",
@@ -1059,5 +1063,25 @@
     "reviewer": "Reviewer for field entries",
     "manager": "Portfolio manager (no reviewer)",
     "empty": "No agents yet."
+  },
+  "ownerAccess": {
+    "title": "Access for {name}",
+    "lead": "Give the owner an account to see their assets and reports without changing them. A temporary password is shown once; pass it on safely. The owner must change it at the first sign-in.",
+    "accounts": "Owner accounts",
+    "none": "This owner has no account yet.",
+    "name": "Name",
+    "email": "Email",
+    "status": "Status",
+    "active": "Active",
+    "pending": "Waiting for password change",
+    "stopped": "Stopped",
+    "grant": "Give access",
+    "grantLead": "The email is used only to sign in; no messages are sent to it.",
+    "grantButton": "Create account",
+    "tempPassword": "Temporary password:",
+    "tempPasswordNote": "Shown only once. Pass it to the owner safely; they must change it at sign-in.",
+    "newPassword": "New temporary password",
+    "stop": "Stop access",
+    "restore": "Restore access"
   }
 }

@@ -27,6 +27,11 @@ export default async function OwnersPage() {
     },
     select: { id: true, name: true },
   });
+  const accounts = await db.user.findMany({
+    where: { role: "OWNER", ownerId: { in: owners.map((o) => o.id) }, active: true },
+    select: { ownerId: true },
+  });
+  const accessCount = (id: string) => accounts.filter((a) => a.ownerId === id).length;
   const recorder = (id: string | null) => recorders.find((u) => u.id === id)?.name ?? "—";
 
   return (
@@ -54,6 +59,7 @@ export default async function OwnersPage() {
               <th className="p-2 text-start">{t("owners.consentDate")}</th>
               <th className="p-2 text-start">{t("owners.recordedBy")}</th>
               <th className="p-2" />
+              <th className="p-2 text-start">{t("owners.access")}</th>
             </tr>
           </thead>
           <tbody>
@@ -76,6 +82,18 @@ export default async function OwnersPage() {
                     className="link"
                   >
                     {t("owners.change")}
+                  </Link>
+                </td>
+                <td className="p-2">
+                  <Link
+                    href={`/owners/${o.id}/access`}
+                    data-testid="manage-access"
+                    data-count={accessCount(o.id)}
+                    className="link"
+                  >
+                    {accessCount(o.id) === 0
+                      ? t("owners.giveAccess")
+                      : t("owners.accessCount", { count: accessCount(o.id) })}
                   </Link>
                 </td>
               </tr>

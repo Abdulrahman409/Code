@@ -624,3 +624,18 @@ Open questions (before the pilot): co-owned land shares, the vacant property fee
 - Checked on the Mac (17 December 2026): rest houses show under buildings after the update.
 - Client packs: the owner page and overview screenshots were retaken with the three type tiles, and the three decks rebuilt (all pass the file check). The investor and short-term demo scripts now tell the presenter that the buildings tile includes rest houses.
 - Checked on the Mac (17 December 2026): the decks show the three type tiles.
+
+## After-pilot item 4: owner portal (started 17 December 2026)
+
+Your decisions (17 December 2026): skip Phase 10 for now and start the backlog; item 4 first. The portfolio manager gives an owner access from the owners page with a one-time temporary password (no email or SMS service). The owner sees the company's name and logo.
+
+Plan:
+1. Owner access: on the owners page, each owner shows its sign-in account. The manager can give access (name and email), issue a new temporary password, and stop or restore access. The owner must change the password at first sign-in.
+2. Company identity: the admin uploads a logo in settings (PNG, JPEG or WebP, up to 200 KB, checked from the file content). The company name and logo show at the top of the side menu and on printed reports; Excel reports carry the company name. The logo is kept in the database and served only to signed-in users of the same company.
+
+Done when:
+- The manager gives an owner access; the owner signs in with the temporary password, must change it, and then sees only their own portfolio.
+- The manager can issue a new temporary password and stop access; a stopped owner cannot sign in.
+- Other roles, and owner or user IDs from another company, are refused and logged.
+- After the admin uploads a logo, the owner sees the company name and logo in the menu and on a printed report, and the Excel export carries the company name. A user of another company cannot fetch it.
+- Step 1 done: owner access. The owners page has a new "دخول المالك" column; each owner's access page lists its sign-ins and lets the manager create one (name and email, a 14-character temporary password shown once), issue a new temporary password, and stop or restore access. Stopping signs the owner out at once. Tests: `tests/e2e/owner-access.spec.ts` (10 passed): the full flow down to the owner seeing only their own assets; a new password replacing the old; stopped access blocking sign-in; a used email refused; another company's owner, or another company's account, refused and logged; five other roles refused on the page and on direct calls. Role, isolation, sign-in and consent tests still pass (27).
