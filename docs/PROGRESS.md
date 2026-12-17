@@ -579,3 +579,4 @@ Next:
 
 Open questions (before the pilot): unchanged. Co-owned land shares, the vacant property fee rate, rest house fees, and automatic reviewer assignment for phone entries.
 - Update on the Mac failed while unpacking: macOS `unzip` cannot handle the Arabic file names of the decks and offers and stops with a false "disk full?" message. Fixed by naming them `deck.pptx` and `pilot-offer.docx` in each pack, and `scripts/update.sh` now unpacks with `ditto`, which handles any file name (from the update after next).
+- Checked on the Mac (17 December 2026): update completed with the plain file names, and the demo copy (`./scripts/up.sh --demo`) is running.
