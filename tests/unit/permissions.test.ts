@@ -16,6 +16,7 @@ const EXPECTED: Record<Role, Permission[]> = {
   ],
   PORTFOLIO_MANAGER: [
     "branding:read",
+    "expense:write",
     "asset:read",
     "asset:write",
     "asset:create",
@@ -49,7 +50,14 @@ const EXPECTED: Record<Role, Permission[]> = {
   ],
   // Reviewers correct an asset only while it waits for review (src/lib/review/status.ts).
   REVIEWER: ["branding:read", "asset:read", "asset:write", "review:act", "review:read"],
-  FINANCE: ["branding:read", "asset:read", "reports:read", "reports:export", "leases:lists"],
+  FINANCE: [
+    "branding:read",
+    "expense:write",
+    "asset:read",
+    "reports:read",
+    "reports:export",
+    "leases:lists",
+  ],
   ADMIN: ["branding:read", "users:manage", "settings:manage"],
 };
 

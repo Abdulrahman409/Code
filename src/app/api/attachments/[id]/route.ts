@@ -1,4 +1,5 @@
 import { deny, protectedRoute } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
 import { getStorage, sha256 } from "@/lib/storage";
 
 /**
@@ -9,12 +10,20 @@ import { getStorage, sha256 } from "@/lib/storage";
 export const GET = protectedRoute<{ id: string }>(
   "attachments.get",
   "asset:read",
-  async ({ db, params, request }) => {
+  async ({ db, user, params, request }) => {
     const row = await db.attachment.findFirst({
       where: { id: params.id },
-      select: { storageKey: true, fileName: true, mimeType: true, checksumSha256: true },
+      select: {
+        kind: true,
+        storageKey: true,
+        fileName: true,
+        mimeType: true,
+        checksumSha256: true,
+      },
     });
     if (!row) deny();
+    // Receipts are financial records: only roles that read reports see them.
+    if (row.kind === "RECEIPT" && !can(user.role, "reports:read")) deny();
 
     const bytes = await getStorage().get(row.storageKey);
     if (!bytes) return new Response("Not found", { status: 404 });

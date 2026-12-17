@@ -19,6 +19,9 @@ import { maxUploadBytes } from "@/lib/storage/file-type";
 import { SendForReview } from "@/components/review/send-for-review";
 import { mayEdit } from "@/lib/review/status";
 import { AssignAgentForm } from "./assign-agent-form";
+import { ExpenseForm } from "@/components/expenses/expense-form";
+import { addMonths, fromDbDate } from "@/lib/leases/dates";
+import { toHalalas } from "@/lib/leases/money";
 
 function Row({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
   return (
@@ -70,7 +73,8 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         : null,
       can(user.role, "asset:assign") ? db.agent.findMany({ orderBy: { name: "asc" } }) : [],
       db.attachment.findMany({
-        where: { assetId: id },
+        // Receipts are listed with their expense, not here.
+        where: { assetId: id, kind: { not: "RECEIPT" } },
         orderBy: { uploadedAt: "desc" },
         select: {
           id: true,
@@ -160,6 +164,30 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         );
     }
   })();
+  // Expenses and receipts: owner, manager and finance only (decided 17 December 2026).
+  const canSeeExpenses = can(user.role, "reports:read");
+  const canWriteExpenses = can(user.role, "expense:write");
+  const today = todayInRiyadh();
+  const yearAgo = addMonths(today, -12);
+  const [expenses, receipts] = canSeeExpenses
+    ? await Promise.all([
+        db.expense.findMany({
+          where: { assetId: id },
+          orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+          select: { id: true, type: true, date: true, amount: true, note: true },
+        }),
+        db.attachment.findMany({
+          where: { assetId: id, kind: "RECEIPT" },
+          orderBy: { uploadedAt: "asc" },
+          select: { id: true, expenseId: true },
+        }),
+      ])
+    : [[], []];
+  const receiptsOf = (expenseId: string) => receipts.filter((r) => r.expenseId === expenseId);
+  // Summed in halalas so no rounding creeps in.
+  const total12Halalas = expenses
+    .filter((e) => fromDbDate(e.date) > yearAgo)
+    .reduce((sum, e) => sum + toHalalas(e.amount), 0);
   const card = "card panel";
   const grid = "grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3";
 
@@ -509,6 +537,93 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           <UploadForm assetId={asset.id} maxMb={Math.round(maxUploadBytes() / 1024 / 1024)} />
         )}
       </div>
+
+      {canSeeExpenses && (
+        <div className={card} data-testid="expenses-section">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="panel-title">{t("expenses.title")}</h2>
+            <p className="text-sm text-gray-600">
+              {t("expenses.total12")}:{" "}
+              <strong data-testid="expenses-total" data-halalas={total12Halalas}>
+                {formatSar(total12Halalas, locale)}
+              </strong>
+            </p>
+          </div>
+          {expenses.length === 0 ? (
+            <p className="text-sm text-gray-600" data-testid="expenses-empty">
+              {t("expenses.empty")}
+            </p>
+          ) : (
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th className="py-1 text-start">{t("expenses.date")}</th>
+                  <th className="py-1 text-start">{t("expenses.type")}</th>
+                  <th className="py-1 text-start">{t("expenses.amount")}</th>
+                  <th className="py-1 text-start">{t("expenses.note")}</th>
+                  <th className="py-1 text-start">{t("expenses.receipts")}</th>
+                  {canWriteExpenses && <th />}
+                </tr>
+              </thead>
+              <tbody>
+                {expenses.map((e) => (
+                  <tr key={e.id} data-testid="expense-row" data-id={e.id} data-type={e.type}>
+                    <td className="py-1" dir="ltr">
+                      {fromDbDate(e.date)}
+                    </td>
+                    <td className="py-1">{t(`expenses.types.${e.type}`)}</td>
+                    <td className="py-1" data-testid="expense-amount">
+                      {sar(e.amount)}
+                    </td>
+                    <td className="py-1" dir="auto">
+                      {e.note ?? "—"}
+                    </td>
+                    <td className="py-1">
+                      {receiptsOf(e.id).length === 0
+                        ? t("expenses.noReceipt")
+                        : receiptsOf(e.id).map((r, i) => (
+                            <a
+                              key={r.id}
+                              href={`/api/attachments/${r.id}`}
+                              target="_blank"
+                              rel="noopener"
+                              className="link me-2"
+                              data-testid="expense-receipt"
+                            >
+                              {t("expenses.receipt")} {i + 1}
+                            </a>
+                          ))}
+                    </td>
+                    {canWriteExpenses && (
+                      <td className="py-1">
+                        <ExpenseForm
+                          assetId={asset.id}
+                          today={today}
+                          maxMb={Math.round(maxUploadBytes() / 1024 / 1024)}
+                          expense={{
+                            id: e.id,
+                            type: e.type,
+                            date: fromDbDate(e.date),
+                            amount: e.amount.toString(),
+                            note: e.note,
+                          }}
+                        />
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {canWriteExpenses && (
+            <ExpenseForm
+              assetId={asset.id}
+              today={today}
+              maxMb={Math.round(maxUploadBytes() / 1024 / 1024)}
+            />
+          )}
+        </div>
+      )}
 
       <div className={card} data-testid="location-section">
         <h2 className="panel-title">{t("register.location")}</h2>

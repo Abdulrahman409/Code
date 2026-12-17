@@ -394,7 +394,10 @@
       "area": "Enter an area above zero with at most two decimals.",
       "months": "Enter a number of months from 1 to 12.",
       "restHouseOneUnit": "Units cannot be added to a rest house; it has one unit for the whole property.",
-      "emailTaken": "This email is already used by another account."
+      "emailTaken": "This email is already used by another account.",
+      "receiptType": "This receipt type is not accepted. Use a PDF or an image.",
+      "receiptTooLarge": "The receipt is larger than the allowed size.",
+      "expenseFuture": "The expense date cannot be after today."
     }
   },
   "attachments": {
@@ -405,7 +408,8 @@
       "DEED": "Deed",
       "PHOTO": "Photo",
       "OTHER": "Other",
-      "LEASE": "Lease"
+      "LEASE": "Lease",
+      "RECEIPT": "Receipt"
     },
     "file": "File",
     "fileHint": "PDF or image (JPEG, PNG, WebP or HEIC), up to {maxMb} MB.",
@@ -1101,6 +1105,33 @@
       "fileType": "File type not accepted. Use PNG, JPEG or WebP.",
       "file": "Choose a file.",
       "failed": "The logo could not be saved. Try again."
+    }
+  },
+  "expenses": {
+    "title": "Expenses",
+    "empty": "No expenses recorded for this property.",
+    "type": "Type",
+    "date": "Date",
+    "amount": "Amount",
+    "note": "Note",
+    "receipt": "Receipt",
+    "receipts": "Receipts",
+    "noReceipt": "No receipt",
+    "receiptHint": "Optional. PDF or image, up to {maxMb} MB.",
+    "receiptAddHint": "Optional. A new receipt is added; the earlier one is kept.",
+    "add": "Add expense",
+    "edit": "Correct",
+    "saveChanges": "Save correction",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "failed": "The expense could not be saved. Try again.",
+    "total12": "Total for the last 12 months",
+    "recordedBy": "Recorded by",
+    "types": {
+      "MAINTENANCE": "Maintenance and repairs",
+      "UTILITIES": "Utilities",
+      "MANAGEMENT": "Management fees",
+      "INSURANCE_GOVERNMENT": "Insurance and government fees"
     }
   }
 }

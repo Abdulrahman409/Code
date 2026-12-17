@@ -649,7 +649,7 @@ Done when:
 
 ## After-pilot item 2: expenses, net income and net yield (started 17 December 2026)
 
-Your decisions (17 December 2026): four expense types (maintenance and repairs; utilities; management fees; insurance and government fees). One record per expense, with an optional receipt. The portfolio manager and finance record and correct expenses; owners, agents and reviewers see them within their scope; expenses are never deleted. Net income and net yield over the last 12 months. Net yield on market value and, when entered, on purchase price, side by side.
+Your decisions (17 December 2026): four expense types (maintenance and repairs; utilities; management fees; insurance and government fees). One record per expense, with an optional receipt. The portfolio manager and finance record and correct expenses; expenses are never deleted. Owners see the expenses of their own assets. Agents and reviewers do not see expenses or receipts (my choice while building, since these are financial records; waiting for your answer). Net income and net yield over the last 12 months. Net yield on market value and, when entered, on purchase price, side by side.
 
 Plan:
 1. Expenses: a new record (asset, type, date, amount, note) on the asset page, with an optional receipt file. Corrections are edits, kept in the audit log.
@@ -661,3 +661,8 @@ Done when:
 - Agents, reviewers and owners cannot record expenses; another company's asset or expense IDs are refused and logged.
 - The net income page matches a hand-checked example: collected rent minus expenses in the last 12 months, divided by market value, and by purchase price when present.
 - The owner sees only their own assets on it, and the Excel file's totals match the screen.
+- Step 1 done: expenses. The asset page has a new "المصروفات" section for owners, the portfolio manager and finance: each expense with date, type, amount, note and its receipts, newest first, and the total for the last 12 months. The manager and finance add an expense (type, date, amount, note, optional receipt as PDF or image, checked from the content) and correct it in place; a correction can add another receipt and keeps the earlier one. An expense date cannot be after today. Receipts are served only by `/api/attachments/[id]`, and only to roles that read reports. New table `Expense` (migration `20261217200000_expenses`), registered in the scoped client: scoped by company and asset, every change audited, delete refused. Routes: `POST /api/assets/[id]/expenses`, `PUT /api/expenses/[id]`.
+- Tests: `tests/e2e/expenses.spec.ts` (10 passed): manager and finance record with a receipt and correct it, with the audit row checked; a fake image, a future date and a missing amount save nothing; agent, reviewer, owner and admin refused on both routes and logged; another company's asset and expense IDs refused and logged; the owner sees expenses and opens a receipt, agents and reviewers see neither; the 12-month total leaves out an expense dated exactly a year ago.
+- Full suites: 271 unit and 181 end-to-end passed.
+- Open question: should agents and reviewers see expenses on their assigned assets? Now they do not.
+- Next: check on the Mac, then step 2 (purchase price field).

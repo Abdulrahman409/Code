@@ -25,7 +25,7 @@ export const requiredDate = z
   );
 
 /** A money amount that must be given and be more than zero. */
-const positiveMoney = money
+export const positiveMoney = money
   .refine((v) => v !== null, { message: REQUIRED })
   .refine((v) => v === null || /[1-9]/.test(v), { message: "err.positive" });
 

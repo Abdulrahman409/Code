@@ -52,6 +52,7 @@ const TENANT_MODELS = new Set([
   "ImportBatch",
   "ImportMapping",
   "ImportDuplicate",
+  "Expense",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -76,6 +77,7 @@ const NO_DELETE_MODELS = new Set([
   "Attachment",
   "ImportBatch",
   "ImportDuplicate",
+  "Expense",
 ]);
 
 /**
@@ -130,6 +132,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   Owner: { aiConsentRecordedById: "User" },
   User: { ownerId: "Owner", agentId: "Agent" },
   Agent: { defaultReviewerId: "User" },
+  Expense: { assetId: "Asset", createdById: "User" },
   Asset: {
     ownerId: "Owner",
     agentId: "Agent",
@@ -150,6 +153,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
     assetId: "Asset",
     leaseId: "Lease",
     submissionId: "Submission",
+    expenseId: "Expense",
     uploadedById: "User",
   },
   Submission: { assetId: "Asset", submittedById: "User", reviewerId: "User" },

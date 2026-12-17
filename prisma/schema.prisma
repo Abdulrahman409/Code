@@ -113,6 +113,16 @@ enum AttachmentKind {
   LEASE
   PHOTO
   OTHER
+  /// Receipt for an expense (after-pilot item 2).
+  RECEIPT
+}
+
+/// Expense types (after-pilot item 2, decided 17 December 2026).
+enum ExpenseType {
+  MAINTENANCE
+  UTILITIES
+  MANAGEMENT
+  INSURANCE_GOVERNMENT
 }
 
 enum FeeParameterKey {
@@ -168,6 +178,7 @@ model Organization {
   aiFieldMarks        AiFieldMark[]
   classificationRules ClassificationRule[]
   feeParameters       FeeParameter[]
+  expenses            Expense[]
   settings            Setting[]
   auditLogs           AuditLog[]
   landDetails         LandDetails[]
@@ -236,6 +247,7 @@ model User {
   reviewedAssets      Asset[]           @relation("AssetReviewer")
   /// Agents whose phone entries this reviewer receives by default.
   defaultForAgents    Agent[]           @relation("AgentDefaultReviewer")
+  expensesCreated     Expense[]         @relation("ExpenseCreatedBy")
   approvedAssets      Asset[]           @relation("AssetApprovedBy")
   submittedAssets     Asset[]           @relation("AssetSubmittedBy")
   returnedAssets      Asset[]           @relation("AssetReturnedBy")
@@ -397,6 +409,7 @@ model Asset {
   restHouse   RestHouseDetails?
   units       Unit[]
   attachments Attachment[]
+  expenses    Expense[]
   submissions Submission[]
   aiCalls     AiReadingCall[]
 
@@ -543,6 +556,9 @@ model Attachment {
   lease          Lease?         @relation(fields: [leaseId], references: [id])
   submissionId   String?
   submission     Submission?    @relation(fields: [submissionId], references: [id])
+  /// Set for a receipt: the expense it proves. assetId is set too.
+  expenseId      String?
+  expense        Expense?       @relation(fields: [expenseId], references: [id])
   kind           AttachmentKind
   storageKey     String         @unique
   fileName       String
@@ -559,6 +575,7 @@ model Attachment {
   @@index([organizationId])
   @@index([assetId])
   @@index([leaseId])
+  @@index([expenseId])
 }
 
 // ---------------------------------------------------------------------------
@@ -812,4 +829,28 @@ model ImportDuplicate {
 
   @@index([organizationId, status])
   @@index([batchId])
+}
+
+/// One expense paid for an asset (after-pilot item 2). Recorded by the
+/// portfolio manager or finance; never deleted, corrections are edits.
+model Expense {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id])
+  type           ExpenseType
+  /// The day it was paid (Gregorian).
+  date           DateTime     @db.Date
+  amount         Decimal      @db.Decimal(14, 2)
+  note           String?
+  createdById    String
+  createdBy      User         @relation("ExpenseCreatedBy", fields: [createdById], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  attachments Attachment[]
+
+  @@index([organizationId])
+  @@index([assetId, date])
 }

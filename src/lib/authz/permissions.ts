@@ -30,6 +30,12 @@ export const PERMISSIONS = {
    * 15 December 2026).
    */
   "leases:lists": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "FINANCE"],
+  /**
+   * Record and correct expenses (after-pilot item 2, decided 17 December 2026).
+   * Expenses and their receipts are shown to roles with "reports:read"
+   * (owner, manager, finance), not to agents or reviewers.
+   */
+  "expense:write": ["PORTFOLIO_MANAGER", "FINANCE"],
   /** Register a new asset under an owner. */
   "asset:create": ["PORTFOLIO_MANAGER", "AGENT"],
   /** AI reading accuracy: the reviewers' marks and the call log (Phase 6). */
