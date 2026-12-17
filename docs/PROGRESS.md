@@ -581,3 +581,9 @@ Open questions (before the pilot): unchanged. Co-owned land shares, the vacant p
 - Update on the Mac failed while unpacking: macOS `unzip` cannot handle the Arabic file names of the decks and offers and stops with a false "disk full?" message. Fixed by naming them `deck.pptx` and `pilot-offer.docx` in each pack, and `scripts/update.sh` now unpacks with `ditto`, which handles any file name (from the update after next).
 - Checked on the Mac (17 December 2026): update completed with the plain file names, and the demo copy (`./scripts/up.sh --demo`) is running.
 - Checked on the Mac (17 December 2026): the showcase data shows on the trycloudflare demo address (it does not load on https://localhost, by design). The demo scripts now say to present from the demo address only.
+
+### Session 4, continued (17 December 2026): after-pilot plan
+
+- You asked to start building the post-pilot work. Your decision: plan only, no code until the pilot ends (the rule that a phase starts only after the previous one is done stays).
+- Draft plan in docs/AFTER-PILOT-PLAN.md: what already exists (the owner portal is mostly built), rough hours per backlog item, a suggested order, and the questions to answer before each item.
+- There is no `main` branch on GitHub yet; all work is on `claude/confident-einstein-didvl7`.
