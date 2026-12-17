@@ -227,7 +227,9 @@ clients (`prisma/showcase.ts`): land in several zones, a warehouse, two
 buildings and two rest houses, with leases, late payments and vacancies. A
 Cloudflare quick tunnel publishes it at a random
 `https://<words>.trycloudflare.com` address, printed at the end. No Cloudflare
-account is needed. The address changes every time. Stop the demo with:
+account is needed. Each run of `./scripts/up.sh --demo` starts a fresh tunnel,
+so the address changes every time; if a shared link stops working, run it
+again and send the new address. Stop the demo with:
 
 ```bash
 docker compose --profile demo stop demo-tunnel demo-app demo-db

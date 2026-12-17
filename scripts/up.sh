@@ -32,9 +32,14 @@ echo
 echo "Open https://localhost (accept the local certificate once, see docs/LOCAL.md)."
 echo "Demo users: <role>.a@example.test, password from SEED_PASSWORD in .env."
 if [ "${1:-}" = "--demo" ]; then
+  # A quick tunnel can stop answering after some hours while its container
+  # keeps running, so start a fresh one each time and read only its new address.
+  echo "Starting a fresh demo tunnel..."
+  since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  docker compose --profile demo restart demo-tunnel >/dev/null
   echo "Waiting for the demo tunnel address..."
   for _ in $(seq 1 30); do
-    url=$(docker compose --profile demo logs demo-tunnel 2>/dev/null | grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -n 1 || true)
+    url=$(docker compose --profile demo logs --since "$since" demo-tunnel 2>/dev/null | grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -n 1 || true)
     [ -n "$url" ] && { echo "Demo (seed data only): $url"; break; }
     sleep 2
   done
