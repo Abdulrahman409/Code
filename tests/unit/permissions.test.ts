@@ -20,6 +20,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "case:read",
     "case:work",
     "case:close",
+    "case:threshold",
     "expense:write",
     "asset:read",
     "asset:write",
@@ -65,7 +66,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "reports:export",
     "leases:lists",
   ],
-  ADMIN: ["branding:read", "users:manage", "settings:manage"],
+  ADMIN: ["branding:read", "users:manage", "settings:manage", "case:threshold"],
 };
 
 describe("role permissions", () => {

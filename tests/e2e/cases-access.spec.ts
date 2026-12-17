@@ -4,8 +4,10 @@ import {
   deniedCount,
   email,
   expect,
+  formFields,
   freshIp,
   one,
+  postAction,
   pool,
   signIn,
   test,
@@ -301,4 +303,51 @@ test("only the portfolio manager closes; the case is kept, not deleted", async (
     [`${LATE}-lease`],
   );
   expect(kept).toEqual({ n: 1, reason: "PAID" });
+});
+
+test("the days late: the admin sets it in Settings, the manager on the cases page, nobody else", async ({
+  browser,
+  baseURL,
+}) => {
+  const daysNow = async () =>
+    (
+      await one<{ value: string }>(
+        `SELECT value FROM "Setting" WHERE key = 'ARREARS_CASE_DAYS'
+           AND "organizationId" = (SELECT "organizationId" FROM "Asset" WHERE code = 'A-BLD-001')`,
+      )
+    ).value.replace(/\.0+$/, "");
+
+  const admin = await pageFor(browser, baseURL, "admin");
+  await admin.goto("/settings");
+  const adminForm = admin.getByTestId("case-days-form");
+  await adminForm.locator('input[name="days"]').fill("45");
+  await admin.getByTestId("case-days-save").click();
+  await expect(admin.getByTestId("case-days-saved")).toBeVisible();
+  expect(await daysNow()).toBe("45");
+  await admin.context().close();
+
+  const manager = await pageFor(browser, baseURL, "manager");
+  await manager.goto("/cases");
+  const form = manager.getByTestId("case-days-form");
+  await expect(form.locator('input[name="days"]')).toHaveValue("45");
+  const fields = { ...(await formFields(manager, '[data-testid="case-days-form"]')), days: "7" };
+  await form.locator('input[name="days"]').fill("30");
+  await manager.getByTestId("case-days-save").click();
+  await expect(manager.getByTestId("case-days-saved")).toBeVisible();
+  expect(await daysNow()).toBe("30");
+  await manager.context().close();
+
+  for (const role of ["agent", "finance", "owner", "reviewer"] as const) {
+    const page = await pageFor(browser, baseURL, role);
+    if (role !== "reviewer") {
+      await page.goto("/cases");
+      await expect(page.getByTestId("case-days-form")).toHaveCount(0);
+    }
+    const uid = await userId(email(role));
+    const before = await deniedCount(uid, "action:updateCaseDays");
+    await postAction(page.request, "/cases", fields, baseURL!);
+    expect(await deniedCount(uid, "action:updateCaseDays"), role).toBe(before + 1);
+    await page.context().close();
+  }
+  expect(await daysNow()).toBe("30");
 });

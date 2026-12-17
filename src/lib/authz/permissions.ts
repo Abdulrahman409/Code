@@ -76,6 +76,11 @@ export const PERMISSIONS = {
   "branding:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE", "ADMIN"],
   /** Edit organization settings, fee parameters, classification rules. */
   "settings:manage": ["ADMIN"],
+  /**
+   * Set the days late before an arrears case opens by itself. The admin in
+   * Settings, and the portfolio manager on the cases page (decided 17 December 2026).
+   */
+  "case:threshold": ["PORTFOLIO_MANAGER", "ADMIN"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

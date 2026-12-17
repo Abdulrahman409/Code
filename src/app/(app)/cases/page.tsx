@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { CaseDaysForm } from "@/components/settings/case-days-form";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
@@ -36,7 +37,7 @@ export default async function CasesPage() {
         title={t("title")}
         lead={
           threshold === null
-            ? t(can(user.role, "settings:manage") ? "noThresholdManager" : "noThreshold")
+            ? t(can(user.role, "case:threshold") ? "noThresholdManager" : "noThreshold")
             : t("lead", { days: threshold })
         }
       />
@@ -153,6 +154,8 @@ export default async function CasesPage() {
           </table>
         )}
       </Panel>
+
+      {can(user.role, "case:threshold") && <CaseDaysForm days={threshold} />}
     </section>
   );
 }

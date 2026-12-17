@@ -31,7 +31,7 @@ export const updateAiThresholdAction = protectedAction(
 /** The administrator sets how many days late opens an arrears case by itself. */
 export const updateCaseDaysAction = protectedAction(
   "updateCaseDays",
-  "settings:manage",
+  "case:threshold",
   caseDaysSchema,
   async ({ db, user, input }) => {
     await setCaseDays(db, user.organizationId, input.days);

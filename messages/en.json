@@ -1183,8 +1183,8 @@
   "cases": {
     "title": "Arrears cases",
     "lead": "A case opens by itself once the oldest unpaid instalment is {days} days late. Approved records only.",
-    "noThreshold": "Automatic cases are off until the portfolio manager sets the days late in settings. Cases can still be opened by hand.",
-    "noThresholdManager": "Automatic cases are off until you set the days late in Settings. Cases can still be opened by hand.",
+    "noThreshold": "Automatic cases are off until the portfolio manager or the administrator sets the days late. Cases can still be opened by hand.",
+    "noThresholdManager": "Automatic cases are off until you set the days late at the bottom of this page. Cases can still be opened by hand.",
     "openTitle": "Open cases",
     "openLead": "Oldest overdue first. A late next step is shown in red.",
     "noOpen": "There are no open cases.",

@@ -722,3 +722,5 @@ Step 3 done (17 December 2026): tests/e2e/cases-access.spec.ts (7 tests) checks 
 Item 3 is complete pending your check on the Mac.
 
 Open questions: none new. Still open before the pilot: co-owned land shares, and the vacant property fee rate.
+
+Follow-up (17 December 2026): you decided the portfolio manager may also set the days late before a case opens by itself. New permission "case:threshold" (portfolio manager and admin). The admin keeps the form in Settings; the portfolio manager has the same form at the bottom of the cases page. Every change goes to the audit log. Corrected the cases page text, which wrongly said the portfolio manager sets it in Settings. Test added to tests/e2e/cases-access.spec.ts: admin and manager save it, agent, finance, owner and reviewer are refused and each refusal is logged.
