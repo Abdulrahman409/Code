@@ -85,10 +85,11 @@ cd ~/Documents/portfolio
 ```
 
 The script downloads the latest code, takes a backup if the app is running,
-replaces the code and rebuilds (a few minutes). Your `.env`, uploaded files
+replaces the code, rebuilds (a few minutes), then restarts Caddy and checks
+that https://localhost answers. Your `.env`, uploaded files
 (`storage`), the map (`mapdata`) and `backups` are not touched, and the
 database keeps everything you entered; any database changes are applied when
-the app starts. When it prints "Open https://localhost", reload the browser.
+the app starts. When it prints "Ready", reload the browser.
 
 If the Mac has an older copy without `scripts/update.sh`, update once by hand
 the old way (download the branch ZIP, copy it over the folder without

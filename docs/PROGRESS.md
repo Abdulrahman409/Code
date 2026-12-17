@@ -537,3 +537,8 @@ Open questions (before the pilot):
 
 - Co-owned land shares, the vacant property fee rate, and rest house fees (unchanged).
 - New assets from the phone have no reviewer yet, so they appear only in the portfolio manager's queue until a reviewer is assigned. This is how it was built; say if a reviewer should be assigned automatically.
+
+### Session 4, continued (17 December 2026): update script
+
+- After an update, https://localhost stopped answering on the Mac while the app was healthy: Caddy still pointed at the old app container. `docker compose restart caddy` fixed it.
+- Your request: `scripts/update.sh` now restarts Caddy as its last step and waits until https://localhost/login answers, then prints "Ready". The first update after this change still runs the old script, so the restart takes effect from the update after it.
