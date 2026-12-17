@@ -69,7 +69,7 @@ export function AssetForm(props: {
             onChange={(value) => setType(value as AssetType)}
             options={ASSET_TYPES.map((k) => ({
               value: k,
-              label: tAssets(`types.${k}`),
+              label: k === "REST_HOUSE" ? tAssets("restHouseOption") : tAssets(`types.${k}`),
             }))}
             error={e("type")}
           />

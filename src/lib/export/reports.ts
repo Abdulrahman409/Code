@@ -59,10 +59,11 @@ const dashboard: Report = {
         ],
         rows: [
           [t("dashboard.totalAssets"), d.assetCount],
-          [t("assets.types.LAND"), d.byType.LAND],
-          [t("assets.types.WAREHOUSE"), d.byType.WAREHOUSE],
-          [t("assets.types.BUILDING"), d.byType.BUILDING],
-          [t("assets.types.REST_HOUSE"), d.byType.REST_HOUSE],
+          // Rest houses are counted under buildings (decided 17 December 2026).
+          [t("dashboard.types.LAND"), d.byType.LAND],
+          [t("dashboard.types.WAREHOUSE"), d.byType.WAREHOUSE],
+          [t("dashboard.types.BUILDING"), d.byType.BUILDING + d.byType.REST_HOUSE],
+          [t("export.ofWhichRestHouses"), d.byType.REST_HOUSE],
           [sarHeader(t, t("dashboard.marketValue")), { kind: "money", value: d.valueHalalas }],
           [t("export.missingValue"), d.missingValue],
           [t("export.unitsTotal"), d.units],

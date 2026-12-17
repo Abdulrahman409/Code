@@ -83,7 +83,7 @@
     "asOf": "As of {date}",
     "atRisk": "Total value at risk",
     "totalAssets": "Approved assets",
-    "byType": "Land {LAND}, warehouses {WAREHOUSE}, buildings {BUILDING}",
+    "byType": "Land {LAND}, warehouses {WAREHOUSE}, buildings {BUILDING} including rest houses {restHouses}",
     "marketValue": "Market value",
     "missingValue": "{count, plural, one {One asset has no recorded value} other {# assets have no recorded value}}",
     "occupancy": "Units let",
@@ -109,7 +109,8 @@
       "WAREHOUSE": "Warehouses",
       "BUILDING": "Buildings",
       "REST_HOUSE": "Rest houses"
-    }
+    },
+    "restHousesOf": "including {count, plural, one {# rest house} other {# rest houses}}"
   },
   "assets": {
     "title": "Assets",
@@ -136,7 +137,8 @@
       "PENDING": "Pending review",
       "APPROVED": "Approved",
       "RETURNED": "Returned"
-    }
+    },
+    "restHouseOption": "Rest house (a kind of building)"
   },
   "census": {
     "title": "Census progress",
@@ -1014,7 +1016,8 @@
     "incomplete": "Incomplete assets",
     "missingFields": "Missing data",
     "threshold": "Area threshold",
-    "status": "Status"
+    "status": "Status",
+    "ofWhichRestHouses": "of which rest houses"
   },
   "overview": {
     "title": "Portfolio overview",

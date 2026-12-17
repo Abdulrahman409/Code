@@ -12,7 +12,7 @@ import { portfolioOverview, type MonthCollection } from "@/lib/dashboard/overvie
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, longDates } from "@/lib/leases/format";
 import { mapAvailable } from "@/lib/map/files";
-import { ASSET_TYPES } from "@/lib/register/constants";
+import { groupCounts, TYPE_GROUPS } from "@/lib/register/constants";
 
 /**
  * The portfolio overview (showpiece, 16 December 2026): the owner page's
@@ -25,9 +25,11 @@ export default async function OverviewPage() {
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("overview");
   const tt = await getTranslations("dashboard.types");
+  const td = await getTranslations("dashboard");
   const locale = await getLocale();
   const today = todayInRiyadh();
   const o = await portfolioOverview(db, today);
+  const groups = groupCounts(o.byType);
   const sar = (halalas: number) => formatSar(halalas, locale);
   const dates = longDates(today, locale);
   const canEdit = can(user.role, "asset:write");
@@ -65,10 +67,13 @@ export default async function OverviewPage() {
         <Kpi icon="building" label={t("properties")}>
           <CountUp value={o.assetCount} kind="int" locale={locale} testId="property-count" />
           <span className="mt-1 flex flex-wrap gap-x-3 text-xs font-normal text-gray-600">
-            {ASSET_TYPES.map((type) => (
+            {TYPE_GROUPS.map((type) => (
               <span key={type} className="inline-flex items-center gap-1">
                 <span className={`size-2 rounded-full ${TYPE_LOOK[type].solid}`} />
-                {tt(type)} {o.byType[type]}
+                {tt(type)} {groups[type]}
+                {type === "BUILDING" && groups.restHouses > 0 && (
+                  <span>({td("restHousesOf", { count: groups.restHouses })})</span>
+                )}
               </span>
             ))}
           </span>
@@ -278,7 +283,7 @@ function Ring({ percent }: { percent: number }) {
 function TypeLegend(props: { label: string; name: (type: AssetType) => string }) {
   return (
     <ul aria-label={props.label} className="flex gap-3 text-xs text-gray-600">
-      {ASSET_TYPES.map((type) => (
+      {TYPE_GROUPS.map((type) => (
         <li key={type} className="inline-flex items-center gap-1">
           <span className={`size-2.5 rounded-full ${TYPE_LOOK[type].solid}`} />
           {props.name(type)}

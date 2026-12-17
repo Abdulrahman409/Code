@@ -83,7 +83,7 @@
     "asOf": "حتى {date}",
     "atRisk": "إجمالي القيمة المعرضة للخطر",
     "totalAssets": "الأصول المعتمدة",
-    "byType": "أراضٍ {LAND}، مستودعات {WAREHOUSE}، مبانٍ {BUILDING}",
+    "byType": "أراضٍ {LAND}، مستودعات {WAREHOUSE}، مبانٍ {BUILDING} منها استراحات {restHouses}",
     "marketValue": "القيمة السوقية",
     "missingValue": "{count, plural, one {أصل واحد بلا قيمة مسجلة} two {أصلان بلا قيمة مسجلة} few {# أصول بلا قيمة مسجلة} many {# أصلًا بلا قيمة مسجلة} other {# أصل بلا قيمة مسجلة}}",
     "occupancy": "الوحدات المؤجرة",
@@ -109,7 +109,8 @@
       "WAREHOUSE": "مستودعات",
       "BUILDING": "مبانٍ",
       "REST_HOUSE": "استراحات"
-    }
+    },
+    "restHousesOf": "منها {count, plural, one {استراحة واحدة} two {استراحتان} few {# استراحات} many {# استراحة} other {# استراحة}}"
   },
   "assets": {
     "title": "الأصول",
@@ -136,7 +137,8 @@
       "PENDING": "بانتظار المراجعة",
       "APPROVED": "معتمد",
       "RETURNED": "معاد للتصحيح"
-    }
+    },
+    "restHouseOption": "استراحة (ضمن المباني)"
   },
   "census": {
     "title": "تقدم الحصر",
@@ -1014,7 +1016,8 @@
     "incomplete": "أصول ناقصة البيانات",
     "missingFields": "البيانات الناقصة",
     "threshold": "حد المساحة",
-    "status": "الحالة"
+    "status": "الحالة",
+    "ofWhichRestHouses": "منها استراحات"
   },
   "overview": {
     "title": "نظرة عامة على المحفظة",

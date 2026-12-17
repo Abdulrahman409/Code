@@ -10,7 +10,7 @@ import { can } from "@/lib/authz/permissions";
 import { ownerDashboard } from "@/lib/dashboard/owner";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate, longDates, riyadhHour } from "@/lib/leases/format";
-import { ASSET_TYPES } from "@/lib/register/constants";
+import { groupCounts, TYPE_GROUPS } from "@/lib/register/constants";
 
 /**
  * The owner page (Phase 8, FR-17): what is at risk, where it comes from, and
@@ -29,6 +29,7 @@ export default async function DashboardPage() {
   const locale = await getLocale();
   const today = todayInRiyadh();
   const d = await ownerDashboard(db, today);
+  const groups = groupCounts(d.byType);
   const sar = (halalas: number) => formatSar(halalas, locale);
 
   const biggest = d.causes[0].halalas;
@@ -119,19 +120,24 @@ export default async function DashboardPage() {
                 <CountUp value={d.assetCount} locale={locale} testId="approved-count" />
               </dd>
             </div>
-            <ul className="-mt-1 grid grid-cols-2 gap-2" aria-label={t("byType", d.byType)}>
-              {ASSET_TYPES.map((type) => (
+            <ul className="-mt-1 grid grid-cols-2 gap-2" aria-label={t("byType", groups)}>
+              {TYPE_GROUPS.map((type) => (
                 <li
                   key={type}
-                  className="flex items-center gap-1.5 rounded-md border border-line-soft bg-gray-50 px-1.5 py-1 text-xs text-gray-600"
+                  className={`flex flex-wrap items-center gap-1.5 rounded-md border border-line-soft bg-gray-50 px-1.5 py-1 text-xs text-gray-600 ${type === "BUILDING" ? "col-span-2" : ""}`}
                   data-testid="type-tile"
                   data-type={type}
                 >
                   <TypeIcon type={type} size="sm" />
                   <span className="text-sm font-semibold text-gray-900 tabular-nums">
-                    {d.byType[type]}
+                    {groups[type]}
                   </span>
                   {t(`types.${type}`)}
+                  {type === "BUILDING" && groups.restHouses > 0 && (
+                    <span className="text-gray-500" data-testid="rest-house-share">
+                      {t("restHousesOf", { count: groups.restHouses })}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

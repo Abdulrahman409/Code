@@ -611,3 +611,13 @@ Open questions (before the pilot): co-owned land shares, the vacant property fee
 - New test `tests/integration/rest-house-fees.test.ts` (3 passed): a vacant, approved rest house with a market value and 20,000 m², with a vacant fee rate in force, appears in neither estimate.
 
 Open questions (before the pilot): co-owned land shares, the vacant property fee rate.
+
+### Session 4, continued (17 December 2026): rest houses shown under buildings
+
+- Your decision: rest houses are a sub-category of buildings on screens only. They keep their own type, the single built-in unit and no fees; the data does not change.
+- Owner page: three type tiles (land, warehouses, buildings); the buildings tile counts rest houses and says how many ("منها استراحتان"). Overview: the counts and map legend use the same three groups; rest houses take the building colour on the map and cards, with their own icon. Excel export of the owner page: buildings include rest houses, with an "of which rest houses" row. Type pickers (asset form, phone entry, classification rules) list "استراحة (ضمن المباني)".
+- The grouping lives in one place (`TYPE_GROUPS`, `typeGroup`, `groupCounts` in `src/lib/register/constants.ts`).
+- Tests: `tests/e2e/rest-house-grouping.spec.ts` (4 passed) plus the owner page, overview, register, export and intake specs (38 passed together).
+- Full suites: 269 unit and 150 end-to-end passed. While running them, the phone entry tests were found to leave test assets behind, which broke two other tests on a second run; they now clean up after themselves. The earlier report of 141 end-to-end passing had missed 5 failures from this cause.
+- Screens checked at 1280 wide (owner page and overview): no text leaves its box.
+- Next: check on the Mac; refresh the deck screenshots of the owner page if wanted (they show the old four tiles).

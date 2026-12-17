@@ -23,12 +23,13 @@ export const TYPE_LOOK: Record<
     solid: "bg-building",
     hex: "#0f4c5c",
   },
+  // Shown under buildings (decided 17 December 2026): building colours, own icon.
   REST_HOUSE: {
     icon: "restHouse",
-    text: "text-rest-house",
-    soft: "bg-rest-house-soft",
-    solid: "bg-rest-house",
-    hex: "#4d7c0f",
+    text: "text-building",
+    soft: "bg-building-soft",
+    solid: "bg-building",
+    hex: "#0f4c5c",
   },
 };
 

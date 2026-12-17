@@ -6,6 +6,7 @@ import {
   expect,
   formFields,
   one,
+  pool,
   postAction,
   signIn,
   test,
@@ -51,7 +52,7 @@ async function sendNewAsset(page: Page) {
     `SELECT o.id FROM "Owner" o JOIN "Asset" a ON a."ownerId" = o.id WHERE a.code = 'A-LND-001'`,
   );
   const id = randomUUID();
-  const code = `E2E-REV-${id.slice(0, 8)}`;
+  const code = `A-E2E-REV-${id.slice(0, 8)}`;
   const res = await page.request.post("/api/intake", {
     multipart: {
       entry: JSON.stringify({
@@ -78,6 +79,27 @@ async function assetReviewer(code: string) {
 
 test.afterEach(async () => {
   await setReviewer(await agentA1(), null);
+});
+
+/** Removes the assets these tests send, so other specs see the seed data only. */
+test.afterAll(async () => {
+  const ids = (
+    await pool.query<{ id: string }>(`SELECT id FROM "Asset" WHERE code LIKE 'A-E2E-REV-%'`)
+  ).rows.map((r) => r.id);
+  if (ids.length === 0) return;
+  await pool.query(
+    `DELETE FROM "AiFieldMark" WHERE "submissionId" IN (SELECT id FROM "Submission" WHERE "assetId" = ANY($1))`,
+    [ids],
+  );
+  await pool.query(`DELETE FROM "AiReadingCall" WHERE "assetId" = ANY($1)`, [ids]);
+  await pool.query(`DELETE FROM "Attachment" WHERE "assetId" = ANY($1)`, [ids]);
+  await pool.query(
+    `DELETE FROM "Attachment" WHERE "submissionId" IN (SELECT id FROM "Submission" WHERE "assetId" = ANY($1))`,
+    [ids],
+  );
+  await pool.query(`DELETE FROM "Submission" WHERE "assetId" = ANY($1)`, [ids]);
+  await pool.query(`DELETE FROM "LandDetails" WHERE "assetId" = ANY($1)`, [ids]);
+  await pool.query(`DELETE FROM "Asset" WHERE id = ANY($1)`, [ids]);
 });
 
 test("a phone entry goes to the agent's reviewer and shows in that reviewer's queue", async ({

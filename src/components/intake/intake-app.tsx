@@ -16,7 +16,7 @@ import {
 import { sendWaiting } from "@/lib/intake/sender";
 import { shrinkImage } from "@/lib/intake/shrink";
 import { OutboxList } from "./outbox-list";
-import { ASSET_TYPES } from "@/lib/register/constants";
+import { ASSET_TYPES, typeOptionKey } from "@/lib/register/constants";
 
 /**
  * The phone intake form (Phase 6, FR-04, NFR-06). Everything the agent saves
@@ -341,7 +341,7 @@ export function IntakeApp({ userId }: { userId: string }) {
               <option value="">{t("assetForm.chooseType")}</option>
               {ASSET_TYPES.map((ty) => (
                 <option key={ty} value={ty}>
-                  {t(`assets.types.${ty}`)}
+                  {t(typeOptionKey(ty))}
                 </option>
               ))}
             </select>
