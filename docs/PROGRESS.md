@@ -603,3 +603,4 @@ Open questions (before the pilot): unchanged. Co-owned land shares, the vacant p
 - The demo seed leaves the reviewer empty, so demos behave as before (the manager reviews phone entries).
 
 Open questions (before the pilot): co-owned land shares, the vacant property fee rate, rest house fees.
+- Checked on the Mac (17 December 2026): the agents page works after the update.
