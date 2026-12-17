@@ -211,7 +211,10 @@ are satisfied. You must type `RESTORE` to confirm.
 ```
 
 This starts a second copy of the app with its own database, which is wiped
-and reloaded with seed data at every start and never holds real data. A
+and reloaded with seed data at every start and never holds real data.
+On top of the seed it loads a fuller invented portfolio for showing to
+clients (`prisma/showcase.ts`): land in several zones, a warehouse, two
+buildings and two rest houses, with leases, late payments and vacancies. A
 Cloudflare quick tunnel publishes it at a random
 `https://<words>.trycloudflare.com` address, printed at the end. No Cloudflare
 account is needed. The address changes every time. Stop the demo with:

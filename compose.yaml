@@ -157,7 +157,13 @@ services:
       NODE_ENV: production
       ALLOW_DB_RESET: "true"
       SEED_PASSWORD: ${DEMO_SEED_PASSWORD:-Demo-Pass-2027}
-    command: ["sh", "-c", "npx prisma migrate deploy && npx tsx prisma/seed.ts"]
+    # The seed, then the fuller invented showcase portfolio (prisma/showcase.ts).
+    command:
+      [
+        "sh",
+        "-c",
+        "npx prisma migrate deploy && npx tsx prisma/seed.ts && npx tsx prisma/showcase.ts",
+      ]
     depends_on:
       demo-db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
