@@ -220,7 +220,8 @@
     "reset": "Reset password",
     "tempPassword": "Temporary password for the user: {password}",
     "tempPasswordNote": "Shown once only. Give it to the user securely; they must change it at sign-in.",
-    "mustChange": "Password change pending"
+    "mustChange": "Password change pending",
+    "changeOwn": "Change my password"
   },
   "settings": {
     "title": "Settings",

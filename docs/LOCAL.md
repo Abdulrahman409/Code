@@ -96,6 +96,16 @@ the old way (download the branch ZIP, copy it over the folder without
 `.env`, `storage`, `mapdata` and `backups`, run `chmod +x scripts/*.sh` and
 `./scripts/up.sh`). After that, `./scripts/update.sh` is all you need.
 
+## A lost password
+
+An admin resets other users' passwords on the users page, but not their own (that would sign them out with a password they never saw; they use "تغيير كلمة مروري" instead). If an admin cannot sign in at all, give them a new one-time password from the server:
+
+```
+docker compose run --rm migrate npx tsx scripts/reset-password.ts --email admin.a@example.test
+```
+
+It prints a one-time password, signs the user out everywhere, and asks for a new password at the next sign-in. The reset is in the audit log.
+
 ## Everyday commands
 
 | What                             | Command                                         |

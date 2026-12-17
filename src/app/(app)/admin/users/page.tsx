@@ -5,7 +5,7 @@ import { pageAccess } from "@/lib/authz/guard";
 import { ResetPasswordForm } from "./reset-password-form";
 
 export default async function UsersPage() {
-  const { allowed, db } = await pageAccess("users:manage", "users");
+  const { allowed, db, user } = await pageAccess("users:manage", "users");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations();
   const users = await db.user.findMany({
@@ -39,7 +39,15 @@ export default async function UsersPage() {
                   )}
                 </td>
                 <td className="p-2">
-                  <ResetPasswordForm userId={u.id} />
+                  {u.id === user.userId ? (
+                    // Resetting your own password would sign you out with a password you
+                    // never saw; use the change-password page instead.
+                    <a href="/change-password" data-testid="own-password" className="text-sm link">
+                      {t("users.changeOwn")}
+                    </a>
+                  ) : (
+                    <ResetPasswordForm userId={u.id} />
+                  )}
                 </td>
               </tr>
             ))}

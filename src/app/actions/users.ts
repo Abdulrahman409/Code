@@ -20,6 +20,8 @@ export const resetPasswordAction = protectedAction(
     // Scoped lookup: a user from another organization is not found.
     const target = await db.user.findFirst({ where: { id: input.userId }, select: { id: true } });
     if (!target) deny();
+    // An admin changes their own password on the change-password page.
+    if (target.id === user.userId) deny();
 
     const password = generateTempPassword();
     const hash = await hashPassword(password);

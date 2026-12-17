@@ -1,4 +1,16 @@
-import { email, expect, freshIp, one, PASSWORD, signIn, test } from "../support/e2e";
+import {
+  deniedCount,
+  email,
+  expect,
+  formFields,
+  freshIp,
+  one,
+  PASSWORD,
+  postAction,
+  signIn,
+  test,
+  userId,
+} from "../support/e2e";
 
 async function auditCount(action: string, address: string) {
   const row = await one<{ n: string }>(
@@ -123,4 +135,25 @@ test("the sign-in page shows the brand, can reveal the password and explains a f
   );
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByTestId("login-submit")).toBeEnabled();
+});
+
+test("an admin cannot reset their own password on the users page", async ({ page, baseURL }) => {
+  const self = email("admin");
+  await signIn(page, self);
+  await page.goto("/admin/users");
+  const own = page.getByTestId(`user-row-${self}`);
+  await expect(own.getByTestId("own-password")).toHaveAttribute("href", "/change-password");
+  await expect(own.getByRole("button")).toHaveCount(0);
+
+  // Calling the action directly with their own id is refused and logged.
+  const fields = await formFields(page, `[data-testid="user-row-${email("finance")}"] form`);
+  const uid = await userId(self);
+  const before = await deniedCount(uid, "action:resetPassword");
+  await postAction(page.request, "/admin/users", { ...fields, userId: uid }, baseURL!);
+  expect(await deniedCount(uid, "action:resetPassword")).toBe(before + 1);
+  const row = await one<{ must: boolean }>(
+    `SELECT "mustChangePassword" AS must FROM "user" WHERE id = $1`,
+    [uid],
+  );
+  expect(row.must).toBe(false);
 });
