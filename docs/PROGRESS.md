@@ -677,4 +677,5 @@ Done when:
   - Approved properties only, like the owner dashboard; the page says how many are left out.
 - Tests: `tests/unit/net-income.test.ts` (3 passed), the hand-checked example with rounding; `tests/e2e/net-income.spec.ts` (4 passed): a made-up building matches the example for manager, finance and owner, with rent and an expense just outside the period left out; the owner sees exactly their own approved properties and the Excel totals equal the screen; agent, reviewer and admin are refused (logged) on the page and the file; another company does not see these properties. The roles test now expects the new menu item. Checked at 1366 px: the table fits.
 - Full suites: 275 unit and 187 end-to-end passed.
-- Item 2 meets its "done when". Next: check on the Mac.
+- Item 2 meets its "done when".
+- Checked on the Mac (17 December 2026): the net income page works.
