@@ -14,6 +14,7 @@ export const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
       { href: "/assets", key: "assets", permission: "asset:read", icon: "building" },
       { href: "/owners", key: "owners", permission: "owner:manage", icon: "users" },
       { href: "/leases", key: "leases", permission: "leases:lists", icon: "document" },
+      { href: "/cases", key: "cases", permission: "case:read", icon: "folder" },
     ],
   },
   {

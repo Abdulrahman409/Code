@@ -22,6 +22,7 @@ export default async function LeasesPage() {
   const t = await getTranslations();
   const locale = await getLocale();
   const sar = (h: number) => formatSar(h, locale);
+  const showCases = can(user.role, "case:read");
   const card = "card panel";
   const th = "p-1 text-start font-normal text-gray-600";
 
@@ -118,6 +119,7 @@ export default async function LeasesPage() {
                     {t(`leases.ageing.${k}`)}
                   </th>
                 ))}
+                {showCases && <th className={`${th} print:hidden`} />}
               </tr>
             </thead>
             <tbody>
@@ -130,6 +132,17 @@ export default async function LeasesPage() {
                   <td className="p-1 font-semibold whitespace-nowrap" data-testid="arrears-total">
                     {sar(r.ageing.total)}
                   </td>
+                  {showCases && (
+                    <td className="p-1 whitespace-nowrap print:hidden">
+                      <Link
+                        href={`/cases/${r.leaseId}`}
+                        className="link"
+                        data-testid="arrears-case"
+                      >
+                        {t("cases.caseFile")}
+                      </Link>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -143,6 +156,7 @@ export default async function LeasesPage() {
                 <td className="p-1 whitespace-nowrap">{sar(arrearsTotal.upTo365)}</td>
                 <td className="p-1 whitespace-nowrap">{sar(arrearsTotal.over365)}</td>
                 <td className="p-1 whitespace-nowrap">{sar(arrearsTotal.total)}</td>
+                {showCases && <td className="p-1 print:hidden" />}
               </tr>
             </tfoot>
           </table>

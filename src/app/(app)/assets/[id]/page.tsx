@@ -74,7 +74,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       can(user.role, "asset:assign") ? db.agent.findMany({ orderBy: { name: "asc" } }) : [],
       db.attachment.findMany({
         // Receipts are listed with their expense, not here.
-        where: { assetId: id, kind: { not: "RECEIPT" } },
+        where: { assetId: id, kind: { notIn: ["RECEIPT", "NOTICE"] } },
         orderBy: { uploadedAt: "desc" },
         select: {
           id: true,

@@ -24,6 +24,8 @@ export const GET = protectedRoute<{ id: string }>(
     if (!row) deny();
     // Receipts are financial records: only roles that read reports see them.
     if (row.kind === "RECEIPT" && !can(user.role, "reports:read")) deny();
+    // Formal notices belong to arrears cases: only roles that read cases see them.
+    if (row.kind === "NOTICE" && !can(user.role, "case:read")) deny();
 
     const bytes = await getStorage().get(row.storageKey);
     if (!bytes) return new Response("Not found", { status: 404 });

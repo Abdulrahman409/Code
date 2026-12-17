@@ -695,3 +695,15 @@ Done when:
 - An agent records a call and a formal notice with a file on an assigned property and moves the step; the change is audited without the note text.
 - Only the portfolio manager can close, with a reason; agents, finance, owners and reviewers cannot; reviewers do not see cases; another company's case or lease IDs are refused and logged.
 - Owners see the cases of their own properties only.
+
+Step 1 done (17 December 2026): tables, the "days late" setting on the settings page, and the opening rule with unit tests.
+
+Step 2 done (17 December 2026):
+- New menu item "ملفات المتأخرات" (/cases): open cases with their step, opening date, amount overdue, days late and next step (a late next step shows in red); closed cases with their reason.
+- One page per lease (/cases/<lease>): the rent overdue line by line, the current case, its contacts in date order, the form to record a contact (type, date, short note, next step and its date, the step after this contact, and the notice file for a formal notice), and the manager's close form. Earlier closed cases are listed below with their contacts.
+- "ملف المتأخرات" link on each row of the arrears list.
+- Notice files are stored like other files, checked from their content, and shown only to roles that read cases (reviewers cannot open them). They are not listed with the asset's general files.
+- Choices I made, to confirm or change: the step in the form starts at the case's current step, and the latest contact's next step becomes the case's next step. A next-step date needs a next step and cannot be before the contact. Opening by hand needs an approved property with rent overdue.
+- Tests: tests/e2e/cases.spec.ts (automatic case shown before anyone acts, agent records a call that saves the case, notice needs its file, agent cannot close, manager closes with a reason, reopening by hand after a close). The roles test now expects the new menu item.
+
+Next: step 3, the role and other-company checks, the owner's scope and the audit check, then the Mac.
