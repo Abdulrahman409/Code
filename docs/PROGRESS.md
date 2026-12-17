@@ -560,3 +560,21 @@ Next:
 - Two of the three errors came with high confidence, so the 80% threshold does not catch every wrong value. The existing rule covers this: the reviewer must mark every AI-read value before approval, not only the highlighted ones.
 - 22 calls (20 on the main model, 2 re-reads on the fallback model), none failed; 55,888 tokens in and 6,370 out. Cost under USD 0.20.
 - Phase 6 closed on invented data (your decisions: finish phases on invented data; measure AI now). Real documents are checked in the pilot.
+
+### Session 4, continued (17 December 2026): client conversation packs
+
+- Your decisions: three separate packs in Arabic (short-term rental operator, management company, owner or investor); each with a short deck, a live demo script, discovery questions and a one-page pilot offer; pilot terms left blank; short-term bookings presented openly as the next stage.
+- The demo profile now loads an invented showcase portfolio on top of the seed (`prisma/showcase.ts`): land in four zones, a warehouse, two buildings and two rest houses, with leases, late payments and vacancies. Update the Mac before the first demo.
+- `docs/client/` holds the packs (index in `docs/client/README.md`):
+  - decks of 10 slides with speaker notes, screenshots from the showcase data in `docs/client/screens/`;
+  - demo scripts using `./scripts/up.sh --demo` and the demo users; AI reading is off in the demo, so the scripts quote the 96.7% result instead;
+  - discovery questions (the short-term list moved here from `docs/short-term-questions.md`);
+  - one-page offers (.docx) with blanks for duration, asset count, price and start, and the data statements: hosting planned in Riyadh, AI reading only with written consent, image sent to Claude only then.
+- The generators are kept in `docs/client/source/` (outside lint); their libraries are installed in a temporary folder, not in the project.
+
+Next:
+
+- Review the three packs, fill the blanks per client, and run the demo once on the Mac before the first meeting.
+- Phase 10 (pilot) starts when a client agrees.
+
+Open questions (before the pilot): unchanged. Co-owned land shares, the vacant property fee rate, rest house fees, and automatic reviewer assignment for phone entries.

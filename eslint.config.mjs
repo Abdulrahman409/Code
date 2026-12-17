@@ -25,6 +25,8 @@ const eslintConfig = defineConfig([
     "public/vendor/**",
     "mapdata/**",
     "storage/**",
+    // Generators for the client decks and offers, run outside the app.
+    "docs/client/source/**",
   ]),
 ]);
 
