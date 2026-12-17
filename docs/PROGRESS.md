@@ -680,3 +680,18 @@ Done when:
 - Item 2 meets its "done when".
 - Checked on the Mac (17 December 2026): the net income page works.
 - Decided (17 December 2026): keep the five calculation rules of the net income page as built (listed under step 3 above).
+
+## After-pilot item 3: arrears case files (started 17 December 2026)
+
+Your decisions (17 December 2026): a case opens automatically once a lease's oldest unpaid instalment is a set number of days late (the number is a setting), and can also be opened by hand earlier. Steps: open, contacted, promise to pay, formal notice, closed; a closed case records why (paid in full, agreed instalments, tenant left, referred to legal; legal work stays outside the app). Agents record contacts and next steps on their assigned properties; only the portfolio manager closes a case; finance and owners read. Contact types: phone call, visit, message, formal notice (with the file attached). Each contact has a date, a short note and the next step with its due date.
+
+Plan:
+1. Data and rules: the threshold as a company setting (no automatic cases until it is set; the demo seed sets 30 days), case and contact records (never deleted, every change audited, notes kept out of the audit log because they may hold personal details), and the rule for when a lease needs a case, with hand-checked unit tests. An automatic case is worked out when the page is read, like the arrears list, and is saved the first time someone works on it; no nightly job. After a case is closed, a new automatic case appears only when an instalment that fell due after the closing date passes the threshold (my working rule).
+2. Screens: a cases list (open and closed, oldest overdue first, next step due), a case page with the lease's arrears, the contacts in date order, a form to record a contact and move the step, and the manager's close form with its reason. "Open a case" on each arrears row for opening by hand.
+3. Tests and checks: Playwright for each role and for another company's IDs, then the Mac.
+
+Done when:
+- A lease over the threshold shows an open case with nobody acting; a lease under it can be opened by hand.
+- An agent records a call and a formal notice with a file on an assigned property and moves the step; the change is audited without the note text.
+- Only the portfolio manager can close, with a reason; agents, finance, owners and reviewers cannot; reviewers do not see cases; another company's case or lease IDs are refused and logged.
+- Owners see the cases of their own properties only.
