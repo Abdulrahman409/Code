@@ -58,6 +58,8 @@ export const PERMISSIONS = {
   "reports:export": ["OWNER", "PORTFOLIO_MANAGER", "FINANCE"],
   /** Manage users, reset passwords. */
   "users:manage": ["ADMIN"],
+  /** See the company's name and logo (every signed-in user of the company). */
+  "branding:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE", "ADMIN"],
   /** Edit organization settings, fee parameters, classification rules. */
   "settings:manage": ["ADMIN"],
 } as const satisfies Record<string, readonly Role[]>;

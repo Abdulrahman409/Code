@@ -5,6 +5,7 @@ import type { Role } from "@/generated/prisma/enums";
 // Expected access from the "Users and roles" table in docs/BRIEF.md.
 const EXPECTED: Record<Role, Permission[]> = {
   OWNER: [
+    "branding:read",
     "asset:read",
     "review:read",
     "census:read",
@@ -14,6 +15,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "leases:lists",
   ],
   PORTFOLIO_MANAGER: [
+    "branding:read",
     "asset:read",
     "asset:write",
     "asset:create",
@@ -35,6 +37,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "scorecards:read",
   ],
   AGENT: [
+    "branding:read",
     "asset:read",
     "asset:write",
     "asset:create",
@@ -45,9 +48,9 @@ const EXPECTED: Record<Role, Permission[]> = {
     "intake:submit",
   ],
   // Reviewers correct an asset only while it waits for review (src/lib/review/status.ts).
-  REVIEWER: ["asset:read", "asset:write", "review:act", "review:read"],
-  FINANCE: ["asset:read", "reports:read", "reports:export", "leases:lists"],
-  ADMIN: ["users:manage", "settings:manage"],
+  REVIEWER: ["branding:read", "asset:read", "asset:write", "review:act", "review:read"],
+  FINANCE: ["branding:read", "asset:read", "reports:read", "reports:export", "leases:lists"],
+  ADMIN: ["branding:read", "users:manage", "settings:manage"],
 };
 
 describe("role permissions", () => {

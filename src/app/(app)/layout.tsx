@@ -5,10 +5,13 @@ import { NAV_GROUPS } from "@/components/nav-items";
 import { SignOutButton } from "@/components/sign-out-button";
 import { requirePageUser } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
+import { companyBrand } from "@/lib/branding";
+import { getScopedDb } from "@/lib/db/scoped";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requirePageUser();
   const t = await getTranslations();
+  const brand = await companyBrand(getScopedDb(user));
   const groups = NAV_GROUPS.map((g) => ({
     key: g.key,
     items: g.items.filter((item) => can(user.role, item.permission)),
@@ -17,6 +20,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <AppShell
       groups={groups}
+      brand={brand}
       footer={
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-3">

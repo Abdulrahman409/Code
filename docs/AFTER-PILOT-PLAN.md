@@ -4,6 +4,10 @@ Your decision (17 December 2026): plan the after-pilot work now and build nothin
 
 The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates for planning, at 8 hours a week. Each is re-estimated when picked up. No business rule is decided here; the questions under each item are the ones that must be answered first.
 
+## Progress
+
+- 17 December 2026: you chose to start the backlog before the pilot. Item 4 (owner portal) is built: owner access from the owners page and the company's name and logo. See docs/PROGRESS.md.
+
 ## What already exists
 
 - **Item 4, owner portal: mostly built.** The owner role, read-only owner dashboard, PDF and Excel reports and per-owner scoping are in place. What remains is small: owner invitations by the company and the company's name on the owner's screens.

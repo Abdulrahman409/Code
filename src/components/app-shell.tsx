@@ -13,6 +13,7 @@ import {
 } from "react";
 import { Icon } from "@/components/icons";
 import type { NavItem } from "@/components/nav-items";
+import type { Brand } from "@/lib/branding";
 
 /**
  * The page frame: a side menu at the start edge (right in Arabic, left in
@@ -24,10 +25,13 @@ const noSubscribe = () => () => {};
 
 export function AppShell({
   groups,
+  brand,
   footer,
   children,
 }: {
   groups: { key: string; items: NavItem[] }[];
+  /** The company's name and logo, shown at the top of the menu and on printouts. */
+  brand: Brand;
   footer: ReactNode;
   children: ReactNode;
 }) {
@@ -85,8 +89,8 @@ export function AppShell({
   return (
     <div className="min-h-screen lg:flex print:block">
       <header className="sticky top-0 z-30 flex print:hidden items-center justify-between bg-brand-800 px-4 py-3 text-white lg:hidden">
-        <Link href="/" className="font-semibold">
-          {t("app.shortName")}
+        <Link href="/" className="truncate font-semibold">
+          {brand.name || t("app.shortName")}
         </Link>
         <button
           type="button"
@@ -115,14 +119,37 @@ export function AppShell({
         }`}
       >
         <div className="flex items-center justify-between px-4 py-4">
-          <Link href="/" className="flex items-center gap-2.5 rounded-md text-base font-semibold">
-            <span
-              className="grid size-8 place-items-center rounded-md bg-white/10 ring-1 ring-white/15"
-              aria-hidden
-            >
-              <Icon name="building" className="size-4.5" />
+          <Link
+            href="/"
+            data-testid="brand"
+            className="flex min-w-0 items-center gap-2.5 rounded-md text-base font-semibold"
+          >
+            {brand.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- served by our own protected route
+              <img
+                src={brand.logoUrl}
+                alt=""
+                data-testid="brand-logo"
+                className="size-9 shrink-0 rounded-md bg-white object-contain p-0.5"
+              />
+            ) : (
+              <span
+                className="grid size-8 shrink-0 place-items-center rounded-md bg-white/10 ring-1 ring-white/15"
+                aria-hidden
+              >
+                <Icon name="building" className="size-4.5" />
+              </span>
+            )}
+            <span className="min-w-0">
+              <span data-testid="brand-name" className="block truncate">
+                {brand.name || t("app.shortName")}
+              </span>
+              {brand.name && (
+                <span className="block truncate text-xs font-normal text-brand-200">
+                  {t("app.shortName")}
+                </span>
+              )}
             </span>
-            {t("app.shortName")}
           </Link>
           <button
             type="button"
@@ -178,6 +205,18 @@ export function AppShell({
       </aside>
 
       <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
+        {brand.name && (
+          <div
+            data-testid="print-brand"
+            className="mb-4 hidden items-center gap-3 border-b border-gray-300 pb-3 print:flex"
+          >
+            {brand.logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- served by our own protected route
+              <img src={brand.logoUrl} alt="" className="h-10 w-auto max-w-40 object-contain" />
+            )}
+            <span className="text-base font-semibold text-gray-900">{brand.name}</span>
+          </div>
+        )}
         {children}
       </main>
     </div>

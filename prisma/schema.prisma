@@ -143,12 +143,17 @@ enum AuditAction {
 // ---------------------------------------------------------------------------
 
 model Organization {
-  id         String   @id @default(cuid())
-  name       String
+  id            String    @id @default(cuid())
+  name          String
   /// Display format for dates, e.g. "dd/MM/yyyy". Stored dates stay Gregorian.
-  dateFormat String   @default("dd/MM/yyyy")
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  dateFormat    String    @default("dd/MM/yyyy")
+  /// Company logo shown to its users (after-pilot item 4). Small image kept in
+  /// the database and served only by /api/branding/logo to signed-in users.
+  logo          Bytes?
+  logoMime      String?
+  logoUpdatedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   owners              Owner[]
   users               User[]

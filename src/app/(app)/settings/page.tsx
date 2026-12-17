@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import Link from "next/link";
 import { FeeForm } from "@/components/settings/fee-form";
+import { LogoForm } from "@/components/settings/logo-form";
+import { companyBrand, maxLogoBytes } from "@/lib/branding";
 import { LoadStartingRules, RuleForm } from "@/components/settings/rule-form";
 import { ThresholdForm } from "@/components/settings/threshold-form";
 import { Badge, PageHeader, Panel } from "@/components/ui";
@@ -19,10 +21,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations();
   const today = todayInRiyadh();
-  const [threshold, history, rules] = await Promise.all([
+  const [threshold, history, rules, brand] = await Promise.all([
     aiThreshold(db),
     feeParameterHistory(db),
     ruleList(db),
+    companyBrand(db),
   ]);
   const ruleParam = (await searchParams).rule;
   const editing = rules.find((r) => r.id === ruleParam);
@@ -48,6 +51,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   return (
     <section data-testid="page-settings" className="flex flex-col gap-6">
       <PageHeader title={t("settings.title")} />
+
+      <Panel title={t("branding.title")} lead={t("branding.lead", { name: brand.name })}>
+        <LogoForm logoUrl={brand.logoUrl} maxKb={maxLogoBytes() / 1024} />
+      </Panel>
 
       <Panel title={t("fees.title")} lead={t("fees.lead", { date: isolateDate(today) })} flush>
         {current.length === 0 ? (

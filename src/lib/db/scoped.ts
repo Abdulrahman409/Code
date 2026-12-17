@@ -112,6 +112,16 @@ function maskPersonal(
   return { before: b, after: a };
 }
 
+/** File bytes (a company logo) are recorded in the audit log by size only. */
+function withoutBytes(row: Record<string, unknown> | null | undefined) {
+  if (!row) return row;
+  const out = { ...row };
+  for (const [key, value] of Object.entries(out)) {
+    if (value instanceof Uint8Array) out[key] = `[file, ${value.byteLength} bytes]`;
+  }
+  return out;
+}
+
 /** Not audited: logs of their own. */
 const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall"]);
 
@@ -231,6 +241,7 @@ function assertNoNestedWrites(model: string, data: Record<string, unknown>) {
   for (const [key, value] of Object.entries(data)) {
     if (JSON_FIELDS.has(key) || value === null || typeof value !== "object") continue;
     if (value instanceof Date || Prisma.Decimal.isDecimal(value) || Array.isArray(value)) continue;
+    if (value instanceof Uint8Array) continue; // file bytes (a Bytes column)
     if (NESTED_WRITE_KEYS.some((k) => k in (value as object))) {
       throw new Error(
         `Nested write on ${model}.${key} is not allowed through the scoped client. Use the foreign key field.`,
@@ -309,7 +320,11 @@ export function getScopedDb(user: UserContext) {
     if (UNAUDITED_MODELS.has(model) || pairs.length === 0) return;
     await rootDb.auditLog.createMany({
       data: pairs.map((pair) => {
-        const { before, after } = maskPersonal(model, pair.before, pair.after);
+        const { before, after } = maskPersonal(
+          model,
+          withoutBytes(pair.before),
+          withoutBytes(pair.after),
+        );
         const row = after ?? before ?? {};
         return {
           organizationId: user.organizationId,

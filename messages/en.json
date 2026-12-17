@@ -1083,5 +1083,23 @@
     "newPassword": "New temporary password",
     "stop": "Stop access",
     "restore": "Restore access"
+  },
+  "branding": {
+    "title": "Company identity",
+    "lead": "The company name “{name}” and logo appear at the top of the menu for all its users, owners included, and on printed reports. Excel files carry the company name.",
+    "current": "Current logo",
+    "none": "No logo yet.",
+    "file": "Logo file",
+    "hint": "PNG, JPEG or WebP, up to {max} KB. A logo on a white background works best.",
+    "upload": "Upload logo",
+    "remove": "Remove logo",
+    "saved": "Logo saved.",
+    "removed": "Logo removed.",
+    "errors": {
+      "tooLarge": "The file is larger than {max} KB.",
+      "fileType": "File type not accepted. Use PNG, JPEG or WebP.",
+      "file": "Choose a file.",
+      "failed": "The logo could not be saved. Try again."
+    }
   }
 }

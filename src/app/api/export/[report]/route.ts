@@ -25,7 +25,12 @@ export const GET = protectedRoute<{ report: string }>(
     const today = todayInRiyadh();
     const locale = await getLocale();
     const sheets = await reportSheets(params.report, db, today, locale);
-    const file = await buildWorkbook(sheets, locale === "ar");
+    // The company's name heads every sheet (after-pilot item 4).
+    const org = await db.organization.findFirst({ select: { name: true } });
+    const named = org?.name
+      ? sheets.map((s) => ({ ...s, notes: [org.name, ...(s.notes ?? [])] }))
+      : sheets;
+    const file = await buildWorkbook(named, locale === "ar");
     return new Response(new Uint8Array(file), {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

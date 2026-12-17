@@ -50,6 +50,19 @@ const lastRow = (sheet: ExcelJS.Worksheet) => rows(sheet).at(-1)!;
 /** "727,500.00 ريال" on screen, in riyals. */
 const riyals = (text: string) => Number(text.replace(/[^\d.]/g, ""));
 
+test("every sheet names the company under its title", async ({ browser, baseURL }) => {
+  const page = await as(browser, baseURL!, "manager");
+  const { name } = (
+    await pool.query<{ name: string }>(
+      `SELECT o.name FROM "Organization" o JOIN "user" u ON u."organizationId" = o.id WHERE u.email = $1`,
+      [email("manager")],
+    )
+  ).rows[0];
+  const book = await workbook(page, "leases");
+  for (const sheet of book.worksheets) expect(sheet.getCell(2, 1).value).toBe(name);
+  await page.context().close();
+});
+
 test("every report downloads from its button as a right-to-left Excel file", async ({
   browser,
   baseURL,
@@ -80,14 +93,14 @@ test("the file's totals match the screen", async ({ browser, baseURL }) => {
   const dash = await workbook(page, "dashboard");
   expect(lastRow(dash.worksheets[0])[1]).toBe(atRisk);
   const causes = await page.getByTestId("cause-amount").allInnerTexts();
-  const fileCauses = rows(dash.worksheets[0]).slice(4, 4 + causes.length);
+  const fileCauses = rows(dash.worksheets[0]).slice(5, 5 + causes.length);
   expect(fileCauses.map((r) => r[1])).toEqual(causes.map(riyals));
   const topCodes = await page
     .getByTestId("top-action")
     .evaluateAll((els) => els.map((e) => e.getAttribute("data-code")));
   expect(
     rows(dash.worksheets[2])
-      .slice(3)
+      .slice(4)
       .map((r) => r[1]),
   ).toEqual(topCodes);
 
@@ -152,13 +165,13 @@ test("amounts are numbers, dates are dates, and tenant names are left out", asyn
   const book = await workbook(page, "leases");
   const [alerts, arrears] = book.worksheets;
 
-  // Title, two notes, a blank row and the header: data starts on row 6.
-  const firstAlert = rows(alerts)[4];
+  // Title, the company name, two notes, a blank row and the header: data starts on row 7.
+  const firstAlert = rows(alerts)[5];
   expect(firstAlert[2]).toBeInstanceOf(Date);
-  expect(alerts.getRow(6).getCell(3).numFmt).toBe("yyyy-mm-dd");
-  const firstArrears = rows(arrears)[4];
+  expect(alerts.getRow(7).getCell(3).numFmt).toBe("yyyy-mm-dd");
+  const firstArrears = rows(arrears)[5];
   expect(typeof firstArrears[5]).toBe("number");
-  expect(arrears.getRow(6).getCell(6).numFmt).toBe("#,##0.00");
+  expect(arrears.getRow(7).getCell(6).numFmt).toBe("#,##0.00");
 
   const { rows: tenants } = await pool.query<{ tenantName: string }>(
     `SELECT DISTINCT l."tenantName" FROM "Lease" l JOIN "Unit" u ON u.id = l."unitId"
