@@ -126,7 +126,10 @@ test("the file's totals match the screen", async ({ browser, baseURL }) => {
 
   await page.goto("/leases");
   const leases = await workbook(page, "leases");
-  const sum = await page.getByTestId("arrears-sum").locator("td").allInnerTexts();
+  // Empty cells (tenant column, case link column) are left out.
+  const sum = (await page.getByTestId("arrears-sum").locator("td").allInnerTexts()).filter(
+    (text) => text.trim() !== "",
+  );
   // With no approved arrears the screen shows a message and the file a zero total.
   const expected = sum.length === 0 ? [0, 0, 0, 0] : sum.slice(-4).map(riyals);
   expect(lastRow(leases.worksheets[1]).slice(2)).toEqual(expected);

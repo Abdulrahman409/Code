@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { CloseCaseForm, ContactForm, OpenCaseButton } from "@/components/cases/case-forms";
 import { Badge, PageHeader, Panel } from "@/components/ui";
-import { pageAccess } from "@/lib/authz/guard";
+import { logPageDenied, pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { caseContacts, closedDay, leaseCaseState } from "@/lib/cases/queries";
 import { daysOverdue, outstanding } from "@/lib/leases/arrears";
@@ -22,7 +22,10 @@ export default async function CasePage({ params }: PageProps<"/cases/[leaseId]">
   if (!allowed) return <AccessDenied />;
   const today = todayInRiyadh();
   const state = await leaseCaseState(db, leaseId, today);
-  if (!state) return <AccessDenied />;
+  if (!state) {
+    await logPageDenied(user, "case");
+    return <AccessDenied />;
+  }
   const t = await getTranslations("cases");
   const tl = await getTranslations();
   const locale = await getLocale();

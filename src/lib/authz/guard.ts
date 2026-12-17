@@ -69,6 +69,11 @@ export async function pageAccess(permission: Permission, page: string) {
   return { user, allowed, db: getScopedDb(user) };
 }
 
+/** For pages: logs a record the user asked for that is outside their scope. */
+export async function logPageDenied(user: UserContext, page: string) {
+  await logDenied(user, `page:${page}`);
+}
+
 // ---------------------------------------------------------------------------
 // Server actions
 // ---------------------------------------------------------------------------

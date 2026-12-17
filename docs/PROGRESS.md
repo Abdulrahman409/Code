@@ -707,3 +707,18 @@ Step 2 done (17 December 2026):
 - Tests: tests/e2e/cases.spec.ts (automatic case shown before anyone acts, agent records a call that saves the case, notice needs its file, agent cannot close, manager closes with a reason, reopening by hand after a close). The roles test now expects the new menu item.
 
 Next: step 3, the role and other-company checks, the owner's scope and the audit check, then the Mac.
+
+Step 3 done (17 December 2026): tests/e2e/cases-access.spec.ts (7 tests) checks each "done when":
+- A lease past 30 days shows a case with nobody acting; a lease 10 days late shows none until opened by hand, and a second open is refused.
+- The agent records a call and a formal notice with its file; the audit log has entries for the case and its contacts, but never the note or next-step text.
+- Finance and the owner read the case and its notice file but cannot record, open or close.
+- The reviewer gets "access denied" on the cases pages (logged), cannot open a notice file, and has no menu item.
+- A second owner's property in the same company: the agent (not assigned) and owner A do not see it and are refused; the manager sees it.
+- Another company's manager and owner are refused on every case route and page, and each refusal is logged. The case page now logs a refusal when the lease is outside the user's scope (new helper logPageDenied in src/lib/authz/guard.ts).
+- Only the portfolio manager closes; agents, finance, owners, reviewers and admins get 403; the closed case is kept.
+- The Excel export test now skips empty cells when reading the arrears total row (the new case link column added one).
+- Results: 280 unit tests; full Playwright run all passed (199, counting the export test rerun after its fix).
+
+Item 3 is complete pending your check on the Mac.
+
+Open questions: none new. Still open before the pilot: co-owned land shares, and the vacant property fee rate.
