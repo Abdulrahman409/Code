@@ -31,7 +31,7 @@ Standing rules for this repository. Everything else (scope, data model, requirem
 - Tenancy is Organization > Owner > Asset. Every tenant-scoped table has `organizationId`.
 - App code reads and writes only through `getScopedDb(user)` (src/lib/db/scoped.ts). It scopes by organization and by owner, agent or reviewer assignment, checks every foreign key, and writes the audit log. `rootDb` is for auth internals, the audit writer, seed and tests only.
 - With the scoped client: write foreign keys as scalar fields; no nested writes; do not read child lists through `include` (query the child model).
-- Role checks sit on top in src/lib/authz (permissions.ts, guard.ts). Every page uses `pageAccess`, every server action `protectedAction`, every route handler `protectedRoute`.
+- Role checks sit on top in src/lib/authz (permissions.ts, guard.ts). Every page uses `pageAccess`, every server action `protectedAction`, every route handler `protectedRoute`. The one exception is the tenant's maintenance link (`/m/[token]`, `/api/public/maintenance/[token]`): the secret token is the permission, and it goes through `findTenantLink` and `getTenantLinkDb` in scoped.ts, which reach only that unit and may only add a request and its photos.
 - New protected routes and actions get a Playwright test calling them with the wrong role and with another organization's IDs.
 - Owners, assets, units and attachments are never deleted; the scoped client refuses it. Corrections are edits, recorded in the audit log.
 - Uploaded files go only through `getStorage()` (src/lib/storage) and are served only by `/api/attachments/[id]`. Never put them in `public/` or link to them directly. File type is checked from content, not name.

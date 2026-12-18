@@ -9,6 +9,11 @@ export type UserContext = {
   ownerId: string | null;
   /** Set for AGENT users: the agent record they act as. */
   agentId: string | null;
+  /**
+   * Set only for a tenant's maintenance link (no signed-in user): the one
+   * property the link belongs to. See getTenantLinkDb in src/lib/db/scoped.ts.
+   */
+  linkAssetId?: string;
 };
 
 /** Thrown when a user tries to read or change something outside their scope. */

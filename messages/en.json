@@ -426,7 +426,8 @@
       "visitBeforeSent": "The visit time is before the order was sent to the contractor.",
       "invoiceRequired": "Attach the contractor's invoice.",
       "contractorTaken": "A contractor with this name already exists.",
-      "phone": "Enter a valid phone number."
+      "phone": "Enter a valid phone number.",
+      "tooManyRequests": "Too many reports in a short time. Please try later."
     }
   },
   "attachments": {
@@ -1362,7 +1363,9 @@
     "cancelRequest": "Cancel the request",
     "confirmCancel": "Confirm cancelling",
     "keep": "Keep it",
-    "failed": "Could not save. Try again."
+    "failed": "Could not save. Try again.",
+    "inboxTitle": "New from tenants",
+    "inboxLead": "Sent through a unit link. Open a report to accept it, or cancel it with a reason."
   },
   "contractors": {
     "title": "Contractors",
@@ -1394,5 +1397,39 @@
     "orders": "Work orders",
     "noOrders": "No work orders.",
     "summary": "{done} finished, {late} late, {over} above price."
+  },
+  "tenantLink": {
+    "title": "Maintenance report",
+    "unit": "Unit",
+    "jobType": "Problem type",
+    "choose": "Choose",
+    "description": "What is the problem?",
+    "phone": "Mobile number",
+    "phoneHint": "We will call you on this number to arrange the visit.",
+    "photos": "Photos (up to three)",
+    "photosHint": "PNG, JPEG or WebP photos.",
+    "send": "Send report",
+    "sending": "Sending…",
+    "failed": "Could not send. Please try again.",
+    "sentTitle": "Your report has arrived",
+    "sentBody": "The property team will review it and contact you.",
+    "another": "Send another report",
+    "invalidTitle": "This link is not valid",
+    "invalidBody": "This link no longer works. Ask the property team for the new link."
+  },
+  "tenantLinkPanel": {
+    "title": "Tenant report link",
+    "intro": "The tenant scans the code or opens the link to report a maintenance problem for this unit without an account. The report reaches the maintenance list and waits to be accepted.",
+    "none": "This unit has no link yet. The portfolio manager creates it.",
+    "create": "Create link",
+    "replace": "Replace link",
+    "replaceConfirm": "The current link and the printed code will stop working at once. Continue?",
+    "sheet": "Printable code sheet",
+    "print": "Print",
+    "back": "Back to the unit",
+    "qrLabel": "QR code for the maintenance report link",
+    "sheetTitle": "Maintenance reports",
+    "sheetBody": "Scan the code with your phone camera to report a maintenance problem for this unit.",
+    "unit": "Unit"
   }
 }

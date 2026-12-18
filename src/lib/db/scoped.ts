@@ -3,6 +3,7 @@ import { ORG_WIDE_ROLES } from "@/lib/authz/permissions";
 import { rowScope } from "@/lib/authz/scope";
 import { AccessDeniedError, type UserContext } from "@/lib/authz/types";
 import { toJson } from "./audit";
+import { TOKEN_PATTERN } from "@/lib/maintenance/tenant-rules";
 import { rootDb } from "./client";
 
 /**
@@ -99,6 +100,8 @@ const NO_DELETE_MODELS = new Set([
  */
 const PERSONAL_FIELDS: Record<string, string[]> = {
   Lease: ["tenantName"],
+  // The tenant link's secret: anyone with it can send requests for the unit.
+  Unit: ["maintenanceToken"],
   // Case notes may hold what the tenant said, phone numbers or addresses.
   ArrearsCase: ["nextStep", "closeNote"],
   CaseContact: ["note", "nextStep"],
@@ -288,6 +291,40 @@ function assertNoNestedWrites(model: string, data: Record<string, unknown>) {
   }
 }
 
+/** The only writes a tenant's maintenance link may make: a request and its photos. */
+const LINK_WRITE_MODELS = new Set(["MaintenanceRequest", "Attachment"]);
+
+/**
+ * Tenant maintenance links (after-pilot item 1, decided 17 December 2026).
+ * A tenant has no account: the unit's secret token is the only key. Finding
+ * the unit by its token is the one read that crosses companies, so it is
+ * done here with the base client and returns only what the form needs.
+ */
+export async function findTenantLink(token: string) {
+  if (!TOKEN_PATTERN.test(token)) return null;
+  return rootDb.unit.findFirst({
+    where: { maintenanceToken: token },
+    select: { id: true, code: true, assetId: true, organizationId: true },
+  });
+}
+
+/**
+ * A scoped client for a tenant's link: it sees only the link's property and
+ * its company's lists (job types, name and logo), and may only add a
+ * maintenance request and its photos. Every write is audited with no user.
+ */
+export function getTenantLinkDb(link: { organizationId: string; assetId: string }) {
+  return getScopedDb({
+    userId: "",
+    organizationId: link.organizationId,
+    // Read-only role as a base; the link's property replaces its scope.
+    role: "OWNER",
+    ownerId: null,
+    agentId: null,
+    linkAssetId: link.assetId,
+  });
+}
+
 export function getScopedDb(user: UserContext) {
   async function assertParentsVisible(model: string, data: Record<string, unknown>) {
     const keys = PARENT_KEYS[model];
@@ -366,7 +403,8 @@ export function getScopedDb(user: UserContext) {
         const row = after ?? before ?? {};
         return {
           organizationId: user.organizationId,
-          userId: user.userId,
+          // Empty for a tenant's maintenance link: there is no signed-in user.
+          userId: user.userId || null,
           action,
           entity: model,
           entityId: String(row.id ?? row.assetId ?? ""),
@@ -392,6 +430,15 @@ export function getScopedDb(user: UserContext) {
             if (!(model === "Organization" && operation === "update")) {
               throw new AccessDeniedError(`${model} cannot be changed here`);
             }
+          }
+
+          // A tenant's maintenance link only adds a request and its photos.
+          if (
+            isWrite &&
+            user.linkAssetId &&
+            !(LINK_WRITE_MODELS.has(model) && CREATE_OPS.has(operation))
+          ) {
+            throw new AccessDeniedError(`A tenant link cannot change ${model}`);
           }
 
           if (NO_DELETE_MODELS.has(model) && operation.startsWith("delete")) {

@@ -23,12 +23,15 @@ export default async function MaintenancePage() {
   if (!allowed) return <AccessDenied />;
   const canWork = can(user.role, "maintenance:work");
   const canSetup = can(user.role, "maintenance:setup");
-  const [{ open, closed }, targets, jobTypes, limit] = await Promise.all([
+  const [{ open: openAll, closed }, targets, jobTypes, limit] = await Promise.all([
     maintenanceList(db),
     canWork ? requestTargets(db) : Promise.resolve([]),
     canWork || canSetup ? listJobTypes(db, !canSetup) : Promise.resolve([]),
     canSetup ? approvalLimit(db) : Promise.resolve(null),
   ]);
+  // Tenant reports wait in their own list until staff accept or cancel them.
+  const inbox = openAll.filter((r) => r.status === "RECEIVED");
+  const open = openAll.filter((r) => r.status !== "RECEIVED");
   const t = await getTranslations("maintenance");
   const locale = await getLocale();
   const sar = (v: string | null) => (v === null ? "—" : formatSar(toHalalas(v), locale));
@@ -117,6 +120,12 @@ export default async function MaintenancePage() {
         ) : (
           <NewRequestForm targets={targets} jobTypes={jobTypes.filter((j) => j.active)} />
         ))}
+
+      {inbox.length > 0 && (
+        <Panel title={t("inboxTitle")} lead={t("inboxLead")} testId="tenant-inbox" flush>
+          {rows(inbox, "inbox-row")}
+        </Panel>
+      )}
 
       <Panel title={t("openTitle")} lead={t("openLead")} testId="open-requests" flush>
         {open.length === 0 ? (

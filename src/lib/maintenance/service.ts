@@ -49,11 +49,11 @@ const requiredMoney = money.refine((v) => v !== null, { message: "err.required" 
 // Files
 // ---------------------------------------------------------------------------
 
-const files = (form: FormData, name: string) =>
+export const files = (form: FormData, name: string) =>
   form.getAll(name).filter((f): f is File => f instanceof File && f.size > 0);
 
 /** Checks files before anything is saved, so a bad file saves nothing. */
-async function checkFiles(list: File[], field: string, imagesOnly: boolean) {
+export async function checkFiles(list: File[], field: string, imagesOnly: boolean) {
   for (const file of list) {
     if (file.size > maxUploadBytes()) throw new InputError({ [field]: "fileTooLarge" });
     const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
@@ -64,9 +64,10 @@ async function checkFiles(list: File[], field: string, imagesOnly: boolean) {
   }
 }
 
-async function storeFile(
+export async function storeFile(
   db: ScopedDb,
-  user: UserContext,
+  // userId is empty for a tenant's link: the photo then has no uploader.
+  user: Pick<UserContext, "userId" | "organizationId">,
   link: { assetId: string; maintenanceRequestId: string; expenseId?: string },
   file: File,
   kind: "MAINTENANCE_PHOTO" | "INVOICE",
@@ -88,7 +89,7 @@ async function storeFile(
         mimeType: type.mime,
         sizeBytes: bytes.length,
         checksumSha256: sha256(bytes),
-        uploadedById: user.userId,
+        uploadedById: user.userId || null,
       } as never,
     });
   } catch (err) {

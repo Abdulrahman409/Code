@@ -545,6 +545,9 @@ model Unit {
   areaSqm          Decimal?     @db.Decimal(14, 2)
   occupancy        Occupancy    @default(VACANT)
   vacancyStartDate DateTime?    @db.Date
+  /// Secret for the tenant's maintenance link and QR code (after-pilot item 1).
+  /// Replaced by the portfolio manager if it leaks; masked in the audit log.
+  maintenanceToken String?      @unique
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
@@ -622,8 +625,9 @@ model Attachment {
   mimeType             String
   sizeBytes            Int
   checksumSha256       String
-  uploadedById         String
-  uploadedBy           User                @relation(fields: [uploadedById], references: [id])
+  /// Empty only for photos a tenant sent through a unit's maintenance link.
+  uploadedById         String?
+  uploadedBy           User?               @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
   uploadedAt           DateTime            @default(now())
 
   aiCalls AiReadingCall[]

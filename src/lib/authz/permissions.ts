@@ -90,6 +90,8 @@ export const PERMISSIONS = {
   "maintenance:work": ["PORTFOLIO_MANAGER", "AGENT"],
   /** Approve a work order above the cost limit. */
   "maintenance:approve": ["PORTFOLIO_MANAGER"],
+  /** Create or replace a unit's tenant link and QR code. */
+  "maintenance:link": ["PORTFOLIO_MANAGER"],
   /** Keep the contractor list with prices and response times. */
   "contractor:manage": ["PORTFOLIO_MANAGER"],
   /** Set the approval limit and the job types: the manager, and the admin in Settings. */

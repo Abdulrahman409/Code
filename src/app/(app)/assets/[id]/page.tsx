@@ -95,7 +95,13 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
   const uploaders = new Map(
     (
       await db.user.findMany({
-        where: { id: { in: [...new Set(attachments.map((a) => a.uploadedById))] } },
+        where: {
+          id: {
+            in: [
+              ...new Set(attachments.map((a) => a.uploadedById).filter((v): v is string => !!v)),
+            ],
+          },
+        },
         select: { id: true, name: true },
       })
     ).map((u) => [u.id, u.name]),
@@ -522,7 +528,9 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                     {size(a.sizeBytes)}
                   </td>
                   <td className="py-1">{date(a.uploadedAt)}</td>
-                  <td className="py-1">{uploaders.get(a.uploadedById) ?? "—"}</td>
+                  <td className="py-1">
+                    {(a.uploadedById && uploaders.get(a.uploadedById)) ?? "—"}
+                  </td>
                   <td className="py-1">
                     <a
                       href={`/api/attachments/${a.id}`}

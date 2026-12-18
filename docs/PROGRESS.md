@@ -791,3 +791,21 @@ Choices I made:
 - A cancelled order is never counted late.
 
 Next: step 3, the tenant link and QR code. It needs the `qrcode` package; I will ask before adding it.
+
+### Maintenance step 3: tenant link, QR code and inbox (18 December 2026)
+
+Done:
+- Each unit can have one secret link (32 random characters). The portfolio manager creates it on the unit page, or replaces it after a confirm; the old link and any printed code stop working at once. Agents on the property see the link and its QR code but cannot change it.
+- A printable sheet per unit: company name, "maintenance reports", a short instruction, the QR code and the unit code. Nothing about the tenant.
+- The tenant's page (/m/...) needs no account. It asks for the problem type, a description, a mobile number and up to 3 photos (images only, checked from the file's content). A wrong or replaced link shows "this link is not valid" and nothing about the property.
+- Limits: 5 reports an hour from one network address, 10 a day on one unit. A hidden trap field quietly drops reports filled in by scripts.
+- Reports arrive as "received" in a new "new from tenants" list on the maintenance page. They join the working list only when an agent or the manager accepts them; otherwise they are cancelled with a reason. The phone shows on the request page to agents and the manager.
+- The QR code is drawn on our own server with the `qrcode` package (MIT, approved 18 December 2026). Nothing loads from outside.
+- Tests: tests/unit/tenant-link.test.ts (token shape, phone pattern, hourly limit) and tests/e2e/maintenance-tenant.spec.ts (5 tests): link creation and the sheet; agent and company B refused and logged when replacing; owner and finance see no panel, finance refused on the sheet; the full tenant report with photo, inbox, accept; wrong and replaced links; bad phone, PDF as photo, four photos, the trap field, both limits; phone, description and token never in the audit log. Full run: 298 unit, 214 end-to-end passed.
+
+Choices I made:
+- The link's address uses the address staff are on when they open the unit page (localhost, the office server or the demo tunnel). A sheet printed from the demo tunnel stops working when the tunnel address changes, so print real sheets from the office server.
+- The public report route is the one route that writes without sign-in. The secret token is its permission, and it reaches only its own unit through a narrow scoped client (`getTenantLinkDb`) that may only add a request and its photos.
+- The tenant page shows the company name, not its logo (the logo route needs sign-in).
+
+Next: step 4, the Mac check of the whole maintenance flow, then close item 1.

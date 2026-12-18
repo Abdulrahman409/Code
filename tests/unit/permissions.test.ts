@@ -25,6 +25,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "maintenance:read",
     "maintenance:work",
     "maintenance:approve",
+    "maintenance:link",
     "maintenance:setup",
     "contractor:manage",
     "expense:write",

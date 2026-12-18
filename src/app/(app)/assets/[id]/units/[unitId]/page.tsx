@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { ReplaceLinkForm } from "@/components/maintenance/tenant-link-panel";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { occupancyByUnit, unitLeases } from "@/lib/leases/queries";
+import { qrSvg, tenantLinkUrl } from "@/lib/maintenance/qr";
 
 /** A unit with its leases (FR-07), each with its arrears and expiry alert. */
 export default async function UnitPage({ params }: PageProps<"/assets/[id]/units/[unitId]">) {
@@ -27,6 +29,12 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
   const canWrite = can(user.role, "lease:write");
   const sar = (h: number) => formatSar(h, locale);
   const card = "card panel";
+  // The tenant's maintenance link: shown to those who work requests; only
+  // the portfolio manager creates or replaces it.
+  const showLink = can(user.role, "maintenance:work");
+  const linkUrl =
+    showLink && unit.maintenanceToken ? await tenantLinkUrl(unit.maintenanceToken) : null;
+  const linkSvg = linkUrl ? await qrSvg(linkUrl) : null;
 
   return (
     <section data-testid="page-unit" className="flex flex-col gap-6">
@@ -105,6 +113,52 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
           </table>
         )}
       </div>
+
+      {showLink && (
+        <div className={card} data-testid="tenant-link-panel">
+          <h2 className="font-semibold">{t("tenantLinkPanel.title")}</h2>
+          <p className="mt-1 text-sm text-gray-600">{t("tenantLinkPanel.intro")}</p>
+          {linkUrl && linkSvg ? (
+            <div className="mt-4 flex flex-wrap items-start gap-5">
+              <div
+                className="size-36 shrink-0 rounded-md border border-gray-200 bg-white p-1"
+                data-testid="tenant-qr"
+                role="img"
+                aria-label={t("tenantLinkPanel.qrLabel")}
+                dangerouslySetInnerHTML={{ __html: linkSvg }}
+              />
+              <div className="flex min-w-0 flex-col gap-3">
+                <a
+                  href={linkUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  dir="ltr"
+                  className="link break-all text-sm"
+                  data-testid="tenant-link-url"
+                >
+                  {linkUrl}
+                </a>
+                <Link
+                  href={`/assets/${id}/units/${unit.id}/qr`}
+                  className="btn btn-secondary self-start"
+                  data-testid="tenant-qr-sheet"
+                >
+                  {t("tenantLinkPanel.sheet")}
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-gray-600" data-testid="tenant-link-none">
+              {t("tenantLinkPanel.none")}
+            </p>
+          )}
+          {can(user.role, "maintenance:link") && (
+            <div className="mt-4">
+              <ReplaceLinkForm unitId={unit.id} hasLink={Boolean(linkUrl)} />
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

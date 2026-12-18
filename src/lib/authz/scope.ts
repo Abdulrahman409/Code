@@ -14,6 +14,8 @@ import type { UserContext } from "./types";
 export const NOTHING = { id: "__no_access__" } as const;
 
 export function assetScope(user: UserContext): Prisma.AssetWhereInput {
+  // A tenant's maintenance link sees its one property and nothing else.
+  if (user.linkAssetId) return { id: user.linkAssetId };
   if (ORG_WIDE_ROLES.includes(user.role)) return {};
   switch (user.role) {
     case "OWNER":
