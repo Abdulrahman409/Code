@@ -85,7 +85,7 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 **Item 13, several cities**
 - Which cities, and who keeps the list? **Answered 18 December 2026: all Saudi cities, preloaded.**
 - The white land fee zones and rates for Jeddah and Dammam, and their effective dates (from the official decisions, not guessed). **Answered 18 December 2026: a plot in a city with no rates entered shows "no rates yet", is left out of fee totals, and is listed separately on the fees page.**
-- Does the vacant property fee and the classification rules differ by city?
+- Does the vacant property fee and the classification rules differ by city? **Answered 18 December 2026: the vacant property fee rate is per city, with the same "no rates yet" rule; classification rules stay one set for the company.**
 - Do existing properties all become Riyadh, or does someone confirm each one?
 - Map size: about 20 MB per city at full detail, plus a light map of the whole Kingdom for the overview.
 
