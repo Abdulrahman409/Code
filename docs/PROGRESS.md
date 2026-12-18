@@ -929,3 +929,38 @@ Next: your Mac check, then item 5 is closed.
 Mac check (18 December 2026): you ran all five steps on the Mac and they worked: adding a document type, a due-soon document, renewal applied for and the renewal with history, the missing Balady licence on the shop unit, and the owner's dashboard line with no forms. **Item 5 is closed.**
 
 Built so far from the after-pilot backlog: items 4, 2, 3, 1 and 5. Left: items 10, 6, 7, 11, 12, 8 and 9. Still open before the pilot: co-owned land shares, and the vacant property fee rate.
+
+## After-pilot item 10: monthly snapshots and trends (scoping, 18 December 2026)
+
+Your answers:
+- Figures saved each month: collection (rent due, collected, collection rate), occupancy and arrears by age, value at risk by cause with the white land and vacant property fees, and net income and yield.
+- Past months are frozen and never change; if a later correction would change a figure, the month shows a note.
+- Filters: district, owner, property type and agent.
+- No targets yet. Snapshots, trends, filters and drill-down first.
+- History: the last 12 months are rebuilt from the records already in the system and marked as rebuilt.
+- Drill-down: from a month's figure to the properties behind it as frozen, then to each property's payments as they stand today.
+- Who sees it: owners (their own properties), the portfolio manager and finance. Agents and reviewers do not.
+- Where: a new trends page in the Analysis menu. The overview page's 12-month collection chart switches to the frozen figures and links to it.
+
+Working assumptions (to confirm):
+1. Only approved properties are counted, as on the owner page.
+2. A month's figures are as of its last day, Riyadh time. Collection counts the rent due in that month and what was collected on it; arrears, occupancy and value at risk are as they stood on the last day.
+3. Freezing needs no new background service. The first time anyone opens the app after a month ends, the month is frozen before the page loads, so nothing entered after the month end slips into it.
+4. Rebuilt months use the fee rates in force in each month (the rates already have effective dates) but today's market values and purchase prices, because the system keeps no history of values. They are labelled "rebuilt".
+5. Net yield on the trend is over the 12 months ending with that month, matching the net income page. The "changed since" note is worked out when the trends page opens, by recalculating the month and comparing it with the frozen figures.
+
+How it is stored: one frozen row per property per month, holding that month's figures and the property's district, owner, type and agent at the time, so filters show the month as it was.
+
+Plan:
+1. Data and calculation: the monthly snapshot table, the month-end calculation per property reusing the existing rules, freezing on first use after a month ends, rebuilding the last 12 months, and unit tests on a hand-checked month.
+2. Screens: the trends page (charts per figure, filters, drill-down to properties then payments, the rebuilt label and the changed-since note), the menu item, and the overview chart switched to the frozen figures.
+3. Tests and checks: Playwright for each role, another company's IDs, a correction after freezing showing the note and leaving the figure unchanged, then the Mac.
+
+Rough size: 32 to 48 hours.
+
+Done when:
+- After a month ends, its figures are frozen once per property; a later payment or expense for that month leaves them unchanged and the month shows the note.
+- The last 12 months are rebuilt on installation and labelled as rebuilt.
+- The trends page shows collection, occupancy and arrears, value at risk and fees, and net income and yield month by month, filtered by district, owner, property type and agent.
+- Clicking a month's figure lists the properties behind it as frozen; clicking a property shows its payments as they stand today.
+- Owners see only their own properties, the manager and finance see the whole company; agents and reviewers are refused; another company's IDs are refused and logged.
