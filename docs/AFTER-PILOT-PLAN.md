@@ -11,6 +11,7 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 - 17 December 2026: item 3 is built: arrears case files (automatic and by-hand opening, contacts with next steps, formal notices with files, closing by the portfolio manager, days late set by the manager or admin). Checked on the Mac. See docs/PROGRESS.md.
 - 18 December 2026: item 1 is built: maintenance requests from staff and from tenants through a per-unit link and QR code, contractors with agreed prices and response times, approval above a cost limit, and an automatic expense when an order is finished. Checked on the Mac. See docs/PROGRESS.md.
 - 18 December 2026: item 5 is built: document types kept by the company (property or unit level, alert days, required property or unit types), documents with files and history, renewal and "renewal applied for", a compliance page worst first, sections on property and unit pages, and a line on the owner dashboard. Checked on the Mac. See docs/PROGRESS.md.
+- 18 December 2026: item 10 is built: each month frozen per property after it ends (the last 12 rebuilt on first run), a trends page with four headline figures, six monthly charts and filters by district, owner, type and agent, drill-down to a month and a property, a note where records were corrected after freezing, and the overview chart on frozen months. Targets were left out, as you chose. Checked on the Mac. See docs/PROGRESS.md.
 
 ## What already exists
 

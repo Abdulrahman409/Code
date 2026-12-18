@@ -1052,3 +1052,5 @@ Done:
 - No new actions or routes in this item, so nothing else to test with forged requests.
 
 Next: your Mac check of the trends pages, then scoping item 13 (several cities), one question at a time.
+
+Mac check (18 December 2026): you confirmed the trends pages work on the Mac. Item 10 is closed. Next: scoping item 13 (several cities).
