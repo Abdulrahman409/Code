@@ -828,6 +828,8 @@ Done:
 - Late and over-price flags on the list and contractor pages: maintenance.spec.ts.
 - Reviewers see nothing, owners only their own, company B refused and logged, phone never in the audit log: maintenance.spec.ts, maintenance-access.spec.ts, maintenance-tenant.spec.ts.
 
-Waiting on: your Mac check (steps in the chat). Item 1 closes when it passes.
+Mac check (18 December 2026): you ran all six steps on the Mac and they worked: the link and printed sheet, a report from your phone, the inbox and accept, the full work order to the expense, net income for finance, and the replaced link refused. **Item 1 is closed.**
+
+Next: you choose the next backlog item. Left from the plan: 5 (compliance obligations), 10 (monthly snapshots and trends), 6 (comparing assets), 7 (improvement scenarios), 11 (short-term rental oversight), 12 (short-term operations), 8 (developers), 9 (waits for an approved integration route).
 
 Open questions before the pilot (unchanged): co-owned land shares; the vacant property fee rate.
