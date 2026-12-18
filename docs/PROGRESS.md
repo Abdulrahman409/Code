@@ -925,3 +925,7 @@ Done:
 Covered by unit tests rather than browser tests: a document turning expired after its date, a type without expiry never alerting, and a unit of a required type (for example a shop without a Balady licence) showing as missing. The demo data shows the last one on A-BLD-001.
 
 Next: your Mac check, then item 5 is closed.
+
+Mac check (18 December 2026): you ran all five steps on the Mac and they worked: adding a document type, a due-soon document, renewal applied for and the renewal with history, the missing Balady licence on the shop unit, and the owner's dashboard line with no forms. **Item 5 is closed.**
+
+Built so far from the after-pilot backlog: items 4, 2, 3, 1 and 5. Left: items 10, 6, 7, 11, 12, 8 and 9. Still open before the pilot: co-owned land shares, and the vacant property fee rate.
