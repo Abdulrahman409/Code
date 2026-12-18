@@ -32,6 +32,8 @@ export const GET = protectedRoute<{ id: string }>(
       !can(user.role, "maintenance:read")
     )
       deny();
+    // Licences and certificates: only roles that read compliance.
+    if (row.kind === "COMPLIANCE" && !can(user.role, "compliance:read")) deny();
 
     const bytes = await getStorage().get(row.storageKey);
     if (!bytes) return new Response("Not found", { status: 404 });

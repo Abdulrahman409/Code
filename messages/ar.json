@@ -442,7 +442,8 @@
       "RECEIPT": "إيصال",
       "NOTICE": "إنذار رسمي",
       "MAINTENANCE_PHOTO": "صورة بلاغ صيانة",
-      "INVOICE": "فاتورة مقاول"
+      "INVOICE": "فاتورة مقاول",
+      "COMPLIANCE": "مستند امتثال"
     },
     "file": "الملف",
     "fileHint": "PDF أو صورة (JPEG أو PNG أو WebP أو HEIC)، بحد أقصى {maxMb} ميغابايت.",

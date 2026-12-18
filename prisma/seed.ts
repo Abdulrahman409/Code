@@ -43,6 +43,8 @@ async function wipe() {
   await db.caseContact.deleteMany();
   await db.arrearsCase.deleteMany();
   await db.maintenanceRequest.deleteMany();
+  await db.complianceDocument.deleteMany();
+  await db.documentType.deleteMany();
   await db.contractorRate.deleteMany();
   await db.contractor.deleteMany();
   await db.jobType.deleteMany();
@@ -267,6 +269,48 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
       name,
       sortOrder: i + 1,
     })),
+  });
+
+  // Compliance: example document types. The lead days, authorities and the
+  // property or unit types that must hold each one are examples for the
+  // company to set; they are not rules.
+  await db.documentType.createMany({
+    data: [
+      {
+        name: "رخصة بلدي",
+        level: "UNIT" as const,
+        leadDays: 60,
+        defaultAuthority: "وزارة البلديات والإسكان",
+        requiredUnitTypes: ["SHOP" as const],
+      },
+      {
+        name: "شهادة سلامة الدفاع المدني",
+        level: "PROPERTY" as const,
+        leadDays: 90,
+        defaultAuthority: "المديرية العامة للدفاع المدني",
+        requiredAssetTypes: ["BUILDING" as const, "WAREHOUSE" as const, "REST_HOUSE" as const],
+      },
+      {
+        name: "تأمين المبنى",
+        level: "PROPERTY" as const,
+        leadDays: 30,
+        requiredAssetTypes: ["BUILDING" as const],
+      },
+      { name: "شهادة فحص المصاعد", level: "PROPERTY" as const, leadDays: 30 },
+      {
+        name: "عقد صيانة أنظمة الحريق",
+        level: "PROPERTY" as const,
+        leadDays: 30,
+        requiredAssetTypes: ["BUILDING" as const, "WAREHOUSE" as const],
+      },
+      {
+        name: "رخصة البناء",
+        level: "PROPERTY" as const,
+        expires: false,
+        defaultAuthority: "البلدية",
+        requiredAssetTypes: ["BUILDING" as const, "WAREHOUSE" as const],
+      },
+    ].map((t, i) => ({ organizationId: org.id, sortOrder: i + 1, ...t })),
   });
 
   // Fee parameters. These are demo values to be confirmed before the pilot.

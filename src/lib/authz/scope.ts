@@ -57,6 +57,7 @@ export function rowScope(model: string, user: UserContext): object | null {
     case "ArrearsCase":
     case "CaseContact":
     case "MaintenanceRequest":
+    case "ComplianceDocument":
       return under((a) => ({ asset: a }));
     case "Lease":
       return under((a) => ({ unit: { asset: a } }));
@@ -75,6 +76,7 @@ export function rowScope(model: string, user: UserContext): object | null {
               { lease: { unit: { asset } } },
               { submission: submissionScope(user, asset) },
               { maintenanceRequest: { asset } },
+              { complianceDocument: { asset } },
             ],
           };
     case "Owner":

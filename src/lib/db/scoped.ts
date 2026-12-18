@@ -60,6 +60,8 @@ const TENANT_MODELS = new Set([
   "Contractor",
   "ContractorRate",
   "MaintenanceRequest",
+  "DocumentType",
+  "ComplianceDocument",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -91,6 +93,8 @@ const NO_DELETE_MODELS = new Set([
   "Contractor",
   "ContractorRate",
   "MaintenanceRequest",
+  "DocumentType",
+  "ComplianceDocument",
 ]);
 
 /**
@@ -168,6 +172,13 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
     approvedById: "User",
     cancelledById: "User",
   },
+  ComplianceDocument: {
+    assetId: "Asset",
+    unitId: "Unit",
+    documentTypeId: "DocumentType",
+    replacedById: "ComplianceDocument",
+    createdById: "User",
+  },
   Asset: {
     ownerId: "Owner",
     agentId: "Agent",
@@ -191,6 +202,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
     expenseId: "Expense",
     caseContactId: "CaseContact",
     maintenanceRequestId: "MaintenanceRequest",
+    complianceDocumentId: "ComplianceDocument",
     uploadedById: "User",
   },
   Submission: { assetId: "Asset", submittedById: "User", reviewerId: "User" },

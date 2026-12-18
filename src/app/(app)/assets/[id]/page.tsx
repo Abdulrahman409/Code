@@ -76,7 +76,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         // Receipts are listed with their expense, not here.
         where: {
           assetId: id,
-          kind: { notIn: ["RECEIPT", "NOTICE", "MAINTENANCE_PHOTO", "INVOICE"] },
+          kind: { notIn: ["RECEIPT", "NOTICE", "MAINTENANCE_PHOTO", "INVOICE", "COMPLIANCE"] },
         },
         orderBy: { uploadedAt: "desc" },
         select: {

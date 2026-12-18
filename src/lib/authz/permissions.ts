@@ -96,6 +96,15 @@ export const PERMISSIONS = {
   "contractor:manage": ["PORTFOLIO_MANAGER"],
   /** Set the approval limit and the job types: the manager, and the admin in Settings. */
   "maintenance:setup": ["PORTFOLIO_MANAGER", "ADMIN"],
+  /**
+   * Compliance obligations (after-pilot item 5, decided 18 December 2026).
+   * Seen like maintenance: reviewers see nothing.
+   */
+  "compliance:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "FINANCE"],
+  /** Record documents, renew them and mark "renewal applied for". */
+  "compliance:work": ["PORTFOLIO_MANAGER", "AGENT"],
+  /** Keep the document types: the manager, and the admin in Settings. */
+  "compliance:setup": ["PORTFOLIO_MANAGER", "ADMIN"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

@@ -121,6 +121,8 @@ enum AttachmentKind {
   MAINTENANCE_PHOTO
   /// A contractor's invoice for a finished work order; also the expense's receipt.
   INVOICE
+  /// The scanned licence or certificate of a compliance document (after-pilot item 5).
+  COMPLIANCE
 }
 
 /// Steps of an arrears case (after-pilot item 3, decided 17 December 2026).
@@ -216,6 +218,8 @@ model Organization {
   contractors         Contractor[]
   contractorRates     ContractorRate[]
   maintenanceRequests MaintenanceRequest[]
+  documentTypes       DocumentType[]
+  complianceDocuments ComplianceDocument[]
   settings            Setting[]
   auditLogs           AuditLog[]
   landDetails         LandDetails[]
@@ -292,6 +296,7 @@ model User {
   maintenanceAccepted  MaintenanceRequest[] @relation("MaintenanceAcceptedBy")
   maintenanceApproved  MaintenanceRequest[] @relation("MaintenanceApprovedBy")
   maintenanceCancelled MaintenanceRequest[] @relation("MaintenanceCancelledBy")
+  complianceCreated    ComplianceDocument[] @relation("ComplianceCreatedBy")
   approvedAssets       Asset[]              @relation("AssetApprovedBy")
   submittedAssets      Asset[]              @relation("AssetSubmittedBy")
   returnedAssets       Asset[]              @relation("AssetReturnedBy")
@@ -460,6 +465,7 @@ model Asset {
   arrearsCases ArrearsCase[]
   caseContacts CaseContact[]
   maintenance  MaintenanceRequest[]
+  compliance   ComplianceDocument[]
   submissions  Submission[]
   aiCalls      AiReadingCall[]
 
@@ -553,6 +559,7 @@ model Unit {
 
   leases      Lease[]
   maintenance MaintenanceRequest[]
+  compliance  ComplianceDocument[]
 
   @@unique([assetId, code])
   @@index([organizationId])
@@ -619,6 +626,9 @@ model Attachment {
   caseContact          CaseContact?        @relation(fields: [caseContactId], references: [id])
   maintenanceRequestId String?
   maintenanceRequest   MaintenanceRequest? @relation(fields: [maintenanceRequestId], references: [id])
+  /// Set for the file of a compliance document. assetId is set too.
+  complianceDocumentId String?
+  complianceDocument   ComplianceDocument? @relation(fields: [complianceDocumentId], references: [id])
   kind                 AttachmentKind
   storageKey           String              @unique
   fileName             String
@@ -1116,4 +1126,84 @@ model MaintenanceRequest {
   @@index([organizationId, status])
   @@index([assetId])
   @@index([contractorId])
+}
+
+// ---------------------------------------------------------------------------
+// Compliance obligations (after-pilot item 5, decided 18 December 2026)
+// ---------------------------------------------------------------------------
+
+/// Whether a document type belongs to a whole property or to one of its units.
+enum DocumentLevel {
+  PROPERTY
+  UNIT
+}
+
+/// A kind of licence or certificate the company tracks, kept by the manager
+/// (and the admin in Settings). Nothing about any authority is fixed in code.
+model DocumentType {
+  id                 String        @id @default(cuid())
+  organizationId     String
+  organization       Organization  @relation(fields: [organizationId], references: [id])
+  name               String
+  level              DocumentLevel
+  /// False for documents that never expire (a building permit): valid once
+  /// recorded, never alerted.
+  expires            Boolean       @default(true)
+  /// Days before expiry when the document shows as due soon.
+  leadDays           Int           @default(30)
+  /// Prefilled as the issuing authority on new records; editable there.
+  defaultAuthority   String?
+  /// Property types that must hold this document (property-level types).
+  requiredAssetTypes AssetType[]
+  /// Unit types that must hold this document (unit-level types).
+  requiredUnitTypes  UnitType[]
+  active             Boolean       @default(true)
+  sortOrder          Int           @default(0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  documents ComplianceDocument[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+/// One licence or certificate held by a property or unit. Renewing adds a new
+/// record and marks this one replaced; nothing is deleted.
+model ComplianceDocument {
+  id               String              @id @default(cuid())
+  organizationId   String
+  organization     Organization        @relation(fields: [organizationId], references: [id])
+  assetId          String
+  asset            Asset               @relation(fields: [assetId], references: [id])
+  /// Set for unit-level types only.
+  unitId           String?
+  unit             Unit?               @relation(fields: [unitId], references: [id])
+  documentTypeId   String
+  documentType     DocumentType        @relation(fields: [documentTypeId], references: [id])
+  number           String?
+  authority        String?
+  issueDate        DateTime?           @db.Date
+  /// Required when the type expires; empty otherwise. Valid through this day.
+  expiryDate       DateTime?           @db.Date
+  note             String?
+  /// "Renewal applied for": the date and a note, until the new record arrives.
+  renewalAppliedAt DateTime?           @db.Date
+  renewalNote      String?
+  /// The newer record that renewed this one. Empty while this one is current.
+  replacedById     String?             @unique
+  replacedBy       ComplianceDocument? @relation("Renewal", fields: [replacedById], references: [id])
+  replaces         ComplianceDocument? @relation("Renewal")
+  replacedAt       DateTime?
+  createdById      String?
+  createdBy        User?               @relation("ComplianceCreatedBy", fields: [createdById], references: [id])
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  files Attachment[]
+
+  @@index([organizationId])
+  @@index([assetId])
+  @@index([unitId])
+  @@index([documentTypeId])
 }

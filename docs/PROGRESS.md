@@ -870,3 +870,24 @@ Done when:
 - A property or unit of a required type with no valid document shows as missing; a type without expiry never alerts.
 - The compliance page lists expired, due soon and missing, worst first; the owner dashboard shows the counts for the owner's own properties.
 - Reviewers see nothing; owners see only their own properties; another company's IDs are refused and logged; the file is served only through the attachments route.
+
+### Compliance step 1: data and rules (18 December 2026)
+
+You confirmed the five working assumptions above.
+
+Done:
+- New tables: document types (property or unit level, expires or not, lead days, default issuing authority, the property or unit types that must hold it, in use) and compliance documents (property, unit for unit-level types, number, authority, issue and expiry dates, note, "renewal applied for" date and note, and the newer record that replaced it). Both belong to a company, go through the scoped client, are audited and are never deleted.
+- A new file kind for the scanned document. It is served only to roles that read compliance, and it is kept out of the property's general documents list.
+- Rules with unit tests (src/lib/compliance/rules.ts): valid, due soon and expired by the type's lead days; types without expiry never alert; missing for approved properties and units of a required type with no current record; worst first.
+- Permissions: owners, the manager, agents and finance read compliance; agents and the manager record and renew; the manager and the admin keep the document types. Reviewers see nothing.
+- Seed: six example document types (Balady licence for shops, Civil Defense certificate, building insurance, elevator certificate, fire system maintenance contract, building permit with no expiry). Their lead days, authorities and required types are examples for you to set.
+- Tests: 308 unit, 216 end-to-end passed.
+
+Choices I made (tell me if you want them different):
+- A current document that has expired shows as expired, not also as missing, so it is listed once.
+- Order on the compliance list: expired (longest overdue first), then missing, then due soon (soonest first).
+- An expiring type with a record that has no expiry date (possible only if a type is later switched to expiring) shows as due soon, so someone adds the date.
+- Document number and issue date are optional; the expiry date is required when the type expires.
+- Lead days can be set from 0 to 730.
+
+Next: step 2, the screens.
