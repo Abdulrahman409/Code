@@ -1,0 +1,54 @@
+# Design guide: what differs on screens that already exist
+
+The look and feel guide is kept in [DESIGN-GUIDE.md](DESIGN-GUIDE.md). New screens follow it from 18 December 2026 (the trends pages are the first). This list compares it with the screens built before, so each change can be approved before it is made. Nothing below has been changed yet.
+
+The app already follows most of the guide's approach: IBM Plex Sans Arabic served from our own server, one teal brand colour, thin borders, logical properties for right-to-left and left-to-right, Western digits for amounts, and muted status pills.
+
+## A. Colours, sizes and shapes (one file, every screen at once)
+
+These live in `src/app/globals.css`, so one change restyles the whole app.
+
+| #   | Item                      | Now                                               | Guide                                                            |
+| --- | ------------------------- | ------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | Brand colour              | `#0F4C5C` teal                                    | `#0D2B32` deep teal-navy, hover `#17434D`, tint `#EBF1F2`        |
+| 2   | Page background and greys | cool grey with a trace of teal                    | warm stone `#F7F6F3`, borders `#E2DFD9`, table headers `#EFECE6` |
+| 3   | Text colours              | grey scale                                        | `#131D20` main, `#526065` secondary, `#7D8A8E` quiet             |
+| 4   | Status colours            | Tailwind green, amber, red                        | `#1F6B4D`, `#945D14`, `#9E2F2B` on their pale fills              |
+| 5   | Corners                   | cards 8 px, buttons 6 px, pills fully round       | cards 6 px, buttons and badges 4 px                              |
+| 6   | Shadows                   | light shadow on cards, buttons lift on hover      | borders only; shadow only on menus and drawers                   |
+| 7   | Text sizes                | page title 20 px, card title 16 px, figures 24 px | 24 px, 18 px, 28 px                                              |
+| 8   | Table rows                | about 40 px, compact 32 px                        | 44 px, header text 12 px                                         |
+
+## B. Words and numbers
+
+| #   | Item                       | Now                                              | Guide                                                      |
+| --- | -------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| 9   | Digits in Arabic sentences | two messages use Arabic-Indic digits ("١٢ شهرًا") | Western digits everywhere                                  |
+| 10  | Currency                   | "15,000.00 ريال", same weight as the number      | "15,000 ر.س", symbol lighter than the number               |
+| 11  | Codes and references       | IBM Plex Sans                                    | IBM Plex Mono (one more font file, served from our server) |
+
+## C. Layout
+
+| #   | Item                  | Now                                           | Guide                                                                                 |
+| --- | --------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 12  | Menu groups           | Portfolio, Census, Analysis, Admin            | Overview, Assets, Leases and tenants, Finance, Maintenance and operations, Governance |
+| 13  | Menu width and footer | about 256 px, user and language at the bottom | 248 px, plus a faint platform mark and name                                           |
+| 14  | Company logo          | in the menu header                            | inside a white 36 px square                                                           |
+| 15  | Login                 | branded two-part page                         | 55/45 split, deep teal panel with a faint plot-grid pattern, one value line           |
+
+## D. New behaviour, not only looks
+
+These add features. Each would go through the usual scoping before any code.
+
+| #   | Item                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------- |
+| 16  | Clicking a property, lease, expense or request opens a 520 px side drawer instead of a new page |
+| 17  | An activity log tab on every record (who changed what, old value to new value)                  |
+| 18  | Tenant request page: category tiles, a ticket number on the confirmation screen                 |
+| 19  | Printed unit QR sheet on A5 with the layout in section 3.4                                      |
+| 20  | PDF reports with a letterhead, a four-figure summary strip and a footer on every page           |
+
+## Points to confirm
+
+- The guide's demo data spreads properties over Riyadh, Jeddah and Dammam. The brief and the demo are Riyadh only. Keep Riyadh for now?
+- Amounts: the guide shows whole riyals ("145,000 ر.س"). The app shows halalas ("145,000.00"). Keep the halalas?

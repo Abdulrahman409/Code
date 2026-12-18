@@ -105,6 +105,11 @@ export const PERMISSIONS = {
   "compliance:work": ["PORTFOLIO_MANAGER", "AGENT"],
   /** Keep the document types: the manager, and the admin in Settings. */
   "compliance:setup": ["PORTFOLIO_MANAGER", "ADMIN"],
+  /**
+   * Monthly trends over frozen month-end figures (after-pilot item 10,
+   * decided 18 December 2026). Owners see their own properties.
+   */
+  "trends:read": ["OWNER", "PORTFOLIO_MANAGER", "FINANCE"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

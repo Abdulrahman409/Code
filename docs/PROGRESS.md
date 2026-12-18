@@ -578,6 +578,7 @@ Next:
 - Phase 10 (pilot) starts when a client agrees.
 
 Open questions (before the pilot): unchanged. Co-owned land shares, the vacant property fee rate, rest house fees, and automatic reviewer assignment for phone entries.
+
 - Update on the Mac failed while unpacking: macOS `unzip` cannot handle the Arabic file names of the decks and offers and stops with a false "disk full?" message. Fixed by naming them `deck.pptx` and `pilot-offer.docx` in each pack, and `scripts/update.sh` now unpacks with `ditto`, which handles any file name (from the update after next).
 - Checked on the Mac (17 December 2026): update completed with the plain file names, and the demo copy (`./scripts/up.sh --demo`) is running.
 - Checked on the Mac (17 December 2026): the showcase data shows on the trycloudflare demo address (it does not load on https://localhost, by design). The demo scripts now say to present from the demo address only.
@@ -603,6 +604,7 @@ Open questions (before the pilot): unchanged. Co-owned land shares, the vacant p
 - The demo seed leaves the reviewer empty, so demos behave as before (the manager reviews phone entries).
 
 Open questions (before the pilot): co-owned land shares, the vacant property fee rate, rest house fees.
+
 - Checked on the Mac (17 December 2026): the agents page works after the update.
 
 ### Session 4, continued (17 December 2026): rest house fees
@@ -630,10 +632,12 @@ Open questions (before the pilot): co-owned land shares, the vacant property fee
 Your decisions (17 December 2026): skip Phase 10 for now and start the backlog; item 4 first. The portfolio manager gives an owner access from the owners page with a one-time temporary password (no email or SMS service). The owner sees the company's name and logo.
 
 Plan:
+
 1. Owner access: on the owners page, each owner shows its sign-in account. The manager can give access (name and email), issue a new temporary password, and stop or restore access. The owner must change the password at first sign-in.
 2. Company identity: the admin uploads a logo in settings (PNG, JPEG or WebP, up to 200 KB, checked from the file content). The company name and logo show at the top of the side menu and on printed reports; Excel reports carry the company name. The logo is kept in the database and served only to signed-in users of the same company.
 
 Done when:
+
 - The manager gives an owner access; the owner signs in with the temporary password, must change it, and then sees only their own portfolio.
 - The manager can issue a new temporary password and stop access; a stopped owner cannot sign in.
 - Other roles, and owner or user IDs from another company, are refused and logged.
@@ -652,11 +656,13 @@ Done when:
 Your decisions (17 December 2026): four expense types (maintenance and repairs; utilities; management fees; insurance and government fees). One record per expense, with an optional receipt. The portfolio manager and finance record and correct expenses; expenses are never deleted. Owners see the expenses of their own assets. Agents and reviewers do not see expenses or receipts (confirmed by you, 17 December 2026). Net income and net yield over the last 12 months. Net yield on market value and, when entered, on purchase price, side by side.
 
 Plan:
+
 1. Expenses: a new record (asset, type, date, amount, note) on the asset page, with an optional receipt file. Corrections are edits, kept in the audit log.
 2. Purchase price: a new optional field on every asset type, entered and reviewed like market value.
 3. Net income page: for each asset, rent collected and expenses paid in the last 12 months, net income, market value and net yield, purchase price and yield on cost, with portfolio totals. PDF and Excel like the other reports. Owners, the portfolio manager and finance see it.
 
 Done when:
+
 - The manager or finance records an expense with a receipt and corrects it; the change is in the audit log; no one can delete it.
 - Agents, reviewers and owners cannot record expenses; another company's asset or expense IDs are refused and logged.
 - The net income page matches a hand-checked example: collected rent minus expenses in the last 12 months, divided by market value, and by purchase price when present.
@@ -686,11 +692,13 @@ Done when:
 Your decisions (17 December 2026): a case opens automatically once a lease's oldest unpaid instalment is a set number of days late (the number is a setting), and can also be opened by hand earlier. Steps: open, contacted, promise to pay, formal notice, closed; a closed case records why (paid in full, agreed instalments, tenant left, referred to legal; legal work stays outside the app). Agents record contacts and next steps on their assigned properties; only the portfolio manager closes a case; finance and owners read. Contact types: phone call, visit, message, formal notice (with the file attached). Each contact has a date, a short note and the next step with its due date.
 
 Plan:
+
 1. Data and rules: the threshold as a company setting (no automatic cases until it is set; the demo seed sets 30 days), case and contact records (never deleted, every change audited, notes kept out of the audit log because they may hold personal details), and the rule for when a lease needs a case, with hand-checked unit tests. An automatic case is worked out when the page is read, like the arrears list, and is saved the first time someone works on it; no nightly job. After a case is closed, a new automatic case appears only when an instalment that fell due after the closing date passes the threshold (my working rule).
 2. Screens: a cases list (open and closed, oldest overdue first, next step due), a case page with the lease's arrears, the contacts in date order, a form to record a contact and move the step, and the manager's close form with its reason. "Open a case" on each arrears row for opening by hand.
 3. Tests and checks: Playwright for each role and for another company's IDs, then the Mac.
 
 Done when:
+
 - A lease over the threshold shows an open case with nobody acting; a lease under it can be opened by hand.
 - An agent records a call and a formal notice with a file on an assigned property and moves the step; the change is audited without the note text.
 - Only the portfolio manager can close, with a reason; agents, finance, owners and reviewers cannot; reviewers do not see cases; another company's case or lease IDs are refused and logged.
@@ -699,6 +707,7 @@ Done when:
 Step 1 done (17 December 2026): tables, the "days late" setting on the settings page, and the opening rule with unit tests.
 
 Step 2 done (17 December 2026):
+
 - New menu item "ملفات المتأخرات" (/cases): open cases with their step, opening date, amount overdue, days late and next step (a late next step shows in red); closed cases with their reason.
 - One page per lease (/cases/<lease>): the rent overdue line by line, the current case, its contacts in date order, the form to record a contact (type, date, short note, next step and its date, the step after this contact, and the notice file for a formal notice), and the manager's close form. Earlier closed cases are listed below with their contacts.
 - "ملف المتأخرات" link on each row of the arrears list.
@@ -709,6 +718,7 @@ Step 2 done (17 December 2026):
 Next: step 3, the role and other-company checks, the owner's scope and the audit check, then the Mac.
 
 Step 3 done (17 December 2026): tests/e2e/cases-access.spec.ts (7 tests) checks each "done when":
+
 - A lease past 30 days shows a case with nobody acting; a lease 10 days late shows none until opened by hand, and a second open is refused.
 - The agent records a call and a formal notice with its file; the audit log has entries for the case and its contacts, but never the note or next-step text.
 - Finance and the owner read the case and its notice file but cannot record, open or close.
@@ -730,6 +740,7 @@ Mac check (17 December 2026): you confirmed the portfolio manager can set the da
 ## After-pilot item 1: maintenance (scoped 17 December 2026)
 
 Your decisions (17 December 2026):
+
 - Requests are raised by agents and the portfolio manager, and by tenants through a link (or QR code) per unit, with no tenant account. A tenant's submission waits until a staff member accepts it.
 - The tenant form asks for the problem type, a short description, up to 3 photos and a phone number. The phone number is personal data: kept out of logs, error messages and the audit log.
 - A company list of contractors, with agreed prices per job type and promised response times, so late or over-price work is flagged.
@@ -739,17 +750,20 @@ Your decisions (17 December 2026):
 - Steps: received, accepted, waiting approval (only above the limit), sent to contractor, visited, done (final cost and invoice), or cancelled with a reason. One request has one work order. The response time is measured from "sent to contractor" to "visited".
 
 Working assumptions (confirmed by you, 17 December 2026):
+
 - Job types (plumbing, electrical, air conditioning and so on) are a list kept in settings, not fixed in code. The seed adds a few examples you can change.
 - The portfolio manager keeps the contractor list and the cost limit (the admin can also set the limit in Settings, as with the case days).
 - "Over price" means the final cost is above the contractor's agreed price for that job type; "late" means the visit came after the promised response time.
 
 Plan:
+
 1. Data and rules: job types, contractors with prices and response times, the cost limit setting, requests and work orders (never deleted, audited, phone numbers masked), and the late and over-price rules with unit tests.
 2. Staff screens: maintenance list (open first, late and over-price flagged), the request page with each step, the approval, the "done" form that adds the expense, cancel with a reason; the contractors page.
 3. Tenant link: a secret link per unit (the manager can replace it if it leaks), a QR code on the unit page, the public form with file checks and limits against abuse, and the staff inbox to accept or reject submissions.
 4. Tests and checks: Playwright for each role, other company IDs, the public form's limits, then the Mac.
 
 Done when:
+
 - An agent raises a request on an assigned property, sends it to a contractor below the limit, records the visit and finishes it with a cost and invoice; the expense appears on the property and in net income.
 - Above the limit the work order waits until the portfolio manager approves; nobody else can approve.
 - A tenant submits from the unit's link without signing in; the submission appears for staff and becomes a request only when accepted. A wrong or replaced link shows nothing about the property.
@@ -759,6 +773,7 @@ Done when:
 ### Maintenance step 1: data and rules (17 December 2026)
 
 Done:
+
 - New tables: job types, contractors, contractor prices (agreed price and response hours per job type), and maintenance requests, each holding its one work order. All belong to a company, go through the scoped client, are audited and are never deleted. The tenant's phone number, the problem description, the cancel reason and the contractor's phone are masked in the audit log.
 - Two new file kinds: maintenance photo and contractor invoice.
 - Rules with unit tests (src/lib/maintenance/rules.ts): the allowed steps, approval above the limit, late visits and costs above the agreed price.
@@ -768,6 +783,7 @@ Done:
 - Tests: tests/unit/maintenance-rules.test.ts, and tests/e2e/maintenance-setup.spec.ts (the admin sets both, four other roles are refused and logged, another company's job type is refused and logged).
 
 Choices I made (tell me if you want them different):
+
 - While no limit is set, every work order waits for the manager's approval. A limit of zero does the same.
 - An estimate exactly at the limit goes ahead without approval; only above it waits.
 - A visit exactly at the promised hours is on time; one minute later is late.
@@ -778,6 +794,7 @@ Next: step 2, the staff screens. Step 3 will add the secret link field on units 
 ### Maintenance step 2: staff screens (17 December 2026)
 
 Done:
+
 - Maintenance page (new menu item): raise a request (property, unit or whole property, job type, description, up to 3 photos); open requests with late ones first, then those waiting for a decision; finished and cancelled requests with the "above agreed price" flag. The manager also sees the approval limit and job types here.
 - Request page: the problem and photos, the work order, and the next step for the user's role: accept (tenant requests), choose contractor and estimate, approve (manager only), record the visit (Riyadh time, not in the future, not before sending), finish with final cost and invoice, or cancel with a reason.
 - Finishing adds a maintenance expense to the property for the final cost, with the invoice as its receipt, so it shows on the property and in net income.
@@ -786,6 +803,7 @@ Done:
 - Tests: tests/e2e/maintenance.spec.ts (6 tests): the full agent flow with the expense on the property; approval above the limit (agent, finance, owner and reviewer refused and logged, and an order cannot be placed again with a lower estimate to skip approval); late and above-price flags on the list and the contractor's pages; cancelling; reviewers, unassigned properties and company B refused and logged; the description never reaches the audit log. Full run: 209 passed.
 
 Choices I made:
+
 - An order can only be sent from "accepted". Once it waits for approval, the agent cannot lower the estimate to skip the manager; they cancel and raise it again if needed.
 - The finished expense is dated the day the order is finished, with no note (the request page links to it).
 - A cancelled order is never counted late.
@@ -795,6 +813,7 @@ Next: step 3, the tenant link and QR code. It needs the `qrcode` package; I will
 ### Maintenance step 3: tenant link, QR code and inbox (18 December 2026)
 
 Done:
+
 - Each unit can have one secret link (32 random characters). The portfolio manager creates it on the unit page, or replaces it after a confirm; the old link and any printed code stop working at once. Agents on the property see the link and its QR code but cannot change it.
 - A printable sheet per unit: company name, "maintenance reports", a short instruction, the QR code and the unit code. Nothing about the tenant.
 - The tenant's page (/m/...) needs no account. It asks for the problem type, a description, a mobile number and up to 3 photos (images only, checked from the file's content). A wrong or replaced link shows "this link is not valid" and nothing about the property.
@@ -804,6 +823,7 @@ Done:
 - Tests: tests/unit/tenant-link.test.ts (token shape, phone pattern, hourly limit) and tests/e2e/maintenance-tenant.spec.ts (5 tests): link creation and the sheet; agent and company B refused and logged when replacing; owner and finance see no panel, finance refused on the sheet; the full tenant report with photo, inbox, accept; wrong and replaced links; bad phone, PDF as photo, four photos, the trap field, both limits; phone, description and token never in the audit log. Full run: 298 unit, 214 end-to-end passed.
 
 Choices I made:
+
 - The link's address uses the address staff are on when they open the unit page (localhost, the office server or the demo tunnel). A sheet printed from the demo tunnel stops working when the tunnel address changes, so print real sheets from the office server.
 - The public report route is the one route that writes without sign-in. The secret token is its permission, and it reaches only its own unit through a narrow scoped client (`getTenantLinkDb`) that may only add a request and its photos.
 - The tenant page shows the company name, not its logo (the logo route needs sign-in).
@@ -813,6 +833,7 @@ Next: step 4, the Mac check of the whole maintenance flow, then close item 1.
 ### Maintenance step 4: tests and checks (18 December 2026)
 
 Done:
+
 - Checked every "done when" line against the tests and filled the gaps:
   - The finished order's expense now also shows in net income, and finance can still correct it; net income follows the correction (tests/e2e/maintenance.spec.ts).
   - Owners and agents do not see another owner's request or its photo; opening it is refused and logged; the manager sees it (new tests/e2e/maintenance-access.spec.ts).
@@ -822,6 +843,7 @@ Done:
 - Full run: 298 unit tests and 216 end-to-end tests passed.
 
 "Done when" for item 1, each with its test:
+
 - Agent flow below the limit, expense on the property and in net income: maintenance.spec.ts.
 - Above the limit only the manager approves: maintenance.spec.ts.
 - Tenant link without sign-in, inbox, accept; wrong or replaced link shows nothing: maintenance-tenant.spec.ts.
@@ -837,6 +859,7 @@ Open questions before the pilot (unchanged): co-owned land shares; the vacant pr
 ## After-pilot item 5: compliance obligations (scoped 18 December 2026)
 
 Your decisions (18 December 2026):
+
 - Document types are an editable list in settings, like maintenance job types. The seed adds examples you can change: Balady licence, Civil Defense safety certificate, building insurance, elevator certificate, fire system maintenance contract, building permit.
 - A document belongs to a property or to one of its units. Each type says which.
 - Each type has its own alert lead days, set by the manager.
@@ -850,6 +873,7 @@ Your decisions (18 December 2026):
 - Shown on a new compliance page (expired, due soon, missing, worst first), on each property and unit page, and as counts on the owner dashboard.
 
 Working assumptions (to confirm):
+
 - "Expired" means the expiry date has passed in Riyadh time; the expiry day itself is still valid. "Due soon" means within the type's lead days.
 - "Missing" is checked only for approved properties, so properties still in the census do not fill the list.
 - The issuing authority is free text on each record, prefilled from a default on the type.
@@ -857,6 +881,7 @@ Working assumptions (to confirm):
 - The admin can also keep the document types in Settings, as with job types.
 
 Plan:
+
 1. Data and rules: document types (level, expires, lead days, required property or unit types), compliance documents with history and "renewal applied for", a new file kind, and the state rules (valid, due soon, expired, missing) with unit tests.
 2. Screens: document types in settings (manager and admin); the compliance section on property and unit pages (add, renew, mark applied for); the compliance page; counts on the owner dashboard.
 3. Tests and checks: Playwright for each role, another company's IDs, files and history, then the Mac.
@@ -864,6 +889,7 @@ Plan:
 Rough size: 16 to 24 hours.
 
 Done when:
+
 - The manager adds a document type with its level, expiry, lead days and the property or unit types that need it.
 - An agent records a document with its file on an assigned property; it shows as valid, then as due soon inside the lead days, then as expired after the date.
 - Renewing keeps the old record as history; "renewal applied for" shows its note while the document stays due or expired.
@@ -876,6 +902,7 @@ Done when:
 You confirmed the five working assumptions above.
 
 Done:
+
 - New tables: document types (property or unit level, expires or not, lead days, default issuing authority, the property or unit types that must hold it, in use) and compliance documents (property, unit for unit-level types, number, authority, issue and expiry dates, note, "renewal applied for" date and note, and the newer record that replaced it). Both belong to a company, go through the scoped client, are audited and are never deleted.
 - A new file kind for the scanned document. It is served only to roles that read compliance, and it is kept out of the property's general documents list.
 - Rules with unit tests (src/lib/compliance/rules.ts): valid, due soon and expired by the type's lead days; types without expiry never alert; missing for approved properties and units of a required type with no current record; worst first.
@@ -884,6 +911,7 @@ Done:
 - Tests: 308 unit, 216 end-to-end passed.
 
 Choices I made (tell me if you want them different):
+
 - A current document that has expired shows as expired, not also as missing, so it is listed once.
 - Order on the compliance list: expired (longest overdue first), then missing, then due soon (soonest first).
 - An expiring type with a record that has no expiry date (possible only if a type is later switched to expiring) shows as due soon, so someone adds the date.
@@ -895,6 +923,7 @@ Next: step 2, the screens.
 ### Compliance step 2: screens (18 December 2026)
 
 Done:
+
 - Compliance page (menu: الامتثال): three counts (expired, missing, due soon) and one list, worst first, with the property, unit, type, state and days left or overdue. A "renewal applied for" note shows under the type. The manager keeps the document types at the bottom of the same page.
 - Settings page: the same document types panel, for the admin.
 - Property page and unit page: a "licences and certificates" section. Each type shows its current record (expiry, number, issue date, authority, note, file), its state, and the earlier records under "earlier records". Agents and the manager can record a document, renew it (a new record and file; the old one stays as history) and mark "renewal applied for" with a date and note.
@@ -903,6 +932,7 @@ Done:
 - Tests: new tests/e2e/compliance.spec.ts (manager adds a type, the land property shows as missing, agent records with date and file checks, renewal applied for, renewal clears the alert and keeps history, owner sees no forms, dashboard line). The role menu test now includes the compliance page. 308 unit and 220 end-to-end tests pass.
 
 Choices I made (tell me if you want them different):
+
 - A document type's level (property or unit) cannot change after it is created, so records never end up on the wrong level.
 - A switched-off type stops alerting and is not counted as missing, but its records stay visible on the property.
 - When a record has a date problem and no file, both errors show together.
@@ -913,6 +943,7 @@ Next: step 3, role and isolation tests (reviewers, other companies' IDs, files t
 ### Compliance step 3: tests and checks (18 December 2026)
 
 Done:
+
 - New tests/e2e/compliance-access.spec.ts, checked against the "done when":
   - Reviewers: the compliance page is refused and logged, the property page has no compliance section, the files are refused, and direct calls are refused and logged.
   - Owners see only their own properties (a second owner's property and its file are refused); agents see only their assigned properties, and marking "applied for" on an unassigned one is refused and logged.
@@ -933,6 +964,7 @@ Built so far from the after-pilot backlog: items 4, 2, 3, 1 and 5. Left: items 1
 ## After-pilot item 10: monthly snapshots and trends (scoping, 18 December 2026)
 
 Your answers:
+
 - Figures saved each month: collection (rent due, collected, collection rate), occupancy and arrears by age, value at risk by cause with the white land and vacant property fees, and net income and yield.
 - Past months are frozen and never change; if a later correction would change a figure, the month shows a note.
 - Filters: district, owner, property type and agent.
@@ -943,6 +975,7 @@ Your answers:
 - Where: a new trends page in the Analysis menu. The overview page's 12-month collection chart switches to the frozen figures and links to it.
 
 Working assumptions (to confirm):
+
 1. Only approved properties are counted, as on the owner page.
 2. A month's figures are as of its last day, Riyadh time. Collection counts the rent due in that month and what was collected on it; arrears, occupancy and value at risk are as they stood on the last day.
 3. Freezing needs no new background service. The first time anyone opens the app after a month ends, the month is frozen before the page loads, so nothing entered after the month end slips into it.
@@ -952,6 +985,7 @@ Working assumptions (to confirm):
 How it is stored: one frozen row per property per month, holding that month's figures and the property's district, owner, type and agent at the time, so filters show the month as it was.
 
 Plan:
+
 1. Data and calculation: the monthly snapshot table, the month-end calculation per property reusing the existing rules, freezing on first use after a month ends, rebuilding the last 12 months, and unit tests on a hand-checked month.
 2. Screens: the trends page (charts per figure, filters, drill-down to properties then payments, the rebuilt label and the changed-since note), the menu item, and the overview chart switched to the frozen figures.
 3. Tests and checks: Playwright for each role, another company's IDs, a correction after freezing showing the note and leaving the figure unchanged, then the Mac.
@@ -959,6 +993,7 @@ Plan:
 Rough size: 32 to 48 hours.
 
 Done when:
+
 - After a month ends, its figures are frozen once per property; a later payment or expense for that month leaves them unchanged and the month shows the note.
 - The last 12 months are rebuilt on installation and labelled as rebuilt.
 - The trends page shows collection, occupancy and arrears, value at risk and fees, and net income and yield month by month, filtered by district, owner, property type and agent.
@@ -970,6 +1005,7 @@ Done when:
 You confirmed the five working assumptions above.
 
 Done:
+
 - New tables: frozen months (one per company and month, labelled rebuilt or not) and one frozen row per approved property per month. Each row holds rent due and collected in the month, units and units let, arrears by age, the white land and vacant property fees, money in and out in the month, net income over 12 months, market value and purchase price, plus the property's district, owner, type and agent at the time. Only the snapshot job can write these tables, and the snapshot job can write nothing else.
 - Freezing (src/lib/snapshots): before any page, action or route of a signed-in user, any month that has ended is frozen for the whole company, whoever opens the app first. The first run rebuilds the last 12 months. On the seeded test data this took about a quarter of a second; afterwards the check costs about 1 ms per request. If freezing fails, the request still goes on and the next one tries again.
 - The figures reuse the owner page and net income rules run for the month's last day.
@@ -977,7 +1013,27 @@ Done:
 - Tests: 8 new unit tests on hand-checked months (which months to freeze, across the year end, a missed month labelled rebuilt, a payment collected after the month end, an overpaid instalment, expenses on the month's edges). 316 unit and 225 end-to-end tests pass.
 
 Choices I made (tell me if you want them different):
+
 - If nobody opens the app for a whole month, that month is frozen later and labelled rebuilt; only the month just ended counts as frozen on time.
 - The frozen rows are not written one by one into the audit log (hundreds a month); each frozen month is.
 
 Next: step 2, the trends page.
+
+### Item 10 step 2: trends pages (18 December 2026)
+
+You approved both step 1 choices and sent the design layout and look and feel guide (kept in docs/DESIGN-GUIDE.md).
+
+Done:
+
+- New permission "trends:read" for the owner, the portfolio manager and finance. New menu item الاتجاهات in the Analysis group.
+- /trends: the latest 12 frozen months for the properties the user can see. Four headline figures for the latest month (collection rate, occupancy, value at risk, net yield on value), each with its change on the month before. Six charts by month: rent due and collected, occupancy, arrears by age, value at risk, income and expenses, net yield. A table by month under them. Rebuilt months are starred and labelled. Months where records were corrected after freezing show how many properties changed; the frozen figures stay as they were.
+- Filters: district, owner, property type and agent, kept in the address so a filtered view can be bookmarked. A filter with fewer than two choices is hidden, so an owner sees no owner filter.
+- /trends/2026-11: one month, property by property, with the filters carried over. /trends/2026-11/[property]: its frozen figures, the same month from today's records when they differ, and the rent payments due or collected in the month as they stand today.
+- The overview chart now shows past months as frozen and this month to date, with a link to the trends page.
+- From the guide, on these pages: 28 px headline figures with Western digits, the guide's muted ochre and crimson for arrears, thin borders, no decorative colour.
+- docs/DESIGN-GAPS.md lists where the existing screens differ from the guide, for your approval before anything changes.
+- Tests: 11 new unit tests (monthly sums, value at risk, yield on valued properties only, the corrected-after-freezing check, filters in the address). 5 new end-to-end tests (twelve months and six charts, a month's rows add up to its line, the type filter carries through, the overview chart matches the frozen months, an owner's view).
+
+Next: step 3, tests with the wrong role and with another company's months, a correction after freezing that shows the note while the figure stays the same, then the Mac check.
+
+Open questions: the two points at the end of docs/DESIGN-GAPS.md.

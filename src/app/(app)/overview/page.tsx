@@ -12,6 +12,7 @@ import { portfolioOverview, type MonthCollection } from "@/lib/dashboard/overvie
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, longDates } from "@/lib/leases/format";
 import { mapAvailable } from "@/lib/map/files";
+import { frozenCollection } from "@/lib/snapshots/queries";
 import { groupCounts, TYPE_GROUPS } from "@/lib/register/constants";
 
 /**
@@ -29,6 +30,15 @@ export default async function OverviewPage() {
   const locale = await getLocale();
   const today = todayInRiyadh();
   const o = await portfolioOverview(db, today);
+  // Past months as frozen at their end (after-pilot item 10); this month to date.
+  const frozen = await frozenCollection(
+    db,
+    o.months.slice(0, -1).map((m) => `${m.month}-01`),
+  );
+  const months: MonthCollection[] = o.months.map((m) => {
+    const f = frozen.get(`${m.month}-01`);
+    return f ? { month: m.month, dueHalalas: f.due, collectedHalalas: f.collected } : m;
+  });
   const groups = groupCounts(o.byType);
   const sar = (halalas: number) => formatSar(halalas, locale);
   const dates = longDates(today, locale);
@@ -151,10 +161,23 @@ export default async function OverviewPage() {
         </div>
 
         <div className="card flex flex-col p-4 lg:col-span-2">
-          <h2 className="card-title">{t("trend")}</h2>
-          <p className="text-xs text-gray-600">{t("trendNote")}</p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="card-title">{t("trend")}</h2>
+              <p className="text-xs text-gray-600">{t("trendNote")}</p>
+            </div>
+            {can(user.role, "trends:read") && (
+              <Link
+                href="/trends"
+                className="link text-xs whitespace-nowrap"
+                data-testid="trend-link"
+              >
+                {t("trendLink")}
+              </Link>
+            )}
+          </div>
           <CollectionChart
-            months={o.months}
+            months={months}
             locale={locale}
             labels={{ due: t("due"), collected: t("collected"), axis: t("axis") }}
             describe={(month, due, collected) =>
