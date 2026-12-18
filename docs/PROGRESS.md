@@ -1054,3 +1054,27 @@ Done:
 Next: your Mac check of the trends pages, then scoping item 13 (several cities), one question at a time.
 
 Mac check (18 December 2026): you confirmed the trends pages work on the Mac. Item 10 is closed. Next: scoping item 13 (several cities).
+
+### Item 13 scope: several cities (18 December 2026)
+
+Your answers:
+
+1. Cities: all Saudi cities, preloaded.
+2. A land plot in a city with no white land rates shows "no rates yet", is left out of fee totals, and is listed separately on the fees page.
+3. The vacant property fee rate is set per city with the same rule; classification rules stay one set for the company.
+4. Existing properties are all set to Riyadh in one step, recorded in the change history.
+5. Map: a light map of the whole Kingdom plus street detail for chosen cities, starting with Riyadh, Jeddah and Dammam.
+
+Working assumptions (please confirm or correct):
+
+- A. The city list comes from the official list of Saudi cities and governorates, kept in our code with Arabic and English names and grouped by region. No outside service is called. The admin cannot edit it; a missing city is added in a code update.
+- B. City is required for new properties. On the phone form, the agent's last city is filled in for the next property.
+- C. In a spreadsheet import, a City column is optional; an empty cell is an error to fix in the preview, not a silent Riyadh.
+- D. Frozen months get the city too, so the trends page can filter by city. Months already frozen are set to Riyadh with the properties.
+- E. Jeddah and Dammam fee rates stay empty until you give me the official figures; the demo then shows their plots as "no rates yet".
+
+Steps:
+
+1. Data and rules: the city list, a city on each property and frozen month, fee rates per city (Riyadh keeps today's rates), "no rates yet" in the fee calculations, hand-checked unit tests.
+2. Screens: city on the register, import and phone forms; city filters on the property list, trends and reports; fee settings per city; the fees page list of plots without rates; wording that no longer says Riyadh only; the demo spread over the three cities; the map (Kingdom light map plus city detail, served from our own server).
+3. Tests with the wrong role and another company's IDs, then the Mac check.

@@ -22,21 +22,21 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 
 ## Items
 
-| # | Item | Builds on | Rough hours | Weeks at 8 h |
-|---|---|---|---|---|
-| 4 | Owner portal: invitations, company branding | Owner role, Phase 8 | 8 to 12 | 1 to 1.5 |
-| 2 | Expenses per asset, net income and net yield | Assets, leases, payments | 24 to 32 | 3 to 4 |
-| 5 | Compliance obligations: licences, certificates, renewal alerts | Lease expiry alerts | 16 to 24 | 2 to 3 |
-| 3 | Arrears case files: contacts made, next step, tenant history | Phase 4 arrears | 16 to 24 | 2 to 3 |
-| 1 | Maintenance: requests, work orders, documentation | Phone intake, attachments | 40 to 56 | 5 to 7 |
-| 10 | Monthly figure snapshots, trends, filters, drill-down, targets | Dashboards, items 2 and 6 | 32 to 48 | 4 to 6 |
-| 6 | Comparing assets, decline alerts | Item 10 snapshots | 12 to 16 | 1.5 to 2 |
-| 7 | Improvement scenarios per asset | Items 2 and 6, classification | 24 to 32 | 3 to 4 |
-| 11 | Short-term rental oversight: statement import, nightly figures | Import (Phase 3), item 2 | 32 to 48 | 4 to 6 |
-| 12 | Short-term rental operations: calendar, check-in and out, tasks | Item 11 | 80 or more | 10 or more |
-| 8 | Post-handover for developers: warranties, owners' association | Building systems | 40 to 56 | 5 to 7 |
-| 9 | Online rent collection and Ejar | An approved integration route | Unknown | Unknown |
-| 13 | Several cities: a city per property, white land fee rates and zones per city, map and demo over Riyadh, Jeddah and Dammam (asked for 18 December 2026) | Register, fee settings, map | 24 to 40 | 3 to 5 |
+| #   | Item                                                                                                                                                   | Builds on                     | Rough hours | Weeks at 8 h |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | ----------- | ------------ |
+| 4   | Owner portal: invitations, company branding                                                                                                            | Owner role, Phase 8           | 8 to 12     | 1 to 1.5     |
+| 2   | Expenses per asset, net income and net yield                                                                                                           | Assets, leases, payments      | 24 to 32    | 3 to 4       |
+| 5   | Compliance obligations: licences, certificates, renewal alerts                                                                                         | Lease expiry alerts           | 16 to 24    | 2 to 3       |
+| 3   | Arrears case files: contacts made, next step, tenant history                                                                                           | Phase 4 arrears               | 16 to 24    | 2 to 3       |
+| 1   | Maintenance: requests, work orders, documentation                                                                                                      | Phone intake, attachments     | 40 to 56    | 5 to 7       |
+| 10  | Monthly figure snapshots, trends, filters, drill-down, targets                                                                                         | Dashboards, items 2 and 6     | 32 to 48    | 4 to 6       |
+| 6   | Comparing assets, decline alerts                                                                                                                       | Item 10 snapshots             | 12 to 16    | 1.5 to 2     |
+| 7   | Improvement scenarios per asset                                                                                                                        | Items 2 and 6, classification | 24 to 32    | 3 to 4       |
+| 11  | Short-term rental oversight: statement import, nightly figures                                                                                         | Import (Phase 3), item 2      | 32 to 48    | 4 to 6       |
+| 12  | Short-term rental operations: calendar, check-in and out, tasks                                                                                        | Item 11                       | 80 or more  | 10 or more   |
+| 8   | Post-handover for developers: warranties, owners' association                                                                                          | Building systems              | 40 to 56    | 5 to 7       |
+| 9   | Online rent collection and Ejar                                                                                                                        | An approved integration route | Unknown     | Unknown      |
+| 13  | Several cities: a city per property, white land fee rates and zones per city, map and demo over Riyadh, Jeddah and Dammam (asked for 18 December 2026) | Register, fee settings, map   | 24 to 40    | 3 to 5       |
 
 ## Suggested order (to be confirmed with the pilot's results)
 
@@ -49,47 +49,57 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 ## Questions to answer before each item
 
 **Item 4, owner portal**
+
 - Does the company invite owners itself, or do we create owner accounts?
 - Should the owner see the company's name and logo?
 
 **Item 2, expenses**
+
 - Which expense types: maintenance, utilities, management fees, insurance, others?
 - Is there one record per expense, or monthly totals per asset?
 - Net yield on market value or on purchase price?
 
 **Item 5, compliance**
+
 - Which licences and certificates, and which authorities issue them?
 - How many days before expiry should the alert come?
 
 **Item 3, case files**
+
 - Which steps does a case go through, and who closes it?
 - Which contact types are recorded: call, visit, letter, notice?
 
 **Item 1, maintenance**
+
 - Who raises a request: tenant, agent, owner?
 - Are contractors recorded with prices and service times?
 - Is approval needed above a cost limit?
 
 **Item 10, figures and trends**
+
 - Which figures are snapshotted monthly?
 - Who sets targets, and for what?
 
 **Item 11, short-term oversight**
+
 - The 15 operating questions in docs/client/short-term/questions.md.
 - Which platform statement formats arrive?
 
 **Item 12, short-term operations**
+
 - Does the operator already pay for a channel manager?
 - Which platforms grant access?
 
 **Item 13, several cities**
+
 - Which cities, and who keeps the list? **Answered 18 December 2026: all Saudi cities, preloaded.**
 - The white land fee zones and rates for Jeddah and Dammam, and their effective dates (from the official decisions, not guessed). **Answered 18 December 2026: a plot in a city with no rates entered shows "no rates yet", is left out of fee totals, and is listed separately on the fees page.**
 - Does the vacant property fee and the classification rules differ by city? **Answered 18 December 2026: the vacant property fee rate is per city, with the same "no rates yet" rule; classification rules stay one set for the company.**
 - Do existing properties all become Riyadh, or does someone confirm each one? **Answered 18 December 2026: all set to Riyadh in one step, recorded in the change history; correctable afterwards.**
-- Map size: about 20 MB per city at full detail, plus a light map of the whole Kingdom for the overview.
+- Map size: about 20 MB per city at full detail, plus a light map of the whole Kingdom for the overview. **Answered 18 December 2026: a light map of the whole Kingdom plus street detail for chosen cities, starting with Riyadh, Jeddah and Dammam.**
 
 **Item 8, developers**
+
 - The warranty types per unit and per system.
 - How service charges are set and collected.
 
