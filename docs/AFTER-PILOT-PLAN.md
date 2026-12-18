@@ -83,7 +83,7 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 - Which platforms grant access?
 
 **Item 13, several cities**
-- Which cities to support first, and is the list fixed or kept in Settings?
+- Which cities, and who keeps the list? **Answered 18 December 2026: all Saudi cities, preloaded.**
 - The white land fee zones and rates for Jeddah and Dammam, and their effective dates (from the official decisions, not guessed).
 - Does the vacant property fee and the classification rules differ by city?
 - Do existing properties all become Riyadh, or does someone confirm each one?
