@@ -833,3 +833,40 @@ Mac check (18 December 2026): you ran all six steps on the Mac and they worked: 
 Next: you choose the next backlog item. Left from the plan: 5 (compliance obligations), 10 (monthly snapshots and trends), 6 (comparing assets), 7 (improvement scenarios), 11 (short-term rental oversight), 12 (short-term operations), 8 (developers), 9 (waits for an approved integration route).
 
 Open questions before the pilot (unchanged): co-owned land shares; the vacant property fee rate.
+
+## After-pilot item 5: compliance obligations (scoped 18 December 2026)
+
+Your decisions (18 December 2026):
+- Document types are an editable list in settings, like maintenance job types. The seed adds examples you can change: Balady licence, Civil Defense safety certificate, building insurance, elevator certificate, fire system maintenance contract, building permit.
+- A document belongs to a property or to one of its units. Each type says which.
+- Each type has its own alert lead days, set by the manager.
+- Each type says whether it expires. A type without expiry is valid once recorded and never alerts.
+- Each type lists the property types (or, for unit-level types, the unit types) that must have it. A property or unit without a valid one shows as "missing".
+- Access like maintenance: agents on their assigned properties and the manager on all record and renew; finance and owners read (owners their own only); reviewers see nothing.
+- Renewing adds a new record; the old one stays as history, marked replaced. Nothing is deleted.
+- Every record needs the document file (PDF or photo), checked from its content.
+- Staff can mark "renewal applied for" with a date and note. The document still shows as due or expired, with the note, until the new one is recorded.
+- Each record holds: type, property or unit, document number, issuing authority, issue date, expiry date, note and the file.
+- Shown on a new compliance page (expired, due soon, missing, worst first), on each property and unit page, and as counts on the owner dashboard.
+
+Working assumptions (to confirm):
+- "Expired" means the expiry date has passed in Riyadh time; the expiry day itself is still valid. "Due soon" means within the type's lead days.
+- "Missing" is checked only for approved properties, so properties still in the census do not fill the list.
+- The issuing authority is free text on each record, prefilled from a default on the type.
+- The seed's lead days and "must have" lists are examples only, marked as such, for you to set.
+- The admin can also keep the document types in Settings, as with job types.
+
+Plan:
+1. Data and rules: document types (level, expires, lead days, required property or unit types), compliance documents with history and "renewal applied for", a new file kind, and the state rules (valid, due soon, expired, missing) with unit tests.
+2. Screens: document types in settings (manager and admin); the compliance section on property and unit pages (add, renew, mark applied for); the compliance page; counts on the owner dashboard.
+3. Tests and checks: Playwright for each role, another company's IDs, files and history, then the Mac.
+
+Rough size: 16 to 24 hours.
+
+Done when:
+- The manager adds a document type with its level, expiry, lead days and the property or unit types that need it.
+- An agent records a document with its file on an assigned property; it shows as valid, then as due soon inside the lead days, then as expired after the date.
+- Renewing keeps the old record as history; "renewal applied for" shows its note while the document stays due or expired.
+- A property or unit of a required type with no valid document shows as missing; a type without expiry never alerts.
+- The compliance page lists expired, due soon and missing, worst first; the owner dashboard shows the counts for the owner's own properties.
+- Reviewers see nothing; owners see only their own properties; another company's IDs are refused and logged; the file is served only through the attachments route.
