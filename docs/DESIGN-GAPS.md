@@ -50,5 +50,5 @@ These add features. Each would go through the usual scoping before any code.
 
 ## Points to confirm
 
-- Demo data spread over Riyadh, Jeddah and Dammam: yes (decided 18 December 2026). How far it goes is being settled.
+- Demo data spread over Riyadh, Jeddah and Dammam: yes (decided 18 December 2026). Full multi-city chosen: scoped as after-pilot item 13 in AFTER-PILOT-PLAN.md.
 - Amounts keep halalas ("145,000.00") (decided 18 December 2026). Item 10 changes only the currency name and its weight, if approved.

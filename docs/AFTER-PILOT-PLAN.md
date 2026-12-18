@@ -35,6 +35,7 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 | 12 | Short-term rental operations: calendar, check-in and out, tasks | Item 11 | 80 or more | 10 or more |
 | 8 | Post-handover for developers: warranties, owners' association | Building systems | 40 to 56 | 5 to 7 |
 | 9 | Online rent collection and Ejar | An approved integration route | Unknown | Unknown |
+| 13 | Several cities: a city per property, white land fee rates and zones per city, map and demo over Riyadh, Jeddah and Dammam (asked for 18 December 2026) | Register, fee settings, map | 24 to 40 | 3 to 5 |
 
 ## Suggested order (to be confirmed with the pilot's results)
 
@@ -79,6 +80,13 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 **Item 12, short-term operations**
 - Does the operator already pay for a channel manager?
 - Which platforms grant access?
+
+**Item 13, several cities**
+- Which cities to support first, and is the list fixed or kept in Settings?
+- The white land fee zones and rates for Jeddah and Dammam, and their effective dates (from the official decisions, not guessed).
+- Does the vacant property fee and the classification rules differ by city?
+- Do existing properties all become Riyadh, or does someone confirm each one?
+- Map size: about 20 MB per city at full detail, plus a light map of the whole Kingdom for the overview.
 
 **Item 8, developers**
 - The warranty types per unit and per system.
