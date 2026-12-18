@@ -220,6 +220,8 @@ model Organization {
   maintenanceRequests MaintenanceRequest[]
   documentTypes       DocumentType[]
   complianceDocuments ComplianceDocument[]
+  snapshotMonths      SnapshotMonth[]
+  assetMonths         AssetMonth[]
   settings            Setting[]
   auditLogs           AuditLog[]
   landDetails         LandDetails[]
@@ -466,6 +468,7 @@ model Asset {
   caseContacts CaseContact[]
   maintenance  MaintenanceRequest[]
   compliance   ComplianceDocument[]
+  months       AssetMonth[]
   submissions  Submission[]
   aiCalls      AiReadingCall[]
 
@@ -1206,4 +1209,66 @@ model ComplianceDocument {
   @@index([assetId])
   @@index([unitId])
   @@index([documentTypeId])
+}
+
+/// After-pilot item 10 (decided 18 December 2026): a month whose figures are
+/// frozen. Made once, the first time anyone opens the app after the month
+/// ends; never changed. Rebuilt months were worked out later from the records
+/// (the twelve months before installation, or a month nobody opened the app
+/// after) and are labelled so.
+model SnapshotMonth {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  /// First day of the month (Gregorian).
+  month          DateTime     @db.Date
+  rebuilt        Boolean      @default(false)
+  frozenAt       DateTime     @default(now())
+
+  assets AssetMonth[]
+
+  @@unique([organizationId, month])
+}
+
+/// One approved property's figures for one frozen month, as they stood on the
+/// month's last day, with the district, owner, type and agent it had then so
+/// filters show the month as it was. Amounts in riyals with two decimals.
+model AssetMonth {
+  id              String        @id @default(cuid())
+  organizationId  String
+  organization    Organization  @relation(fields: [organizationId], references: [id])
+  snapshotMonthId String
+  snapshotMonth   SnapshotMonth @relation(fields: [snapshotMonthId], references: [id], onDelete: Cascade)
+  month           DateTime      @db.Date
+  assetId         String
+  asset           Asset         @relation(fields: [assetId], references: [id])
+  assetType       AssetType
+  district        String?
+  ownerId         String
+  agentId         String?
+
+  /// Collection: rent due in the month, and collected on it by the month's end.
+  rentDue         Decimal  @db.Decimal(14, 2)
+  rentCollected   Decimal  @db.Decimal(14, 2)
+  /// Occupancy on the last day.
+  unitCount       Int
+  letUnitCount    Int
+  /// Arrears on the last day, by age.
+  arrearsUpTo90   Decimal  @db.Decimal(14, 2)
+  arrearsUpTo365  Decimal  @db.Decimal(14, 2)
+  arrearsOver365  Decimal  @db.Decimal(14, 2)
+  /// Annual fee estimates due on the last day, at the rates then in force.
+  whiteLandFee    Decimal  @db.Decimal(14, 2)
+  vacantFee       Decimal  @db.Decimal(14, 2)
+  /// Money in and out during the month (by collection date and expense date).
+  incomeInMonth   Decimal  @db.Decimal(14, 2)
+  expensesInMonth Decimal  @db.Decimal(14, 2)
+  /// Net income over the twelve months ending with the month, and the values
+  /// a yield is worked out on (null when not recorded).
+  netIncome12     Decimal  @db.Decimal(14, 2)
+  marketValue     Decimal? @db.Decimal(14, 2)
+  purchasePrice   Decimal? @db.Decimal(14, 2)
+
+  @@unique([assetId, month])
+  @@index([organizationId, month])
 }

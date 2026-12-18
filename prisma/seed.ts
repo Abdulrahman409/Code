@@ -38,6 +38,8 @@ const ROLE_NAMES: Record<Role, string> = {
 async function wipe() {
   // Children first.
   await db.auditLog.deleteMany();
+  await db.assetMonth.deleteMany();
+  await db.snapshotMonth.deleteMany();
   await db.aiReadingCall.deleteMany();
   await db.attachment.deleteMany();
   await db.caseContact.deleteMany();

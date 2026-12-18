@@ -27,6 +27,20 @@ export type Ageing = {
 
 export const EMPTY_AGEING: Ageing = { upTo90: 0, upTo365: 0, over365: 0, total: 0 };
 
+/**
+ * What had been collected on a payment by `day`. A payment carries one
+ * collection date; when that date is after `day`, nothing had been collected
+ * yet. Used for month-end figures (after-pilot item 10). For today it changes
+ * nothing, because a collection date cannot be in the future.
+ */
+export function collectedBy(
+  amountCollected: number,
+  collectionDate: DateText | null,
+  day: DateText,
+): number {
+  return collectionDate !== null && collectionDate > day ? 0 : amountCollected;
+}
+
 /** Amount still owed on one payment (never below zero). */
 export function outstanding(p: PaymentLine): number {
   return Math.max(0, p.amountDue - p.amountCollected);

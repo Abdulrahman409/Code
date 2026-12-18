@@ -14,6 +14,11 @@ export type UserContext = {
    * property the link belongs to. See getTenantLinkDb in src/lib/db/scoped.ts.
    */
   linkAssetId?: string;
+  /**
+   * Set only for the monthly snapshot job: reads the whole company and may
+   * only add frozen months. See getSnapshotDb in src/lib/db/scoped.ts.
+   */
+  snapshotJob?: boolean;
 };
 
 /** Thrown when a user tries to read or change something outside their scope. */

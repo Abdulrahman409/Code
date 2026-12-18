@@ -1,6 +1,12 @@
 import type { ScopedDb } from "@/lib/db/scoped";
 import { vacantFeeReport, whiteLandReport } from "@/lib/fees/queries";
-import { ageArrears, daysOverdue, outstanding, type PaymentLine } from "@/lib/leases/arrears";
+import {
+  ageArrears,
+  collectedBy,
+  daysOverdue,
+  outstanding,
+  type PaymentLine,
+} from "@/lib/leases/arrears";
 import { fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { occupancyByUnit } from "@/lib/leases/queries";
@@ -129,7 +135,13 @@ export async function classificationReport(db: ScopedDb, day: DateText, assetId?
   });
   const payments = await db.payment.findMany({
     where: { leaseId: { in: leases.map((l) => l.id) } },
-    select: { leaseId: true, dueDate: true, amountDue: true, amountCollected: true },
+    select: {
+      leaseId: true,
+      dueDate: true,
+      amountDue: true,
+      amountCollected: true,
+      collectionDate: true,
+    },
   });
   const occupancy = await occupancyByUnit(db, units, day);
 
@@ -142,7 +154,12 @@ export async function classificationReport(db: ScopedDb, day: DateText, assetId?
     const line = {
       dueDate: fromDbDate(p.dueDate),
       amountDue: toHalalas(p.amountDue),
-      amountCollected: toHalalas(p.amountCollected),
+      // On a past day, money collected after it does not count yet.
+      amountCollected: collectedBy(
+        toHalalas(p.amountCollected),
+        p.collectionDate ? fromDbDate(p.collectionDate) : null,
+        day,
+      ),
     };
     linesByAsset.set(id, [...(linesByAsset.get(id) ?? []), line]);
   }

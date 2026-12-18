@@ -59,11 +59,30 @@ export async function requirePageUser(): Promise<CurrentUser> {
 }
 
 /**
+ * Freezes any month that has ended (after-pilot item 10) before the request
+ * reads or changes anything, so nothing entered after a month ends reaches
+ * it. Loaded on demand to keep the guard free of report code. A failure is
+ * logged and the request goes on; the next request tries again.
+ */
+async function freezeEndedMonths(user: UserContext) {
+  try {
+    const [{ ensureSnapshots }, { todayInRiyadh }] = await Promise.all([
+      import("@/lib/snapshots/service"),
+      import("@/lib/leases/dates"),
+    ]);
+    await ensureSnapshots(user.organizationId, todayInRiyadh());
+  } catch (err) {
+    console.error("monthly snapshot failed:", err instanceof Error ? err.message : err);
+  }
+}
+
+/**
  * For pages that need a permission. Returns `allowed: false` so the page can
  * render the access denied message; the attempt is logged.
  */
 export async function pageAccess(permission: Permission, page: string) {
   const user = await requirePageUser();
+  await freezeEndedMonths(user);
   const allowed = can(user.role, permission);
   if (!allowed) await logDenied(user, `page:${page}`);
   return { user, allowed, db: getScopedDb(user) };
@@ -117,6 +136,7 @@ export function protectedAction<S extends z.ZodType, T>(
       await logDenied(user, `action:${name}`);
       return { ok: false, error: "forbidden" };
     }
+    await freezeEndedMonths(user);
     const values = textValues(formData);
     const parsed = schema.safeParse(values);
     if (!parsed.success) {
@@ -169,6 +189,7 @@ export function protectedRoute<P = Record<string, string>>(
       await logDenied(user, `route:${name}`);
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
+    await freezeEndedMonths(user);
     try {
       return await handler({ user, db: getScopedDb(user), request, params: await context.params });
     } catch (err) {

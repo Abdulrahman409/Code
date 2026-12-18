@@ -1,0 +1,210 @@
+import { Prisma } from "@/generated/prisma/client";
+import { dashboardAssets } from "@/lib/dashboard/owner";
+import { getSnapshotDb, type ScopedDb } from "@/lib/db/scoped";
+import { fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
+import { fromHalalas, toHalalas } from "@/lib/leases/money";
+import { netIncomeReport } from "@/lib/net-income/queries";
+import { monthMoney, NO_MONEY } from "./figures";
+import { monthEnd, monthsToFreeze } from "./months";
+
+/**
+ * Monthly snapshots (after-pilot item 10, decided 18 December 2026): freezing
+ * a month's figures per approved property, as they stood on its last day.
+ * The figures come from the same rules as the owner page and the net income
+ * page, run for the month's last day.
+ */
+
+/** One property's frozen figures for a month, in halalas. */
+export type AssetMonthFigures = {
+  assetId: string;
+  assetType: string;
+  district: string | null;
+  ownerId: string;
+  agentId: string | null;
+  rentDue: number;
+  rentCollected: number;
+  unitCount: number;
+  letUnitCount: number;
+  arrearsUpTo90: number;
+  arrearsUpTo365: number;
+  arrearsOver365: number;
+  whiteLandFee: number;
+  vacantFee: number;
+  incomeInMonth: number;
+  expensesInMonth: number;
+  netIncome12: number;
+  marketValue: number | null;
+  purchasePrice: number | null;
+};
+
+/**
+ * A month's figures for every approved property `db` can see, worked out
+ * from the records as they stand now. Used to freeze a month and, later, to
+ * tell whether corrections would change a frozen month.
+ */
+export async function monthFigures(db: ScopedDb, start: DateText): Promise<AssetMonthFigures[]> {
+  const end = monthEnd(start);
+  const [{ rows }, net, assets] = await Promise.all([
+    dashboardAssets(db, end),
+    netIncomeReport(db, end),
+    db.asset.findMany({
+      where: { reviewStatus: "APPROVED" },
+      select: { id: true, type: true, district: true, ownerId: true, agentId: true },
+    }),
+  ]);
+  const ids = rows.map((r) => r.assetId);
+  const [units, expenses] = await Promise.all([
+    db.unit.findMany({ where: { assetId: { in: ids } }, select: { id: true, assetId: true } }),
+    db.expense.findMany({
+      where: { assetId: { in: ids }, date: { gte: toDbDate(start), lte: toDbDate(end) } },
+      select: { assetId: true, date: true, amount: true },
+    }),
+  ]);
+  const leases = await db.lease.findMany({
+    where: { unitId: { in: units.map((u) => u.id) } },
+    select: { id: true, unitId: true },
+  });
+  // Due in the month, or collected in it.
+  const payments = await db.payment.findMany({
+    where: {
+      leaseId: { in: leases.map((l) => l.id) },
+      OR: [
+        { dueDate: { gte: toDbDate(start), lte: toDbDate(end) } },
+        { collectionDate: { gte: toDbDate(start), lte: toDbDate(end) } },
+      ],
+    },
+    select: {
+      leaseId: true,
+      dueDate: true,
+      amountDue: true,
+      amountCollected: true,
+      collectionDate: true,
+    },
+  });
+  const unitAsset = new Map(units.map((u) => [u.id, u.assetId]));
+  const leaseAsset = new Map(leases.map((l) => [l.id, unitAsset.get(l.unitId)!]));
+  const money = monthMoney(
+    payments.map((p) => ({
+      assetId: leaseAsset.get(p.leaseId)!,
+      dueDate: fromDbDate(p.dueDate),
+      amountDue: toHalalas(p.amountDue),
+      amountCollected: toHalalas(p.amountCollected),
+      collectionDate: p.collectionDate ? fromDbDate(p.collectionDate) : null,
+    })),
+    expenses.map((e) => ({
+      assetId: e.assetId,
+      date: fromDbDate(e.date),
+      amount: toHalalas(e.amount),
+    })),
+    start,
+    end,
+  );
+  const netById = new Map(net.rows.map((r) => [r.assetId, r]));
+  const dims = new Map(assets.map((a) => [a.id, a]));
+
+  return rows.map((r) => {
+    const d = dims.get(r.assetId);
+    const m = money.get(r.assetId) ?? NO_MONEY;
+    const n = netById.get(r.assetId);
+    return {
+      assetId: r.assetId,
+      assetType: r.type,
+      district: d?.district ?? null,
+      ownerId: d?.ownerId ?? "",
+      agentId: d?.agentId ?? null,
+      rentDue: m.rentDue,
+      rentCollected: m.rentCollected,
+      unitCount: r.unitCount,
+      letUnitCount: r.unitCount - r.vacantUnitCount,
+      arrearsUpTo90: r.arrearsAgeing.upTo90,
+      arrearsUpTo365: r.arrearsAgeing.upTo365,
+      arrearsOver365: r.arrearsAgeing.over365,
+      whiteLandFee: r.whiteLandFeeHalalas,
+      vacantFee: r.vacantFeeHalalas,
+      incomeInMonth: m.incomeInMonth,
+      expensesInMonth: m.expensesInMonth,
+      netIncome12: n?.netHalalas ?? 0,
+      marketValue: r.valueHalalas,
+      purchasePrice: n?.purchaseHalalas ?? null,
+    };
+  });
+}
+
+const money = (h: number) => fromHalalas(h);
+const maybe = (h: number | null) => (h === null ? null : fromHalalas(h));
+
+const isTaken = (err: unknown) =>
+  err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
+
+/** Freezes one month for the company. Does nothing if it is already frozen. */
+async function freezeMonth(
+  db: ScopedDb,
+  organizationId: string,
+  start: DateText,
+  rebuilt: boolean,
+) {
+  const figures = await monthFigures(db, start);
+  let claimed: { id: string };
+  try {
+    // The unique month is the claim: a second request at the same moment stops here.
+    claimed = await db.snapshotMonth.create({
+      data: { organizationId, month: toDbDate(start), rebuilt },
+      select: { id: true },
+    });
+  } catch (err) {
+    if (isTaken(err)) return;
+    throw err;
+  }
+  try {
+    if (figures.length) {
+      await db.assetMonth.createMany({
+        data: figures.map((f) => ({
+          organizationId,
+          snapshotMonthId: claimed.id,
+          month: toDbDate(start),
+          assetId: f.assetId,
+          assetType: f.assetType as never,
+          district: f.district,
+          ownerId: f.ownerId,
+          agentId: f.agentId,
+          rentDue: money(f.rentDue),
+          rentCollected: money(f.rentCollected),
+          unitCount: f.unitCount,
+          letUnitCount: f.letUnitCount,
+          arrearsUpTo90: money(f.arrearsUpTo90),
+          arrearsUpTo365: money(f.arrearsUpTo365),
+          arrearsOver365: money(f.arrearsOver365),
+          whiteLandFee: money(f.whiteLandFee),
+          vacantFee: money(f.vacantFee),
+          incomeInMonth: money(f.incomeInMonth),
+          expensesInMonth: money(f.expensesInMonth),
+          netIncome12: money(f.netIncome12),
+          marketValue: maybe(f.marketValue),
+          purchasePrice: maybe(f.purchasePrice),
+        })),
+      });
+    }
+  } catch (err) {
+    // Never leave a month frozen without its rows; the next request tries again.
+    await db.snapshotMonth.delete({ where: { id: claimed.id } });
+    throw err;
+  }
+}
+
+/**
+ * Freezes every month that has ended since the latest frozen one (the last
+ * twelve on the first run). Called before every page, action and route of a
+ * signed-in user, so nothing entered after a month ends can reach it. When
+ * all is frozen it costs one small query.
+ */
+export async function ensureSnapshots(organizationId: string, today: DateText) {
+  const db = getSnapshotDb(organizationId);
+  const latest = await db.snapshotMonth.findFirst({
+    orderBy: { month: "desc" },
+    select: { month: true },
+  });
+  const frozen = latest ? [fromDbDate(latest.month)] : [];
+  for (const m of monthsToFreeze(frozen, today)) {
+    await freezeMonth(db, organizationId, m.month, m.rebuilt);
+  }
+}

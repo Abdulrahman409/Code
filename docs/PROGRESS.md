@@ -964,3 +964,20 @@ Done when:
 - The trends page shows collection, occupancy and arrears, value at risk and fees, and net income and yield month by month, filtered by district, owner, property type and agent.
 - Clicking a month's figure lists the properties behind it as frozen; clicking a property shows its payments as they stand today.
 - Owners see only their own properties, the manager and finance see the whole company; agents and reviewers are refused; another company's IDs are refused and logged.
+
+### Item 10 step 1: data and calculation (18 December 2026)
+
+You confirmed the five working assumptions above.
+
+Done:
+- New tables: frozen months (one per company and month, labelled rebuilt or not) and one frozen row per approved property per month. Each row holds rent due and collected in the month, units and units let, arrears by age, the white land and vacant property fees, money in and out in the month, net income over 12 months, market value and purchase price, plus the property's district, owner, type and agent at the time. Only the snapshot job can write these tables, and the snapshot job can write nothing else.
+- Freezing (src/lib/snapshots): before any page, action or route of a signed-in user, any month that has ended is frozen for the whole company, whoever opens the app first. The first run rebuilds the last 12 months. On the seeded test data this took about a quarter of a second; afterwards the check costs about 1 ms per request. If freezing fails, the request still goes on and the next one tries again.
+- The figures reuse the owner page and net income rules run for the month's last day.
+- One fix in the shared rules: arrears on a past day now count a payment only from its collection date. Before, money collected later would have reduced an earlier month's arrears. Today's figures do not change, because a collection date cannot be in the future.
+- Tests: 8 new unit tests on hand-checked months (which months to freeze, across the year end, a missed month labelled rebuilt, a payment collected after the month end, an overpaid instalment, expenses on the month's edges). 316 unit and 225 end-to-end tests pass.
+
+Choices I made (tell me if you want them different):
+- If nobody opens the app for a whole month, that month is frozen later and labelled rebuilt; only the month just ended counts as frozen on time.
+- The frozen rows are not written one by one into the audit log (hundreds a month); each frozen month is.
+
+Next: step 2, the trends page.

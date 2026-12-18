@@ -62,6 +62,8 @@ const TENANT_MODELS = new Set([
   "MaintenanceRequest",
   "DocumentType",
   "ComplianceDocument",
+  "SnapshotMonth",
+  "AssetMonth",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -150,7 +152,12 @@ function withoutBytes(row: Record<string, unknown> | null | undefined) {
 }
 
 /** Not audited: logs of their own. */
-const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall"]);
+// AssetMonth: one frozen row per property per month, written only by the
+// snapshot job; its month (SnapshotMonth) is audited instead.
+const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall", "AssetMonth"]);
+
+/** Frozen monthly figures: only the snapshot job writes them, and it writes nothing else. */
+const SNAPSHOT_MODELS = new Set(["SnapshotMonth", "AssetMonth"]);
 
 /** Foreign keys that must point to a row the user can see. */
 const PARENT_KEYS: Record<string, Record<string, string>> = {
@@ -211,6 +218,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   ClassificationRule: { ownerId: "Owner" },
   ImportBatch: { createdById: "User" },
   ImportDuplicate: { batchId: "ImportBatch", resolvedById: "User" },
+  AssetMonth: { assetId: "Asset", snapshotMonthId: "SnapshotMonth" },
 };
 
 /** JSON columns whose content is free-form and must not be checked for nested writes. */
@@ -337,6 +345,23 @@ export function getTenantLinkDb(link: { organizationId: string; assetId: string 
   });
 }
 
+/**
+ * Monthly snapshots (after-pilot item 10): freezing a month must cover the
+ * whole company, whoever opens the app first after the month ends. This
+ * client reads the whole company and may only add frozen months and their
+ * rows (src/lib/snapshots). Its audit entries have no user.
+ */
+export function getSnapshotDb(organizationId: string) {
+  return getScopedDb({
+    userId: "",
+    organizationId,
+    role: "PORTFOLIO_MANAGER",
+    ownerId: null,
+    agentId: null,
+    snapshotJob: true,
+  });
+}
+
 export function getScopedDb(user: UserContext) {
   async function assertParentsVisible(model: string, data: Record<string, unknown>) {
     const keys = PARENT_KEYS[model];
@@ -451,6 +476,14 @@ export function getScopedDb(user: UserContext) {
             !(LINK_WRITE_MODELS.has(model) && CREATE_OPS.has(operation))
           ) {
             throw new AccessDeniedError(`A tenant link cannot change ${model}`);
+          }
+
+          if (isWrite && SNAPSHOT_MODELS.has(model) !== Boolean(user.snapshotJob)) {
+            throw new AccessDeniedError(
+              user.snapshotJob
+                ? `The snapshot job cannot change ${model}`
+                : `${model} is written only by the snapshot job`,
+            );
           }
 
           if (NO_DELETE_MODELS.has(model) && operation.startsWith("delete")) {
