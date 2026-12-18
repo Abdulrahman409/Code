@@ -7,6 +7,7 @@ import { CountUp } from "@/components/count-up";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
+import { complianceAlerts } from "@/lib/compliance/queries";
 import { ownerDashboard } from "@/lib/dashboard/owner";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate, longDates, riyadhHour } from "@/lib/leases/format";
@@ -26,9 +27,15 @@ export default async function DashboardPage() {
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("dashboard");
   const tc = await getTranslations("classification");
+  const tcm = await getTranslations("compliance");
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const d = await ownerDashboard(db, today);
+  const [d, compliance] = await Promise.all([
+    ownerDashboard(db, today),
+    can(user.role, "compliance:read") ? complianceAlerts(db, today) : Promise.resolve(null),
+  ]);
+  const cc = compliance?.counts;
+  const complianceDue = cc ? cc.expired + cc.missing + cc.dueSoon : 0;
   const groups = groupCounts(d.byType);
   const sar = (halalas: number) => formatSar(halalas, locale);
 
@@ -170,9 +177,24 @@ export default async function DashboardPage() {
       <section className="card overflow-hidden">
         <div className="flex items-baseline justify-between gap-3 border-b border-line px-5 py-3">
           <h2 className="card-title">{t("topActions")}</h2>
-          <Link href="/classification" className="link text-sm">
-            {tc("seeAll")}
-          </Link>
+          <div className="flex flex-wrap items-baseline gap-x-4">
+            {cc && complianceDue > 0 && (
+              <Link
+                href="/compliance"
+                className={`text-sm underline-offset-2 hover:underline ${cc.expired + cc.missing > 0 ? "text-red-700" : "text-amber-800"}`}
+                data-testid="compliance-count"
+              >
+                {t("compliance")}{" "}
+                {(["expired", "missing", "dueSoon"] as const)
+                  .filter((k) => cc[k] > 0)
+                  .map((k) => `${cc[k]} ${tcm(`counts.${k}`)}`)
+                  .join(locale === "ar" ? "، " : ", ")}
+              </Link>
+            )}
+            <Link href="/classification" className="link text-sm">
+              {tc("seeAll")}
+            </Link>
+          </div>
         </div>
         {d.topActions.length === 0 ? (
           <p className="p-5 text-sm text-gray-600" data-testid="no-actions">

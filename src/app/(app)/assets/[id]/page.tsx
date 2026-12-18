@@ -20,6 +20,7 @@ import { SendForReview } from "@/components/review/send-for-review";
 import { mayEdit } from "@/lib/review/status";
 import { AssignAgentForm } from "./assign-agent-form";
 import { ExpenseForm } from "@/components/expenses/expense-form";
+import { ComplianceSection } from "@/components/compliance/compliance-section";
 import { addMonths, fromDbDate } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 
@@ -641,6 +642,8 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           )}
         </div>
       )}
+
+      <ComplianceSection db={db} user={user} assetId={asset.id} unitId={null} today={today} />
 
       <div className={card} data-testid="location-section">
         <h2 className="panel-title">{t("register.location")}</h2>

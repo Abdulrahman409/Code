@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
+import { ComplianceSection } from "@/components/compliance/compliance-section";
 import { ReplaceLinkForm } from "@/components/maintenance/tenant-link-panel";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
@@ -113,6 +114,8 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
           </table>
         )}
       </div>
+
+      <ComplianceSection db={db} user={user} assetId={id} unitId={unit.id} today={today} />
 
       {showLink && (
         <div className={card} data-testid="tenant-link-panel">

@@ -8,6 +8,8 @@ import { LoadStartingRules, RuleForm } from "@/components/settings/rule-form";
 import { CaseDaysForm } from "@/components/settings/case-days-form";
 import { ApprovalLimitForm, JobTypesForm } from "@/components/settings/maintenance-setup";
 import { listJobTypes } from "@/lib/maintenance/job-types";
+import { DocumentTypesForm } from "@/components/compliance/document-types-form";
+import { listDocumentTypes } from "@/lib/compliance/document-types";
 import { ThresholdForm } from "@/components/settings/threshold-form";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
@@ -24,15 +26,18 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations();
   const today = todayInRiyadh();
-  const [threshold, history, rules, brand, daysLate, limit, jobTypes] = await Promise.all([
-    aiThreshold(db),
-    feeParameterHistory(db),
-    ruleList(db),
-    companyBrand(db),
-    caseDays(db),
-    approvalLimit(db),
-    listJobTypes(db),
-  ]);
+  const [threshold, history, rules, brand, daysLate, limit, jobTypes, docTypes] = await Promise.all(
+    [
+      aiThreshold(db),
+      feeParameterHistory(db),
+      ruleList(db),
+      companyBrand(db),
+      caseDays(db),
+      approvalLimit(db),
+      listJobTypes(db),
+      listDocumentTypes(db),
+    ],
+  );
   const ruleParam = (await searchParams).rule;
   const editing = rules.find((r) => r.id === ruleParam);
   const conditionText = (r: RuleRow) => {
@@ -246,6 +251,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           <ApprovalLimitForm limit={limit} />
           <JobTypesForm rows={jobTypes} />
         </div>
+      </Panel>
+
+      <Panel title={t("complianceSetup.title")} testId="compliance-setup">
+        <DocumentTypesForm rows={docTypes} />
       </Panel>
 
       <ThresholdForm percent={threshold === null ? null : Math.round(threshold * 100)} />

@@ -21,6 +21,12 @@ export const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
         permission: "maintenance:read",
         icon: "wrench",
       },
+      {
+        href: "/compliance",
+        key: "compliance",
+        permission: "compliance:read",
+        icon: "shield",
+      },
     ],
   },
   {

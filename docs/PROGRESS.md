@@ -891,3 +891,21 @@ Choices I made (tell me if you want them different):
 - Lead days can be set from 0 to 730.
 
 Next: step 2, the screens.
+
+### Compliance step 2: screens (18 December 2026)
+
+Done:
+- Compliance page (menu: الامتثال): three counts (expired, missing, due soon) and one list, worst first, with the property, unit, type, state and days left or overdue. A "renewal applied for" note shows under the type. The manager keeps the document types at the bottom of the same page.
+- Settings page: the same document types panel, for the admin.
+- Property page and unit page: a "licences and certificates" section. Each type shows its current record (expiry, number, issue date, authority, note, file), its state, and the earlier records under "earlier records". Agents and the manager can record a document, renew it (a new record and file; the old one stays as history) and mark "renewal applied for" with a date and note.
+- Owner dashboard: one line in the "top actions" card, for example "الامتثال: 1 منتهية، 2 ناقصة، 1 قريبة الانتهاء", linking to the compliance page. It lists only counts above zero and is hidden when nothing needs attention, so the page still fits one 1366x768 screen.
+- The file-saving code shared with maintenance moved to src/lib/storage/attach.ts, so both features store files the same way.
+- Tests: new tests/e2e/compliance.spec.ts (manager adds a type, the land property shows as missing, agent records with date and file checks, renewal applied for, renewal clears the alert and keeps history, owner sees no forms, dashboard line). The role menu test now includes the compliance page. 308 unit and 220 end-to-end tests pass.
+
+Choices I made (tell me if you want them different):
+- A document type's level (property or unit) cannot change after it is created, so records never end up on the wrong level.
+- A switched-off type stops alerting and is not counted as missing, but its records stay visible on the property.
+- When a record has a date problem and no file, both errors show together.
+- The "renewal applied for" button shows only while a document is due soon or expired.
+
+Next: step 3, role and isolation tests (reviewers, other companies' IDs, files through the attachments route only), the full suite, then your Mac check.

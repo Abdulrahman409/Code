@@ -4,7 +4,8 @@ import { companyBrand } from "@/lib/branding";
 import { findTenantLink, getTenantLinkDb, type ScopedDb } from "@/lib/db/scoped";
 import { requiredText } from "@/lib/register/schemas";
 import { listJobTypes } from "./job-types";
-import { checkFiles, files, MAX_PHOTOS, storeFile } from "./service";
+import { checkFiles, files, storeFile } from "@/lib/storage/attach";
+import { MAX_PHOTOS } from "./service";
 import { newToken, overIpLimit, PHONE_PATTERN, UNIT_LIMIT_PER_DAY } from "./tenant-rules";
 
 /**

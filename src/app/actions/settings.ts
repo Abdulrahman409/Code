@@ -1,5 +1,6 @@
 "use server";
 
+import { documentTypeSchema, saveDocumentType } from "@/lib/compliance/document-types";
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
@@ -110,5 +111,18 @@ export const loadStartingRulesAction = protectedAction(
     revalidatePath("/settings");
     revalidatePath("/classification");
     return { added };
+  },
+);
+
+/** Compliance: add a document type, or edit one (its level stays as created). */
+export const saveDocumentTypeAction = protectedAction(
+  "saveDocumentType",
+  "compliance:setup",
+  documentTypeSchema,
+  async ({ db, user, input }) => {
+    const id = await saveDocumentType(db, user.organizationId, input);
+    revalidatePath("/settings");
+    revalidatePath("/compliance");
+    return { id };
   },
 );

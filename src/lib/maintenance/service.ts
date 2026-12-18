@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { deny } from "@/lib/authz/guard";
 import { InputError, type UserContext } from "@/lib/authz/types";
@@ -6,8 +5,7 @@ import type { ScopedDb } from "@/lib/db/scoped";
 import { todayInRiyadh, toDbDate } from "@/lib/leases/dates";
 import { money, requiredText } from "@/lib/register/schemas";
 import { approvalLimit } from "@/lib/settings/service";
-import { getStorage, sha256 } from "@/lib/storage";
-import { detectFileType, maxUploadBytes } from "@/lib/storage/file-type";
+import { checkFiles, files, storeFile } from "@/lib/storage/attach";
 import { mayMove, needsApproval, type MaintenanceStatusName } from "./rules";
 
 /**
@@ -44,59 +42,6 @@ function parse<S extends z.ZodType>(schema: S, form: FormData, keys: string[]): 
 }
 
 const requiredMoney = money.refine((v) => v !== null, { message: "err.required" });
-
-// ---------------------------------------------------------------------------
-// Files
-// ---------------------------------------------------------------------------
-
-export const files = (form: FormData, name: string) =>
-  form.getAll(name).filter((f): f is File => f instanceof File && f.size > 0);
-
-/** Checks files before anything is saved, so a bad file saves nothing. */
-export async function checkFiles(list: File[], field: string, imagesOnly: boolean) {
-  for (const file of list) {
-    if (file.size > maxUploadBytes()) throw new InputError({ [field]: "fileTooLarge" });
-    const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-    const type = detectFileType(head);
-    if (!type || (imagesOnly && !type.image)) {
-      throw new InputError({ [field]: imagesOnly ? "photoType" : "fileType" });
-    }
-  }
-}
-
-export async function storeFile(
-  db: ScopedDb,
-  // userId is empty for a tenant's link: the photo then has no uploader.
-  user: Pick<UserContext, "userId" | "organizationId">,
-  link: { assetId: string; maintenanceRequestId: string; expenseId?: string },
-  file: File,
-  kind: "MAINTENANCE_PHOTO" | "INVOICE",
-  baseName: string,
-) {
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const type = detectFileType(bytes);
-  if (!type) throw new InputError({ _form: "fileType" });
-  const key = `org/${user.organizationId}/assets/${link.assetId}/${randomUUID()}.${type.ext}`;
-  const storage = getStorage();
-  await storage.put(key, bytes);
-  try {
-    await db.attachment.create({
-      data: {
-        ...link,
-        kind,
-        storageKey: key,
-        fileName: `${baseName}.${type.ext}`,
-        mimeType: type.mime,
-        sizeBytes: bytes.length,
-        checksumSha256: sha256(bytes),
-        uploadedById: user.userId || null,
-      } as never,
-    });
-  } catch (err) {
-    await storage.remove(key);
-    throw err;
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Raising a request

@@ -33,7 +33,8 @@
     "overview": "Overview",
     "agents": "Agents",
     "netIncome": "Net income",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "compliance": "Compliance"
   },
   "roles": {
     "OWNER": "Owner",
@@ -113,7 +114,8 @@
       "BUILDING": "Buildings",
       "REST_HOUSE": "Rest houses"
     },
-    "restHousesOf": "including {count, plural, one {# rest house} other {# rest houses}}"
+    "restHousesOf": "including {count, plural, one {# rest house} other {# rest houses}}",
+    "compliance": "Compliance:"
   },
   "assets": {
     "title": "Assets",
@@ -427,7 +429,15 @@
       "invoiceRequired": "Attach the contractor's invoice.",
       "contractorTaken": "A contractor with this name already exists.",
       "phone": "Enter a valid phone number.",
-      "tooManyRequests": "Too many reports in a short time. Please try later."
+      "tooManyRequests": "Too many reports in a short time. Please try later.",
+      "leadDays": "Enter a number of days from 0 to 730.",
+      "documentTypeTaken": "A document type with this name already exists.",
+      "alreadyHeld": "A current record of this type exists here. Renew it instead of adding a new one.",
+      "fileRequired": "Attach a scan or PDF of the document.",
+      "oneFile": "Attach one file only.",
+      "expiryBeforeIssue": "The expiry date must be after the issue date.",
+      "alreadyRenewed": "This document was already renewed. Refresh the page.",
+      "dateFuture": "The date cannot be in the future."
     }
   },
   "attachments": {
@@ -1432,5 +1442,91 @@
     "sheetTitle": "Maintenance reports",
     "sheetBody": "Scan the code with your phone camera to report a maintenance problem for this unit.",
     "unit": "Unit"
+  },
+  "complianceSetup": {
+    "title": "Document types",
+    "help": "The licences and certificates the platform tracks. For each type, set whether it belongs to the property or to a unit, how early the alert starts, and which property or unit types must hold it.",
+    "empty": "No document types yet.",
+    "add": "Add type",
+    "edit": "Edit",
+    "name": "Type name",
+    "level": "Level",
+    "levels": {
+      "PROPERTY": "Property",
+      "UNIT": "Unit"
+    },
+    "levelFixed": "The level cannot change after creation.",
+    "expires": "Has an expiry date",
+    "leadDays": "Alert days before expiry",
+    "leadDaysHint": "From 0 to 730 days.",
+    "defaultAuthority": "Usual issuing authority",
+    "requiredAssets": "Required for property types",
+    "requiredUnits": "Required for unit types",
+    "requiredHint": "A property or unit without this type shows as missing.",
+    "active": "Active",
+    "inactive": "Stopped",
+    "save": "Save",
+    "saved": "Saved.",
+    "alertDays": "Alert {days} days before",
+    "noExpiry": "No expiry",
+    "requiredFor": "Required for: {list}",
+    "notRequired": "Not required"
+  },
+  "compliance": {
+    "title": "Compliance",
+    "lead": "Expired, missing and soon-to-expire licences and certificates, worst first.",
+    "section": "Licences and certificates",
+    "sectionUnit": "Unit licences",
+    "counts": {
+      "expired": "Expired",
+      "missing": "Missing",
+      "dueSoon": "Due soon"
+    },
+    "kinds": {
+      "EXPIRED": "Expired",
+      "MISSING": "Missing",
+      "DUE_SOON": "Due soon",
+      "VALID": "Valid"
+    },
+    "allClear": "No expired, missing or soon-to-expire documents.",
+    "none": "No documents recorded.",
+    "noTypes": "No document types for this level. The portfolio manager adds them in settings.",
+    "setup": "Set up document types",
+    "asset": "Property",
+    "unit": "Unit",
+    "type": "Type",
+    "status": "Status",
+    "expiry": "Expiry",
+    "daysLeft": "{days} days left",
+    "daysAgo": "Expired {days} days ago",
+    "today": "Expires today",
+    "noDate": "No expiry date recorded",
+    "applied": "Renewal applied for on {date}",
+    "add": "Record a document",
+    "record": "Record",
+    "choose": "Choose the type",
+    "number": "Document number",
+    "authority": "Issuing authority",
+    "issueDate": "Issue date",
+    "expiryDate": "Expiry date",
+    "noExpiry": "This type has no expiry date.",
+    "note": "Note",
+    "file": "Document scan",
+    "fileHint": "PDF or image, one file.",
+    "save": "Save",
+    "close": "Close",
+    "failed": "Could not save. Try again.",
+    "renew": "Renew",
+    "renewHelp": "The new document is saved and the old one stays in the history.",
+    "saveRenewal": "Save renewal",
+    "markApplied": "Renewal applied for",
+    "appliedAt": "Date applied",
+    "renewalNote": "Application note",
+    "history": "Earlier records ({count})",
+    "replacedAt": "Replaced on {date}",
+    "files": "Files",
+    "open": "Open",
+    "by": "Authority: {name}",
+    "numberShort": "No. {number}"
   }
 }
