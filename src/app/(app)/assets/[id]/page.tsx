@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
 import { Badge, ReviewBadge } from "@/components/ui";
-import { pageAccess } from "@/lib/authz/guard";
+import { logPageDenied, pageAccess } from "@/lib/authz/guard";
 import { UploadForm } from "@/components/attachments/upload-form";
 import { AssetMap } from "@/components/map/asset-map";
 import { can } from "@/lib/authz/permissions";
@@ -41,7 +41,10 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
   if (!allowed) return <AccessDenied />;
   // The scoped client returns nothing for assets outside the user's scope.
   const asset = await db.asset.findFirst({ where: { id } });
-  if (!asset) return <AccessDenied />;
+  if (!asset) {
+    await logPageDenied(user, "asset");
+    return <AccessDenied />;
+  }
 
   const t = await getTranslations();
   const locale = await getLocale();

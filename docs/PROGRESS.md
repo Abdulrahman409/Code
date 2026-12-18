@@ -909,3 +909,19 @@ Choices I made (tell me if you want them different):
 - The "renewal applied for" button shows only while a document is due soon or expired.
 
 Next: step 3, role and isolation tests (reviewers, other companies' IDs, files through the attachments route only), the full suite, then your Mac check.
+
+### Compliance step 3: tests and checks (18 December 2026)
+
+Done:
+- New tests/e2e/compliance-access.spec.ts, checked against the "done when":
+  - Reviewers: the compliance page is refused and logged, the property page has no compliance section, the files are refused, and direct calls are refused and logged.
+  - Owners see only their own properties (a second owner's property and its file are refused); agents see only their assigned properties, and marking "applied for" on an unassigned one is refused and logged.
+  - Owners and finance see the section with no forms; recording, renewing and marking applied for by direct call are refused and logged, and nothing changes.
+  - Only the manager and the admin keep the document types; the same save sent by an agent, owner or finance user is refused and logged.
+  - Company B: company A's property page, file, and the record, renew and applied-for calls are refused and logged; editing A's document type through B's own form is refused and logged, and A's type keeps its name.
+- Fix found by these tests: opening another company's property page showed "access denied" but did not write it to the audit log. It now does, like the other pages.
+- Tests: 308 unit and 225 end-to-end passed.
+
+Covered by unit tests rather than browser tests: a document turning expired after its date, a type without expiry never alerting, and a unit of a required type (for example a shop without a Balady licence) showing as missing. The demo data shows the last one on A-BLD-001.
+
+Next: your Mac check, then item 5 is closed.
