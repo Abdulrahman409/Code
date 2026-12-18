@@ -18,6 +18,7 @@ import { monthEnd, monthsToFreeze } from "./months";
 export type AssetMonthFigures = {
   assetId: string;
   assetType: string;
+  city: string;
   district: string | null;
   ownerId: string;
   agentId: string | null;
@@ -49,7 +50,7 @@ export async function monthFigures(db: ScopedDb, start: DateText): Promise<Asset
     netIncomeReport(db, end),
     db.asset.findMany({
       where: { reviewStatus: "APPROVED" },
-      select: { id: true, type: true, district: true, ownerId: true, agentId: true },
+      select: { id: true, type: true, city: true, district: true, ownerId: true, agentId: true },
     }),
   ]);
   const ids = rows.map((r) => r.assetId);
@@ -109,6 +110,7 @@ export async function monthFigures(db: ScopedDb, start: DateText): Promise<Asset
     return {
       assetId: r.assetId,
       assetType: r.type,
+      city: d?.city ?? "",
       district: d?.district ?? null,
       ownerId: d?.ownerId ?? "",
       agentId: d?.agentId ?? null,
@@ -164,6 +166,7 @@ async function freezeMonth(
           month: toDbDate(start),
           assetId: f.assetId,
           assetType: f.assetType as never,
+          city: f.city,
           district: f.district,
           ownerId: f.ownerId,
           agentId: f.agentId,

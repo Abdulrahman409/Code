@@ -36,7 +36,10 @@ export type MonthTotals = {
 };
 
 /** The parts of a frozen row the sums need. */
-export type MonthRow = Omit<AssetMonthFigures, "assetType" | "district" | "ownerId" | "agentId">;
+export type MonthRow = Omit<
+  AssetMonthFigures,
+  "assetType" | "city" | "district" | "ownerId" | "agentId"
+>;
 
 const share = (part: number, whole: number) => (whole === 0 ? null : (part / whole) * 100);
 

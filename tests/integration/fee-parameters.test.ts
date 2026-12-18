@@ -38,6 +38,7 @@ afterAll(clean);
 
 const rate = (value: string, effectiveFrom: string, note: string | null = null) => ({
   key: "WHITE_LAND_RATE" as const,
+  city: "riyadh",
   priorityCategory: 77,
   value,
   effectiveFrom,
@@ -45,6 +46,21 @@ const rate = (value: string, effectiveFrom: string, note: string | null = null) 
 });
 
 describe("saving fee parameters", () => {
+  it("keeps the same rate on the same date apart for two cities (item 13)", async () => {
+    const db = getScopedDb(adminA);
+    const on = "2098-01-01";
+    await saveFeeParameter(db, adminA.organizationId, { ...rate("4", on), city: "riyadh" });
+    await saveFeeParameter(db, adminA.organizationId, { ...rate("6", on), city: "jeddah" });
+    const rows = (await feeParameterHistory(db)).filter(
+      (r) => r.priorityCategory === 77 && r.effectiveFrom === on,
+    );
+    expect(rows.map((r) => [r.city, Number(r.value)]).sort()).toEqual([
+      ["jeddah", 6],
+      ["riyadh", 4],
+    ]);
+    await clean();
+  });
+
   it("adds a value for a new date and corrects the value for the same date", async () => {
     const db = getScopedDb(adminA);
     await saveFeeParameter(db, adminA.organizationId, rate("4", "2026-01-01"));
@@ -69,6 +85,7 @@ describe("saving fee parameters", () => {
     const db = getScopedDb(adminA);
     await saveFeeParameter(db, adminA.organizationId, {
       key: "VACANT_FEE_RATE",
+      city: "riyadh",
       priorityCategory: 77,
       value: "2",
       effectiveFrom: "2099-01-01",

@@ -53,6 +53,7 @@ describe("value in force", () => {
   ): FeeParameterRow => ({
     id,
     key: "WHITE_LAND_RATE",
+    city: "riyadh",
     priorityCategory,
     value,
     isEstimate: false,

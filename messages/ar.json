@@ -913,7 +913,8 @@
       "awaitingApproval": "بانتظار الاعتماد",
       "missingData": "ينقص: {fields}",
       "noRate": "لا توجد نسبة سارية لفئة الأولوية {zone}",
-      "notDue": "غير مستحق"
+      "notDue": "غير مستحق",
+      "noCityRates": "لا توجد رسوم مدخلة لهذه المدينة بعد"
     },
     "missing": {
       "areaSqm": "المساحة",
@@ -946,7 +947,8 @@
       "partlyLet": "{let} من {units} وحدات مؤجرة",
       "noSettings": "الإعدادات غير مكتملة",
       "notYet": "جميع الوحدات شاغرة؛ تُعدّ شاغرة نظامًا من {date}",
-      "legallyVacant": "شاغر نظامًا"
+      "legallyVacant": "شاغر نظامًا",
+      "noCityRates": "لا توجد رسوم مدخلة لهذه المدينة بعد"
     },
     "missing": {
       "marketValue": "القيمة السوقية",

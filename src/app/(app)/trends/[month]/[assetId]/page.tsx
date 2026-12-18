@@ -10,7 +10,14 @@ import { filterQuery, parseMonth, readFilters, trendPropertyReport } from "@/lib
 
 type Money = Exclude<
   keyof AssetMonthFigures,
-  "assetId" | "assetType" | "district" | "ownerId" | "agentId" | "unitCount" | "letUnitCount"
+  | "assetId"
+  | "assetType"
+  | "city"
+  | "district"
+  | "ownerId"
+  | "agentId"
+  | "unitCount"
+  | "letUnitCount"
 >;
 
 /** The figures shown side by side, frozen and from today's records. */

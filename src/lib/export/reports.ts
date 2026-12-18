@@ -172,6 +172,8 @@ function vacantStatus(fee: BuildingFee, t: T, locale: string): string {
       return t("vacantFee.status.notYet", { date: fee.dueFrom });
     case "noSettings":
       return t("vacantFee.status.noSettings");
+    case "noCityRates":
+      return t("vacantFee.status.noCityRates");
     case "missingData":
       return t("vacantFee.status.missingData", {
         fields: listOf(

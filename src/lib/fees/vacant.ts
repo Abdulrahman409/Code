@@ -20,6 +20,10 @@ import type { FeeParameterRow } from "./parameters";
  *   a building with no units, or a building with no market value shows as
  *   missing data and gets no fee. Nothing is guessed.
  *
+ * - The rate and the legal period are set per city (after-pilot item 13,
+ *   18 December 2026). A building in a city with neither in force shows
+ *   "no rates yet": no fee, left out of totals.
+ *
  * Occupancy comes from leases as on the lease screens (unitOccupancy).
  */
 
@@ -27,6 +31,7 @@ export type BuildingInput = {
   assetId: string;
   code: string;
   ownerId: string;
+  city: string;
   approved: boolean;
   /** numeric(14,2) as stored. */
   marketValue: string | null;
@@ -43,6 +48,8 @@ export type BuildingFee =
   | { assetId: string; code: string; status: "missingData"; missing: VacantMissing[] }
   /** At least one unit is let today. */
   | { assetId: string; code: string; status: "partlyLet"; letUnits: number; units: number }
+  /** The city has no vacant fee values in force on the day. */
+  | { assetId: string; code: string; status: "noCityRates" }
   /** The rate or the legal vacancy period is not set in the fee settings. */
   | { assetId: string; code: string; status: "noSettings" }
   /** Every unit is vacant, but not all for the full legal period yet. */
@@ -57,6 +64,8 @@ export type BuildingFee =
     };
 
 export type VacantSettings = {
+  /** False when the city has neither a rate nor a legal period in force. */
+  hasRates: boolean;
   ratePercent: string | null;
   rateIsEstimate: boolean;
   legalMonths: number | null;
@@ -67,6 +76,7 @@ export function vacantSettings(rowsInForce: FeeParameterRow[]): VacantSettings {
   const rate = rowsInForce.find((r) => r.key === "VACANT_FEE_RATE");
   const months = rowsInForce.find((r) => r.key === "LEGAL_VACANCY_MONTHS");
   return {
+    hasRates: Boolean(rate || months),
     ratePercent: rate?.value ?? null,
     rateIsEstimate: rate?.isEstimate ?? true,
     legalMonths: months ? Number(months.value) : null,
@@ -110,6 +120,7 @@ export function buildingVacantFee(
   if (noStart.length > 0) missing.push({ field: "vacancyStartDate", unitCodes: noStart });
   if (missing.length > 0) return { ...base, status: "missingData", missing };
 
+  if (!settings.hasRates) return { ...base, status: "noCityRates" };
   if (settings.ratePercent === null || settings.legalMonths === null) {
     return { ...base, status: "noSettings" };
   }

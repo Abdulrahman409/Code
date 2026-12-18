@@ -17,6 +17,7 @@ const row = (key: FeeParameterRow["key"], value: string, priorityCategory: numbe
   ({
     id: `${key}-${priorityCategory}`,
     key,
+    city: "riyadh",
     priorityCategory,
     value,
     isEstimate: false,
@@ -38,6 +39,7 @@ const plot = (over: Partial<LandPlot>): LandPlot => ({
   assetId: `a${++n}`,
   code: `L-${n}`,
   ownerId: "o1",
+  city: "riyadh",
   approved: true,
   areaSqm: "1000.00",
   pricePerSqm: "1000.00",

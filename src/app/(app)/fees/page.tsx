@@ -5,6 +5,7 @@ import { Badge, PageHeader, Panel, Stat } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
+import { DEFAULT_CITY } from "@/lib/cities/list";
 import { vacantFeeReport, whiteLandReport } from "@/lib/fees/queries";
 import { VacantFeeSection } from "./vacant-section";
 import { todayInRiyadh } from "@/lib/leases/dates";
@@ -71,8 +72,8 @@ export default async function FeesPage() {
 
       {report.owners.map((owner) => (
         <Panel
-          key={owner.ownerId}
-          testId={`fees-owner-${owner.ownerId}`}
+          key={`${owner.ownerId}-${owner.city}`}
+          testId={`fees-owner-${owner.ownerId}${owner.city === DEFAULT_CITY ? "" : `-${owner.city}`}`}
           title={owner.ownerName}
           lead={
             <>
@@ -145,6 +146,8 @@ export default async function FeesPage() {
                         <Badge tone="danger">
                           {t("status.noRate", { zone: plot.priorityCategory })}
                         </Badge>
+                      ) : plot.status === "noCityRates" ? (
+                        <Badge>{t("status.noCityRates")}</Badge>
                       ) : plot.status === "awaitingApproval" ? (
                         <Badge tone="info">{t("status.awaitingApproval")}</Badge>
                       ) : (

@@ -1,13 +1,17 @@
 import type { ScopedDb } from "@/lib/db/scoped";
 import { occupancyByUnit } from "@/lib/leases/queries";
-import { feeParameterHistory, inForce } from "./parameters";
+import { DEFAULT_CITY } from "@/lib/cities/list";
+import { feeParameterHistory, inForceByCity } from "./parameters";
 import { buildingVacantFee, vacantSettings, type BuildingInput } from "./vacant";
-import { ownerWhiteLandFees, whiteLandSettings, type LandPlot, type OwnerFees } from "./white-land";
+import { whiteLandByOwnerCity, whiteLandSettings, type LandPlot } from "./white-land";
 
 /**
  * White land fees for every owner in the user's scope, at the rates in force
  * on `day`. Used with the "reports:read" permission only: those roles see all
  * of an owner's land, so the owner total is complete.
+ *
+ * One row per owner and city: the threshold and rates are the city's own,
+ * and land in different cities is never added together (item 13).
  */
 export async function whiteLandReport(db: ScopedDb, day: string, ownerId?: string) {
   const [params, owners, assets, details] = await Promise.all([
@@ -20,53 +24,66 @@ export async function whiteLandReport(db: ScopedDb, day: string, ownerId?: strin
     db.asset.findMany({
       where: { type: "LAND", ...(ownerId ? { ownerId } : {}) },
       orderBy: { code: "asc" },
-      select: { id: true, code: true, ownerId: true, reviewStatus: true, areaSqm: true },
+      select: {
+        id: true,
+        code: true,
+        ownerId: true,
+        city: true,
+        reviewStatus: true,
+        areaSqm: true,
+      },
     }),
     db.landDetails.findMany({
       select: { assetId: true, priorityCategory: true, pricePerSqm: true },
     }),
   ]);
 
-  const settings = whiteLandSettings(inForce(params, day));
+  const byCity = inForceByCity(params, day);
+  const settingsFor = (city: string) => whiteLandSettings(byCity.get(city) ?? []);
   const detailsByAsset = new Map(details.map((d) => [d.assetId, d]));
-  const plotsByOwner = new Map<string, LandPlot[]>();
-  for (const a of assets) {
+  const plots: LandPlot[] = assets.map((a) => {
     const d = detailsByAsset.get(a.id);
-    const plot: LandPlot = {
+    return {
       assetId: a.id,
       code: a.code,
       ownerId: a.ownerId,
+      city: a.city,
       approved: a.reviewStatus === "APPROVED",
       areaSqm: a.areaSqm?.toString() ?? null,
       pricePerSqm: d?.pricePerSqm?.toString() ?? null,
       priorityCategory: d?.priorityCategory ?? null,
     };
-    plotsByOwner.set(a.ownerId, [...(plotsByOwner.get(a.ownerId) ?? []), plot]);
-  }
-
-  const rows = owners
-    .filter((o) => plotsByOwner.has(o.id))
-    .map((o) => {
-      const plots = plotsByOwner.get(o.id)!;
-      const fees = ownerWhiteLandFees(o.id, plots, settings);
-      // Each fee keeps the inputs it was worked out from, for display.
-      return {
+  });
+  const groups = whiteLandByOwnerCity(plots, settingsFor);
+  const rows = owners.flatMap((o) =>
+    groups
+      .filter((g) => g.ownerId === o.id)
+      .map(({ inputs, ...fees }) => ({
         ...fees,
         ownerName: o.name,
-        plots: fees.plots.map((fee, i) => ({ ...fee, input: plots[i] })),
-      } satisfies OwnerFees & { ownerName: string };
-    });
+        // Each fee keeps the inputs it was worked out from, for display.
+        plots: fees.plots.map((fee, i) => ({ ...fee, input: inputs[i] })),
+      })),
+  );
 
   return {
     owners: rows,
-    thresholdSqm: settings.thresholdSqm,
+    /** The default city's threshold, for the page lead. */
+    thresholdSqm: settingsFor(DEFAULT_CITY).thresholdSqm,
     totalFeeHalalas: rows.reduce((sum, r) => sum + r.totalFeeHalalas, 0),
+    /** Plots left out of every total because their city has no rates yet. */
+    noCityRates: rows.flatMap((r) =>
+      r.plots
+        .filter((p) => p.status === "noCityRates")
+        .map((p) => ({ ...p, ownerName: r.ownerName, city: r.city })),
+    ),
   };
 }
 
 /**
  * Vacant property fee estimates for every building in the user's scope, at
  * the values in force on `day` (Phase 7 step 3). Same permission as above.
+ * Each building uses its own city's rate and legal period (item 13).
  */
 export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: string) {
   const [params, owners, assets] = await Promise.all([
@@ -75,7 +92,7 @@ export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: strin
     db.asset.findMany({
       where: { type: "BUILDING", ...(assetId ? { id: assetId } : {}) },
       orderBy: { code: "asc" },
-      select: { id: true, code: true, ownerId: true, reviewStatus: true },
+      select: { id: true, code: true, ownerId: true, city: true, reviewStatus: true },
     }),
   ]);
   const ids = assets.map((a) => a.id);
@@ -91,7 +108,12 @@ export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: strin
     }),
   ]);
   const occupancy = await occupancyByUnit(db, units, day);
-  const settings = vacantSettings(inForce(params, day));
+  const byCity = inForceByCity(params, day);
+  const settingsByCity = new Map<string, ReturnType<typeof vacantSettings>>();
+  const settingsFor = (city: string) => {
+    if (!settingsByCity.has(city)) settingsByCity.set(city, vacantSettings(byCity.get(city) ?? []));
+    return settingsByCity.get(city)!;
+  };
   const value = new Map(details.map((d) => [d.assetId, d.marketValue?.toString() ?? null]));
   const ownerName = new Map(owners.map((o) => [o.id, o.name]));
 
@@ -100,6 +122,7 @@ export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: strin
       assetId: a.id,
       code: a.code,
       ownerId: a.ownerId,
+      city: a.city,
       approved: a.reviewStatus === "APPROVED",
       marketValue: value.get(a.id) ?? null,
       units: units
@@ -107,7 +130,8 @@ export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: strin
         .map((u) => ({ code: u.code, occupancy: occupancy.get(u.id)! })),
     };
     return {
-      ...buildingVacantFee(input, settings, day),
+      ...buildingVacantFee(input, settingsFor(a.city), day),
+      city: a.city,
       ownerName: ownerName.get(a.ownerId) ?? "",
       unitCount: input.units.length,
       marketValue: input.marketValue,
@@ -116,7 +140,8 @@ export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: strin
 
   return {
     buildings,
-    settings,
+    /** The default city's values, for the page lead. */
+    settings: settingsFor(DEFAULT_CITY),
     totalFeeHalalas: buildings.reduce((sum, b) => sum + (b.status === "due" ? b.feeHalalas : 0), 0),
   };
 }

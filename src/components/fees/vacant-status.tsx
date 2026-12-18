@@ -23,6 +23,8 @@ export async function VacantStatus({ fee, locale }: { fee: BuildingFee; locale: 
       return <Badge>{t("status.notYet", { date: isolateDate(fee.dueFrom) })}</Badge>;
     case "noSettings":
       return <Badge tone="danger">{t("status.noSettings")}</Badge>;
+    case "noCityRates":
+      return <Badge>{t("status.noCityRates")}</Badge>;
     case "missingData":
       return (
         <Badge tone="danger">

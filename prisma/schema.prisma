@@ -409,6 +409,9 @@ model Asset {
   code           String
   type           AssetType
   deedNumber     String?
+  /// City id from src/lib/cities/list.ts (after-pilot item 13). Existing
+  /// properties became Riyadh; forms always send one.
+  city           String       @default("riyadh")
   district       String?
   latitude       Decimal?     @db.Decimal(9, 6)
   longitude      Decimal?     @db.Decimal(9, 6)
@@ -794,6 +797,9 @@ model FeeParameter {
   organizationId   String
   organization     Organization    @relation(fields: [organizationId], references: [id])
   key              FeeParameterKey
+  /// City id from src/lib/cities/list.ts: every fee value is set per city
+  /// (after-pilot item 13). Values before cities arrived are Riyadh's.
+  city             String          @default("riyadh")
   /// Only for WHITE_LAND_RATE.
   priorityCategory Int?
   value            Decimal         @db.Decimal(14, 4)
@@ -805,6 +811,7 @@ model FeeParameter {
   updatedAt        DateTime        @updatedAt
 
   @@index([organizationId, key, effectiveFrom])
+  @@index([organizationId, city, key])
 }
 
 // ---------------------------------------------------------------------------
@@ -1243,6 +1250,8 @@ model AssetMonth {
   assetId         String
   asset           Asset         @relation(fields: [assetId], references: [id])
   assetType       AssetType
+  /// The property's city at the month end. Months frozen before cities arrived are Riyadh.
+  city            String        @default("riyadh")
   district        String?
   ownerId         String
   agentId         String?

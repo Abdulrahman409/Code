@@ -18,6 +18,11 @@ import type { FeeParameterRow } from "./parameters";
  *   and does not count toward the total.
  * - A plot missing its area, zone or price shows as missing data, never as 0.
  *
+ * - Rates, zones and the threshold are set per city, and the owner's land is
+ *   added up within one city only (after-pilot item 13, 18 December 2026).
+ *   In a city with no white land values in force, an approved plot with its
+ *   data shows "no rates yet": no fee, left out of totals, never 0.
+ *
  * Rates and the threshold come from the fee settings table, never from code.
  * Amounts are whole halalas; the fee is rounded once, halves up.
  */
@@ -26,6 +31,8 @@ export type LandPlot = {
   assetId: string;
   code: string;
   ownerId: string;
+  /** City id; all plots passed together must share it. */
+  city: string;
   approved: boolean;
   /** Decimal strings as stored, numeric(14,2). */
   areaSqm: string | null;
@@ -38,6 +45,8 @@ export type MissingField = "areaSqm" | "priorityCategory" | "pricePerSqm";
 export type PlotFee =
   | { assetId: string; code: string; status: "awaitingApproval" }
   | { assetId: string; code: string; status: "missingData"; missing: MissingField[] }
+  /** The city has no white land values in force on the day. */
+  | { assetId: string; code: string; status: "noCityRates" }
   /** The zone has no rate in force on the day. */
   | { assetId: string; code: string; status: "noRate"; priorityCategory: number }
   /** The owner's total is under the threshold, or the threshold is not set. */
@@ -59,6 +68,9 @@ export type PlotFee =
 
 export type OwnerFees = {
   ownerId: string;
+  city: string;
+  /** False when the city has no white land values in force on the day. */
+  cityHasRates: boolean;
   /** Approved land with a known area, in m2, as a decimal string. */
   countedAreaSqm: string;
   /** Approved plots with no area: the total may be too low. */
@@ -72,6 +84,8 @@ export type OwnerFees = {
 };
 
 /** The rate and threshold in force, from rows already filtered with inForce(). */
+export type WhiteLandSettings = ReturnType<typeof whiteLandSettings>;
+
 export function whiteLandSettings(rowsInForce: FeeParameterRow[]) {
   const rates = new Map<number, string>();
   let thresholdSqm: string | null = null;
@@ -82,7 +96,7 @@ export function whiteLandSettings(rowsInForce: FeeParameterRow[]) {
       thresholdSqm = row.value;
     }
   }
-  return { rates, thresholdSqm };
+  return { rates, thresholdSqm, hasRates: rates.size > 0 || thresholdSqm !== null };
 }
 
 /** Plot value in halalas: area (m2, two decimals) times price per m2 (SAR, two decimals). */
@@ -112,7 +126,7 @@ function formatArea(cents: bigint): string {
   return `${whole}.${fraction}`;
 }
 
-/** Fees for one owner's land plots, in the order given. */
+/** Fees for one owner's land plots in one city, in the order given. */
 export function ownerWhiteLandFees(
   ownerId: string,
   plots: LandPlot[],
@@ -132,6 +146,7 @@ export function ownerWhiteLandFees(
     if (!plot.approved) return { ...base, status: "awaitingApproval" };
     const missing = missingFields(plot);
     if (missing.length > 0) return { ...base, status: "missingData", missing };
+    if (!settings.hasRates) return { ...base, status: "noCityRates" };
     const area = plot.areaSqm!;
     const price = plot.pricePerSqm!;
     const category = plot.priorityCategory!;
@@ -147,6 +162,8 @@ export function ownerWhiteLandFees(
 
   return {
     ownerId,
+    city: plots[0]?.city ?? "",
+    cityHasRates: settings.hasRates,
     countedAreaSqm: formatArea(countedCents),
     plotsWithoutArea: approved.filter((p) => p.areaSqm === null).length,
     awaitingApproval: plots.length - approved.length,
@@ -155,4 +172,26 @@ export function ownerWhiteLandFees(
     totalFeeHalalas: total,
     plots: fees,
   };
+}
+
+/**
+ * Fees for many owners' plots: one result per owner and city, cities in id
+ * order, plots in the order given. Land in different cities is never added
+ * together, and each city uses its own settings (item 13).
+ */
+export function whiteLandByOwnerCity(
+  plots: LandPlot[],
+  settingsFor: (city: string) => WhiteLandSettings,
+): (OwnerFees & { inputs: LandPlot[] })[] {
+  const groups = new Map<string, LandPlot[]>();
+  for (const p of plots) {
+    const k = `${p.ownerId}\u0000${p.city}`;
+    groups.set(k, [...(groups.get(k) ?? []), p]);
+  }
+  return [...groups.values()]
+    .sort((a, b) => a[0].city.localeCompare(b[0].city))
+    .map((group) => ({
+      ...ownerWhiteLandFees(group[0].ownerId, group, settingsFor(group[0].city)),
+      inputs: group,
+    }));
 }

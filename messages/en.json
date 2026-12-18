@@ -913,7 +913,8 @@
       "awaitingApproval": "Awaiting approval",
       "missingData": "Missing: {fields}",
       "noRate": "No rate in force for priority category {zone}",
-      "notDue": "Not due"
+      "notDue": "Not due",
+      "noCityRates": "No rates for this city yet"
     },
     "missing": {
       "areaSqm": "area",
@@ -946,7 +947,8 @@
       "partlyLet": "{let} of {units} units let",
       "noSettings": "Settings not complete",
       "notYet": "All units vacant; legally vacant from {date}",
-      "legallyVacant": "Legally vacant"
+      "legallyVacant": "Legally vacant",
+      "noCityRates": "No rates for this city yet"
     },
     "missing": {
       "marketValue": "market value",

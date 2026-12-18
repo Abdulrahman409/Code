@@ -14,7 +14,12 @@ import {
  * the fee settings table.
  */
 
-const settings: VacantSettings = { ratePercent: "2.5000", rateIsEstimate: true, legalMonths: 6 };
+const settings: VacantSettings = {
+  hasRates: true,
+  ratePercent: "2.5000",
+  rateIsEstimate: true,
+  legalMonths: 6,
+};
 
 const vacant = (since: string | null): Occupancy => ({
   occupancy: "VACANT",
@@ -27,6 +32,7 @@ const building = (over: Partial<BuildingInput>): BuildingInput => ({
   assetId: "b1",
   code: "B-1",
   ownerId: "o1",
+  city: "riyadh",
   approved: true,
   marketValue: "14500000.00",
   units: [
@@ -128,14 +134,20 @@ describe("what gets no fee", () => {
 
   it("no rate or no legal period in the settings", () => {
     const none = vacantSettings([]);
-    expect(none).toEqual({ ratePercent: null, rateIsEstimate: true, legalMonths: null });
-    expect(buildingVacantFee(building({}), none, "2026-12-16").status).toBe("noSettings");
+    expect(none).toEqual({
+      hasRates: false,
+      ratePercent: null,
+      rateIsEstimate: true,
+      legalMonths: null,
+    });
+    expect(buildingVacantFee(building({}), none, "2026-12-16").status).toBe("noCityRates");
   });
 
   it("reads the rate and period from the settings rows", () => {
     const row = (key: "VACANT_FEE_RATE" | "LEGAL_VACANCY_MONTHS", value: string) => ({
       id: key,
       key,
+      city: "riyadh",
       priorityCategory: null,
       value,
       isEstimate: key === "VACANT_FEE_RATE",
@@ -144,6 +156,6 @@ describe("what gets no fee", () => {
     });
     expect(
       vacantSettings([row("VACANT_FEE_RATE", "2.5000"), row("LEGAL_VACANCY_MONTHS", "6.0000")]),
-    ).toEqual({ ratePercent: "2.5000", rateIsEstimate: true, legalMonths: 6 });
+    ).toEqual({ hasRates: true, ratePercent: "2.5000", rateIsEstimate: true, legalMonths: 6 });
   });
 });

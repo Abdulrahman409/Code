@@ -1078,3 +1078,21 @@ Steps:
 1. Data and rules: the city list, a city on each property and frozen month, fee rates per city (Riyadh keeps today's rates), "no rates yet" in the fee calculations, hand-checked unit tests.
 2. Screens: city on the register, import and phone forms; city filters on the property list, trends and reports; fee settings per city; the fees page list of plots without rates; wording that no longer says Riyadh only; the demo spread over the three cities; the map (Kingdom light map plus city detail, served from our own server).
 3. Tests with the wrong role and another company's IDs, then the Mac check.
+
+### Item 13 step 1: data and rules (18 December 2026)
+
+Done:
+
+- City list in `src/lib/cities/list.ts`: the thirteen regions and their cities and governorates, Arabic and English names, kept in our code. Riyadh is the default.
+- A `city` field on properties, fee settings and frozen months. The migration sets every existing property and frozen month to Riyadh and writes one change-history line per property ("city: empty to Riyadh").
+- Fee settings are now kept per city. Today's values are Riyadh's. The same rate on the same date can be entered for two cities without one replacing the other.
+- White land: an owner's land is added up per city, and each city uses its own rates and threshold. Land in Riyadh and land in Jeddah are never added together. A plot in a city with no white land values shows "no rates yet" and is left out of every total. Approval and missing data are still checked first.
+- Vacant property fee: each building uses its own city's rate and legal period. A city with neither shows "no rates yet"; a city with only one of the two shows "settings not complete", as before.
+- The fees page, the property page and the Excel export show the new status. The fees page keeps one block per owner and city; the screens that name the city come in step 2.
+- Tests: `tests/unit/cities.test.ts` (city list, values per city, threshold per city, two owners apart, no rates yet, vacant per city), one new database test for two cities on the same date, and the older fee tests updated with the city.
+
+Checks: type check, lint and 337 unit and database tests pass. Full browser suite: 234 passed.
+
+Choice made, please confirm: the white land threshold (5,000 m2) and the legal vacancy period (6 months) are also set per city, like the rates. Riyadh keeps today's values. If the threshold is one national figure, I will make it company-wide instead.
+
+Next: step 2, the screens.

@@ -14,6 +14,7 @@ const row = (key: FeeParameterRow["key"], value: string, priorityCategory: numbe
   ({
     id: `${key}-${priorityCategory}`,
     key,
+    city: "riyadh",
     priorityCategory,
     value,
     isEstimate: false,
@@ -40,6 +41,7 @@ const plot = (
   assetId: code,
   code,
   ownerId,
+  city: "riyadh",
   approved: true,
   areaSqm,
   pricePerSqm,
