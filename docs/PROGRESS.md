@@ -1037,3 +1037,18 @@ Done:
 Next: step 3, tests with the wrong role and with another company's months, a correction after freezing that shows the note while the figure stays the same, then the Mac check.
 
 Open questions: the two points at the end of docs/DESIGN-GAPS.md.
+
+### Item 10 step 3: access tests (18 December 2026)
+
+You chose: spread the demo over Riyadh, Jeddah and Dammam as a full multi-city change (now after-pilot item 13, to scope after this item), and keep halalas in amounts.
+
+Done:
+
+- tests/e2e/trends-access.spec.ts, 4 tests:
+  - Agents, reviewers and the admin are refused on the trends page, a month page and a property page, and each refusal is logged.
+  - The manager and finance see a property of another owner in the same company; the owner does not, and opening its page is refused and logged.
+  - Company B's manager sees only B's properties; opening A's property pages, or a month that is not a month, is refused and logged.
+  - A rent payment entered after a month was frozen: the month shows the corrected-after-freezing note and count, the property page shows the figure from today's records next to the frozen one, and the frozen figure (on screen and in the table) does not change.
+- No new actions or routes in this item, so nothing else to test with forged requests.
+
+Next: your Mac check of the trends pages, then scoping item 13 (several cities), one question at a time.
