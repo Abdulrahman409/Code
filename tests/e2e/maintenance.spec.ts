@@ -102,7 +102,26 @@ async function order(page: Page, estimate: string) {
   await page.getByTestId("order-submit").click();
 }
 
+/** The property's expenses on the net income page, in halalas. */
+async function netExpenses(page: Page, code: string) {
+  await page.goto("/net-income");
+  const text = await page
+    .locator(`[data-testid="ni-row"][data-code="${code}"]`)
+    .getByTestId("ni-row-expenses")
+    .innerText({ timeout: 10_000 });
+  return Math.round(Number(text.replace(/[^\d.]/g, "")) * 100);
+}
+
 let doneId = "";
+let restoreReview = "";
+test.afterAll(async () => {
+  if (restoreReview) {
+    await pool.query(
+      `UPDATE "Asset" SET "reviewStatus" = $1::"ReviewStatus" WHERE code = 'A-BLD-001'`,
+      [restoreReview],
+    );
+  }
+});
 let waitingId = "";
 
 test("the manager adds a contractor with an agreed price; others cannot", async ({
@@ -165,6 +184,18 @@ test("an agent raises a request, sends it below the limit, records the visit and
   browser,
   baseURL,
 }) => {
+  // Net income lists approved properties only. Earlier specs may have sent
+  // the building back to review, so approve it here and restore it after.
+  const was = await one<{ s: string }>(
+    `SELECT "reviewStatus"::text AS s FROM "Asset" WHERE code = 'A-BLD-001'`,
+  );
+  await pool.query(`UPDATE "Asset" SET "reviewStatus" = 'APPROVED' WHERE code = 'A-BLD-001'`);
+  restoreReview = was.s;
+  // Net income before, as finance sees it.
+  const before = await pageFor(browser, baseURL, "finance");
+  const expensesBefore = await netExpenses(before, "A-BLD-001");
+  await before.context().close();
+
   const agent = await pageFor(browser, baseURL, "agent");
   doneId = await raise(agent, "A-BLD-001", `تسرب مياه ${SECRET}`, true);
   await expect(agent.getByTestId("request-status")).toHaveAttribute("class", /badge-info/);
@@ -213,6 +244,23 @@ test("an agent raises a request, sends it below the limit, records the visit and
   const finance = await pageFor(browser, baseURL, "finance");
   await finance.goto(`/assets/${await assetId("A-BLD-001")}`);
   await expect(finance.getByTestId("expenses-section")).toContainText("350.00");
+  // It counts in net income.
+  expect(await netExpenses(finance, "A-BLD-001")).toBe(expensesBefore + 35_000);
+
+  // Finance can still correct the expense; net income follows.
+  const expenseId = (
+    await one<{ id: string }>(`SELECT "expenseId" AS id FROM "MaintenanceRequest" WHERE id = $1`, [
+      doneId,
+    ])
+  ).id;
+  await finance.goto(`/assets/${await assetId("A-BLD-001")}`);
+  const row = finance.locator(`[data-testid="expense-row"][data-id="${expenseId}"]`);
+  await row.getByTestId("expense-edit").click();
+  const edit = finance.getByTestId("expense-edit-form");
+  await edit.locator('input[name="amount"]').fill("320");
+  await edit.getByTestId("expense-submit").click();
+  await expect(row.getByTestId("expense-amount")).toContainText("320.00");
+  expect(await netExpenses(finance, "A-BLD-001")).toBe(expensesBefore + 32_000);
   await finance.context().close();
 });
 

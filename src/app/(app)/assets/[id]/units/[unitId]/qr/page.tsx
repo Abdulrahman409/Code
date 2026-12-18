@@ -19,7 +19,7 @@ export default async function UnitQrPage({ params }: PageProps<"/assets/[id]/uni
     select: { id: true, code: true, maintenanceToken: true },
   });
   if (!unit) {
-    await logPageDenied(user, "page:unitQr");
+    await logPageDenied(user, "unitQr");
     return <AccessDenied />;
   }
   const t = await getTranslations("tenantLinkPanel");

@@ -809,3 +809,25 @@ Choices I made:
 - The tenant page shows the company name, not its logo (the logo route needs sign-in).
 
 Next: step 4, the Mac check of the whole maintenance flow, then close item 1.
+
+### Maintenance step 4: tests and checks (18 December 2026)
+
+Done:
+- Checked every "done when" line against the tests and filled the gaps:
+  - The finished order's expense now also shows in net income, and finance can still correct it; net income follows the correction (tests/e2e/maintenance.spec.ts).
+  - Owners and agents do not see another owner's request or its photo; opening it is refused and logged; the manager sees it (new tests/e2e/maintenance-access.spec.ts).
+  - Owners and finance read requests but have no buttons; calling the routes directly is refused and logged and nothing changes.
+  - Company B is refused and logged on the unit's QR sheet.
+- Fixed: three pages (request, contractor, QR sheet) recorded refused visits under a doubled name ("page:page:..."), so those refusals were logged but not under the name the other pages use. They now match.
+- Full run: 298 unit tests and 216 end-to-end tests passed.
+
+"Done when" for item 1, each with its test:
+- Agent flow below the limit, expense on the property and in net income: maintenance.spec.ts.
+- Above the limit only the manager approves: maintenance.spec.ts.
+- Tenant link without sign-in, inbox, accept; wrong or replaced link shows nothing: maintenance-tenant.spec.ts.
+- Late and over-price flags on the list and contractor pages: maintenance.spec.ts.
+- Reviewers see nothing, owners only their own, company B refused and logged, phone never in the audit log: maintenance.spec.ts, maintenance-access.spec.ts, maintenance-tenant.spec.ts.
+
+Waiting on: your Mac check (steps in the chat). Item 1 closes when it passes.
+
+Open questions before the pilot (unchanged): co-owned land shares; the vacant property fee rate.

@@ -26,7 +26,7 @@ export default async function MaintenanceRequestPage({ params }: PageProps<"/mai
   const now = new Date();
   const r = await requestDetail(db, id, now);
   if (!r) {
-    await logPageDenied(user, "page:maintenanceRequest");
+    await logPageDenied(user, "maintenanceRequest");
     return <AccessDenied />;
   }
   const t = await getTranslations("maintenance");

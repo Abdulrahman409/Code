@@ -329,6 +329,9 @@ test("another company's manager cannot set this company's links", async ({ brows
   expect(await token(unit.id)).toBe(before);
 
   // Company B cannot open A's unit page or QR sheet either.
+  const qrDenied = await deniedCount(buid, "page:unitQr");
   await managerB.goto(`${unitPath(unit)}/qr`);
+  await expect(managerB.getByTestId("access-denied")).toBeVisible();
   await expect(managerB.getByTestId("page-unit-qr")).toHaveCount(0);
+  expect(await deniedCount(buid, "page:unitQr")).toBe(qrDenied + 1);
 });

@@ -17,7 +17,7 @@ export default async function ContractorPage({
   const { id } = await params;
   const contractor = (await contractorList(db)).find((c) => c.id === id);
   if (!contractor) {
-    await logPageDenied(user, "page:contractor");
+    await logPageDenied(user, "contractor");
     return <AccessDenied />;
   }
   const orders = await contractorOrders(db, id);
