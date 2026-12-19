@@ -36,6 +36,12 @@ export const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
     items: [
       { href: "/leases", key: "leases", permission: "leases:lists", icon: "document" },
       { href: "/cases", key: "cases", permission: "case:read", icon: "folder" },
+      {
+        href: "/short-term/statements",
+        key: "statements",
+        permission: "shortterm:write",
+        icon: "upload",
+      },
     ],
   },
   {

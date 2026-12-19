@@ -6,8 +6,19 @@ import { useState } from "react";
 
 const ERRORS = ["file", "tooLarge", "unreadable", "empty", "tooManyRows", "forbidden"] as const;
 
-/** Sends the spreadsheet to the upload route, then opens its mapping screen. */
-export function ImportUploadForm({ maxMb }: { maxMb: number }) {
+/**
+ * Sends the spreadsheet to the upload route, then opens its mapping screen.
+ * Also used for booking statements (item 11), with their own route and pages.
+ */
+export function ImportUploadForm({
+  maxMb,
+  endpoint = "/api/imports",
+  basePath = "/import",
+}: {
+  maxMb: number;
+  endpoint?: string;
+  basePath?: string;
+}) {
   const t = useTranslations("import");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -23,10 +34,10 @@ export function ImportUploadForm({ maxMb }: { maxMb: number }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/imports", { method: "POST", body: data });
+      const res = await fetch(endpoint, { method: "POST", body: data });
       const body = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
       if (res.ok && body.id) {
-        router.push(`/import/${body.id}`);
+        router.push(`${basePath}/${body.id}`);
         return;
       }
       const code = body.error as (typeof ERRORS)[number];

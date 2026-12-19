@@ -39,7 +39,8 @@
     "compliance": "Compliance",
     "trends": "Trends",
     "compare": "Compare",
-    "scenarios": "Scenarios"
+    "scenarios": "Scenarios",
+    "statements": "Booking statements"
   },
   "roles": {
     "OWNER": "Owner",
@@ -2063,6 +2064,80 @@
     "endLabel": "No longer let by the night from",
     "endHint": "The first day the unit is not let by the night.",
     "start": "Mark as short-term",
-    "end": "End short-term"
+    "end": "End short-term",
+    "statement": {
+      "title": "Booking statements",
+      "lead": "Upload a month's bookings from a platform, or from our template, to work out each short-term unit's figures.",
+      "template": "Download the template",
+      "privacyNote": "Guest names and phone numbers in a platform file are never read or saved. The file itself is deleted once the upload is confirmed or cancelled.",
+      "none": "No statements uploaded yet.",
+      "savedBookings": "Bookings saved",
+      "back": "Back to statements",
+      "mappingHint": "Choose what each column holds. Columns set to \"Not read\", such as guest names, are ignored. Your choices are remembered for the next statement.",
+      "notRead": "Not read",
+      "defaultPlatform": "Platform for the whole file",
+      "defaultPlatformHint": "Fill this in when the file has no platform column, for example \"Gathern\".",
+      "unknownStatusesTitle": "Status words to match",
+      "statuses": {
+        "CONFIRMED": "Confirmed",
+        "CANCELLED": "Cancelled"
+      },
+      "fields": {
+        "assetCode": "Property code",
+        "unitCode": "Unit code",
+        "platform": "Platform",
+        "reference": "Booking reference",
+        "checkIn": "Check-in",
+        "checkOut": "Check-out",
+        "nights": "Nights",
+        "gross": "Gross amount",
+        "commission": "Platform commission",
+        "payout": "Payout",
+        "status": "Status",
+        "currency": "Currency"
+      },
+      "counts": {
+        "rows": "Booking rows",
+        "new": "New",
+        "replace": "Replace earlier",
+        "unchanged": "Unchanged",
+        "rejected": "Rejected"
+      },
+      "acceptedTitle": "Bookings to save",
+      "outcome": "Result",
+      "outcomes": {
+        "new": "New",
+        "replace": "Replaces earlier",
+        "unchanged": "Unchanged"
+      },
+      "confirm": "Confirm and save",
+      "saving": "Saving…",
+      "cancel": "Cancel upload",
+      "done": "Saved: {new} new bookings and {replace} replaced.",
+      "templateSheet": "Bookings",
+      "notesSheet": "Notes",
+      "templateNotes": {
+        "note1": "One row per booking. Do not add guest names or phone numbers.",
+        "note2": "Property code as in the register. Unit code can be left empty for a property with one unit, such as a rest house.",
+        "note3": "Dates as yyyy-mm-dd or dd/mm/yyyy. Check-out is the day the guest leaves. You can give the number of nights instead of the check-out day.",
+        "note4": "Amounts in riyals, before the platform's commission. Platform commission in riyals.",
+        "note5": "Status: confirmed or cancelled. An empty status counts as confirmed. A cancelled booking counts no nights; any amount still paid counts as revenue.",
+        "note6": "Uploading the same platform and booking reference again replaces the earlier booking; nothing is counted twice."
+      },
+      "errors": {
+        "unitNotFound": "No unit «{value}» in the register.",
+        "unitRequired": "Property {value} has several units: give the unit code.",
+        "nights": "Enter a whole number of nights from 1 to 999.",
+        "checkOutBeforeIn": "Check-out must be after check-in.",
+        "nightsMismatch": "The nights do not match the check-in and check-out days.",
+        "payoutAboveGross": "The payout is more than the gross amount.",
+        "commissionAboveGross": "The commission is more than the gross amount.",
+        "unknownStatus": "Unknown status «{value}». Match it above.",
+        "currency": "Amounts must be in riyals, not «{value}».",
+        "notShortTerm": "The unit is not let by the night on these days.",
+        "overlapsBooking": "Overlaps booking {value} on the same unit.",
+        "repeatedInFile": "Booking {value} appears earlier in this file."
+      }
+    }
   }
 }

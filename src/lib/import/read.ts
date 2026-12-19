@@ -81,7 +81,11 @@ function sheetGrid(sheet: ExcelJS.Worksheet): Grid {
   return rows;
 }
 
-async function readXlsx(bytes: Uint8Array, wanted?: string | null): Promise<SheetFile> {
+async function readXlsx(
+  bytes: Uint8Array,
+  wanted: string | null | undefined,
+  known: Set<string>,
+): Promise<SheetFile> {
   const workbook = new ExcelJS.Workbook();
   try {
     await workbook.xlsx.load(bytes as unknown as ArrayBuffer);
@@ -100,7 +104,7 @@ async function readXlsx(bytes: Uint8Array, wanted?: string | null): Promise<Shee
   for (const sheet of sheets) {
     if (sheet.rowCount > MAX_ROWS + 50) continue;
     const rows = sheetGrid(sheet);
-    const score = headerScore(rows);
+    const score = headerScore(rows, known);
     if (!best || score > best.score) best = { sheet, rows, score };
   }
   if (!best) throw new ImportFileError("tooManyRows");
@@ -144,15 +148,17 @@ export function parseCsv(text: string): Grid {
   return rows;
 }
 
+/** `known`: header names that pick the sheet (the register's by default; bookings pass their own). */
 export async function readSpreadsheet(
   bytes: Uint8Array,
   sheetName?: string | null,
+  known: Set<string> = KNOWN_HEADERS,
 ): Promise<SheetFile> {
   const kind = detectKind(bytes);
   if (kind === null) throw new ImportFileError("unreadable");
   const file: SheetFile =
     kind === "xlsx"
-      ? await readXlsx(bytes, sheetName)
+      ? await readXlsx(bytes, sheetName, known)
       : { kind, sheetName: null, sheetNames: [], rows: parseCsv(new TextDecoder().decode(bytes)) };
   if (file.rows.length > MAX_ROWS + 50) throw new ImportFileError("tooManyRows");
   if (!file.rows.some((r) => r.some((c) => cellText(c) !== ""))) {
@@ -173,21 +179,21 @@ const KNOWN_HEADERS = new Set(IMPORT_FIELDS.flatMap((f) => f.headers.map(headerK
  * match a known column name; if none match, the first row with three or
  * more text cells. The user can change it on the mapping screen.
  */
-function rowScore(row: Cell[]): number {
-  return row.filter((c) => KNOWN_HEADERS.has(headerKey(cellText(c)))).length;
+function rowScore(row: Cell[], known: Set<string>): number {
+  return row.filter((c) => known.has(headerKey(cellText(c)))).length;
 }
 
 /** Known column names in the best of the first 20 rows; used to pick a sheet. */
-export function headerScore(rows: Grid): number {
-  return Math.max(0, ...rows.slice(0, 20).map(rowScore));
+export function headerScore(rows: Grid, known: Set<string> = KNOWN_HEADERS): number {
+  return Math.max(0, ...rows.slice(0, 20).map((r) => rowScore(r, known)));
 }
 
-export function detectHeaderRow(rows: Grid): number {
+export function detectHeaderRow(rows: Grid, known: Set<string> = KNOWN_HEADERS): number {
   let best = -1;
   let bestScore = 0;
   const limit = Math.min(rows.length, 20);
   for (let r = 0; r < limit; r++) {
-    const score = rowScore(rows[r]);
+    const score = rowScore(rows[r], known);
     if (score > bestScore) {
       best = r;
       bestScore = score;

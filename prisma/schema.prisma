@@ -251,6 +251,8 @@ model Organization {
   scenarioChoices     ScenarioChoice[]
   shortTermPeriods    ShortTermPeriod[]
   bookings            Booking[]
+  statementBatches    StatementBatch[]
+  statementMapping    StatementMapping?
   expenses            Expense[]
   arrearsCases        ArrearsCase[]
   caseContacts        CaseContact[]
@@ -339,6 +341,7 @@ model User {
   scenariosCreated     Scenario[]           @relation("ScenarioCreatedBy")
   shortTermCreated     ShortTermPeriod[]    @relation("ShortTermPeriodCreatedBy")
   bookingsCreated      Booking[]            @relation("BookingCreatedBy")
+  statementsCreated    StatementBatch[]     @relation("StatementCreatedBy")
   casesOpened          ArrearsCase[]        @relation("CaseOpenedBy")
   casesClosed          ArrearsCase[]        @relation("CaseClosedBy")
   caseContacts         CaseContact[]        @relation("CaseContactBy")
@@ -1540,27 +1543,74 @@ model ShortTermPeriod {
 /// One booking from a platform statement. No guest names or phone numbers
 /// are kept. The same platform and reference uploaded again replaces the row.
 model Booking {
-  id             String        @id @default(cuid())
+  id             String          @id @default(cuid())
   organizationId String
-  organization   Organization  @relation(fields: [organizationId], references: [id])
+  organization   Organization    @relation(fields: [organizationId], references: [id])
   assetId        String
-  asset          Asset         @relation(fields: [assetId], references: [id])
+  asset          Asset           @relation(fields: [assetId], references: [id])
   unitId         String
-  unit           Unit          @relation(fields: [unitId], references: [id])
+  unit           Unit            @relation(fields: [unitId], references: [id])
   platform       String
   reference      String
-  checkIn        DateTime      @db.Date
+  checkIn        DateTime        @db.Date
   /// The day the guest leaves: the last night is the day before.
-  checkOut       DateTime      @db.Date
-  grossAmount    Decimal       @db.Decimal(14, 2)
-  commission     Decimal       @default(0) @db.Decimal(14, 2)
-  status         BookingStatus @default(CONFIRMED)
+  checkOut       DateTime        @db.Date
+  grossAmount    Decimal         @db.Decimal(14, 2)
+  commission     Decimal         @default(0) @db.Decimal(14, 2)
+  status         BookingStatus   @default(CONFIRMED)
+  /// The upload that last saved this booking.
+  batchId        String?
+  batch          StatementBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
   createdById    String
-  createdBy      User          @relation("BookingCreatedBy", fields: [createdById], references: [id])
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  createdBy      User            @relation("BookingCreatedBy", fields: [createdById], references: [id])
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@unique([organizationId, platform, reference])
   @@index([organizationId])
   @@index([unitId, checkIn])
+  @@index([batchId])
+}
+
+/// One uploaded booking statement, from upload to confirmed (item 11, step 2).
+/// The file is kept only while it is previewed: guest names may be in it, so
+/// it is removed from storage once the upload is confirmed or cancelled.
+model StatementBatch {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  createdById     String
+  createdBy       User         @relation("StatementCreatedBy", fields: [createdById], references: [id])
+  fileName        String
+  fileKind        String
+  storageKey      String       @unique
+  sizeBytes       Int
+  checksumSha256  String
+  fileRemoved     Boolean      @default(false)
+  sheetName       String?
+  headerRow       Int          @default(0)
+  /// Column index -> field, and file word -> status.
+  columns         Json
+  statuses        Json
+  /// Platform for every row of a file without a platform column.
+  defaultPlatform String?
+  status          ImportStatus @default(PREVIEW)
+  /// Row results and counts, saved when confirmed. No cell values beyond codes and references.
+  result          Json?
+  createdAt       DateTime     @default(now())
+  confirmedAt     DateTime?
+
+  bookings Booking[]
+
+  @@index([organizationId, createdAt])
+}
+
+/// The organization's last confirmed statement mapping, suggested next time.
+model StatementMapping {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  columns        Json
+  statuses       Json
+  updatedAt      DateTime     @updatedAt
 }

@@ -95,6 +95,10 @@ export function rowScope(model: string, user: UserContext): object | null {
       // Agents see the imports they ran; the portfolio manager sees all.
       if (user.role === "PORTFOLIO_MANAGER") return null;
       return user.role === "AGENT" ? { createdById: user.userId } : NOTHING;
+    case "StatementBatch":
+    case "StatementMapping":
+      // Booking statements are uploaded by the portfolio manager only (item 11).
+      return user.role === "PORTFOLIO_MANAGER" ? null : NOTHING;
     case "ImportMapping":
       return user.role === "PORTFOLIO_MANAGER" || user.role === "AGENT" ? null : NOTHING;
     case "ImportDuplicate":

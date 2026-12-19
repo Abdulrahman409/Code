@@ -73,6 +73,8 @@ const TENANT_MODELS = new Set([
   "ScenarioChoice",
   "ShortTermPeriod",
   "Booking",
+  "StatementBatch",
+  "StatementMapping",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -233,7 +235,8 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   AssetShare: { assetId: "Asset", ownerId: "Owner" },
   Scenario: { assetId: "Asset", createdById: "User" },
   ShortTermPeriod: { assetId: "Asset", unitId: "Unit", createdById: "User" },
-  Booking: { assetId: "Asset", unitId: "Unit", createdById: "User" },
+  Booking: { assetId: "Asset", unitId: "Unit", createdById: "User", batchId: "StatementBatch" },
+  StatementBatch: { createdById: "User" },
   ScenarioChoice: { assetId: "Asset", ownerId: "Owner", scenarioId: "Scenario" },
 };
 
@@ -247,6 +250,7 @@ const JSON_FIELDS = new Set([
   "after",
   "columns",
   "values",
+  "statuses",
   "result",
   "data",
 ]);

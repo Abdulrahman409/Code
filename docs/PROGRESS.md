@@ -1436,3 +1436,15 @@ Done:
 Noted for step 3: a short-term unit with no lease shows as vacant in the lease-based occupancy and could enter the vacant property fee; it will be taken out of those there.
 
 Next: step 2, the template, upload, column matching, preview and confirm.
+
+### Item 11 step 2: booking statements upload (19 December 2026)
+
+Done:
+
+- "Booking statements" page in the menu (manager only). It offers our Excel template (column names and a notes sheet, no example rows) and takes an Excel or CSV file. Any file works: known column names are matched in Arabic and English, the rest is matched by hand once and remembered for the company's next statement.
+- Matching screen shows column names only, never cell contents, and leaves columns it does not need (guest name, phone) unread. Status words it does not know (for example "Canceled by guest") are asked once and remembered. A default platform can be set for files that have no platform column.
+- Preview lists rejected rows with the reason (unknown property or unit, unit not short-term on those nights, check-out before check-in, nights not matching the dates, commission above the amount, overlap with another booking, a reference repeated in the file, unknown status, a currency other than riyals) and accepted rows as new, replace or unchanged. Hijri dates are converted.
+- Confirm saves the bookings with a link to the upload; the same platform and reference replaces the earlier booking (recorded in the audit log), never counted twice. The uploaded file is deleted after confirm or cancel; only the counts and row outcomes are kept.
+- Tests: 10 unit tests for matching and the preview rules (463 unit tests in all, passing). E2e (5 tests): template columns; a platform-style CSV matched, previewed and confirmed with a guest name column that reaches neither the database nor the audit log; our template replacing one booking, leaving one and adding one; cancel; the page and both routes refused for owner, finance, agent, reviewer and administrator, all three actions refused and logged, and company B's manager does not find the upload. Short-term and roles specs still pass (19 of 19 together).
+
+Next: step 3, the short-term page (units by month, platform shares), Excel, links to net income and the frozen months, the unit choice on the expense form, and short-term units taken out of lease occupancy and the vacant fee.
