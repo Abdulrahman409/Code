@@ -12,42 +12,82 @@
 @theme inline {
   --font-sans: var(--font-plex-latin), var(--font-plex-arabic), system-ui, sans-serif;
 
-  /* Brand: one teal, from tint to ink. 700 is the brand colour itself. */
-  --color-brand-50: #eef6f7;
-  --color-brand-100: #d5e8ec;
-  --color-brand-200: #abd0d8;
-  --color-brand-300: #78b0bd;
-  --color-brand-400: #3f8a9b;
-  --color-brand-500: #1d6c7e;
-  --color-brand-600: #145b6c;
-  --color-brand-700: #0f4c5c;
-  --color-brand-800: #0b3a46;
-  --color-brand-900: #082b34;
-  --color-brand: #0f4c5c;
-  --color-brand-dark: #0b3a46;
-  --color-brand-light: #e8f1f3;
+  /*
+   * Brand (DESIGN-GUIDE.md section 1): one deep teal-navy, from tint to ink.
+   * 700 is the brand colour itself, 600 its hover, 50 its tint.
+   */
+  --color-brand-50: #ebf1f2;
+  --color-brand-100: #d3e1e4;
+  --color-brand-200: #a9c3c9;
+  --color-brand-300: #7a9fa8;
+  --color-brand-400: #4c7a85;
+  --color-brand-500: #2a5a66;
+  --color-brand-600: #17434d;
+  --color-brand-700: #0d2b32;
+  --color-brand-800: #0a2228;
+  --color-brand-900: #07181c;
+  --color-brand: #0d2b32;
+  --color-brand-dark: #0a2228;
+  --color-brand-light: #ebf1f2;
 
   /*
-   * Greys carry a trace of the brand teal so surfaces feel of a piece with
-   * it. Every class that says gray-… uses these. 500 and darker pass the
-   * 4.5:1 contrast minimum on white.
+   * Warm stone surfaces with slate ink. Every class that says gray-… uses
+   * these: 50 is the page, 100 the table header, 200 the hairline, 300 the
+   * strong rule, 600 secondary text, 900 the ink. 500 is a shade darker than
+   * the guide's quiet grey (#7D8A8E) so it still passes 4.5:1 on white.
    */
-  --color-gray-50: oklch(0.985 0.002 205);
-  --color-gray-100: oklch(0.965 0.004 205);
-  --color-gray-200: oklch(0.925 0.007 205);
-  --color-gray-300: oklch(0.87 0.01 205);
-  --color-gray-400: oklch(0.71 0.015 208);
-  --color-gray-500: oklch(0.54 0.018 210);
-  --color-gray-600: oklch(0.45 0.02 212);
-  --color-gray-700: oklch(0.37 0.022 214);
-  --color-gray-800: oklch(0.28 0.022 216);
-  --color-gray-900: oklch(0.21 0.022 218);
-  --color-gray-950: oklch(0.14 0.018 218);
+  --color-gray-50: #f7f6f3;
+  --color-gray-100: #efece6;
+  --color-gray-200: #e2dfd9;
+  --color-gray-300: #c9c5bc;
+  --color-gray-400: #9aa3a5;
+  --color-gray-500: #6b777b;
+  --color-gray-600: #526065;
+  --color-gray-700: #3d4a4e;
+  --color-gray-800: #263236;
+  --color-gray-900: #131d20;
+  --color-gray-950: #0b1214;
 
-  --color-line: oklch(0.925 0.007 205);
-  --color-line-soft: oklch(0.955 0.005 205);
-  --color-surface: oklch(0.975 0.004 205);
-  --color-ink: oklch(0.21 0.022 218);
+  --color-line: #e2dfd9;
+  --color-line-soft: #ebe8e3;
+  --color-surface: #f7f6f3;
+  --color-ink: #131d20;
+
+  /*
+   * Status colours, muted (guide: settled, pending, alert). The green, amber
+   * and red scales are remapped so every status class in the app follows.
+   */
+  --color-green-50: #eaf4ef;
+  --color-green-100: #d6eadf;
+  --color-green-200: #b8d9c7;
+  --color-green-300: #8fc2a6;
+  --color-green-600: #2a7a59;
+  --color-green-700: #1f6b4d;
+  --color-green-800: #1f6b4d;
+  --color-green-900: #17513a;
+  --color-emerald-50: #eaf4ef;
+  --color-emerald-200: #b8d9c7;
+  --color-emerald-800: #1f6b4d;
+  --color-amber-50: #fdf5e7;
+  --color-amber-100: #f9e8c8;
+  --color-amber-200: #f0d6a6;
+  --color-amber-300: #e2b86e;
+  --color-amber-600: #a86b19;
+  --color-amber-700: #945d14;
+  --color-amber-800: #945d14;
+  --color-amber-900: #6f450f;
+  --color-red-50: #fbeceb;
+  --color-red-100: #f6d9d7;
+  --color-red-200: #ecbdba;
+  --color-red-300: #df9a96;
+  --color-red-600: #b13a35;
+  --color-red-700: #9e2f2b;
+  --color-red-800: #9e2f2b;
+  --color-red-900: #7a2421;
+
+  /* Crisp corners: 6 px cards and drawers, 4 px buttons, fields and badges. */
+  --radius-md: 4px;
+  --radius-lg: 6px;
 
   /* One colour per asset type, used for type tiles, pins and cards. */
   --color-land: #a16207;
@@ -59,8 +99,9 @@
   --color-rest-house: #4d7c0f;
   --color-rest-house-soft: #f1f7e7;
 
-  --shadow-card: 0 1px 2px 0 rgb(8 43 52 / 0.05);
-  --shadow-raised: 0 1px 3px 0 rgb(8 43 52 / 0.08), 0 1px 2px -1px rgb(8 43 52 / 0.06);
+  /* Borders, not shadows: only menus, popovers and drawers are raised. */
+  --shadow-card: none;
+  --shadow-raised: 0 8px 24px rgb(13 43 50 / 0.08);
 }
 
 /* Tailwind 4 draws plain borders in the text colour; keep them light grey. */
@@ -77,6 +118,7 @@
 body {
   background: var(--color-surface);
   color: var(--color-ink);
+  line-height: 1.65;
 }
 
 /* Everything that reacts to a click shows the hand cursor. */
@@ -121,7 +163,7 @@ body {
 @layer components {
   /* Page header: title, one line of explanation, actions on the other side. */
   .page-title {
-    @apply text-xl font-semibold tracking-tight text-gray-900;
+    @apply text-2xl leading-[1.35] font-semibold tracking-tight text-gray-900;
   }
   .page-lead {
     @apply text-sm text-gray-600;
@@ -129,21 +171,21 @@ body {
 
   /* A white panel with a thin border. */
   .card {
-    @apply rounded-lg border border-line bg-white shadow-card;
+    @apply rounded-lg border border-line bg-white;
   }
   .card-title {
-    @apply text-base font-semibold text-gray-900;
+    @apply text-lg leading-[1.4] font-semibold text-gray-900;
   }
 
   /* Buttons. One primary action per screen; the rest are secondary. */
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply bg-brand text-white shadow-card hover:-translate-y-px hover:bg-brand-800 hover:shadow-raised active:translate-y-0 active:bg-brand-900 active:shadow-none;
+    @apply bg-brand text-white hover:bg-brand-600 active:bg-brand-800;
   }
   .btn-secondary {
-    @apply border border-gray-300 bg-white text-gray-800 shadow-card hover:-translate-y-px hover:border-gray-400 hover:bg-gray-50 hover:shadow-raised active:translate-y-0 active:bg-gray-100 active:shadow-none;
+    @apply border border-gray-300 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50 active:bg-gray-100;
   }
   .btn-danger {
     @apply border border-red-300 bg-white text-red-700 hover:bg-red-50 active:bg-red-100;
@@ -155,7 +197,7 @@ body {
 
   /* Status pills: muted colours, one meaning each. */
   .badge {
-    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+    @apply inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap;
   }
   .badge-success {
     @apply border-green-200 bg-green-50 text-green-800;
@@ -178,7 +220,7 @@ body {
     @apply text-sm text-gray-600;
   }
   .stat-value {
-    @apply mt-1.5 text-2xl font-semibold tracking-tight text-gray-900 tabular-nums;
+    @apply mt-1.5 text-[1.75rem] leading-[1.2] font-semibold tracking-tight text-gray-900 tabular-nums;
   }
 }
 
@@ -188,23 +230,25 @@ body {
  */
 .data-table {
   width: 100%;
-  font-size: 0.875rem;
+  font-size: 0.84375rem; /* 13.5 px */
+  line-height: 1.5;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 .data-table thead th {
-  background: var(--color-gray-50);
+  background: var(--color-gray-100);
   color: var(--color-gray-600);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 500;
   text-align: start;
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem 0.75rem;
   border-bottom: 1px solid var(--color-line);
   white-space: nowrap;
 }
+/* 44 px rows: 20 px of text and 12 px above and below. */
 .data-table tbody td,
 .data-table tbody th {
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem 0.75rem;
   border-bottom: 1px solid var(--color-line-soft);
   vertical-align: middle;
 }
@@ -217,6 +261,7 @@ body {
 .data-table-compact tbody td,
 .data-table-compact tbody th {
   padding-block: 0.3rem;
+  line-height: 1.4;
 }
 
 .data-table tbody tr {
@@ -227,8 +272,8 @@ body {
 }
 .data-table tfoot td,
 .data-table tfoot th {
-  padding: 0.625rem 0.75rem;
-  border-top: 1px solid var(--color-line);
+  padding: 0.75rem 0.75rem;
+  border-top: 1px solid var(--color-gray-300);
   background: var(--color-gray-50);
   font-weight: 600;
 }
@@ -237,7 +282,7 @@ body {
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea {
-  border-radius: 0.375rem;
+  border-radius: 4px;
 }
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
@@ -256,7 +301,7 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid transparent;
   border-color: var(--color-brand-500);
-  box-shadow: 0 0 0 3px rgb(29 108 126 / 0.18);
+  box-shadow: 0 0 0 3px rgb(13 43 50 / 0.12);
 }
 input[type="checkbox"],
 input[type="radio"] {
@@ -311,7 +356,7 @@ input[type="radio"]:focus-visible {
   padding-top: 1.25rem;
 }
 .panel-title {
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 600;
   color: var(--color-gray-900);
   padding-block: 0.875rem;
@@ -351,7 +396,7 @@ input[type="file"] {
 input[type="file"]::file-selector-button {
   margin-inline-end: 0.75rem;
   border: 1px solid var(--color-gray-300);
-  border-radius: 0.375rem;
+  border-radius: 4px;
   background: #fff;
   padding: 0.375rem 0.75rem;
   font: inherit;

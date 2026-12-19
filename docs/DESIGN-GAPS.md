@@ -1,10 +1,21 @@
 # Design guide: what differs on screens that already exist
 
-The look and feel guide is kept in [DESIGN-GUIDE.md](DESIGN-GUIDE.md). New screens follow it from 18 December 2026 (the trends pages are the first). This list compares it with the screens built before, so each change can be approved before it is made. Nothing below has been changed yet.
+The look and feel guide is kept in [DESIGN-GUIDE.md](DESIGN-GUIDE.md). New screens follow it from 18 December 2026 (the trends pages are the first). This list compares it with the screens built before.
+
+Approved in full on 19 December 2026: A, B and C are applied in that order, then each D item is scoped before any code.
+
+| Group | Status                       |
+| ----- | ---------------------------- |
+| A     | Done 19 December 2026        |
+| B     | To do                        |
+| C     | To do                        |
+| D     | To scope, one item at a time |
 
 The app already follows most of the guide's approach: IBM Plex Sans Arabic served from our own server, one teal brand colour, thin borders, logical properties for right-to-left and left-to-right, Western digits for amounts, and muted status pills.
 
 ## A. Colours, sizes and shapes (one file, every screen at once)
+
+Done. One deliberate difference from the guide: the quietest grey text is `#6B777B` instead of `#7D8A8E`, because the guide's value fails the 4.5:1 contrast minimum on white. The owner page's compact table uses a slightly tighter line height so the page still fits a 1366 by 768 screen.
 
 These live in `src/app/globals.css`, so one change restyles the whole app.
 

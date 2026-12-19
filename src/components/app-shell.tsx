@@ -88,7 +88,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen lg:flex print:block">
-      <header className="sticky top-0 z-30 flex print:hidden items-center justify-between bg-brand-800 px-4 py-3 text-white lg:hidden">
+      <header className="sticky top-0 z-30 flex print:hidden items-center justify-between bg-brand px-4 py-3 text-white lg:hidden">
         <Link href="/" className="truncate font-semibold">
           {brand.name || t("app.shortName")}
         </Link>
@@ -114,7 +114,7 @@ export function AppShell({
       )}
 
       <aside
-        className={`print:hidden fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-brand-800 text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen ${
+        className={`print:hidden fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-brand text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen ${
           open ? "" : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >

@@ -1131,3 +1131,14 @@ Mac check, 19 December 2026: update done, the new map works.
 Full run: 348 unit tests and 246 browser tests pass. Item 13 (several cities) is done.
 
 Next: the design gaps list (docs/DESIGN-GAPS.md) waits for your approval. Still open before the pilot: co-owned land shares and the vacant property fee rate. Jeddah and Dammam fee values wait for the official figures.
+
+### Design gaps A: colours, corners, shadows, sizes, table rows (19 December 2026)
+
+Approved: the whole design gaps list (A, B and C now, D scoped one item at a time).
+
+- `src/app/globals.css`: deep teal-navy brand `#0D2B32` (hover `#17434D`, tint `#EBF1F2`); warm stone page, hairlines and table headers; slate ink; muted green, ochre and crimson status colours (the green, amber and red scales are remapped, so every status on every screen follows); 6 px cards, 4 px buttons, fields and badges; no card shadows and no button lift; page titles 24 px, card titles 18 px, figures 28 px; table rows 44 px with 12 px headers.
+- Side menu and phone header on the brand colour; asset map pin in the brand colour.
+- Quiet grey text kept at `#6B777B` for contrast (noted in DESIGN-GAPS.md).
+- Full run: 246 browser tests pass, the owner page still fits one 1366 by 768 screen.
+
+Next: B (Western digits, currency symbol, code font).

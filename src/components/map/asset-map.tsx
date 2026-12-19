@@ -53,7 +53,7 @@ export function AssetMap(props: {
         }),
       });
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-left");
-      new maplibre.Marker({ color: "#0f5b4b" })
+      new maplibre.Marker({ color: "#0d2b32" })
         .setLngLat([props.longitude, props.latitude])
         .addTo(map);
       map.once("load", () => !cancelled && setState("ready"));
