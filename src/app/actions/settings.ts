@@ -11,6 +11,7 @@ import { ruleFormSchema } from "@/lib/classification/rules";
 import { loadStartingRules, saveRule } from "@/lib/classification/service";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { feeParameterSchema, saveFeeParameter } from "@/lib/fees/parameters";
+import { declineThresholdSchema, saveDeclineThreshold } from "@/lib/compare/thresholds";
 import { jobTypeSchema, saveJobType } from "@/lib/maintenance/job-types";
 import { saveTileMapping, tileMappingSchema } from "@/lib/maintenance/tile-settings";
 import {
@@ -96,6 +97,18 @@ export const saveFeeParameterAction = protectedAction(
   feeParameterSchema,
   async ({ db, user, input }) => {
     await saveFeeParameter(db, user.organizationId, input);
+    revalidatePath("/settings");
+    return { key: input.key };
+  },
+);
+
+/** The administrator adds or corrects a decline alert threshold from a date (item 6). */
+export const saveDeclineThresholdAction = protectedAction(
+  "saveDeclineThreshold",
+  "settings:manage",
+  declineThresholdSchema,
+  async ({ db, user, input }) => {
+    await saveDeclineThreshold(db, user.organizationId, input);
     revalidatePath("/settings");
     return { key: input.key };
   },

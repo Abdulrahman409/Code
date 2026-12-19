@@ -158,6 +158,20 @@ enum ExpenseType {
   INSURANCE_GOVERNMENT
 }
 
+/// Decline alert thresholds (after-pilot item 6, decided 19 December 2026).
+enum DeclineKey {
+  /// Collection rate this many points below its average of the three months before.
+  COLLECTION_RATE_POINTS
+  /// Occupancy this many points below its three-month average.
+  OCCUPANCY_POINTS
+  /// Arrears this many percent above their three-month average...
+  ARREARS_RISE_PERCENT
+  /// ...and at least this many riyals more.
+  ARREARS_RISE_MIN_SAR
+  /// Net income over twelve months this many percent below its three-month average.
+  NET_INCOME_DROP_PERCENT
+}
+
 enum FeeParameterKey {
   /// Annual white land fee rate (percent of land value) for one priority category.
   WHITE_LAND_RATE
@@ -214,6 +228,7 @@ model Organization {
   aiFieldMarks        AiFieldMark[]
   classificationRules ClassificationRule[]
   feeParameters       FeeParameter[]
+  declineThresholds   DeclineThreshold[]
   expenses            Expense[]
   arrearsCases        ArrearsCase[]
   caseContacts        CaseContact[]
@@ -850,6 +865,22 @@ model FeeParameter {
 
   @@index([organizationId, key, effectiveFrom])
   @@index([organizationId, city, key])
+}
+
+/// Decline alert thresholds with an effective date, kept like the fee values:
+/// a new value never overwrites the old one (after-pilot item 6).
+model DeclineThreshold {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  key            DeclineKey
+  value          Decimal      @db.Decimal(14, 4)
+  effectiveFrom  DateTime     @db.Date
+  note           String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, key, effectiveFrom])
 }
 
 // ---------------------------------------------------------------------------

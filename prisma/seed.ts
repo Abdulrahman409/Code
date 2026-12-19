@@ -13,6 +13,7 @@ import { hashPassword } from "better-auth/crypto";
 import { rootDb as db } from "../src/lib/db/client";
 import type { Role } from "../src/generated/prisma/enums";
 import { STARTING_RULES } from "../src/lib/classification/rules";
+import { startingThresholds } from "../src/lib/compare/thresholds";
 
 const PASSWORD = process.env.SEED_PASSWORD ?? "Demo-Pass-2027";
 const ROLES: Role[] = ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE", "ADMIN"];
@@ -67,6 +68,7 @@ async function wipe() {
   await db.importMapping.deleteMany();
   await db.classificationRule.deleteMany();
   await db.feeParameter.deleteMany();
+  await db.declineThreshold.deleteMany();
   await db.setting.deleteMany();
   await db.session.deleteMany();
   await db.account.deleteMany();
@@ -339,6 +341,9 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
       },
     ].map((t, i) => ({ organizationId: org.id, sortOrder: i + 1, ...t })),
   });
+
+  // Decline alert thresholds: the starting values agreed on 19 December 2026.
+  await db.declineThreshold.createMany({ data: startingThresholds(org.id) });
 
   // Fee parameters. These are demo values to be confirmed before the pilot.
   const effectiveFrom = new Date("2026-01-01");

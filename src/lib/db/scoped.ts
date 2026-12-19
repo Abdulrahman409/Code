@@ -67,6 +67,7 @@ const TENANT_MODELS = new Set([
   "SnapshotMonth",
   "AssetMonth",
   "AssetShare",
+  "DeclineThreshold",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */

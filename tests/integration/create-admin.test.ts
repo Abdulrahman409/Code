@@ -15,6 +15,18 @@ describe("first admin command", () => {
       where: { id: result.organizationId },
     });
     expect(org.name).toBe("جهة تجريبية جديدة");
+    // A new company starts with the five agreed decline alert thresholds.
+    const thresholds = await rootDb.declineThreshold.findMany({
+      where: { organizationId: org.id },
+      orderBy: { key: "asc" },
+    });
+    expect(thresholds.map((r) => [r.key, Number(r.value)])).toEqual([
+      ["COLLECTION_RATE_POINTS", 10],
+      ["OCCUPANCY_POINTS", 10],
+      ["ARREARS_RISE_PERCENT", 25],
+      ["ARREARS_RISE_MIN_SAR", 1000],
+      ["NET_INCOME_DROP_PERCENT", 10],
+    ]);
 
     const user = await rootDb.user.findUniqueOrThrow({ where: { id: result.userId } });
     expect(user).toMatchObject({

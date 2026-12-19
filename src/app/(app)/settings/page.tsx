@@ -3,6 +3,12 @@ import { cityName } from "@/lib/cities/list";
 import { AccessDenied } from "@/components/access-denied";
 import Link from "next/link";
 import { FeeForm } from "@/components/settings/fee-form";
+import { DeclineForm } from "@/components/settings/decline-form";
+import {
+  declineThresholdHistory,
+  thresholdStanding,
+  thresholdsInForce,
+} from "@/lib/compare/thresholds";
 import { LogoForm } from "@/components/settings/logo-form";
 import { MaintenancePhoneForm } from "@/components/settings/maintenance-phone-form";
 import { companyBrand, maxLogoBytes } from "@/lib/branding";
@@ -34,7 +40,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const t = await getTranslations();
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const [threshold, history, rules, brand, daysLate, limit, jobTypes, docTypes, tiles] =
+  const [threshold, history, rules, brand, daysLate, limit, jobTypes, docTypes, tiles, declines] =
     await Promise.all([
       aiThreshold(db),
       feeParameterHistory(db),
@@ -45,6 +51,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       listJobTypes(db),
       listDocumentTypes(db),
       tileMapping(db),
+      declineThresholdHistory(db),
     ]);
   const ruleParam = (await searchParams).rule;
   const editing = rules.find((r) => r.id === ruleParam);
@@ -62,6 +69,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const standingOf = standing(history, today);
   // Stored with four decimals; shown without trailing zeros (7.5000 reads 7.5).
   const shown = (key: string, value: string) => `${Number(value)} ${t(`fees.units.${key}`)}`;
+  const declineNow = thresholdsInForce(declines, today);
+  const declineStanding = thresholdStanding(declines, today);
+  const declineShown = (key: string, value: string) =>
+    `${Number(value).toLocaleString("en-US")} ${t(`decline.units.${key}`)}`;
   const label = (key: string, category: number | null) =>
     category === null
       ? t(`fees.keys.${key}`)
@@ -143,6 +154,76 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
                     <td>{cityName(r.city, locale)}</td>
                     <td>{label(r.key, r.priorityCategory)}</td>
                     <td>{shown(r.key, r.value)}</td>
+                    <td dir="ltr">{r.effectiveFrom}</td>
+                    <td>
+                      <Badge tone={TONE[st]}>{t(`fees.standings.${st}`)}</Badge>
+                    </td>
+                    <td dir="auto" className="text-gray-600">
+                      {r.note ?? "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Panel>
+      )}
+
+      <Panel
+        title={t("decline.title")}
+        lead={t("decline.lead", { date: isolateDate(today) })}
+        testId="decline-thresholds"
+        flush
+      >
+        {declineNow.length === 0 ? (
+          <p data-testid="decline-missing" className="p-5 text-sm text-amber-800">
+            {t("decline.missing")}
+          </p>
+        ) : (
+          <table className="data-table" data-testid="decline-in-force">
+            <thead>
+              <tr>
+                <th>{t("decline.threshold")}</th>
+                <th>{t("decline.value")}</th>
+                <th>{t("decline.effectiveFrom")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {declineNow.map((r) => (
+                <tr key={r.id} data-testid="decline-current" data-key={r.key}>
+                  <td>{t(`decline.keys.${r.key}`)}</td>
+                  <td data-testid="decline-value">{declineShown(r.key, r.value)}</td>
+                  <td dir="ltr">{r.effectiveFrom}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Panel>
+
+      <Panel title={t("decline.addTitle")} lead={t("decline.addLead")}>
+        <DeclineForm today={today} />
+      </Panel>
+
+      {declines.length > 0 && (
+        <Panel title={t("decline.historyTitle")} flush>
+          <table className="data-table" data-testid="decline-history">
+            <thead>
+              <tr>
+                <th>{t("decline.threshold")}</th>
+                <th>{t("decline.value")}</th>
+                <th>{t("decline.effectiveFrom")}</th>
+                <th>{t("decline.standing")}</th>
+                <th>{t("decline.note")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {declines.map((r) => {
+                const st = declineStanding(r);
+                return (
+                  <tr key={r.id} data-testid="decline-history-row" data-standing={st}>
+                    <td>{t(`decline.keys.${r.key}`)}</td>
+                    <td>{declineShown(r.key, r.value)}</td>
                     <td dir="ltr">{r.effectiveFrom}</td>
                     <td>
                       <Badge tone={TONE[st]}>{t(`fees.standings.${st}`)}</Badge>

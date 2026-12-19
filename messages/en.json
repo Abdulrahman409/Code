@@ -1831,5 +1831,38 @@
     "byShareNote": "Amounts on co-owned properties count your share only, by the parts on the deed. The properties themselves are shown whole.",
     "yourShare": "Your share: {parts} of {total}",
     "byShareNoteMonths": "Amounts on co-owned properties count your share only, by the parts on the deed when each month was frozen. A property is not shown in a month when you did not own it or hold a share of it."
+  },
+  "decline": {
+    "title": "Decline alert thresholds",
+    "lead": "Values in force today ({date}). A property is flagged when its latest frozen month falls this far from the average of the three months before it. A figure with no value raises no alert.",
+    "addTitle": "Add or correct a threshold",
+    "addLead": "A new value applies from its date and earlier values stay on record. Saving a value for a threshold and date that already has one corrects it.",
+    "historyTitle": "Threshold history",
+    "threshold": "Threshold",
+    "value": "Value",
+    "effectiveFrom": "In force from",
+    "note": "Note",
+    "standing": "Status",
+    "saved": "Threshold saved.",
+    "save": "Save",
+    "missing": "No decline thresholds are set yet, so no alerts are raised.",
+    "keys": {
+      "COLLECTION_RATE_POINTS": "Drop in collection rate",
+      "OCCUPANCY_POINTS": "Drop in occupancy",
+      "ARREARS_RISE_PERCENT": "Rise in arrears (percent)",
+      "ARREARS_RISE_MIN_SAR": "Rise in arrears (minimum amount)",
+      "NET_INCOME_DROP_PERCENT": "Drop in 12-month net income"
+    },
+    "units": {
+      "COLLECTION_RATE_POINTS": "points",
+      "OCCUPANCY_POINTS": "points",
+      "ARREARS_RISE_PERCENT": "%",
+      "ARREARS_RISE_MIN_SAR": "SAR",
+      "NET_INCOME_DROP_PERCENT": "%"
+    },
+    "hints": {
+      "ARREARS_RISE_PERCENT": "Arrears are flagged only when both the percent and the minimum amount are reached.",
+      "ARREARS_RISE_MIN_SAR": "Arrears are flagged only when both the percent and the minimum amount are reached."
+    }
   }
 }

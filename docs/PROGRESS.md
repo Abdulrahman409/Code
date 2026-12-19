@@ -1303,3 +1303,32 @@ Open before the pilot: how co-owned land counts toward the white land threshold;
 Abdulrahman updated the Mac and confirmed co-owned shares work there (steps 1 to 4): recording shares, the co-owner's view, money by share, white land "rule pending", trends and history.
 
 Next: waiting on the open items before the pilot (co-owned land threshold rule, official vacant fee text, official Jeddah and Dammam fee values), or the next item from docs/AFTER-PILOT-PLAN.md.
+
+### Item 6: decisions (19 December 2026)
+
+Decided with you for comparing properties and decline alerts:
+
+- Properties are compared with others of the same type, against the type's median.
+- Figures compared: collection rate, occupancy, arrears, net income over twelve months and yield.
+- A decline is the latest frozen month against the average of the three months before it. Thresholds: collection rate 10 points below; occupancy 10 points below; arrears 25% above and at least SAR 1,000 more; net income over twelve months 10% below. The yield has no alert of its own.
+- Each threshold is a company setting with an effective date, kept like the fee values.
+- Alerts appear in places that already exist: a list on the new comparison page and a line on the owner page. No email or SMS. The manager sees all; an owner sees only theirs, by share; finance sees the page and alerts, read only, as on the trends pages.
+- My choice, open to change: whether an alert fires is decided on the whole property's figures; a co-owner sees the amounts as their share.
+- Plan: step 1 thresholds and the rule; step 2 comparison page, alerts list and Excel; step 3 owner page line, role tests, docs and the Mac check.
+
+### Item 6 step 1: thresholds and the decline rule (19 December 2026)
+
+Done:
+
+- New table DeclineThreshold: the five thresholds, each with an effective date and a note. A new value never overwrites the old one; saving the same threshold and date corrects it. Every existing company got the starting values (10 points, 10 points, 25%, SAR 1,000, 10%) from 1 January 2026, and so does every new company made by the first-admin command and the seed.
+- Settings page (administrator only, like the fee values): today's thresholds, a form to add or correct one, and the history with in force, upcoming and replaced.
+- The decline rule (src/lib/compare/decline.ts), pure and checked by hand. Details I settled, open to change:
+  - "10 points below" means 10 or more: a drop of exactly 10 points raises the alert, 9.99 does not. The same for the percentages and the SAR 1,000.
+  - A property needs all three months before the latest to be frozen; one with a shorter history raises nothing yet.
+  - A month with nothing due has no collection rate and is left out of the average; if the latest month has nothing due, there is no collection alert.
+  - Net income is checked only when its three-month average is above zero.
+  - A threshold with no value in force raises no alert for its figure.
+- Tests: 13 unit tests on the rule and the values in force, with each figure worked by hand; the first-admin test checks the five starting values; e2e for adding and correcting a future value and for the wrong roles and company B, refused and logged.
+
+Next: step 2, the comparison page grouped by type against the type median, the list of decline alerts and its Excel file, with an owner seeing only their properties, by share.
+

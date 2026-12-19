@@ -1,6 +1,7 @@
 import { hashPassword } from "better-auth/crypto";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { generateTempPassword } from "@/lib/temp-password";
+import { startingThresholds } from "@/lib/compare/thresholds";
 
 export type CreateAdminInput = { organization: string; email: string; name: string };
 export type CreateAdminResult = {
@@ -40,7 +41,12 @@ export async function createAdmin(
       select: { id: true },
     });
     if (matches.length > 1) throw new Error("More than one organization has this name.");
-    const org = matches[0] ?? (await tx.organization.create({ data: { name: organization } }));
+    let org = matches[0];
+    if (!org) {
+      org = await tx.organization.create({ data: { name: organization } });
+      // A new company starts with the agreed decline alert thresholds (item 6).
+      await tx.declineThreshold.createMany({ data: startingThresholds(org.id) });
+    }
 
     const user = await tx.user.create({
       data: {
