@@ -1265,7 +1265,7 @@
     "yields": "Net yield",
     "yieldsNote": "Each yield counts only the properties that have that value.",
     "byAsset": "By property",
-    "rule": "Net income = rent collected in the period minus expenses dated in it. Yield = net income ÷ value. Approved properties only.",
+    "rule": "Net income = rent collected in the period plus short-term revenue after commission, minus expenses dated in it. Yield = net income ÷ value. Approved properties only.",
     "missingValue": "{count, plural, one {# property without a market value} other {# properties without a market value}}",
     "missingCost": "{count, plural, one {# property without a purchase price} other {# properties without a purchase price}}",
     "awaiting": "{count, plural, one {# property awaiting approval not included} other {# properties awaiting approval not included}}",
@@ -1280,7 +1280,9 @@
     "total": "Total",
     "onValue": "On market value",
     "onCost": "On purchase price",
-    "inSar": "{label} (SAR)"
+    "inSar": "{label} (SAR)",
+    "shortTerm": "Short-term after commission",
+    "shortTermNote": "Plus short-term revenue after commission: {amount}"
   },
   "cases": {
     "title": "Arrears cases",

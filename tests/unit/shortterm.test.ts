@@ -4,6 +4,7 @@ import {
   addUpShared,
   availableNights,
   bookingShares,
+  bookingWithin,
   byPlatform,
   monthsBetween,
   rangesOverlap,
@@ -217,5 +218,50 @@ describe("figures by share", () => {
     expect(total.averageRate).toBe(26667); // 4000.00 / 15, rounded
     expect(total.gross).toBe(200000);
     expect(total.netIncome).toBe(175000);
+  });
+});
+
+describe("a booking within a range of days", () => {
+  it("shares by nights, matching the month split at month ends", () => {
+    // 28 November to 3 December: 5 nights, 1,000.00 and 100.00.
+    const b = stay("Gathern", "2026-11-28", "2026-12-03", 100000, 10000);
+    // 20 November to 30 November inclusive: nights 28, 29, 30 = 3 of 5.
+    expect(bookingWithin(b, "2026-11-20", "2026-12-01")).toEqual({
+      nights: 3,
+      gross: 60000,
+      commission: 6000,
+    });
+    // The same as the November share of the month split.
+    expect(bookingShares(b)[0]).toMatchObject({ nights: 3, gross: 60000, commission: 6000 });
+    // From 2 December: the night of 2 December only, 1 of 5.
+    expect(bookingWithin(b, "2026-12-02", "2027-01-01")).toEqual({
+      nights: 1,
+      gross: 20000,
+      commission: 2000,
+    });
+    // Before and after the stay: nothing.
+    expect(bookingWithin(b, "2026-10-01", "2026-11-28").nights).toBe(0);
+    expect(bookingWithin(b, "2026-12-03", "2027-01-01").gross).toBe(0);
+  });
+
+  it("rounds so that adjoining ranges add up to the whole", () => {
+    // 3 nights, 100.00: 33.33, 33.34, 33.33 by cumulative rounding.
+    const b = stay("Airbnb", "2027-01-01", "2027-01-04", 10000, 0);
+    const parts = [
+      bookingWithin(b, "2027-01-01", "2027-01-02").gross,
+      bookingWithin(b, "2027-01-02", "2027-01-03").gross,
+      bookingWithin(b, "2027-01-03", "2027-01-04").gross,
+    ];
+    expect(parts).toEqual([3333, 3334, 3333]);
+  });
+
+  it("counts a cancelled booking whole when its check-in is in the range", () => {
+    const b = stay("Gathern", "2026-11-20", "2026-11-22", 20000, 0, true);
+    expect(bookingWithin(b, "2026-11-01", "2026-12-01")).toEqual({
+      nights: 0,
+      gross: 20000,
+      commission: 0,
+    });
+    expect(bookingWithin(b, "2026-11-21", "2026-12-01").gross).toBe(0);
   });
 });

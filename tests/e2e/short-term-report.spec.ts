@@ -241,7 +241,8 @@ test("other roles and other companies get nothing", async ({ browser, baseURL })
     expect((await page.request.get("/api/export/short-term?month=2026-11")).status()).toBe(403);
     await page.context().close();
   }
-  for (const role of ["manager", "owner", "finance"] as const) {
+  // Company B's finance user is left out: the sign-in spec changes its password.
+  for (const role of ["manager", "owner"] as const) {
     const page = await as(browser, baseURL!, role, "b");
     await page.goto(PAGE);
     await expect(page.getByTestId("page-shortTerm")).toBeVisible();
@@ -255,5 +256,99 @@ test("other roles and other companies get nothing", async ({ browser, baseURL })
       }
     }
     await page.context().close();
+  }
+});
+
+/** "3,225.00" as halalas. */
+const halalas = (text: string) => Math.round(Number(text.replace(/[^\d.-]/g, "")) * 100);
+
+test("net income adds short-term revenue after commission", async ({ browser, baseURL }) => {
+  // All three bookings fall in the twelve months up to today until 3 November
+  // 2027: revenue 2,500 + 1,000 + 200 = 3,700.00, commission 475.00, so
+  // 3,225.00 after commission; less the 300.00 expense, net 2,925.00.
+  test.skip(new Date() >= new Date("2027-11-03"), "the fixed bookings have left the window");
+  const page = await as(browser, baseURL!, "manager");
+  await page.goto("/net-income");
+  const r = page.locator('[data-testid="ni-row"][data-code="A-E2E-STR-1"]');
+  expect(halalas(await r.getByTestId("ni-row-collected").innerText())).toBe(0);
+  expect(halalas(await r.getByTestId("ni-row-short-term").innerText())).toBe(322500);
+  expect(halalas(await r.getByTestId("ni-row-expenses").innerText())).toBe(30000);
+  expect(halalas(await r.getByTestId("ni-row-net").innerText())).toBe(292500);
+  await expect(page.getByTestId("ni-short-term-note")).toBeVisible();
+  await page.context().close();
+});
+
+/** "2026-11" for the month before the current one in Riyadh. */
+function lastMonth(): string {
+  const now = new Date(Date.now() + 3 * 3600e3);
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+test("the frozen month's income matches the short-term page", async ({ browser, baseURL }) => {
+  const month = lastMonth();
+  const org = (
+    await one<{ org: string }>(`SELECT "organizationId" AS org FROM "Asset" WHERE id = $1`, [ASSET])
+  ).org;
+  const manager = await userId(email("manager"));
+  // A stay of two nights in the month just ended, so it has short-term revenue.
+  await pool.query(
+    `INSERT INTO "Booking" (id, "organizationId", "assetId", "unitId", platform, reference,
+       "checkIn", "checkOut", "grossAmount", commission, status, "createdById", "updatedAt")
+     VALUES ('e2e-str-b4', $1, $2, $3, 'Airbnb', 'E2E-FRZ-1', $4::date + 22, $4::date + 24,
+       500, 50, 'CONFIRMED', $5, now())`,
+    [org, ASSET, UNITS[1], `${month}-01`, manager],
+  );
+  // Freeze the month again with this building; the month as the job froze it
+  // is put back afterwards, so other specs see it unchanged.
+  const saved = await one<{ snapshot: unknown; rows: unknown }>(
+    `SELECT row_to_json(s) AS snapshot,
+       (SELECT json_agg(m) FROM "AssetMonth" m WHERE m."snapshotMonthId" = s.id) AS rows
+     FROM "SnapshotMonth" s WHERE s."organizationId" = $1 AND s.month = $2::date`,
+    [org, `${month}-01`],
+  );
+  await pool.query(`DELETE FROM "SnapshotMonth" WHERE "organizationId" = $1 AND month = $2::date`, [
+    org,
+    `${month}-01`,
+  ]);
+  try {
+    const page = await as(browser, baseURL!, "manager");
+    await page.goto(`/short-term?month=${month}`);
+    const rows = page.locator('[data-testid="st-unit-row"][data-property="A-E2E-STR-1"]');
+    await expect(rows.first()).toBeVisible();
+    let afterCommission = 0;
+    let expenses = 0;
+    for (const r of await rows.all()) {
+      const value = async (id: string) =>
+        Number(await r.getByTestId(id).getAttribute("data-value"));
+      afterCommission += (await value("st-gross")) - (await value("st-commission"));
+      expenses += await value("st-expenses");
+    }
+    expect(afterCommission).toBeGreaterThanOrEqual(45000);
+    const frozen = await one<{ income: string; expenses: string; units: number; let: number }>(
+      `SELECT "incomeInMonth"::text AS income, "expensesInMonth"::text AS expenses
+       FROM "AssetMonth" WHERE "assetId" = $1 AND month = $2::date`,
+      [ASSET, `${month}-01`],
+    );
+    // No rent on this building: income in the month is the short-term part.
+    expect(Math.round(Number(frozen.income) * 100)).toBe(afterCommission);
+    expect(Math.round(Number(frozen.expenses) * 100)).toBe(expenses);
+    await page.context().close();
+  } finally {
+    await pool.query(
+      `DELETE FROM "SnapshotMonth" WHERE "organizationId" = $1 AND month = $2::date`,
+      [org, `${month}-01`],
+    );
+    if (saved?.snapshot) {
+      await pool.query(
+        `INSERT INTO "SnapshotMonth" SELECT * FROM json_populate_record(null::"SnapshotMonth", $1)`,
+        [JSON.stringify(saved.snapshot)],
+      );
+      if (saved.rows)
+        await pool.query(
+          `INSERT INTO "AssetMonth" SELECT * FROM json_populate_recordset(null::"AssetMonth", $1)`,
+          [JSON.stringify(saved.rows)],
+        );
+    }
   }
 });

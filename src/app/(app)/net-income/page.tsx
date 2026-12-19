@@ -76,7 +76,18 @@ export default async function NetIncomePage({
       <CityFilter action="/net-income" cities={report.cities} city={city} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("collected")} value={sar(totals.collectedHalalas)} testId="ni-collected" />
+        <Stat
+          label={t("collected")}
+          value={sar(totals.collectedHalalas)}
+          testId="ni-collected"
+          note={
+            report.hasShortTerm && (
+              <span data-testid="ni-short-term-note">
+                {t("shortTermNote", { amount: amt(totals.shortTermHalalas) })}
+              </span>
+            )
+          }
+        />
         <Stat label={t("expenses")} value={sar(totals.expensesHalalas)} testId="ni-expenses" />
         <Stat
           label={t("net")}
@@ -130,6 +141,7 @@ export default async function NetIncomePage({
                   <th>{t("type")}</th>
                   <th>{t("owner")}</th>
                   <th>{inSar(t("collected"))}</th>
+                  {report.hasShortTerm && <th>{inSar(t("shortTerm"))}</th>}
                   <th>{inSar(t("expenses"))}</th>
                   <th>{inSar(t("net"))}</th>
                   <th>{inSar(t("value"))}</th>
@@ -156,6 +168,9 @@ export default async function NetIncomePage({
                     <td>{ta(`types.${r.type}`)}</td>
                     <td className="min-w-32 !whitespace-normal">{r.ownerName}</td>
                     <td data-testid="ni-row-collected">{amt(r.collectedHalalas)}</td>
+                    {report.hasShortTerm && (
+                      <td data-testid="ni-row-short-term">{amt(r.shortTermHalalas)}</td>
+                    )}
                     <td data-testid="ni-row-expenses">{amt(r.expensesHalalas)}</td>
                     <td data-testid="ni-row-net" className={tone(r.netHalalas)}>
                       {amt(r.netHalalas)}
@@ -175,6 +190,7 @@ export default async function NetIncomePage({
                 <tr className="font-semibold">
                   <td colSpan={3}>{t("total")}</td>
                   <td>{amt(totals.collectedHalalas)}</td>
+                  {report.hasShortTerm && <td>{amt(totals.shortTermHalalas)}</td>}
                   <td>{amt(totals.expensesHalalas)}</td>
                   <td className={tone(totals.netHalalas)}>{amt(totals.netHalalas)}</td>
                   <td>

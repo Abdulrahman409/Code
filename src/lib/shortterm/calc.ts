@@ -259,3 +259,29 @@ export function addUpShared(items: { whole: MonthTotals; shared: MonthFigures }[
     netIncome: gross - commission - expenses,
   };
 }
+
+/**
+ * A booking's nights, amount and commission from `first` up to the day before
+ * `next`, for periods that are not whole months (the net income page's twelve
+ * months). The amount is shared by nights the same way as across month ends,
+ * so the parts of any split add up. A cancelled booking counts whole when its
+ * check-in falls in the range.
+ */
+export function bookingWithin(b: StayBooking, first: DateText, next: DateText) {
+  const inRange = (d: DateText) => d >= first && d < next;
+  if (b.cancelled) {
+    return inRange(b.checkIn)
+      ? { nights: 0, gross: b.gross, commission: b.commission }
+      : { nights: 0, gross: 0, commission: 0 };
+  }
+  const total = daysBetween(b.checkIn, b.checkOut);
+  // Nights before a day, from check-in; the amount up to there, rounded.
+  const before = (d: DateText) =>
+    Math.min(total, Math.max(0, daysBetween(b.checkIn, d < b.checkIn ? b.checkIn : d)));
+  const upTo = (amount: number, d: DateText) => Math.round((amount * before(d)) / total);
+  return {
+    nights: before(next) - before(first),
+    gross: upTo(b.gross, next) - upTo(b.gross, first),
+    commission: upTo(b.commission, next) - upTo(b.commission, first),
+  };
+}

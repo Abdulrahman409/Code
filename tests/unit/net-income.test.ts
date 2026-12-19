@@ -65,6 +65,7 @@ describe("net income and net yield", () => {
   it("adds up the totals, with yields over the assets that have the value", () => {
     expect(result.totals).toEqual({
       collectedHalalas: 6_400_050,
+      shortTermHalalas: 0,
       expensesHalalas: 700_050,
       netHalalas: 5_700_000,
       valueHalalas: 130_000_000,
@@ -83,5 +84,26 @@ describe("net income and net yield", () => {
     expect(yieldPercent(0, 5_000)).toBe(0);
     expect(yieldPercent(500, null)).toBeNull();
     expect(yieldPercent(500, 0)).toBeNull();
+  });
+});
+
+describe("net income with short-term rentals (item 11)", () => {
+  it("adds revenue after commission to the rent collected", () => {
+    // A building with rent 10,000.00, short-term 2,665.00 after commission,
+    // expenses 300.00: net 12,365.00, on a value of 1,000,000.00 = 1.24%.
+    const r = netIncome(
+      [asset("S-1", 100_000_000, null)],
+      [{ assetId: "S-1", halalas: 1_000_000 }],
+      [{ assetId: "S-1", halalas: 30_000 }],
+      [{ assetId: "S-1", halalas: 266_500 }],
+    );
+    expect(r.rows[0]).toMatchObject({
+      collectedHalalas: 1_000_000,
+      shortTermHalalas: 266_500,
+      expensesHalalas: 30_000,
+      netHalalas: 1_236_500,
+      yieldOnValue: 1.24,
+    });
+    expect(r.totals).toMatchObject({ shortTermHalalas: 266_500, netHalalas: 1_236_500 });
   });
 });

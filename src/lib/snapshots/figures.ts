@@ -11,6 +11,9 @@ import type { DateText } from "@/lib/leases/dates";
  * - Income in the month: rent collected with a collection date in the month,
  *   whatever month it was due in (as the net income page counts).
  * - Expenses in the month: expenses dated in the month.
+ * - Short-term rentals (item 11): revenue after commission for the month's
+ *   nights is added to income in the month by the caller, as the net income
+ *   page adds it.
  */
 
 export type MonthPayment = {

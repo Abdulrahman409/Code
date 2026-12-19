@@ -1,8 +1,9 @@
 import type { ScopedDb } from "@/lib/db/scoped";
 import { assetValueHalalas } from "@/lib/dashboard/owner";
-import { addMonths, toDbDate, type DateText } from "@/lib/leases/dates";
+import { addDays, addMonths, toDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { WHOLE, type ShareLens } from "@/lib/shares/lens";
+import { shortTermNet } from "@/lib/shortterm/money";
 import { netIncome, type NetIncomeInput } from "./calc";
 
 /**
@@ -50,7 +51,7 @@ export async function netIncomeReport(
     [...warehouses, ...buildings, ...restHouses].map((d) => [d.assetId, text(d.marketValue)]),
   );
 
-  const [owners, units, expenses] = await Promise.all([
+  const [owners, units, expenses, nightly] = await Promise.all([
     db.owner.findMany({
       where: { id: { in: [...new Set(assets.map((a) => a.ownerId))] } },
       select: { id: true, name: true },
@@ -60,6 +61,8 @@ export async function netIncomeReport(
       where: { assetId: { in: ids }, date: { gt: toDbDate(from), lte: toDbDate(today) } },
       select: { assetId: true, amount: true },
     }),
+    // The same days as the rent and expenses: after `from`, up to today.
+    shortTermNet(db, ids, addDays(from, 1), addDays(today, 1)),
   ]);
   const leases = await db.lease.findMany({
     where: { unitId: { in: units.map((u) => u.id) } },
@@ -111,6 +114,15 @@ export async function netIncomeReport(
       })),
     ),
     perAsset(expenses.map((e) => ({ assetId: e.assetId, halalas: toHalalas(e.amount) }))),
+    perAsset(nightly),
   );
-  return { ...result, from, today, awaitingApproval, cities: allAssets.map((a) => a.city) };
+  return {
+    ...result,
+    from,
+    today,
+    awaitingApproval,
+    cities: allAssets.map((a) => a.city),
+    /** True when some property had short-term revenue in the period. */
+    hasShortTerm: result.rows.some((r) => r.shortTermHalalas !== 0),
+  };
 }

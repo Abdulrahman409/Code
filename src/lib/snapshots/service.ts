@@ -1,9 +1,10 @@
 import { Prisma } from "@/generated/prisma/client";
 import { dashboardAssets } from "@/lib/dashboard/owner";
 import { getSnapshotDb, type ScopedDb } from "@/lib/db/scoped";
-import { fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
+import { addDays, fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
 import { fromHalalas, toHalalas } from "@/lib/leases/money";
 import { netIncomeReport } from "@/lib/net-income/queries";
+import { shortTermNet } from "@/lib/shortterm/money";
 import { storedHolders, type FrozenShares } from "@/lib/shares/frozen";
 import { leftoverOrder } from "@/lib/shares/rules";
 import { monthMoney, NO_MONEY } from "./figures";
@@ -56,12 +57,13 @@ export async function monthFigures(db: ScopedDb, start: DateText): Promise<Asset
     }),
   ]);
   const ids = rows.map((r) => r.assetId);
-  const [units, expenses] = await Promise.all([
+  const [units, expenses, nightly] = await Promise.all([
     db.unit.findMany({ where: { assetId: { in: ids } }, select: { id: true, assetId: true } }),
     db.expense.findMany({
       where: { assetId: { in: ids }, date: { gte: toDbDate(start), lte: toDbDate(end) } },
       select: { assetId: true, date: true, amount: true },
     }),
+    shortTermNet(db, ids, start, addDays(end, 1)),
   ]);
   const leases = await db.lease.findMany({
     where: { unitId: { in: units.map((u) => u.id) } },
@@ -103,6 +105,7 @@ export async function monthFigures(db: ScopedDb, start: DateText): Promise<Asset
     end,
   );
   const netById = new Map(net.rows.map((r) => [r.assetId, r]));
+  const nightlyById = new Map(nightly.map((n) => [n.assetId, n.halalas]));
   const dims = new Map(assets.map((a) => [a.id, a]));
 
   return rows.map((r) => {
@@ -125,7 +128,7 @@ export async function monthFigures(db: ScopedDb, start: DateText): Promise<Asset
       arrearsOver365: r.arrearsAgeing.over365,
       whiteLandFee: r.whiteLandFeeHalalas,
       vacantFee: r.vacantFeeHalalas,
-      incomeInMonth: m.incomeInMonth,
+      incomeInMonth: m.incomeInMonth + (nightlyById.get(r.assetId) ?? 0),
       expensesInMonth: m.expensesInMonth,
       netIncome12: n?.netHalalas ?? 0,
       marketValue: r.valueHalalas,

@@ -506,6 +506,9 @@ const netIncome: Report = {
   permission: "reports:read",
   async build({ db, today, t, lens }) {
     const r = await netIncomeReport(db, today, null, lens);
+    // The short-term column only when some property had short-term revenue.
+    const st = r.hasShortTerm;
+    const opt = <X>(on: boolean, x: X): X[] => (on ? [x] : []);
     return [
       {
         name: t("netIncome.title"),
@@ -515,8 +518,9 @@ const netIncome: Report = {
           { header: t("netIncome.code"), kind: "code" },
           { header: t("netIncome.type"), kind: "text" },
           { header: t("netIncome.owner"), kind: "text" },
-          { header: sarHeader(t, t("netIncome.collected")), kind: "money" },
-          { header: sarHeader(t, t("netIncome.expenses")), kind: "money" },
+          { header: sarHeader(t, t("netIncome.collected")), kind: "money" as const },
+          ...opt(st, { header: sarHeader(t, t("netIncome.shortTerm")), kind: "money" as const }),
+          { header: sarHeader(t, t("netIncome.expenses")), kind: "money" as const },
           { header: sarHeader(t, t("netIncome.net")), kind: "money" },
           { header: sarHeader(t, t("netIncome.value")), kind: "money" },
           { header: t("netIncome.yieldOnValue"), kind: "percent" },
@@ -528,6 +532,7 @@ const netIncome: Report = {
           t(`assets.types.${a.type}`),
           a.ownerName,
           a.collectedHalalas,
+          ...opt(st, a.shortTermHalalas),
           a.expensesHalalas,
           a.netHalalas,
           a.valueHalalas,
@@ -540,6 +545,7 @@ const netIncome: Report = {
           null,
           null,
           r.totals.collectedHalalas,
+          ...opt(st, r.totals.shortTermHalalas),
           r.totals.expensesHalalas,
           r.totals.netHalalas,
           r.totals.valueHalalas,
