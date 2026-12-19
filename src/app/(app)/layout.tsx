@@ -8,7 +8,7 @@ import { can } from "@/lib/authz/permissions";
 import { companyBrand } from "@/lib/branding";
 import { getScopedDb } from "@/lib/db/scoped";
 
-export default async function AppLayout({ children }: LayoutProps<"/">) {
+export default async function AppLayout({ children, drawer }: LayoutProps<"/">) {
   const user = await requirePageUser();
   const t = await getTranslations();
   const brand = await companyBrand(getScopedDb(user));
@@ -45,6 +45,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       }
     >
       {children}
+      {drawer}
     </AppShell>
   );
 }

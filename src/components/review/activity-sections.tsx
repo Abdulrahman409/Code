@@ -31,12 +31,14 @@ export async function RecordActivity({
   activity,
   testId,
   inline,
+  open,
 }: {
   db: ScopedDb;
   /** One of the loaders in src/lib/review/activity.ts, not yet awaited. */
   activity: Promise<{ entries: ChangeEntry[]; truncated: boolean }>;
   testId?: string;
   inline?: boolean;
+  open?: boolean;
 }) {
   const t = await getTranslations();
   const locale = await getLocale();
@@ -50,6 +52,7 @@ export async function RecordActivity({
       what={recordLabeller(t)}
       testId={testId}
       inline={inline}
+      open={open}
     />
   );
 }

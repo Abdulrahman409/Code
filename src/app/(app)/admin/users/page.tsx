@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader } from "@/components/ui";
@@ -42,9 +43,13 @@ export default async function UsersPage() {
                   {u.id === user.userId ? (
                     // Resetting your own password would sign you out with a password you
                     // never saw; use the change-password page instead.
-                    <a href="/change-password" data-testid="own-password" className="text-sm link">
+                    <Link
+                      href="/change-password"
+                      data-testid="own-password"
+                      className="text-sm link"
+                    >
                       {t("users.changeOwn")}
-                    </a>
+                    </Link>
                   ) : (
                     <ResetPasswordForm userId={u.id} />
                   )}

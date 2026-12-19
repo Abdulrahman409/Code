@@ -18,6 +18,7 @@ export async function ActivityLog({
   moreHref,
   testId = "activity-log",
   inline = false,
+  open = false,
 }: {
   entries: ChangeEntry[];
   truncated: boolean;
@@ -29,6 +30,8 @@ export async function ActivityLog({
   testId?: string;
   /** Inside another panel (a compliance row): no card of its own. */
   inline?: boolean;
+  /** Start open (in the drawer). */
+  open?: boolean;
 }) {
   const t = await getTranslations();
   const stamp = stampFormatter();
@@ -44,6 +47,7 @@ export async function ActivityLog({
       className={inline ? "group text-sm" : "card panel group"}
       data-testid={testId}
       data-count={entries.length}
+      open={open}
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
         <span className={inline ? "text-gray-600" : "panel-title mb-0"}>{t("activity.title")}</span>

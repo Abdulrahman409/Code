@@ -1664,7 +1664,8 @@
     "change": "{field}: <before></before> → <after></after>",
     "sources": {
       "STAFF": "Staff",
-      "TENANT": "Tenant"
+      "TENANT": "Tenant",
+      "label": "Source"
     },
     "entity": {
       "Lease": "Lease",
@@ -1674,7 +1675,30 @@
       "ComplianceDocument": "Document",
       "ArrearsCase": "Arrears case",
       "CaseContact": "Contact",
-      "other": "Record"
+      "other": "Record",
+      "Expense": "Expense"
     }
+  },
+  "peek": {
+    "kinds": {
+      "asset": "Asset",
+      "lease": "Lease",
+      "expense": "Expense",
+      "request": "Maintenance request"
+    },
+    "close": "Close",
+    "openFull": "Open the full page",
+    "openAsset": "Open asset {code}",
+    "units": "Units",
+    "unitsValue": "{leased} leased of {total}",
+    "rentThisYear": "Rent due this year",
+    "arrears": "Arrears",
+    "openRequests": "Open maintenance requests",
+    "compliance": "Documents",
+    "complianceValue": "{expired} expired · {missing} missing · {dueSoon} due soon",
+    "annualRent": "Annual rent",
+    "case": "Arrears case",
+    "noCase": "No open case",
+    "property": "Property"
   }
 }

@@ -12,12 +12,12 @@ import { assetHistory, auditEntries } from "./service";
 export const ACTIVITY_LIMIT = 20;
 
 /** The asset, its type details, units, leases, payments, expenses and files. */
-export function assetActivity(db: ScopedDb, assetId: string) {
-  return assetHistory(db, assetId, ACTIVITY_LIMIT);
+export function assetActivity(db: ScopedDb, assetId: string, limit = ACTIVITY_LIMIT) {
+  return assetHistory(db, assetId, limit);
 }
 
 /** The lease, its payments and its files. */
-export async function leaseActivity(db: ScopedDb, leaseId: string) {
+export async function leaseActivity(db: ScopedDb, leaseId: string, limit = ACTIVITY_LIMIT) {
   const [payments, files] = await Promise.all([
     db.payment.findMany({ where: { leaseId }, select: { id: true } }),
     db.attachment.findMany({ where: { leaseId }, select: { id: true } }),
@@ -29,12 +29,12 @@ export async function leaseActivity(db: ScopedDb, leaseId: string) {
       { entity: "Payment", ids: payments.map((p) => p.id) },
       { entity: "Attachment", ids: files.map((f) => f.id) },
     ],
-    ACTIVITY_LIMIT,
+    limit,
   );
 }
 
 /** The request, its work order steps and its photos and invoice. */
-export async function maintenanceActivity(db: ScopedDb, requestId: string) {
+export async function maintenanceActivity(db: ScopedDb, requestId: string, limit = ACTIVITY_LIMIT) {
   const files = await db.attachment.findMany({
     where: { maintenanceRequestId: requestId },
     select: { id: true },
@@ -45,7 +45,20 @@ export async function maintenanceActivity(db: ScopedDb, requestId: string) {
       { entity: "MaintenanceRequest", ids: [requestId] },
       { entity: "Attachment", ids: files.map((f) => f.id) },
     ],
-    ACTIVITY_LIMIT,
+    limit,
+  );
+}
+
+/** The expense and its receipts. */
+export async function expenseActivity(db: ScopedDb, expenseId: string, limit = ACTIVITY_LIMIT) {
+  const files = await db.attachment.findMany({ where: { expenseId }, select: { id: true } });
+  return auditEntries(
+    db,
+    [
+      { entity: "Expense", ids: [expenseId] },
+      { entity: "Attachment", ids: files.map((f) => f.id) },
+    ],
+    limit,
   );
 }
 
@@ -94,6 +107,7 @@ export function recordLabeller(t: (key: string) => string) {
   return (entity: string) => t(`activity.entity.${entity in ENTITY_KEYS ? entity : "other"}`);
 }
 const ENTITY_KEYS = {
+  Expense: 1,
   Lease: 1,
   Payment: 1,
   Attachment: 1,

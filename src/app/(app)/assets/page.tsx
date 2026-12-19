@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PeekLink } from "@/components/peek/peek-link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader, Panel, ReviewBadge } from "@/components/ui";
@@ -99,7 +100,9 @@ export default async function AssetsPage({
                       {owner.assets.map((asset) => (
                         <tr key={asset.id} data-testid="tree-asset" data-code={asset.code}>
                           <td className="whitespace-nowrap">
-                            <Link
+                            <PeekLink
+                              kind="asset"
+                              id={asset.id}
                               href={`/assets/${asset.id}`}
                               className="link"
                               data-testid="asset-row"
@@ -107,7 +110,7 @@ export default async function AssetsPage({
                               <bdi dir="ltr" className="code">
                                 {asset.code}
                               </bdi>
-                            </Link>
+                            </PeekLink>
                           </td>
                           <td>{t(`assets.types.${asset.type}`)}</td>
                           <td className="text-gray-700" data-testid="tree-city">

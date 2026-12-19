@@ -1664,7 +1664,8 @@
     "change": "{field}: من <before></before> إلى <after></after>",
     "sources": {
       "STAFF": "فريق العمل",
-      "TENANT": "المستأجر"
+      "TENANT": "المستأجر",
+      "label": "المصدر"
     },
     "entity": {
       "Lease": "العقد",
@@ -1674,7 +1675,30 @@
       "ComplianceDocument": "الوثيقة",
       "ArrearsCase": "ملف المتأخرات",
       "CaseContact": "تواصل",
-      "other": "سجل"
+      "other": "سجل",
+      "Expense": "المصروف"
     }
+  },
+  "peek": {
+    "kinds": {
+      "asset": "أصل",
+      "lease": "عقد إيجار",
+      "expense": "مصروف",
+      "request": "طلب صيانة"
+    },
+    "close": "إغلاق",
+    "openFull": "فتح الصفحة كاملة",
+    "openAsset": "فتح الأصل {code}",
+    "units": "الوحدات",
+    "unitsValue": "{leased} مؤجرة من {total}",
+    "rentThisYear": "إيجار هذا العام",
+    "arrears": "المتأخرات",
+    "openRequests": "طلبات صيانة مفتوحة",
+    "compliance": "الوثائق",
+    "complianceValue": "{expired} منتهية · {missing} ناقصة · {dueSoon} قريبة الانتهاء",
+    "annualRent": "الإيجار السنوي",
+    "case": "ملف المتأخرات",
+    "noCase": "لا يوجد ملف مفتوح",
+    "property": "العقار"
   }
 }
