@@ -1297,3 +1297,9 @@ Done:
 Co-owned shares are complete (steps 1 to 4). Mac check to do: record shares on a property as the manager, then sign in as the co-owner and look at the owner page, net income, fees, trends and the property history.
 
 Open before the pilot: how co-owned land counts toward the white land threshold; the official vacant fee text; the official Jeddah and Dammam fee values. Not yet: shares from the Excel import or the phone form.
+
+### Mac check: co-owned shares (19 December 2026)
+
+Abdulrahman updated the Mac and confirmed co-owned shares work there (steps 1 to 4): recording shares, the co-owner's view, money by share, white land "rule pending", trends and history.
+
+Next: waiting on the open items before the pilot (co-owned land threshold rule, official vacant fee text, official Jeddah and Dammam fee values), or the next item from docs/AFTER-PILOT-PLAN.md.
