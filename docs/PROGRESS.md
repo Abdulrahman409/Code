@@ -1199,4 +1199,13 @@ Next: D18 (tenant tiles and ticket number), D19 (A5 QR sheet), D20 (PDF letterhe
 - Demo data: the warehouse and the building of each company have names (مستودعات السلي, عمارة العليا); the land does not, to show the fallback.
 - Tests: a register test (too long refused; the name shows on the page and in the tree; clearing it brings back the code), a unit test for the import column, and the drawer and tenant tests now expect the name.
 
-Next: D19 (A5 QR sheet) and D20 (PDF letterhead), each scoped first. Mac check of D16, D17, D18 and the name field after the update.
+### Design gaps D19: unit QR sheet (19 December 2026)
+
+- Scoped with you: maintenance phone as a company setting; the full link in small type as the fallback; A5 and A4, per unit and for a whole property.
+- Data (migration 20261219120000_maintenance_phone): `Organization.maintenancePhone`, optional. Set by the admin in Settings under company identity (action `updateMaintenancePhone`, permission settings:manage). Empty clears it.
+- Sheet (src/components/maintenance/qr-sheet.tsx, styles under `.qr-sheet` in globals.css): the guide's A5 layout, scaled for A4. QR codes are now drawn at error correction H everywhere.
+- Pages: the unit's sheet (`/assets/[id]/units/[unitId]/qr`, as before, now with the A5 / A4 switch) and a new property page (`/assets/[id]/qr`) that prints every linked unit, one per page, and counts the units it left out. Both need maintenance work (manager or the assigned agent).
+- The English line on an Arabic sheet (and the Arabic line on an English one) needed the language settings to accept an explicit language; src/i18n/request.ts now does.
+- Tests: tests/e2e/qr-sheet.spec.ts (3 tests: the admin's phone is checked, saved, printed and cleared; A5 and A4 sizes measured on screen and the paper size set for print; the property page prints the two linked units and counts the third; finance and company B are refused the property page and logged; every non-admin role is refused the phone action and logged; company B's admin changes only company B's phone), and tests/unit/qr-sheet.test.ts (paper size, level H, phone format).
+
+Next: D20 (PDF letterhead), scoped first. Mac check of D16, D17, D18, the name field and D19 after the update: print one sheet on A5 and one on A4 and scan both with a phone.

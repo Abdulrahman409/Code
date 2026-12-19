@@ -1196,7 +1196,11 @@
       "fileType": "File type not accepted. Use PNG, JPEG or WebP.",
       "file": "Choose a file.",
       "failed": "The logo could not be saved. Try again."
-    }
+    },
+    "phone": "Maintenance phone",
+    "phoneHint": "Printed at the foot of every unit QR sheet. Leave it empty to leave it off.",
+    "phoneSave": "Save phone",
+    "phoneSaved": "Maintenance phone saved."
   },
   "expenses": {
     "title": "Expenses",
@@ -1509,10 +1513,7 @@
     "sheet": "Printable code sheet",
     "print": "Print",
     "back": "Back to the unit",
-    "qrLabel": "QR code for the maintenance report link",
-    "sheetTitle": "Maintenance reports",
-    "sheetBody": "Scan the code with your phone camera to report a maintenance problem for this unit.",
-    "unit": "Unit"
+    "qrLabel": "QR code for the maintenance report link"
   },
   "complianceSetup": {
     "title": "Document types",
@@ -1731,5 +1732,16 @@
     "case": "Arrears case",
     "noCase": "No open case",
     "property": "Property"
+  },
+  "qrSheet": {
+    "unit": "Unit",
+    "qrLabel": "QR code for the maintenance request link",
+    "instruction": "Scan to report maintenance or view unit info",
+    "phone": "Maintenance phone",
+    "paper": "Paper size",
+    "printAll": "Print QR sheets for all units",
+    "backToProperty": "Back to the property",
+    "skipped": "{count, plural, one {One unit has no request link and will not print.} other {# units have no request link and will not print.}}",
+    "none": "No unit in this property has a request link yet. The portfolio manager creates it from the unit page."
   }
 }

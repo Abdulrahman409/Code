@@ -186,17 +186,20 @@ enum AuditAction {
 // ---------------------------------------------------------------------------
 
 model Organization {
-  id            String    @id @default(cuid())
-  name          String
+  id               String    @id @default(cuid())
+  name             String
   /// Display format for dates, e.g. "dd/MM/yyyy". Stored dates stay Gregorian.
-  dateFormat    String    @default("dd/MM/yyyy")
+  dateFormat       String    @default("dd/MM/yyyy")
   /// Company logo shown to its users (after-pilot item 4). Small image kept in
   /// the database and served only by /api/branding/logo to signed-in users.
-  logo          Bytes?
-  logoMime      String?
-  logoUpdatedAt DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  logo             Bytes?
+  logoMime         String?
+  logoUpdatedAt    DateTime?
+  /// Phone printed on every unit QR sheet (design gap D19, decided 19
+  /// December 2026). Optional: the sheet leaves it off when empty.
+  maintenancePhone String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   owners              Owner[]
   users               User[]
@@ -868,10 +871,10 @@ model ImportBatch {
 
   /// Sheet read from a workbook (null for CSV), zero-based row of the column
   /// headers, and the confirmed mapping.
-  sheetName String?
-  headerRow Int     @default(0)
-  columns   Json
-  values    Json
+  sheetName   String?
+  headerRow   Int     @default(0)
+  columns     Json
+  values      Json
   /// City for every row when the file has no city column (item 13).
   defaultCity String?
 

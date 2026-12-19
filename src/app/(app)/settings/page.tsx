@@ -4,6 +4,7 @@ import { AccessDenied } from "@/components/access-denied";
 import Link from "next/link";
 import { FeeForm } from "@/components/settings/fee-form";
 import { LogoForm } from "@/components/settings/logo-form";
+import { MaintenancePhoneForm } from "@/components/settings/maintenance-phone-form";
 import { companyBrand, maxLogoBytes } from "@/lib/branding";
 import { LoadStartingRules, RuleForm } from "@/components/settings/rule-form";
 import { CaseDaysForm } from "@/components/settings/case-days-form";
@@ -72,6 +73,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
       <Panel title={t("branding.title")} lead={t("branding.lead", { name: brand.name })}>
         <LogoForm logoUrl={brand.logoUrl} maxKb={maxLogoBytes() / 1024} />
+        <MaintenancePhoneForm phone={brand.maintenancePhone} />
       </Panel>
 
       <Panel title={t("fees.title")} lead={t("fees.lead", { date: isolateDate(today) })} flush>

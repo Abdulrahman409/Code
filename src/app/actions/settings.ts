@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { protectedAction } from "@/lib/authz/guard";
+import { maintenancePhoneSchema, setMaintenancePhone } from "@/lib/branding";
 import { InputError } from "@/lib/authz/types";
 import { ruleFormSchema } from "@/lib/classification/rules";
 import { loadStartingRules, saveRule } from "@/lib/classification/service";
@@ -138,5 +139,17 @@ export const saveDocumentTypeAction = protectedAction(
     revalidatePath("/settings");
     revalidatePath("/compliance");
     return { id };
+  },
+);
+
+/** The administrator sets the phone printed on every unit QR sheet (D19). */
+export const updateMaintenancePhoneAction = protectedAction(
+  "updateMaintenancePhone",
+  "settings:manage",
+  maintenancePhoneSchema,
+  async ({ db, input }) => {
+    await setMaintenancePhone(db, input.phone);
+    revalidatePath("/settings");
+    return { phone: input.phone };
   },
 );

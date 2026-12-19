@@ -97,6 +97,17 @@ Scoped answers: logs on the asset, lease, maintenance request, compliance docume
 - Case page: every saved case on the lease, its contacts and notice files.
 - Each entry: `[2026-12-19 14:05]` in the code font, name (role), what changed, the action, then one line per field: "from 48,000.00 ر.س to 52,000.00 ر.س". The latest 20 show; personal fields stay hidden as they are in the audit log.
 
+### 19. Unit QR sheet (done 19 December 2026)
+
+Scoped answers: the maintenance phone is one company setting the admin enters next to the name and logo, printed on every sheet when set and left off when empty; the fallback under the code is the full tenant link in small monospace (no new short code); sheets print on A5 or A4, one unit at a time or every unit of a property in one go.
+
+- Layout as in the guide, black only: 148 x 210 mm with 14 mm margins and a 1 pt border inset 10 mm. A4 is the same layout scaled by √2.
+- Header: company logo (up to 14 mm high) and name on the start side, the platform emblem in a 10 mm square on the end side, a 0.75 pt rule below.
+- Middle: the property type at 10 pt, then the property's name (or its district or city) and the unit at 22 pt bold. Never the property's code. The QR code at 50 x 50 mm, error correction H, inside a 4 mm white quiet zone with corner crop marks. The instruction in the page's language and, smaller, in the other one.
+- Footer: the full link in the code font on the start side, "هاتف الصيانة" and the number on the end side, the unit code in small type under the link (the unit code serves as the serial; no new numbering).
+- Paper size: an A5 / A4 switch on the page; printing uses that paper size with no browser margins, and the report letterhead stays off.
+- Whole property: "print QR sheets for all units" on the property's units list (roles with maintenance work). One page per unit with a link; units without a link are counted on screen and left out.
+
 ## Points to confirm
 
 - Demo data spread over Riyadh, Jeddah and Dammam: yes (decided 18 December 2026). Full multi-city chosen: scoped as after-pilot item 13 in AFTER-PILOT-PLAN.md.

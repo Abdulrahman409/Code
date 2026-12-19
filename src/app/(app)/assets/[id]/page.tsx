@@ -450,12 +450,20 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         <div className={card} data-testid="units-section">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-semibold">{t("assets.units")}</h2>
-            {/* A rest house has only its built-in unit (decided 16 December 2026). */}
-            {canWrite && asset.type !== "REST_HOUSE" && (
-              <Link href={`/assets/${id}/units/new`} data-testid="add-unit" className="link">
-                {t("register.addUnit")}
-              </Link>
-            )}
+            <div className="flex items-center gap-4">
+              {/* Every unit's QR sheet in one print job (design gap D19). */}
+              {can(user.role, "maintenance:work") && units.some((u) => u.maintenanceToken) && (
+                <Link href={`/assets/${id}/qr`} data-testid="print-all-qr" className="link">
+                  {t("qrSheet.printAll")}
+                </Link>
+              )}
+              {/* A rest house has only its built-in unit (decided 16 December 2026). */}
+              {canWrite && asset.type !== "REST_HOUSE" && (
+                <Link href={`/assets/${id}/units/new`} data-testid="add-unit" className="link">
+                  {t("register.addUnit")}
+                </Link>
+              )}
+            </div>
           </div>
           {units.length === 0 ? (
             <p className="text-sm text-gray-600">{t("register.noUnits")}</p>

@@ -570,3 +570,173 @@ main > * > :nth-child(n + 6) {
     animation: none;
   }
 }
+
+/*
+ * Unit QR sheet (design gap D19): black-first, A5 portrait 148 x 210 mm with
+ * 14 mm margins and a 1 pt border inset 10 mm. A4 is the same layout scaled
+ * by √2, so every size below is multiplied by --s.
+ */
+.qr-sheet {
+  --s: 1;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--s) * 148mm);
+  height: calc(var(--s) * 210mm);
+  padding: calc(var(--s) * 14mm);
+  background: #fff;
+  color: #000;
+  break-after: page;
+  break-inside: avoid;
+}
+.qr-sheet:last-child {
+  break-after: auto;
+}
+.qr-sheet[data-size="a4"] {
+  --s: 1.4142;
+}
+.qr-sheet::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--s) * 10mm);
+  border: calc(var(--s) * 1pt) solid #000;
+  pointer-events: none;
+}
+.qr-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--s) * 4mm);
+  padding-bottom: calc(var(--s) * 3mm);
+  border-bottom: calc(var(--s) * 0.75pt) solid #000;
+}
+.qr-sheet-logo {
+  max-height: calc(var(--s) * 14mm);
+  max-width: calc(var(--s) * 40mm);
+  object-fit: contain;
+}
+.qr-sheet-company {
+  font-size: calc(var(--s) * 11pt);
+  font-weight: 600;
+}
+.qr-sheet-emblem {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--s) * 10mm);
+  height: calc(var(--s) * 10mm);
+  border: calc(var(--s) * 0.75pt) solid #000;
+}
+.qr-sheet-emblem svg {
+  width: 60%;
+  height: 60%;
+}
+.qr-sheet-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--s) * 4mm);
+  text-align: center;
+}
+.qr-sheet-type {
+  font-size: calc(var(--s) * 10pt);
+  font-weight: 500;
+}
+.qr-sheet-title {
+  margin-top: calc(var(--s) * -3mm);
+  font-size: calc(var(--s) * 22pt);
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* 50 mm code inside a 4 mm white quiet zone, with crop marks at the corners. */
+.qr-sheet-code {
+  position: relative;
+  box-sizing: content-box;
+  width: calc(var(--s) * 50mm);
+  height: calc(var(--s) * 50mm);
+  padding: calc(var(--s) * 4mm);
+  background: #fff;
+}
+.qr-sheet-code > div,
+.qr-sheet-code > div svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.qr-sheet-mark {
+  position: absolute;
+  width: calc(var(--s) * 4mm);
+  height: calc(var(--s) * 4mm);
+  border: 0 solid #000;
+}
+.qr-sheet-mark:nth-of-type(1) {
+  top: 0;
+  inset-inline-start: 0;
+  border-top-width: calc(var(--s) * 0.75pt);
+  border-inline-start-width: calc(var(--s) * 0.75pt);
+}
+.qr-sheet-mark:nth-of-type(2) {
+  top: 0;
+  inset-inline-end: 0;
+  border-top-width: calc(var(--s) * 0.75pt);
+  border-inline-end-width: calc(var(--s) * 0.75pt);
+}
+.qr-sheet-mark:nth-of-type(3) {
+  bottom: 0;
+  inset-inline-start: 0;
+  border-bottom-width: calc(var(--s) * 0.75pt);
+  border-inline-start-width: calc(var(--s) * 0.75pt);
+}
+.qr-sheet-mark:nth-of-type(4) {
+  bottom: 0;
+  inset-inline-end: 0;
+  border-bottom-width: calc(var(--s) * 0.75pt);
+  border-inline-end-width: calc(var(--s) * 0.75pt);
+}
+.qr-sheet-say {
+  font-size: calc(var(--s) * 13pt);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.qr-sheet-say-other {
+  font-size: calc(var(--s) * 10pt);
+  margin-top: calc(var(--s) * -2.5mm);
+}
+.qr-sheet-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--s) * 4mm);
+  padding-top: calc(var(--s) * 3mm);
+  border-top: calc(var(--s) * 0.75pt) solid #000;
+}
+.qr-sheet-url {
+  font-family: var(--font-mono);
+  font-size: calc(var(--s) * 6.5pt);
+  word-break: break-all;
+  max-width: calc(var(--s) * 70mm);
+}
+.qr-sheet-phone {
+  font-size: calc(var(--s) * 10pt);
+  font-weight: 600;
+  text-align: end;
+}
+.qr-sheet-serial {
+  font-family: var(--font-mono);
+  font-size: calc(var(--s) * 6pt);
+  margin-top: calc(var(--s) * 1mm);
+}
+@media screen {
+  .qr-sheet {
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+}
+@media print {
+  /* The sheet carries its own header, so the report letterhead stays off. */
+  body:has(.qr-sheet) [data-testid="print-brand"] {
+    display: none;
+  }
+}
