@@ -6,6 +6,7 @@ import { can } from "@/lib/authz/permissions";
 import { agentScorecards, shown, type Scorecard } from "@/lib/dashboard/scorecards";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
+import { Money } from "@/components/money";
 
 /**
  * Agent scorecards (Phase 8, FR-16): one card per agent for the portfolio
@@ -23,7 +24,7 @@ export default async function ScorecardsPage() {
   const locale = await getLocale();
   const today = todayInRiyadh();
   const { cards, withoutAgent } = await agentScorecards(db, today);
-  const sar = (halalas: number) => formatSar(halalas, locale);
+  const sar = (halalas: number) => <Money halalas={halalas} locale={locale} />;
   const list = new Intl.ListFormat(locale, { type: "unit" });
 
   return (
@@ -49,7 +50,13 @@ export default async function ScorecardsPage() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {cards.map((c) => (
-            <Card key={c.agentId} card={c} t={t} sar={sar} list={list} />
+            <Card
+              key={c.agentId}
+              card={c}
+              t={t}
+              sar={(h: number) => formatSar(h, locale)}
+              list={list}
+            />
           ))}
         </div>
       )}
@@ -129,7 +136,7 @@ function Card({
                 {card.incomplete.map((a) => (
                   <li key={a.code} data-testid="incomplete-asset" data-code={a.code}>
                     <span dir="ltr" className="font-medium text-gray-800">
-                      {a.code}
+                      <span className="code">{a.code}</span>
                     </span>
                     {": "}
                     {list.format(a.missing.map((m) => t(`missing.${m}`)))}

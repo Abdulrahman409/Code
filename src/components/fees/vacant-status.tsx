@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui";
 import type { BuildingFee } from "@/lib/fees/vacant";
 import { formatSar, isolateDate } from "@/lib/leases/format";
+import { Money } from "@/components/money";
 
 /** One building's fee or the reason it has none. Also used on the asset page. */
 export async function VacantStatus({ fee, locale }: { fee: BuildingFee; locale: string }) {
@@ -12,7 +13,7 @@ export async function VacantStatus({ fee, locale }: { fee: BuildingFee; locale: 
       return (
         <span className="flex flex-wrap items-center gap-2">
           <Badge tone="warning">{t("status.legallyVacant")}</Badge>
-          <span dir="ltr">{formatSar(fee.feeHalalas, locale)}</span>
+          <span dir="ltr">{<Money halalas={fee.feeHalalas} locale={locale} />}</span>
         </span>
       );
     case "awaitingApproval":

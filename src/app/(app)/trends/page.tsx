@@ -16,6 +16,7 @@ import { Badge, PageHeader, Panel } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { formatAmount, formatSar } from "@/lib/leases/format";
 import { filterQuery, readFilters, trendsReport } from "@/lib/snapshots/queries";
+import { Money } from "@/components/money";
 
 /**
  * Monthly trends (after-pilot item 10, decided 18 December 2026): the last
@@ -36,7 +37,7 @@ export default async function TrendsPage(props: {
   const months = report.months;
   const latest = months.at(-1);
   const previous = months.at(-2);
-  const sar = (h: number) => formatSar(h, locale);
+  const sar = (h: number) => <Money halalas={h} locale={locale} />;
 
   const chartMonths: ChartMonth[] = months.map((m, i) => ({
     month: m.month,
@@ -123,10 +124,12 @@ export default async function TrendsPage(props: {
                 <Kpi
                   testId="kpi-risk"
                   label={t("valueAtRisk")}
-                  value={sar(latest.totals.valueAtRisk)}
+                  value={formatSar(latest.totals.valueAtRisk, locale)}
                   change={
                     previous
-                      ? signed(latest.totals.valueAtRisk - previous.totals.valueAtRisk, sar)
+                      ? signed(latest.totals.valueAtRisk - previous.totals.valueAtRisk, (h) =>
+                          formatSar(h, locale),
+                        )
                       : null
                   }
                   t={t}

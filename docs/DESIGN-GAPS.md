@@ -32,6 +32,8 @@ These live in `src/app/globals.css`, so one change restyles the whole app.
 
 ## B. Words and numbers
 
+Done. Amounts keep halalas ("145,000.00 ر.س", "SAR 145,000.00"); the symbol is lighter on screen and plain text in sentences, the Excel files and print. Field labels such as "(ريال)" are unchanged. Codes in tables, lists and the Ejar number use IBM Plex Mono; page titles stay in the main font.
+
 | #   | Item                       | Now                                              | Guide                                                      |
 | --- | -------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | 9   | Digits in Arabic sentences | two messages use Arabic-Indic digits ("١٢ شهرًا") | Western digits everywhere                                  |

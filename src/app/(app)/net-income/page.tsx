@@ -9,6 +9,7 @@ import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatAmount, formatSar, isolateDate } from "@/lib/leases/format";
 import { netIncomeReport } from "@/lib/net-income/queries";
 import { CityFilter, cityParam } from "@/components/city-filter";
+import { Money } from "@/components/money";
 
 /**
  * Net income and net yield over the last 12 months (after-pilot item 2).
@@ -29,7 +30,8 @@ export default async function NetIncomePage({
   const report = await netIncomeReport(db, todayInRiyadh(), city);
   const { totals } = report;
 
-  const sar = (halalas: number | null) => (halalas === null ? "—" : formatSar(halalas, locale));
+  const sar = (halalas: number | null) =>
+    halalas === null ? "—" : <Money halalas={halalas} locale={locale} />;
   // In the table the currency is named once, in the column header.
   const amt = (halalas: number | null) => (halalas === null ? "—" : formatAmount(halalas));
   const inSar = (label: string) => t("inSar", { label });
@@ -121,7 +123,7 @@ export default async function NetIncomePage({
                   <tr key={r.assetId} data-testid="ni-row" data-code={r.code}>
                     <td>
                       <Link href={`/assets/${r.assetId}`} className="link" dir="ltr">
-                        {r.code}
+                        <span className="code">{r.code}</span>
                       </Link>
                     </td>
                     <td>{ta(`types.${r.type}`)}</td>

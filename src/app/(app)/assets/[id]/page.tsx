@@ -24,6 +24,7 @@ import { ExpenseForm } from "@/components/expenses/expense-form";
 import { ComplianceSection } from "@/components/compliance/compliance-section";
 import { addMonths, fromDbDate } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
+import { Money } from "@/components/money";
 
 function Row({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
   return (
@@ -58,7 +59,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           maximumFractionDigits: 2,
         }).format(Number(v));
   const sar = (v: unknown) =>
-    v === null || v === undefined ? null : `${number(v, 2)} ${locale === "ar" ? "ريال" : "SAR"}`;
+    v === null || v === undefined ? null : formatSar(toHalalas(String(v)), locale);
   const yesNo = (v: boolean | null) =>
     v === null ? null : t(v ? "assetForm.yes" : "assetForm.no");
 
@@ -466,7 +467,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                         data-testid="unit-link"
                         className="link"
                       >
-                        {u.code}
+                        <span className="code">{u.code}</span>
                       </Link>
                     </td>
                     <td className="p-1">{t(`unitForm.types.${u.type}`)}</td>
@@ -571,7 +572,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
             <p className="text-sm text-gray-600">
               {t("expenses.total12")}:{" "}
               <strong data-testid="expenses-total" data-halalas={total12Halalas}>
-                {formatSar(total12Halalas, locale)}
+                {<Money halalas={total12Halalas} locale={locale} />}
               </strong>
             </p>
           </div>

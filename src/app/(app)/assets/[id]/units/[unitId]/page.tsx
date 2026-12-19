@@ -9,6 +9,7 @@ import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { occupancyByUnit, unitLeases } from "@/lib/leases/queries";
 import { qrSvg, tenantLinkUrl } from "@/lib/maintenance/qr";
+import { Money } from "@/components/money";
 
 /** A unit with its leases (FR-07), each with its arrears and expiry alert. */
 export default async function UnitPage({ params }: PageProps<"/assets/[id]/units/[unitId]">) {
@@ -28,7 +29,7 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
   ]);
   const occ = occupancy.get(unit.id)!;
   const canWrite = can(user.role, "lease:write");
-  const sar = (h: number) => formatSar(h, locale);
+  const sar = (h: number) => <Money halalas={h} locale={locale} />;
   const card = "card panel";
   // The tenant's maintenance link: shown to those who work requests; only
   // the portfolio manager creates or replaces it.

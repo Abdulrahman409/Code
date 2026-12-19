@@ -6,6 +6,7 @@ import { VacantStatus } from "@/components/fees/vacant-status";
 import { cityName } from "@/lib/cities/list";
 import { formatSar } from "@/lib/leases/format";
 import { toHalalas } from "@/lib/leases/money";
+import { Money } from "@/components/money";
 
 type Report = Awaited<ReturnType<typeof vacantFeeReport>>;
 
@@ -21,7 +22,7 @@ export async function VacantFeeSection({
   city: string;
 }) {
   const t = await getTranslations("vacantFee");
-  const sar = (halalas: number) => formatSar(halalas, locale);
+  const sar = (halalas: number) => <Money halalas={halalas} locale={locale} />;
   const { settings } = report;
   const complete = settings.ratePercent !== null && settings.legalMonths !== null;
 
@@ -64,7 +65,7 @@ export async function VacantFeeSection({
                   <tr key={b.assetId} data-testid="vacant-building" data-status={b.status}>
                     <td>
                       <Link href={`/assets/${b.assetId}`} className="link" dir="ltr">
-                        {b.code}
+                        <span className="code">{b.code}</span>
                       </Link>
                     </td>
                     <td>{b.ownerName}</td>

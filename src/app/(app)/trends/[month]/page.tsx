@@ -87,7 +87,7 @@ export default async function TrendMonthPage(props: PageProps<"/trends/[month]">
                         className="link"
                         dir="ltr"
                       >
-                        {p.code}
+                        <span className="code">{p.code}</span>
                       </Link>
                     </td>
                     <td>{ta(`types.${p.assetType}`)}</td>

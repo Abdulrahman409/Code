@@ -10,6 +10,7 @@ import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { fromHalalas } from "@/lib/leases/money";
 import { lineStatus, unitLeases } from "@/lib/leases/queries";
+import { Money } from "@/components/money";
 
 /**
  * One lease: its fields, payment schedule, collections and arrears ageing
@@ -29,7 +30,7 @@ export default async function LeasePage({
 
   const t = await getTranslations();
   const locale = await getLocale();
-  const sar = (h: number) => formatSar(h, locale);
+  const sar = (h: number) => <Money halalas={h} locale={locale} />;
   const canWrite = can(user.role, "lease:write");
   const card = "card panel";
   const unitHref = `/assets/${id}/units/${unit.id}`;
@@ -68,7 +69,11 @@ export default async function LeasePage({
         {row(t("leases.paymentFrequency"), t(`leases.frequencies.${lease.paymentFrequency}`))}
         {row(
           t("leases.ejarContractNumber"),
-          lease.ejarContractNumber && <bdi dir="ltr">{lease.ejarContractNumber}</bdi>,
+          lease.ejarContractNumber && (
+            <bdi dir="ltr" className="code">
+              {lease.ejarContractNumber}
+            </bdi>
+          ),
         )}
         {row(t("leases.termRent"), sar(lease.termRent), "lease-term-rent")}
         {row(t("leases.collected"), sar(lease.collected), "lease-collected")}

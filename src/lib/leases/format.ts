@@ -13,10 +13,21 @@ export function formatAmount(halalas: number): string {
   return `${negative ? "-" : ""}${grouped}.${cents}`;
 }
 
-/** "15,000.00 ريال" or "15,000.00 SAR", with Western digits in both languages. */
+/** The currency symbol for each language (DESIGN-GUIDE.md: "145,000 ر.س", "SAR 145,000"). */
+export function currencySymbol(locale: string): string {
+  return locale === "ar" ? "ر.س" : "SAR";
+}
+
+/**
+ * "15,000.00 ر.س" or "SAR 15,000.00", with Western digits in both languages.
+ * Plain text, for sentences, attributes and exports; on screen, the Money
+ * component shows the same text with a lighter symbol.
+ */
 export function formatSar(halalas: number, locale: string): string {
   const amount = formatAmount(halalas);
-  return locale === "ar" ? `${amount} ريال` : `${amount} SAR`;
+  return locale === "ar"
+    ? `${amount} ${currencySymbol(locale)}`
+    : `${currencySymbol(locale)} ${amount}`;
 }
 
 /** A yyyy-mm-dd date kept left-to-right inside Arabic text. */

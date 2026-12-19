@@ -113,10 +113,10 @@ test.beforeAll(async () => {
 
 test.afterAll(cleanUp);
 
-/** "55,000.50 ريال" -> 5500050 halalas. */
+/** "55,000.50 ر.س" -> 5500050 halalas. */
 function halalas(text: string) {
   const negative = text.includes("-");
-  const digits = text.replace(/[^\d.]/g, "");
+  const digits = text.replace("ر.س", "").replace(/[^\d.]/g, "");
   const value = Math.round(Number(digits) * 100);
   return negative ? -value : value;
 }

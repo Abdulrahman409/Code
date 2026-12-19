@@ -78,15 +78,16 @@ test("manager sees the three lists with the hand-calculated figures", async ({ p
   await expect(page.getByTestId("page-leases")).toBeVisible();
 
   const past = rowOf("arrears-list", PAST)(page);
-  await expect(past.locator("td").nth(5)).toHaveText("12,000.00 ريال"); // over a year
-  await expect(past.getByTestId("arrears-total")).toHaveText("12,000.00 ريال");
+  await expect(past.locator("td").nth(5)).toHaveText("12,000.00 ر.س"); // over a year
+  await expect(past.getByTestId("arrears-total")).toHaveText("12,000.00 ر.س");
   await expect(rowOf("arrears-list", RUNNING)(page).getByTestId("arrears-total")).toHaveText(
-    "12,000.00 ريال",
+    "12,000.00 ر.س",
   );
 
   // The footer adds up the bands, and the bands add up to the total.
   const cells = await page.getByTestId("arrears-sum").locator("td").allTextContents();
-  const amount = (s: string) => Math.round(Number(s.replace(/[^\d.]/g, "")) * 100);
+  const amount = (s: string) =>
+    Math.round(Number(s.replace("ر.س", "").replace(/[^\d.]/g, "")) * 100);
   const [, , upTo90, upTo365, over365, total] = cells.map(amount); // label, hidden tenant cell, bands, total
   expect(upTo90 + upTo365 + over365).toBe(total);
   expect(total).toBeGreaterThanOrEqual(2_400_000);

@@ -47,8 +47,8 @@ function rows(sheet: ExcelJS.Worksheet): ExcelJS.CellValue[][] {
 }
 
 const lastRow = (sheet: ExcelJS.Worksheet) => rows(sheet).at(-1)!;
-/** "727,500.00 ريال" on screen, in riyals. */
-const riyals = (text: string) => Number(text.replace(/[^\d.]/g, ""));
+/** "727,500.00 ر.س" on screen, in riyals. */
+const riyals = (text: string) => Number(text.replace("ر.س", "").replace(/[^\d.]/g, ""));
 
 test("every sheet names the company under its title", async ({ browser, baseURL }) => {
   const page = await as(browser, baseURL!, "manager");

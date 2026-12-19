@@ -12,6 +12,7 @@ import { VacantFeeSection } from "./vacant-section";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { toHalalas } from "@/lib/leases/money";
+import { Money } from "@/components/money";
 
 /**
  * Fees page (Phase 7): white land fees per owner and plot, then the vacant
@@ -59,7 +60,7 @@ export default async function FeesPage({
           minimumFractionDigits: digits,
           maximumFractionDigits: 2,
         }).format(Number(v));
-  const sar = (halalas: number) => formatSar(halalas, locale);
+  const sar = (halalas: number) => <Money halalas={halalas} locale={locale} />;
   const overCount = report.owners.filter((o) => o.meetsThreshold).length;
 
   return (
@@ -110,7 +111,9 @@ export default async function FeesPage({
                   <tr key={p.assetId} data-testid="fees-no-rates-plot" data-code={p.code}>
                     <td>
                       <Link href={`/assets/${p.assetId}`} className="link">
-                        <bdi dir="ltr">{p.code}</bdi>
+                        <bdi dir="ltr" className="code">
+                          {p.code}
+                        </bdi>
                       </Link>
                     </td>
                     <td>{p.ownerName}</td>
@@ -174,7 +177,7 @@ export default async function FeesPage({
                   <tr key={plot.assetId} data-testid="fees-plot" data-status={plot.status}>
                     <td>
                       <Link href={`/assets/${plot.assetId}`} className="link" dir="ltr">
-                        {plot.code}
+                        <span className="code">{plot.code}</span>
                       </Link>
                     </td>
                     <td>{plot.input.priorityCategory ?? "—"}</td>

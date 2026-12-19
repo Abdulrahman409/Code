@@ -10,6 +10,7 @@ import { can } from "@/lib/authz/permissions";
 import { classificationReport } from "@/lib/classification/service";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
+import { Money } from "@/components/money";
 
 /**
  * Classification (Phase 7 step 4, FR-14 and FR-15): every approved asset with
@@ -35,7 +36,7 @@ export default async function ClassificationPage({
     assets,
     unclassified: assets.filter((a) => a.status === null).length,
   };
-  const sar = (halalas: number) => formatSar(halalas, locale);
+  const sar = (halalas: number) => <Money halalas={halalas} locale={locale} />;
   const total = report.assets.reduce((sum, a) => sum + a.valueAtRiskHalalas, 0);
 
   return (
@@ -105,7 +106,7 @@ export default async function ClassificationPage({
                     <td>{i + 1}</td>
                     <td>
                       <Link href={`/assets/${a.assetId}`} className="link" dir="ltr">
-                        {a.code}
+                        <span className="code">{a.code}</span>
                       </Link>
                     </td>
                     <td>{a.ownerName}</td>

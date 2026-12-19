@@ -10,6 +10,7 @@ import { daysOverdue, outstanding } from "@/lib/leases/arrears";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { maxUploadBytes } from "@/lib/storage/file-type";
+import { Money } from "@/components/money";
 
 /**
  * One lease's arrears case file (after-pilot item 3): the rent overdue, the
@@ -28,7 +29,7 @@ export default async function CasePage({ params }: PageProps<"/cases/[leaseId]">
   }
   const t = await getTranslations("cases");
   const locale = await getLocale();
-  const sar = (h: number) => formatSar(h, locale);
+  const sar = (h: number) => <Money halalas={h} locale={locale} />;
   const th = "p-1 text-start font-normal text-gray-600";
 
   const current = state.current;
@@ -114,7 +115,11 @@ export default async function CasePage({ params }: PageProps<"/cases/[leaseId]">
 
       <Panel
         title={t("overdueTitle")}
-        lead={state.overdue.length ? t("overdueTotal", { amount: sar(totalOverdue) }) : undefined}
+        lead={
+          state.overdue.length
+            ? t("overdueTotal", { amount: formatSar(totalOverdue, locale) })
+            : undefined
+        }
         testId="case-overdue"
         flush
       >

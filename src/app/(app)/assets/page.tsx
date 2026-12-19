@@ -104,7 +104,9 @@ export default async function AssetsPage({
                               className="link"
                               data-testid="asset-row"
                             >
-                              <bdi dir="ltr">{asset.code}</bdi>
+                              <bdi dir="ltr" className="code">
+                                {asset.code}
+                              </bdi>
                             </Link>
                           </td>
                           <td>{t(`assets.types.${asset.type}`)}</td>
@@ -137,7 +139,7 @@ export default async function AssetsPage({
                                         }`}
                                       >
                                         <bdi dir="ltr" className="font-medium">
-                                          {unit.code}
+                                          <span className="code">{unit.code}</span>
                                         </bdi>
                                         <span className="text-gray-500">
                                           {t(`unitForm.types.${unit.type}`)} ·{" "}

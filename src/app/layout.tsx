@@ -23,6 +23,12 @@ const plexLatin = localFont({
   ],
 });
 
+// IBM Plex Mono for codes and references (asset, unit and contract numbers).
+const plexMono = localFont({
+  variable: "--font-plex-mono",
+  src: [{ path: "./fonts/plex-mono-latin-400.woff2", weight: "400" }],
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
   return { title: t("name") };
@@ -34,7 +40,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       dir={directionOf(locale)}
-      className={`${plexArabic.variable} ${plexLatin.variable} h-full antialiased`}
+      className={`${plexArabic.variable} ${plexLatin.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>

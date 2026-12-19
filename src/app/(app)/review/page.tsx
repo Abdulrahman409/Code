@@ -71,7 +71,7 @@ export default async function ReviewPage() {
                 <tr key={a.id} data-testid="review-row" data-code={a.code}>
                   <td className="p-1" dir="ltr">
                     <Link href={`/review/${a.id}`} data-testid="review-link" className="link">
-                      {a.code}
+                      <span className="code">{a.code}</span>
                     </Link>
                   </td>
                   <td className="p-1">{t(`assets.types.${a.type}`)}</td>

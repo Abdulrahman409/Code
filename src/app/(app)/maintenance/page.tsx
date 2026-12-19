@@ -12,6 +12,7 @@ import { riyadhDateTime, STATUS_TONE } from "@/lib/maintenance/format";
 import { listJobTypes } from "@/lib/maintenance/job-types";
 import { maintenanceList, requestTargets, type RequestRow } from "@/lib/maintenance/queries";
 import { approvalLimit } from "@/lib/settings/service";
+import { Money } from "@/components/money";
 
 /**
  * Maintenance (after-pilot item 1): open requests, late ones first, then the
@@ -34,7 +35,8 @@ export default async function MaintenancePage() {
   const open = openAll.filter((r) => r.status !== "RECEIVED");
   const t = await getTranslations("maintenance");
   const locale = await getLocale();
-  const sar = (v: string | null) => (v === null ? "—" : formatSar(toHalalas(v), locale));
+  const sar = (v: string | null) =>
+    v === null ? "—" : <Money halalas={toHalalas(v)} locale={locale} />;
   const th = "p-1 text-start font-normal text-gray-600";
 
   const flags = (r: RequestRow) => (

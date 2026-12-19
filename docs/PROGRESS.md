@@ -1142,3 +1142,13 @@ Approved: the whole design gaps list (A, B and C now, D scoped one item at a tim
 - Full run: 246 browser tests pass, the owner page still fits one 1366 by 768 screen.
 
 Next: B (Western digits, currency symbol, code font).
+
+### Design gaps B: digits, currency, code font (19 December 2026)
+
+- The two messages with Arabic-Indic digits now use Western digits.
+- Amounts read "145,000.00 ر.س" in Arabic and "SAR 145,000.00" in English (halalas kept). On screen the new `Money` component (`src/components/money.tsx`) shows the symbol lighter than the figure; `formatSar` stays plain text for sentences, attributes and exports.
+- IBM Plex Mono (one file, served from our server, licence beside it) for asset and unit codes in tables and lists and the Ejar number.
+- Test helpers that read amounts from the screen now drop the symbol first (it contains a dot).
+- Full run: 348 unit tests pass; the browser suite passes after the helper fix (the three tests it broke and two that had not run, rerun and passing).
+
+Next: C (menu groups, menu footer, logo square, login).

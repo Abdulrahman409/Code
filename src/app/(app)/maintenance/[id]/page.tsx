@@ -17,6 +17,7 @@ import { toHalalas } from "@/lib/leases/money";
 import { riyadhDateTime, riyadhInputValue, STATUS_TONE } from "@/lib/maintenance/format";
 import { contractorChoices, requestDetail } from "@/lib/maintenance/queries";
 import { approvalLimit } from "@/lib/settings/service";
+import { Money } from "@/components/money";
 
 /** One maintenance request: what is wrong, its work order, and the next step. */
 export default async function MaintenanceRequestPage({ params }: PageProps<"/maintenance/[id]">) {
@@ -31,7 +32,8 @@ export default async function MaintenanceRequestPage({ params }: PageProps<"/mai
   }
   const t = await getTranslations("maintenance");
   const locale = await getLocale();
-  const sar = (v: string | null) => (v === null ? "—" : formatSar(toHalalas(v), locale));
+  const sar = (v: string | null) =>
+    v === null ? "—" : <Money halalas={toHalalas(v)} locale={locale} />;
   const canWork = can(user.role, "maintenance:work");
   const canApprove = can(user.role, "maintenance:approve");
   const [contractors, limit] =
@@ -218,7 +220,9 @@ export default async function MaintenanceRequestPage({ params }: PageProps<"/mai
                   requestId={r.id}
                   contractors={contractors}
                   limitText={
-                    limit === null ? t("limitUnset") : t("limitText", { limit: sar(limit) })
+                    limit === null
+                      ? t("limitUnset")
+                      : t("limitText", { limit: formatSar(toHalalas(limit), locale) })
                   }
                 />
               ))}

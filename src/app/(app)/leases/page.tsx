@@ -9,6 +9,7 @@ import { can } from "@/lib/authz/permissions";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { leaseLists, type LeaseRow } from "@/lib/leases/lists";
+import { Money } from "@/components/money";
 
 /**
  * Expiry alerts, arrears report and uncollected units (FR-08 to FR-10),
@@ -21,7 +22,7 @@ export default async function LeasesPage() {
   const { alerts, arrears, arrearsTotal, uncollected } = await leaseLists(db, today);
   const t = await getTranslations();
   const locale = await getLocale();
-  const sar = (h: number) => formatSar(h, locale);
+  const sar = (h: number) => <Money halalas={h} locale={locale} />;
   const showCases = can(user.role, "case:read");
   const card = "card panel";
   const th = "p-1 text-start font-normal text-gray-600";

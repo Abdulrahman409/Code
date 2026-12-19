@@ -39,7 +39,7 @@ test("the manager enters a purchase price; it shows on the asset and in the chan
   await page.locator('input[name="purchasePrice"]').fill("2400000");
   await page.getByTestId("asset-save").click();
   await page.waitForURL(`**/assets/${id}`);
-  await expect(page.getByTestId("purchase-price")).toHaveText("2,400,000.00 ريال");
+  await expect(page.getByTestId("purchase-price")).toHaveText("2,400,000.00 ر.س");
 
   const row = await one<{ purchasePrice: string }>(
     `SELECT "purchasePrice"::text AS "purchasePrice" FROM "Asset" WHERE id = $1`,

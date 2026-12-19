@@ -97,18 +97,16 @@ test("agent records a lease and collections; arrears match the hand calculation"
   });
   await expect(page.getByTestId("page-lease")).toBeVisible();
   await expect(page.getByTestId("payment-row")).toHaveCount(4);
-  await expect(page.getByTestId("payment-due")).toHaveText(Array(4).fill("10,000.00 ريال"));
-  await expect(page.getByTestId("lease-term-rent")).toHaveText("40,000.00 ريال");
+  await expect(page.getByTestId("payment-due")).toHaveText(Array(4).fill("10,000.00 ر.س"));
+  await expect(page.getByTestId("lease-term-rent")).toHaveText("40,000.00 ر.س");
 
   // First payment in full; the second in two parts (2,000 + 500).
   await collect(page, "2020-01-01", "10000", "2020-01-03");
-  await expect(row(page, "2020-01-01").getByTestId("payment-owed")).toHaveText("0.00 ريال");
+  await expect(row(page, "2020-01-01").getByTestId("payment-owed")).toHaveText("0.00 ر.س");
   await collect(page, "2020-04-01", "2000", "2020-04-02");
-  await expect(row(page, "2020-04-01").getByTestId("payment-owed")).toHaveText("8,000.00 ريال");
+  await expect(row(page, "2020-04-01").getByTestId("payment-owed")).toHaveText("8,000.00 ر.س");
   await collect(page, "2020-04-01", "500", "2020-05-10");
-  await expect(row(page, "2020-04-01").getByTestId("payment-collected")).toHaveText(
-    "2,500.00 ريال",
-  );
+  await expect(row(page, "2020-04-01").getByTestId("payment-collected")).toHaveText("2,500.00 ر.س");
 
   // More than what is left is refused.
   await collect(page, "2020-04-01", "7500.01", "2020-05-11");
@@ -117,11 +115,11 @@ test("agent records a lease and collections; arrears match the hand calculation"
   );
 
   // By hand: owed 0 + 7,500 + 10,000 + 10,000 = 27,500, all over a year late.
-  await expect(page.getByTestId("ageing-upTo90")).toHaveText("0.00 ريال");
-  await expect(page.getByTestId("ageing-upTo365")).toHaveText("0.00 ريال");
-  await expect(page.getByTestId("ageing-over365")).toHaveText("27,500.00 ريال");
-  await expect(page.getByTestId("ageing-total")).toHaveText("27,500.00 ريال");
-  await expect(page.getByTestId("lease-collected")).toHaveText("12,500.00 ريال");
+  await expect(page.getByTestId("ageing-upTo90")).toHaveText("0.00 ر.س");
+  await expect(page.getByTestId("ageing-upTo365")).toHaveText("0.00 ر.س");
+  await expect(page.getByTestId("ageing-over365")).toHaveText("27,500.00 ر.س");
+  await expect(page.getByTestId("ageing-total")).toHaveText("27,500.00 ر.س");
+  await expect(page.getByTestId("lease-collected")).toHaveText("12,500.00 ر.س");
   await expect(page.getByTestId("lease-alert")).toHaveText("منتهٍ دون تجديد");
 
   const db = await one<{ collected: string; date: string }>(
@@ -135,7 +133,7 @@ test("agent records a lease and collections; arrears match the hand calculation"
   await page.goto(unitPath);
   await expect(page.getByTestId("unit-occupancy")).toContainText("شاغرة");
   await expect(page.getByTestId("unit-occupancy")).toContainText("⁦2021-01-01⁩");
-  await expect(page.getByTestId("lease-arrears")).toHaveText("27,500.00 ريال");
+  await expect(page.getByTestId("lease-arrears")).toHaveText("27,500.00 ر.س");
 });
 
 test("after a collection only the allowed fields change; overlaps are refused", async ({
@@ -153,12 +151,12 @@ test("after a collection only the allowed fields change; overlaps are refused", 
   await fillLease(page, { endDate: "2020-11-15" });
   await expect(page.getByTestId("page-lease")).toBeVisible();
   await expect(page.getByTestId("payment-due")).toHaveText([
-    "10,000.00 ريال",
-    "10,000.00 ريال",
-    "10,000.00 ريال",
-    "5,000.00 ريال",
+    "10,000.00 ر.س",
+    "10,000.00 ر.س",
+    "10,000.00 ر.س",
+    "5,000.00 ر.س",
   ]);
-  await expect(page.getByTestId("ageing-total")).toHaveText("22,500.00 ريال");
+  await expect(page.getByTestId("ageing-total")).toHaveText("22,500.00 ر.س");
 
   const status = await one<{ reviewStatus: string }>(
     `SELECT "reviewStatus" FROM "Asset" WHERE code = 'A-BLD-001'`,

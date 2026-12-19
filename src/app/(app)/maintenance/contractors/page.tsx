@@ -9,6 +9,7 @@ import { formatSar } from "@/lib/leases/format";
 import { toHalalas } from "@/lib/leases/money";
 import { listJobTypes } from "@/lib/maintenance/job-types";
 import { contractorList } from "@/lib/maintenance/queries";
+import { Money } from "@/components/money";
 
 /**
  * Contractors (after-pilot item 1): agreed prices and response times per job
@@ -94,7 +95,9 @@ export default async function ContractorsPage() {
                 >
                   {c.overPrice}
                   {c.overHalalas > 0 && (
-                    <span className="ms-1 text-xs">(+{formatSar(c.overHalalas, locale)})</span>
+                    <span className="ms-1 text-xs">
+                      (+{<Money halalas={c.overHalalas} locale={locale} />})
+                    </span>
                   )}
                 </dd>
               </div>
@@ -116,7 +119,7 @@ export default async function ContractorsPage() {
                     <tr key={r.jobTypeId} data-testid="rate-row" data-job={r.jobType}>
                       <td className="p-1">{r.jobType}</td>
                       <td className="p-1 whitespace-nowrap">
-                        {formatSar(toHalalas(r.agreedPrice), locale)}
+                        {<Money halalas={toHalalas(r.agreedPrice)} locale={locale} />}
                       </td>
                       <td className="p-1">{t("hours", { hours: r.responseHours })}</td>
                     </tr>

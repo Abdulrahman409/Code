@@ -8,6 +8,7 @@ import { can } from "@/lib/authz/permissions";
 import { casesList } from "@/lib/cases/queries";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
+import { Money } from "@/components/money";
 
 const STAGE_TONE = {
   OPEN: "warning",
@@ -94,7 +95,7 @@ export default async function CasesPage() {
                       </span>
                     </td>
                     <td className="p-1 font-semibold whitespace-nowrap" data-testid="case-overdue">
-                      {formatSar(r.overdue, locale)}
+                      {<Money halalas={r.overdue} locale={locale} />}
                     </td>
                     <td className="p-1">{r.daysLate}</td>
                     <td className="p-1">

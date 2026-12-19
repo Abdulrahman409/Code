@@ -11,6 +11,7 @@
 
 @theme inline {
   --font-sans: var(--font-plex-latin), var(--font-plex-arabic), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
   /*
    * Brand (DESIGN-GUIDE.md section 1): one deep teal-navy, from tint to ink.
@@ -516,4 +517,17 @@ main > * > :nth-child(n + 6) {
   background-size:
     auto,
     22px 22px;
+}
+
+/* The currency symbol next to an amount: lighter than the figure, same colour. */
+.currency {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* Codes and references (asset, unit and contract numbers) in IBM Plex Mono. */
+.code {
+  font-family: var(--font-mono);
+  font-size: 0.93em;
+  letter-spacing: 0;
 }

@@ -109,7 +109,7 @@ async function netExpenses(page: Page, code: string) {
     .locator(`[data-testid="ni-row"][data-code="${code}"]`)
     .getByTestId("ni-row-expenses")
     .innerText({ timeout: 10_000 });
-  return Math.round(Number(text.replace(/[^\d.]/g, "")) * 100);
+  return Math.round(Number(text.replace("ر.س", "").replace(/[^\d.]/g, "")) * 100);
 }
 
 let doneId = "";

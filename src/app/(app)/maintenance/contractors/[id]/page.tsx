@@ -7,6 +7,7 @@ import { formatSar } from "@/lib/leases/format";
 import { toHalalas } from "@/lib/leases/money";
 import { riyadhDateTime, STATUS_TONE } from "@/lib/maintenance/format";
 import { contractorList, contractorOrders } from "@/lib/maintenance/queries";
+import { Money } from "@/components/money";
 
 /** One contractor's work orders, with late visits and costs above the agreed price flagged. */
 export default async function ContractorPage({
@@ -24,7 +25,8 @@ export default async function ContractorPage({
   const t = await getTranslations("contractors");
   const tm = await getTranslations("maintenance");
   const locale = await getLocale();
-  const sar = (v: string | null) => (v === null ? "—" : formatSar(toHalalas(v), locale));
+  const sar = (v: string | null) =>
+    v === null ? "—" : <Money halalas={toHalalas(v)} locale={locale} />;
   const th = "p-1 text-start font-normal text-gray-600";
 
   return (

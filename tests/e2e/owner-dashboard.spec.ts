@@ -94,7 +94,7 @@ async function loadPilotScale() {
   );
 }
 
-/** "ريال 30,000.00" or "2 من 3" to its numbers. */
+/** "30,000.00 ر.س" or "2 من 3" to its numbers. */
 const amount = async (page: Page, testId: string) =>
   Number(
     ((await page.getByTestId(testId).innerText()).match(/[\d,]+\.\d{2}/)?.[0] ?? "").replace(

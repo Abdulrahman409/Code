@@ -14,6 +14,7 @@ import { formatSar, longDates } from "@/lib/leases/format";
 import { mapSources } from "@/lib/map/files";
 import { frozenCollection } from "@/lib/snapshots/queries";
 import { groupCounts, TYPE_GROUPS } from "@/lib/register/constants";
+import { Money } from "@/components/money";
 
 /**
  * The portfolio overview (showpiece, 16 December 2026): the owner page's
@@ -40,7 +41,7 @@ export default async function OverviewPage() {
     return f ? { month: m.month, dueHalalas: f.due, collectedHalalas: f.collected } : m;
   });
   const groups = groupCounts(o.byType);
-  const sar = (halalas: number) => formatSar(halalas, locale);
+  const sar = (halalas: number) => <Money halalas={halalas} locale={locale} />;
   const dates = longDates(today, locale);
   const canEdit = can(user.role, "asset:write");
   const mapFiles = await mapSources();
@@ -58,7 +59,7 @@ export default async function OverviewPage() {
       [tt(a.type), a.district].filter(Boolean).join(" · "),
       a.valueHalalas === null
         ? `${t("value")}: ${t("noValue")}`
-        : `${t("value")}: ${sar(a.valueHalalas)}`,
+        : `${t("value")}: ${formatSar(a.valueHalalas, locale)}`,
     ],
   }));
   const letShare = o.units === 0 ? null : Math.round((o.letUnits / o.units) * 100);
@@ -152,7 +153,7 @@ export default async function OverviewPage() {
                       className="badge"
                       title={canEdit ? t("addLocation") : undefined}
                     >
-                      {a.code}
+                      <span className="code">{a.code}</span>
                     </Link>
                   </li>
                 ))}
@@ -182,7 +183,11 @@ export default async function OverviewPage() {
             locale={locale}
             labels={{ due: t("due"), collected: t("collected"), axis: t("axis") }}
             describe={(month, due, collected) =>
-              t("monthLabel", { month, due: sar(due), collected: sar(collected) })
+              t("monthLabel", {
+                month,
+                due: formatSar(due, locale),
+                collected: formatSar(collected, locale),
+              })
             }
           />
         </div>
@@ -226,7 +231,7 @@ export default async function OverviewPage() {
                       <TypeIcon type={a.type} size="sm" />
                       <div className="min-w-0">
                         <p className="truncate font-semibold" dir="ltr">
-                          {a.code}
+                          <span className="code">{a.code}</span>
                         </p>
                         <p className="truncate text-xs text-gray-600">
                           {[tt(a.type), a.district].filter(Boolean).join(" · ")}

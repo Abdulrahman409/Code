@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatSar } from "@/lib/leases/format";
+import { formatAmount } from "@/lib/leases/format";
+import { MoneyAmount } from "@/components/money";
 
 /**
  * A figure that counts up from zero when the page opens.
@@ -24,7 +25,11 @@ export function CountUp({
   durationMs?: number;
 }) {
   const format = (v: number) =>
-    kind === "sar" ? formatSar(Math.round(v), locale) : Math.round(v).toLocaleString("en-US");
+    kind === "sar" ? (
+      <MoneyAmount amount={formatAmount(Math.round(v))} locale={locale} />
+    ) : (
+      Math.round(v).toLocaleString("en-US")
+    );
   const [shown, setShown] = useState<number | null>(null);
   const frame = useRef(0);
 

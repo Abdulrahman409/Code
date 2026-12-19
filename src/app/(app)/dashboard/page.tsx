@@ -12,6 +12,7 @@ import { ownerDashboard } from "@/lib/dashboard/owner";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate, longDates, riyadhHour } from "@/lib/leases/format";
 import { groupCounts, TYPE_GROUPS } from "@/lib/register/constants";
+import { Money } from "@/components/money";
 
 /**
  * The owner page (Phase 8, FR-17): what is at risk, where it comes from, and
@@ -37,7 +38,7 @@ export default async function DashboardPage() {
   const cc = compliance?.counts;
   const complianceDue = cc ? cc.expired + cc.missing + cc.dueSoon : 0;
   const groups = groupCounts(d.byType);
-  const sar = (halalas: number) => formatSar(halalas, locale);
+  const sar = (halalas: number) => <Money halalas={halalas} locale={locale} />;
 
   const biggest = d.causes[0].halalas;
   const letShare = d.units === 0 ? 0 : (d.letUnits / d.units) * 100;
@@ -219,7 +220,7 @@ export default async function DashboardPage() {
                     <td className="text-gray-500">{i + 1}</td>
                     <td>
                       <Link href={`/assets/${a.assetId}`} className="link" dir="ltr">
-                        {a.code}
+                        <span className="code">{a.code}</span>
                       </Link>
                     </td>
                     {manyOwners && <td>{a.ownerName}</td>}
