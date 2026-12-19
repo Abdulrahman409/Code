@@ -19,7 +19,10 @@ export function assetScope(user: UserContext): Prisma.AssetWhereInput {
   if (ORG_WIDE_ROLES.includes(user.role)) return {};
   switch (user.role) {
     case "OWNER":
-      return user.ownerId ? { ownerId: user.ownerId } : NOTHING;
+      // Their own properties and those they hold a share of (decided 19 December 2026).
+      return user.ownerId
+        ? { OR: [{ ownerId: user.ownerId }, { shares: { some: { ownerId: user.ownerId } } }] }
+        : NOTHING;
     case "AGENT":
       return user.agentId ? { agentId: user.agentId } : NOTHING;
     case "REVIEWER":
@@ -59,6 +62,7 @@ export function rowScope(model: string, user: UserContext): object | null {
     case "MaintenanceRequest":
     case "ComplianceDocument":
     case "AssetMonth":
+    case "AssetShare":
       return under((a) => ({ asset: a }));
     case "Lease":
       return under((a) => ({ unit: { asset: a } }));

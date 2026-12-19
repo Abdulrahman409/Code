@@ -1,12 +1,13 @@
 import { can } from "@/lib/authz/permissions";
 import type { UserContext } from "@/lib/authz/types";
 import { complianceAlerts } from "@/lib/compliance/queries";
-import type { ScopedDb } from "@/lib/db/scoped";
+import { holderNames, type ScopedDb } from "@/lib/db/scoped";
 import { ageArrears, expiryState } from "@/lib/leases/arrears";
 import { fromDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { occupancyByUnit } from "@/lib/leases/queries";
 import { requestDetail } from "@/lib/maintenance/queries";
+import { assetShares } from "@/lib/shares/service";
 
 /**
  * The read-only summaries shown in the side drawer (design gaps D16). Every
@@ -33,8 +34,10 @@ export async function assetSummary(db: ScopedDb, user: UserContext, id: string, 
     },
   });
   if (!asset) return null;
-  const [owner, agent, units] = await Promise.all([
-    db.owner.findFirst({ where: { id: asset.ownerId }, select: { name: true } }),
+  // Names through holderNames: a co-owner may not read the other owners' records.
+  const [names, shares, agent, units] = await Promise.all([
+    holderNames(user, [asset.id]),
+    assetShares(db, asset.id),
     asset.agentId
       ? db.agent.findFirst({ where: { id: asset.agentId }, select: { name: true } })
       : null,
@@ -67,7 +70,11 @@ export async function assetSummary(db: ScopedDb, user: UserContext, id: string, 
   const mine = alerts?.rows.filter((r) => r.assetId === id) ?? null;
   return {
     ...asset,
-    owner: owner?.name ?? null,
+    owner: names.get(asset.ownerId) ?? null,
+    shares: shares && {
+      total: shares.total,
+      rows: shares.rows.map((r) => ({ name: names.get(r.ownerId) ?? "—", parts: r.parts })),
+    },
     agent: agent?.name ?? null,
     units: units.length,
     leased: [...occupancy.values()].filter((o) => o.occupancy === "OCCUPIED").length,

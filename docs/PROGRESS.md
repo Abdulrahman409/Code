@@ -1243,3 +1243,17 @@ Decided with you:
 - Split amounts: each part rounded down, the leftover halalas go one by one to the largest shares (ties by owner name), so parts always add up to the whole.
 - White land fee on a co-owned plot: "co-ownership rule pending" (no fee, out of totals, never 0) until you confirm from the regulation how a co-owned plot counts toward the 5,000 m2 threshold.
 - Plan: step 1 shares and access; step 2 money by share; step 3 white land and trends; step 4 tests and docs. Not yet: shares from Excel import or the phone form.
+
+### Co-owned shares step 1: shares, co-owners form, access (19 December 2026)
+
+Done:
+
+- New table AssetShare (property, owner, parts) and a column on the property for the deed's total. Keyed by property and owner, so each change files under the property's history and review changes.
+- Co-owners page (/assets/[id]/shares), for roles that edit properties: the total, the lead owner's row (always there), a row per co-owner with a running sum and the percentage. Refused when the parts do not add up to the total, when there is only one holder, when an owner appears twice, or when the owner is not in the company. An empty total gives the whole property back to the lead owner. Saving sends the property back to draft like any other edit.
+- Property page: a co-owners panel (names, "3 of 8", percentage) and the lead owner labelled as such. The side drawer lists the co-owners too.
+- Access: an owner account now sees properties it leads or holds a share of. Its owner record scope is unchanged, so a co-owner reads the other holders' names only (one helper, holderNames in scoped.ts), never their phone numbers or other properties.
+- Tests: unit tests for the rules; e2e for saving, a wrong total, the audit entries, the co-owner's view and drawer, losing access when shares are removed, and the wrong role (owner, finance) and company B, by page and by direct action call, all refused and logged. Company B's owner cannot be added as a holder.
+
+Known gap: on the history page an owner account sees "—" for another co-owner's name in old share entries; staff see the names.
+
+Next: step 2, money by share on the owner's dashboard, net income, arrears, fees and exports.

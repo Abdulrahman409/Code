@@ -66,6 +66,7 @@ const TENANT_MODELS = new Set([
   "ComplianceDocument",
   "SnapshotMonth",
   "AssetMonth",
+  "AssetShare",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -223,6 +224,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   ImportBatch: { createdById: "User" },
   ImportDuplicate: { batchId: "ImportBatch", resolvedById: "User" },
   AssetMonth: { assetId: "Asset", snapshotMonthId: "SnapshotMonth" },
+  AssetShare: { assetId: "Asset", ownerId: "Owner" },
 };
 
 /** JSON columns whose content is free-form and must not be checked for nested writes. */
@@ -598,4 +600,37 @@ export async function takenAssetCodes(user: UserContext, codes: string[]): Promi
     select: { code: true },
   });
   return new Set(rows.map((r) => r.code));
+}
+
+/**
+ * Names of the people who hold these properties (the lead owner and the
+ * co-owners), by owner id, for properties the user can see.
+ *
+ * A co-owner signed in as an owner sees the whole shared property and the
+ * other holders' names and shares (decided 19 December 2026), but their Owner
+ * scope stays their own record, so phone numbers and other owners' lists stay
+ * out of reach. This reads the names only, and only for properties the
+ * scoped client returns.
+ */
+export async function holderNames(
+  user: UserContext,
+  assetIds: string[],
+): Promise<Map<string, string>> {
+  if (assetIds.length === 0) return new Map();
+  const db = getScopedDb(user);
+  const assets = await db.asset.findMany({
+    where: { id: { in: assetIds } },
+    select: { id: true, ownerId: true },
+  });
+  if (assets.length === 0) return new Map();
+  const shares = await db.assetShare.findMany({
+    where: { assetId: { in: assets.map((a) => a.id) } },
+    select: { ownerId: true },
+  });
+  const ids = [...new Set([...assets.map((a) => a.ownerId), ...shares.map((s) => s.ownerId)])];
+  const owners = await rootDb.owner.findMany({
+    where: { organizationId: user.organizationId, id: { in: ids } },
+    select: { id: true, name: true },
+  });
+  return new Map(owners.map((o) => [o.id, o.name]));
 }

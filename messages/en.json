@@ -184,7 +184,8 @@
       "Lease": "Lease on unit {code}",
       "Payment": "Payment on unit {code} lease",
       "Attachment": "Attachment",
-      "Expense": "Expense"
+      "Expense": "Expense",
+      "AssetShare": "Co-owner share"
     },
     "fields": {
       "classificationStatus": "Classification",
@@ -366,7 +367,8 @@
     "purchasePriceHint": "Optional. What the owner paid for the property; used for the yield on cost.",
     "chooseCity": "Choose the city",
     "name": "Property name",
-    "nameHint": "Optional. What people call the property, such as “Al Olaya Tower”. Tenants see it on the report page."
+    "nameHint": "Optional. What people call the property, such as “Al Olaya Tower”. Tenants see it on the report page.",
+    "shareTotal": "Deed divided into (parts)"
   },
   "unitForm": {
     "code": "Unit code",
@@ -461,7 +463,13 @@
       "expiryBeforeIssue": "The expiry date must be after the issue date.",
       "alreadyRenewed": "This document was already renewed. Refresh the page.",
       "dateFuture": "The date cannot be in the future.",
-      "city": "Choose a city from the list."
+      "city": "Choose a city from the list.",
+      "shareTotal": "Enter a whole number of 2 or more.",
+      "shareParts": "Enter a whole number of 1 or more.",
+      "sharesSumMismatch": "The parts must add up exactly to the total on the deed.",
+      "sharesLeadMissing": "The lead owner must be one of the holders.",
+      "sharesNeedTwo": "A co-owned property needs at least two holders. Leave the total empty if one owner holds it all.",
+      "tooManyHolders": "Too many holders for one property."
     }
   },
   "attachments": {
@@ -1707,7 +1715,8 @@
       "ArrearsCase": "Arrears case",
       "CaseContact": "Contact",
       "other": "Record",
-      "Expense": "Expense"
+      "Expense": "Expense",
+      "AssetShare": "Co-owner share"
     }
   },
   "peek": {
@@ -1793,5 +1802,26 @@
       "inReview": "Under review",
       "returned": "Returned"
     }
+  },
+  "shares": {
+    "title": "Co-owners of {property}",
+    "intro": "Enter the shares as written on the deed: the number of parts the property is divided into, then each owner's parts. The parts must add up to the total. The lead owner is always one of the holders.",
+    "panel": "Co-owners",
+    "edit": "Edit co-owners",
+    "addCoOwners": "Add co-owners",
+    "whole": "{name} holds the whole property.",
+    "total": "Deed divided into (parts)",
+    "totalHint": "Leave empty if the lead owner holds the whole property.",
+    "owner": "Owner",
+    "parts": "Parts",
+    "percent": "Share",
+    "lead": "(lead owner)",
+    "leadOwner": "Lead owner",
+    "holders": "Co-owners",
+    "chooseOwner": "Choose an owner",
+    "add": "Add a co-owner",
+    "remove": "Remove",
+    "sum": "Entered: {sum} of {total} parts",
+    "partOf": "{parts} of {total}"
   }
 }

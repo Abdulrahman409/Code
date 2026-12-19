@@ -107,6 +107,7 @@ export function recordLabeller(t: (key: string) => string) {
   return (entity: string) => t(`activity.entity.${entity in ENTITY_KEYS ? entity : "other"}`);
 }
 const ENTITY_KEYS = {
+  AssetShare: 1,
   Expense: 1,
   Lease: 1,
   Payment: 1,

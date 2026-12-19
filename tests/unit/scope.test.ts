@@ -16,7 +16,9 @@ describe("asset scope by role", () => {
     expect(assetScope({ ...base, role: "FINANCE" })).toEqual({});
   });
   it("owner sees only their owner's assets", () => {
-    expect(assetScope({ ...base, role: "OWNER", ownerId: "o1" })).toEqual({ ownerId: "o1" });
+    expect(assetScope({ ...base, role: "OWNER", ownerId: "o1" })).toEqual({
+      OR: [{ ownerId: "o1" }, { shares: { some: { ownerId: "o1" } } }],
+    });
   });
   it("agent sees only assets assigned to their agent record", () => {
     expect(assetScope({ ...base, role: "AGENT", agentId: "a1" })).toEqual({ agentId: "a1" });

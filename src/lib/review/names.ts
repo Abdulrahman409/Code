@@ -98,6 +98,7 @@ export async function entityLabeller(
     if (entity === "Attachment") return t("review.entity.Attachment");
     if (entity === "Expense") return t("review.entity.Expense");
     if (entity === "Asset") return t("review.entity.Asset");
+    if (entity === "AssetShare") return t("review.entity.AssetShare");
     return t("review.entity.details");
   };
 }

@@ -10,6 +10,8 @@ import type { ScopedDb } from "@/lib/db/scoped";
 import { createAssetDetails, upsertAssetDetails } from "@/lib/register/details";
 import { priorityCategories } from "@/lib/register/queries";
 import { assertMayEdit, statusAfterChange } from "@/lib/review/status";
+import { saveShares } from "@/lib/shares/service";
+import { z } from "zod";
 import {
   createAssetSchema,
   ownerSchema,
@@ -189,5 +191,23 @@ export const saveUnitAction = protectedAction(
 
     revalidatePath(`/assets/${asset.id}`);
     redirect(`/assets/${asset.id}`);
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Co-owners (decided 19 December 2026)
+// ---------------------------------------------------------------------------
+
+/** The rows are numbered fields (owner_0, parts_0, ...), read by parseShares. */
+const sharesSchema = z.object({ assetId: z.string().min(1).max(64) }).catchall(z.string());
+
+export const saveSharesAction = protectedAction(
+  "saveShares",
+  "asset:write",
+  sharesSchema,
+  async ({ db, user, input }) => {
+    const assetId = await saveShares(db, user, input.assetId, input);
+    revalidatePath(`/assets/${assetId}`);
+    redirect(`/assets/${assetId}`);
   },
 );

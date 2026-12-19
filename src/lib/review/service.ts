@@ -17,6 +17,8 @@ const DATA_ENTITIES = [
   "WarehouseDetails",
   "BuildingDetails",
   "RestHouseDetails",
+  // Co-owner rows are keyed by the property, so their entries carry its id.
+  "AssetShare",
 ];
 /** Columns that say nothing about the asset itself. */
 // assetId and unitId only link a row to its parent and never change.

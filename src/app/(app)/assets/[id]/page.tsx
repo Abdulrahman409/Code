@@ -27,6 +27,9 @@ import { AssetActivity } from "@/components/review/activity-sections";
 import { addMonths, fromDbDate } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { Money } from "@/components/money";
+import { holderNames } from "@/lib/db/scoped";
+import { assetShares } from "@/lib/shares/service";
+import { sharePercent } from "@/lib/shares/rules";
 
 function Row({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
   return (
@@ -65,9 +68,11 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
   const yesNo = (v: boolean | null) =>
     v === null ? null : t(v ? "assetForm.yes" : "assetForm.no");
 
-  const [owner, land, warehouse, building, restHouse, units, agent, agents, attachments] =
+  // Names through holderNames: a co-owner may not read the other owners' records.
+  const [names, shares, land, warehouse, building, restHouse, units, agent, agents, attachments] =
     await Promise.all([
-      db.owner.findFirst({ where: { id: asset.ownerId }, select: { name: true } }),
+      holderNames(user, [asset.id]),
+      assetShares(db, asset.id),
       asset.type === "LAND" ? db.landDetails.findFirst({ where: { assetId: id } }) : null,
       asset.type === "WAREHOUSE" ? db.warehouseDetails.findFirst({ where: { assetId: id } }) : null,
       asset.type === "BUILDING" ? db.buildingDetails.findFirst({ where: { assetId: id } }) : null,
@@ -287,7 +292,11 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       <div className={card}>
         <h2 className="panel-title">{t("register.details")}</h2>
         <dl className={grid}>
-          <Row label={t("assets.owner")} value={owner?.name} />
+          <Row
+            label={t(shares ? "shares.leadOwner" : "assets.owner")}
+            value={names.get(asset.ownerId)}
+            testId="asset-owner"
+          />
           <Row
             label={t("assets.type")}
             value={t(`assets.types.${asset.type}`)}
@@ -364,6 +373,59 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           />
         </dl>
       </div>
+
+      {(shares || canWrite) && (
+        <div className={card} data-testid="asset-shares">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="panel-title">{t("shares.panel")}</h2>
+            {canWrite && (
+              <Link
+                href={`/assets/${id}/shares`}
+                data-testid="edit-shares"
+                className="btn btn-secondary"
+              >
+                {t(shares ? "shares.edit" : "shares.addCoOwners")}
+              </Link>
+            )}
+          </div>
+          {shares ? (
+            <table className="data-table mt-3">
+              <thead>
+                <tr>
+                  <th scope="col">{t("shares.owner")}</th>
+                  <th scope="col">{t("shares.parts")}</th>
+                  <th scope="col">{t("shares.percent")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shares.rows.map((r) => (
+                  <tr key={r.ownerId} data-testid="asset-share-row">
+                    <td>
+                      {names.get(r.ownerId) ?? "—"}
+                      {r.ownerId === asset.ownerId && (
+                        <span className="ms-2 text-xs text-gray-600">{t("shares.lead")}</span>
+                      )}
+                    </td>
+                    <td className="num">
+                      {t("shares.partOf", { parts: r.parts, total: shares.total })}
+                    </td>
+                    <td className="num">
+                      {new Intl.NumberFormat(locale === "ar" ? "ar-SA-u-nu-latn" : "en-SA", {
+                        style: "percent",
+                        maximumFractionDigits: 2,
+                      }).format(sharePercent(r.parts, shares.total) / 100)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="mt-2 text-sm text-gray-600" data-testid="shares-whole">
+              {t("shares.whole", { name: names.get(asset.ownerId) ?? "—" })}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className={card} data-testid="type-details">
         <h2 className="panel-title">{t("register.typeDetails")}</h2>

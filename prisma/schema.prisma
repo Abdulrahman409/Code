@@ -227,6 +227,7 @@ model Organization {
   complianceDocuments ComplianceDocument[]
   snapshotMonths      SnapshotMonth[]
   assetMonths         AssetMonth[]
+  assetShares         AssetShare[]
   settings            Setting[]
   auditLogs           AuditLog[]
   landDetails         LandDetails[]
@@ -258,6 +259,7 @@ model Owner {
   updatedAt DateTime @updatedAt
 
   assets              Asset[]
+  shares              AssetShare[]
   users               User[]               @relation("OwnerUsers")
   classificationRules ClassificationRule[]
 
@@ -427,6 +429,10 @@ model Asset {
   /// What the owner paid, in SAR. Optional, reviewed like the other fields;
   /// the net income page shows the yield on it (after-pilot item 2).
   purchasePrice  Decimal?     @db.Decimal(14, 2)
+  /// Co-owned property (decided 19 December 2026): the whole the deed is
+  /// divided into ("of 8"). Null when the lead owner holds all of it; when
+  /// set, the AssetShare rows' parts add up to exactly this number.
+  shareTotal     Int?
 
   agentId    String?
   agent      Agent?  @relation(fields: [agentId], references: [id])
@@ -482,6 +488,7 @@ model Asset {
   months       AssetMonth[]
   submissions  Submission[]
   aiCalls      AiReadingCall[]
+  shares       AssetShare[]
 
   @@unique([organizationId, code])
   @@index([organizationId, ownerId])
@@ -489,6 +496,29 @@ model Asset {
   @@index([agentId])
   @@index([reviewerId])
   @@index([organizationId, reviewStatus])
+}
+
+/// Co-owners of a property and their parts of Asset.shareTotal, as on the
+/// deed (decided 19 December 2026). Only registered owners; the lead owner
+/// (Asset.ownerId) is always one of the rows. No rows means the lead owner
+/// holds the whole property. Rows are replaced as a set when the shares are
+/// edited; every change is in the audit log and sends the property back to
+/// review like any other edit.
+model AssetShare {
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id])
+  ownerId        String
+  owner          Owner        @relation(fields: [ownerId], references: [id])
+  parts          Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Keyed by the property, so audit entries file under the property's history.
+  @@id([assetId, ownerId])
+  @@index([organizationId, ownerId])
 }
 
 model LandDetails {

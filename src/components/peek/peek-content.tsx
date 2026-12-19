@@ -77,7 +77,21 @@ export async function PeekContent({ kind, id }: { kind: PeekKind; id: string }) 
         fields={[
           [t("assets.type"), t(`assets.types.${a.type}`)],
           [t("assets.city"), [cityName(a.city, locale), a.district].filter(Boolean).join(" · ")],
-          [t("assets.owner"), a.owner ?? "—"],
+          [t(a.shares ? "shares.leadOwner" : "assets.owner"), a.owner ?? "—"],
+          ...(a.shares
+            ? [
+                [
+                  t("shares.holders"),
+                  a.shares.rows
+                    .map(
+                      (r) =>
+                        `${r.name} (${t("shares.partOf", { parts: r.parts, total: a.shares!.total })})`,
+                    )
+                    .join(locale === "ar" ? "، " : ", "),
+                  "peek-shares",
+                ] as Field,
+              ]
+            : []),
           [t("assets.agent"), a.agent ?? t("assets.unassigned")],
           [
             t("peek.units"),
