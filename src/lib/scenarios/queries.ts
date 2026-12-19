@@ -295,9 +295,14 @@ export async function preferScenario(
     if (!s) throw new InputError({ _form: "notFound" });
     scenarioId = s.id;
   }
-  await db.scenarioChoice.upsert({
-    where: { assetId_ownerId: { assetId, ownerId: user.ownerId } },
-    create: { organizationId: user.organizationId, assetId, ownerId: user.ownerId, scenarioId },
-    update: { scenarioId },
-  });
+  // The scoped client filters by plain fields, so the two-part key is matched as such.
+  const where = { assetId, ownerId: user.ownerId };
+  const existing = await db.scenarioChoice.findFirst({ where, select: { scenarioId: true } });
+  if (!existing) {
+    await db.scenarioChoice.create({
+      data: { organizationId: user.organizationId, ...where, scenarioId },
+    });
+  } else if (existing.scenarioId !== scenarioId) {
+    await db.scenarioChoice.updateMany({ where, data: { scenarioId } });
+  }
 }
