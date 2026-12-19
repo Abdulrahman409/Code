@@ -14,13 +14,16 @@ export function dateTimeFormatter(locale: string) {
 
 /**
  * Reads, in the user's scope, the names behind every id the entries refer
- * to, plus any extra user ids the page shows.
+ * to, plus any extra user ids the page shows. `holders` adds the names of a
+ * property's current lead owner and co-owners (from holderNames), which an
+ * owner account may see but not read from the owner records.
  */
 export async function namesFor(
   db: ScopedDb,
   locale: string,
   entries: ChangeEntry[],
   extraUsers: (string | null)[] = [],
+  holders: Map<string, string> = new Map(),
 ): Promise<Names> {
   const ids = referencedIds(entries);
   for (const c of entries) if (c.userId) ids.users.add(c.userId);
@@ -43,7 +46,7 @@ export async function namesFor(
       : none,
   ]);
   return {
-    owners: new Map(owners.map((o) => [o.id, o.name])),
+    owners: new Map([...holders, ...owners.map((o) => [o.id, o.name] as const)]),
     agents: new Map(agents.map((a) => [a.id, a.name])),
     users: new Map(users.map((u) => [u.id, u.name])),
     roles: new Map(users.map((u) => [u.id, u.role])),

@@ -169,6 +169,12 @@ test("a co-owner opens the shared property and sees every holder", async ({ brow
   const body = (await res.json()) as { assets: { id: string }[] };
   expect(body.assets.map((a) => a.id)).toContain(assetIdValue);
 
+  // The history names the lead owner in the share entries (current holders only).
+  await page.goto(`/assets/${assetIdValue}/history`);
+  const entries = page.locator('[data-entity="AssetShare"]');
+  await expect(entries).toHaveCount(2);
+  await expect(entries.filter({ hasText: LEAD_NAME })).toHaveCount(1);
+
   // An owner cannot open the shares form.
   const uid = await userId(email("owner"));
   const before = await deniedCount(uid, "page:assetShares");

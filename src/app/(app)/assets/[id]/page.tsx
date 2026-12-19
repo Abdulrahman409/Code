@@ -790,7 +790,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         />
       )}
 
-      <AssetActivity db={db} assetId={asset.id} />
+      <AssetActivity db={db} assetId={asset.id} holders={names} />
     </section>
   );
 }

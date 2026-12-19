@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { ChangeList } from "@/components/review/change-list";
 import { pageAccess } from "@/lib/authz/guard";
+import { holderNames } from "@/lib/db/scoped";
 import { entityLabeller, namesFor } from "@/lib/review/names";
 import { assetHistory, HISTORY_LIMIT } from "@/lib/review/service";
 
@@ -14,7 +15,7 @@ import { assetHistory, HISTORY_LIMIT } from "@/lib/review/service";
  */
 export default async function AssetHistoryPage({ params }: PageProps<"/assets/[id]/history">) {
   const { id } = await params;
-  const { allowed, db } = await pageAccess("asset:read", "asset-history");
+  const { allowed, db, user } = await pageAccess("asset:read", "asset-history");
   if (!allowed) return <AccessDenied />;
   const asset = await db.asset.findFirst({ where: { id }, select: { id: true, code: true } });
   if (!asset) return <AccessDenied />;
@@ -22,7 +23,8 @@ export default async function AssetHistoryPage({ params }: PageProps<"/assets/[i
   const t = await getTranslations();
   const locale = await getLocale();
   const { entries, truncated } = await assetHistory(db, asset.id);
-  const names = await namesFor(db, locale, entries);
+  // Current holders' names: a co-owner may not read the other owners' records.
+  const names = await namesFor(db, locale, entries, [], await holderNames(user, [asset.id]));
   const what = await entityLabeller(db, asset.id, t);
 
   return (

@@ -1254,7 +1254,7 @@ Done:
 - Access: an owner account now sees properties it leads or holds a share of. Its owner record scope is unchanged, so a co-owner reads the other holders' names only (one helper, holderNames in scoped.ts), never their phone numbers or other properties.
 - Tests: unit tests for the rules; e2e for saving, a wrong total, the audit entries, the co-owner's view and drawer, losing access when shares are removed, and the wrong role (owner, finance) and company B, by page and by direct action call, all refused and logged. Company B's owner cannot be added as a holder.
 
-Known gap: on the history page an owner account sees "—" for another co-owner's name in old share entries; staff see the names.
+Known gap: on the history page an owner account sees "—" for another co-owner's name in old share entries; staff see the names. (Closed in step 4 for current holders.)
 
 Next: step 2, money by share on the owner's dashboard, net income, arrears, fees and exports.
 
@@ -1284,3 +1284,16 @@ Done:
 Next: step 4, the final checks and design notes for co-owned shares, then the Mac check of steps 1 to 3.
 
 Open: how co-owned land counts toward the white land threshold (Abdulrahman is checking the regulation); a month rebuilt later uses the shares at the time it is rebuilt.
+
+### Co-owned shares step 4: checks and docs (19 December 2026)
+
+Done:
+
+- docs/co-owned-shares.md: the rules and five examples worked by hand (rounding with three holders and a tie, net income at 5 and 3 of 8, a net loss, white land on a co-owned plot, a past month after the shares change). tests/unit/shares-reference.test.ts checks every figure to the halala.
+- History names: a co-owner now sees the names of the property's current lead owner and co-owners in its history and activity log (closes the step 1 known gap). Former co-owners still show as "—" to an owner account, since it sees only the current holders' names.
+- Isolation: company B's owner and manager see nothing of a co-owned building on net income, classification, fees, the property page or the Excel file.
+- docs/fee-check-white-land.md now says shares are recorded and co-owned land shows "rule pending".
+
+Co-owned shares are complete (steps 1 to 4). Mac check to do: record shares on a property as the manager, then sign in as the co-owner and look at the owner page, net income, fees, trends and the property history.
+
+Open before the pilot: how co-owned land counts toward the white land threshold; the official vacant fee text; the official Jeddah and Dammam fee values. Not yet: shares from the Excel import or the phone form.

@@ -68,7 +68,10 @@ These parts of the regulation are not calculated. Each needs your decision
 before the pilot:
 
 - Co-owned land: each co-owner pays in proportion to their share (Article
-  2(3)). The register has no ownership shares.
+  2(3)). The register records shares since 19 December 2026, but how a
+  co-owned plot counts toward the 5,000 m² threshold is not confirmed yet, so
+  a co-owned plot shows "co-ownership rule pending" with no fee (see
+  docs/co-owned-shares.md).
 - Conditions for the fee to apply (Article 7): the land must be white land,
   developable, inside the announced scope, and in one of the listed uses. The
   app assumes the reviewer has checked this when setting the zone.

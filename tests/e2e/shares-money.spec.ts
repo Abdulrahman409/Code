@@ -191,3 +191,32 @@ test("staff see the property whole, with no note", async ({ browser, baseURL }) 
     await context.close();
   }
 });
+
+test("another company sees nothing of the co-owned building", async ({ browser, baseURL }) => {
+  for (const role of ["owner", "manager"] as const) {
+    const context = await browser.newContext({
+      baseURL,
+      locale: "ar-SA",
+      extraHTTPHeaders: { "x-forwarded-for": freshIp() },
+    });
+    const page = await context.newPage();
+    await signIn(page, email(role, "b"));
+    for (const path of ["/net-income", "/classification", "/fees"]) {
+      await page.goto(path);
+      await expect(page.getByTestId(`page-${path.slice(1)}`)).toBeVisible();
+      await expect(page.locator(`[data-code="${CODE}"]`), `${role} ${path}`).toHaveCount(0);
+      await expect(page.getByTestId("by-share-note")).toHaveCount(0);
+    }
+    await page.goto(`/assets/${ID}`);
+    await expect(page.getByTestId("page-asset")).toHaveCount(0);
+    const res = await page.request.get("/api/export/net-income");
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load((await res.body()) as unknown as ExcelJS.Buffer);
+    let found = false;
+    book.worksheets[0].eachRow((r) => {
+      if (r.getCell(1).value === CODE) found = true;
+    });
+    expect(found).toBe(false);
+    await context.close();
+  }
+});

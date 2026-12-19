@@ -6,12 +6,21 @@ import type { ChangeEntry } from "@/lib/review/service";
 import { ActivityLog } from "./activity-log";
 
 /** The asset page's log, with a link to the full history page. */
-export async function AssetActivity({ db, assetId }: { db: ScopedDb; assetId: string }) {
+export async function AssetActivity({
+  db,
+  assetId,
+  holders,
+}: {
+  db: ScopedDb;
+  assetId: string;
+  /** The property's holders' names, from holderNames. */
+  holders?: Map<string, string>;
+}) {
   const t = await getTranslations();
   const locale = await getLocale();
   const { entries, truncated } = await assetActivity(db, assetId);
   const [names, what] = await Promise.all([
-    namesFor(db, locale, entries),
+    namesFor(db, locale, entries, [], holders),
     entityLabeller(db, assetId, t),
   ]);
   return (
