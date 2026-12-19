@@ -49,6 +49,7 @@ async function cleanUp() {
 
 let org = "";
 let coOwner = "";
+let saved: { snapshot: unknown; rows: unknown } | null = null;
 
 test.beforeAll(async () => {
   await cleanUp();
@@ -89,13 +90,38 @@ test.beforeAll(async () => {
     [org, start],
   );
   // Freeze the month just ended again, now with the building and its shares.
+  // The month as it was is kept and put back afterwards, so other specs see
+  // exactly the month the job froze.
+  saved = await one<{ snapshot: unknown; rows: unknown }>(
+    `SELECT row_to_json(s) AS snapshot,
+       (SELECT json_agg(m) FROM "AssetMonth" m WHERE m."snapshotMonthId" = s.id) AS rows
+     FROM "SnapshotMonth" s WHERE s."organizationId" = $1 AND s.month = $2::date`,
+    [org, start],
+  );
   await pool.query(`DELETE FROM "SnapshotMonth" WHERE "organizationId" = $1 AND month = $2::date`, [
     org,
     start,
   ]);
 });
 
-test.afterAll(cleanUp);
+test.afterAll(async () => {
+  if (saved) {
+    await pool.query(
+      `DELETE FROM "SnapshotMonth" WHERE "organizationId" = $1 AND month = $2::date`,
+      [org, `${MONTH}-01`],
+    );
+    await pool.query(
+      `INSERT INTO "SnapshotMonth" SELECT * FROM json_populate_record(null::"SnapshotMonth", $1)`,
+      [JSON.stringify(saved.snapshot)],
+    );
+    if (saved.rows)
+      await pool.query(
+        `INSERT INTO "AssetMonth" SELECT * FROM json_populate_recordset(null::"AssetMonth", $1)`,
+        [JSON.stringify(saved.rows)],
+      );
+  }
+  await cleanUp();
+});
 
 const NOTE = "بحسب أجزاء الصك كما كانت عند تثبيت كل شهر";
 
