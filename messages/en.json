@@ -24,10 +24,12 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "groups": {
-      "portfolio": "Portfolio",
-      "census": "Census",
-      "analysis": "Analysis",
-      "admin": "Administration"
+      "overview": "Overview",
+      "assets": "Assets",
+      "leases": "Leases and tenants",
+      "finance": "Finance",
+      "operations": "Maintenance and operations",
+      "governance": "Governance"
     },
     "scorecards": "Agent scorecards",
     "overview": "Overview",
@@ -52,15 +54,11 @@
     "submit": "Sign in",
     "failed": "Incorrect email or password.",
     "rateLimited": "Too many attempts. Wait a minute and try again.",
-    "welcome": "Welcome back",
-    "intro": "Sign in to follow your assets and their leases.",
-    "tagline": "All your property across the Kingdom in one place, with clear figures.",
-    "pointMap": "Your land, warehouses and buildings on one map",
-    "pointRent": "Rent due and overdue, always up to date",
-    "pointFees": "Fees and classification from the approved settings",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "pending": "Signing in…"
+    "pending": "Signing in…",
+    "heading": "Sign in to your portfolio",
+    "valueLine": "Your assets, leases and collections in one trusted register."
   },
   "changePassword": {
     "title": "Change password",

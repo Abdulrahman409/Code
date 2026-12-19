@@ -114,7 +114,7 @@ export function AppShell({
       )}
 
       <aside
-        className={`print:hidden fixed inset-y-0 start-0 z-50 flex w-64 flex-col bg-brand text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen ${
+        className={`print:hidden fixed inset-y-0 start-0 z-50 flex w-62 flex-col bg-brand text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen ${
           open ? "" : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >
@@ -130,14 +130,14 @@ export function AppShell({
                 src={brand.logoUrl}
                 alt=""
                 data-testid="brand-logo"
-                className="size-9 shrink-0 rounded-md bg-white object-contain p-0.5"
+                className="size-9 shrink-0 rounded-md bg-white object-contain p-1"
               />
             ) : (
               <span
-                className="grid size-8 shrink-0 place-items-center rounded-md bg-white/10 ring-1 ring-white/15"
+                className="grid size-9 shrink-0 place-items-center rounded-md bg-white text-brand"
                 aria-hidden
               >
-                <Icon name="building" className="size-4.5" />
+                <Icon name="building" className="size-5" />
               </span>
             )}
             <span className="min-w-0">
@@ -169,7 +169,10 @@ export function AppShell({
               className="pointer-events-none absolute inset-x-0 top-0 rounded-md bg-white/12 opacity-0 transition-[transform,height,opacity] duration-300 ease-out before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand-200"
             />
             {groups.map((group) => (
-              <div key={group.key} className="mt-4 first:mt-0">
+              <div
+                key={group.key}
+                className="mt-3 border-t border-white/10 pt-3 first:mt-0 first:border-t-0 first:pt-0"
+              >
                 <p className="px-3 pb-1.5 text-xs font-medium text-brand-200">
                   {t(`nav.groups.${group.key}`)}
                 </p>
@@ -201,7 +204,16 @@ export function AppShell({
           </div>
         </nav>
 
-        <div className="border-t border-white/10 px-4 py-4 text-sm">{footer}</div>
+        <div className="border-t border-white/10 px-4 py-4 text-sm">
+          {footer}
+          <p
+            data-testid="platform-mark"
+            className="mt-3 flex items-center gap-1.5 text-xs text-white/45"
+          >
+            <Icon name="building" className="size-3.5" />
+            {t("app.name")}
+          </p>
+        </div>
       </aside>
 
       <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">

@@ -1152,3 +1152,12 @@ Next: B (Western digits, currency symbol, code font).
 - Full run: 348 unit tests pass; the browser suite passes after the helper fix (the three tests it broke and two that had not run, rerun and passing).
 
 Next: C (menu groups, menu footer, logo square, login).
+
+### Design gaps C: menu, logo, login (19 December 2026)
+
+- Menu in the guide's six groups, census pages under Assets and administration under Governance (your choice). 248 px wide, faint dividers, platform name at the bottom.
+- Company logo, or the building mark, in a white 36 px square.
+- Login rebuilt to the guide: 55/45 split, plot-grid panel with one value line, heading "تسجيل الدخول إلى محفظتك", 42 px fields; the old tagline, three points and skyline are removed (their messages too).
+- Full run: 246 browser tests pass.
+
+Next: D, one item at a time, scoping questions before any code.

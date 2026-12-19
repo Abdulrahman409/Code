@@ -46,7 +46,7 @@ export function LoginForm() {
             required
             dir="ltr"
             autoComplete="username"
-            className="w-full rounded-md border border-gray-300 bg-white py-2.5 ps-10 pe-3 shadow-xs"
+            className="w-full rounded-md border border-gray-300 bg-white h-[42px] ps-10 pe-3"
           />
         </span>
       </label>
@@ -63,7 +63,7 @@ export function LoginForm() {
             required
             dir="ltr"
             autoComplete="current-password"
-            className="w-full rounded-md border border-gray-300 bg-white py-2.5 ps-10 pe-11 shadow-xs"
+            className="w-full rounded-md border border-gray-300 bg-white h-[42px] ps-10 pe-11"
           />
           <button
             type="button"
@@ -90,7 +90,7 @@ export function LoginForm() {
         data-testid="login-submit"
         disabled={pending}
         aria-busy={pending}
-        className="btn btn-primary mt-2 py-2.5"
+        className="btn btn-primary mt-2 h-[42px]"
       >
         {pending && (
           <span

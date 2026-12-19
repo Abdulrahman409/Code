@@ -7,8 +7,8 @@ Approved in full on 19 December 2026: A, B and C are applied in that order, then
 | Group | Status                       |
 | ----- | ---------------------------- |
 | A     | Done 19 December 2026        |
-| B     | To do                        |
-| C     | To do                        |
+| B     | Done 19 December 2026        |
+| C     | Done 19 December 2026        |
 | D     | To scope, one item at a time |
 
 The app already follows most of the guide's approach: IBM Plex Sans Arabic served from our own server, one teal brand colour, thin borders, logical properties for right-to-left and left-to-right, Western digits for amounts, and muted status pills.
@@ -41,6 +41,8 @@ Done. Amounts keep halalas ("145,000.00 ر.س", "SAR 145,000.00"); the symbol is
 | 11  | Codes and references       | IBM Plex Sans                                    | IBM Plex Mono (one more font file, served from our server) |
 
 ## C. Layout
+
+Done. Menu groups (decided 19 December 2026): Overview (overview, owner page, trends); Assets (assets, owners and the census pages: phone intake, import, census progress, review, agents, scorecards); Leases and tenants (leases, arrears cases); Finance (net income, fees, classification, reports); Maintenance and operations (maintenance, compliance); Governance (AI reading accuracy, users, settings). Menu 248 px with faint dividers between groups and the platform name at 45% at the bottom. The company logo, or the building mark when there is none, sits in a white 36 px square. Login: form on a white 55% half with the platform mark and "تسجيل الدخول إلى محفظتك", a deep teal-navy 45% panel with a plot-grid pattern and one value line; on phones a 6 px bar at the top. The drawn skyline is gone, as the guide asks.
 
 | #   | Item                  | Now                                           | Guide                                                                                 |
 | --- | --------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |

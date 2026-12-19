@@ -117,7 +117,8 @@ test("the sign-in page shows the brand, can reveal the password and explains a f
 }) => {
   await page.goto("/login");
   await expect(page.getByTestId("page-login")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("منصة ضبط المحفظة العقارية");
+  await expect(page.getByTestId("page-login")).toContainText("منصة ضبط المحفظة العقارية");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("تسجيل الدخول إلى محفظتك");
 
   const password = page.locator('input[name="password"]');
   await page.fill('input[name="email"]', email("manager"));
