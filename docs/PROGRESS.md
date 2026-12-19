@@ -1390,3 +1390,17 @@ Done:
 - Tests: 12 unit tests with every figure worked by hand, among them a renovation that brings 45,000 SAR more cash over 5 years but 37,878.31 SAR less in present value, because its cost comes first, and pays back in 54 months; e2e for adding a future rate and for the wrong roles and company B, refused and logged.
 
 Next: step 2, scenarios on the property page (the manager creates and edits them, the options side by side, the owner marks the option they prefer).
+
+### Item 7 step 2: scenarios on the property page (19 December 2026)
+
+Done:
+
+- New tables Scenario and ScenarioChoice. A scenario belongs to one property and is one of: keep as it is (the starting point, at most one per property), lease better, renovate then lease, or sell. Amounts in riyals with two decimals; the unit plan (rent and the month each unit is let) is checked against the property's units when read. ScenarioChoice keeps each owner's preferred option.
+- Permissions: scenario:read (owner, manager, finance), scenario:write (manager), scenario:prefer (owner). Agents, reviewers and the administrator see nothing. Both tables go through the scoped client, so another company's property or an owner's other properties are not found.
+- The starting point comes from the records: the lease in force today on each unit, the last 12 months' expenses, today's vacant or white land fee, and the market value. The manager can change it ("Change the starting point") and return it to the records.
+- Page "Improvement scenarios" (button on the property page): the starting point, buttons to add each kind of option, and a table with keep as it is and every option side by side: net cash over the period, change against keeping it, present value and its change, yield on market value, settled yearly net income, payback for a renovation, and cash by year. The manager edits and deletes options; an owner presses "I prefer this" and sees "Your choice"; the manager sees who prefers what.
+- A co-owner sees every amount as their share (3 of 8 parts, for example); percentages and months stay the same.
+- Forms: one per kind, with the units table prefilled from today's leases and the sale price from the market value. Wrong values are named per field (a rent without a month, a month outside 1 to 360, works months outside 0 to 360).
+- Tests: 16 unit tests for the starting point, the fee rules and the form; e2e (5 tests) with a made-up co-owned building worked by hand: the manager adds, edits and deletes options and changes the starting point; the co-owner sees 3 of 8 and marks a preference; finance reads only; agent, reviewer, administrator and company B are refused and logged; the save, delete and prefer actions called directly by the wrong roles and by company B change nothing.
+
+Next: step 3, a list of properties with scenarios, Excel, a rules document with worked examples, a full e2e run and the Mac check.
