@@ -1,3 +1,4 @@
+import { PeekLink } from "@/components/peek/peek-link";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
@@ -219,9 +220,15 @@ export default async function DashboardPage() {
                   <tr key={a.assetId} data-testid="top-action" data-code={a.code}>
                     <td className="text-gray-500">{i + 1}</td>
                     <td>
-                      <Link href={`/assets/${a.assetId}`} className="link" dir="ltr">
+                      <PeekLink
+                        kind="asset"
+                        id={a.assetId}
+                        href={`/assets/${a.assetId}`}
+                        className="link"
+                        dir="ltr"
+                      >
                         <span className="code">{a.code}</span>
-                      </Link>
+                      </PeekLink>
                     </td>
                     {manyOwners && <td>{a.ownerName}</td>}
                     <td>

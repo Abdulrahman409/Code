@@ -1,3 +1,4 @@
+import { PeekLink } from "@/components/peek/peek-link";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
@@ -65,9 +66,14 @@ export default async function ContractorPage({
               {orders.map((o) => (
                 <tr key={o.id} data-testid="contractor-order" data-id={o.id}>
                   <td className="p-1" dir="ltr">
-                    <Link href={`/maintenance/${o.id}`} className="link">
+                    <PeekLink
+                      kind="request"
+                      id={o.id}
+                      href={`/maintenance/${o.id}`}
+                      className="link"
+                    >
                       {o.assetCode}
-                    </Link>
+                    </PeekLink>
                   </td>
                   <td className="p-1">{o.jobType}</td>
                   <td className="p-1">

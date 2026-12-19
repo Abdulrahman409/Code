@@ -1,3 +1,4 @@
+import { PeekLink } from "@/components/peek/peek-link";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
@@ -94,9 +95,14 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
               {leases.map((l) => (
                 <tr key={l.id} data-testid="lease-row">
                   <td className="p-1">
-                    <Link href={`/assets/${id}/units/${unit.id}/leases/${l.id}`} className="link">
+                    <PeekLink
+                      kind="lease"
+                      id={l.id}
+                      href={`/assets/${id}/units/${unit.id}/leases/${l.id}`}
+                      className="link"
+                    >
                       {l.tenantName}
-                    </Link>
+                    </PeekLink>
                   </td>
                   <td className="p-1">
                     {isolateDate(l.startDate)} – {isolateDate(l.endDate)}

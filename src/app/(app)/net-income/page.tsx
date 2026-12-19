@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PeekLink } from "@/components/peek/peek-link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { ExportButtons } from "@/components/export/export-buttons";
@@ -122,9 +122,15 @@ export default async function NetIncomePage({
                 {report.rows.map((r) => (
                   <tr key={r.assetId} data-testid="ni-row" data-code={r.code}>
                     <td>
-                      <Link href={`/assets/${r.assetId}`} className="link" dir="ltr">
+                      <PeekLink
+                        kind="asset"
+                        id={r.assetId}
+                        href={`/assets/${r.assetId}`}
+                        className="link"
+                        dir="ltr"
+                      >
                         <span className="code">{r.code}</span>
-                      </Link>
+                      </PeekLink>
                     </td>
                     <td>{ta(`types.${r.type}`)}</td>
                     <td className="min-w-32 !whitespace-normal">{r.ownerName}</td>

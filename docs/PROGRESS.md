@@ -1171,3 +1171,13 @@ Next: D, one item at a time, scoping questions before any code.
 - Tests: 6 unit tests (labels, values, Riyadh stamp) and 7 browser tests (tests/e2e/activity-log.spec.ts): a real collection, case contact, cancellation and renewal-applied each appear in the right log with name, role and from/to values; the note and cancel reason stay hidden; owner and finance see the logs; the reviewer and admin are refused with no log; company B is refused and it is logged.
 
 Next: D16 (side drawers), D18 (tenant tiles and ticket number), D19 (A5 QR sheet), D20 (PDF letterhead), each scoped first.
+
+### Design gaps D16: side drawers (19 December 2026)
+
+- Scoped with you: a read-only summary plus "open the full page"; every list that links to an asset, lease, expense or request, reports included; the summary contents as listed in DESIGN-GAPS.md.
+- How it works: a click on a record link changes the address to `/peek/<kind>/<id>` without leaving the list; Next.js shows that address in a drawer over the list (a parallel route `@drawer` with an intercepting route). Opened directly or refreshed, the same address shows the summary as a plain page. Ctrl or middle click still opens the full page in a new tab.
+- Summaries are read in src/lib/peek/summaries.ts through the user's scoped client; the drawer is src/components/peek/drawer.tsx; the content and its access check are src/components/peek/peek-content.tsx. Each summary uses the full page's permission, so expenses stay with owner, manager and finance.
+- Lists wired: assets, overview cards, owner dashboard, lease lists, maintenance list and contractor page, unit page lease rows, asset page expenses, compliance, fees (white land and vacant), net income, classification, AI reading log, import duplicates.
+- Tests: 4 browser tests (tests/e2e/drawer.spec.ts): the asset, lease, expense and request drawers open from their lists with the right fields, 520 px on the left in Arabic, close by Esc, button and back with the list's filters kept, and "open the full page" works; the wrong role (admin for assets and leases, reviewer and agent for expenses, reviewer for requests) and company B are refused for every kind, each refusal logged.
+
+Next: D18 (tenant tiles and ticket number), D19 (A5 QR sheet), D20 (PDF letterhead), each scoped first. Mac check of D16 and D17 after the update.

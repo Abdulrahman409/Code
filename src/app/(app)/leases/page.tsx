@@ -1,3 +1,4 @@
+import { PeekLink } from "@/components/peek/peek-link";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -29,17 +30,22 @@ export default async function LeasesPage() {
 
   const where = (r: LeaseRow): ReactNode[] => [
     <td key="a" className="p-1" dir="ltr">
-      <Link href={`/assets/${r.assetId}`} className="link">
+      <PeekLink kind="asset" id={r.assetId} href={`/assets/${r.assetId}`} className="link">
         {r.assetCode}
-      </Link>
+      </PeekLink>
     </td>,
     <td key="u" className="p-1" dir="ltr">
       {r.unitCode}
     </td>,
     <td key="t" className="p-1 print:hidden">
-      <Link href={`/assets/${r.assetId}/units/${r.unitId}/leases/${r.leaseId}`} className="link">
+      <PeekLink
+        kind="lease"
+        id={r.leaseId}
+        href={`/assets/${r.assetId}/units/${r.unitId}/leases/${r.leaseId}`}
+        className="link"
+      >
         {r.tenantName}
-      </Link>
+      </PeekLink>
     </td>,
   ];
   const whereHead = [

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PeekLink } from "@/components/peek/peek-link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader } from "@/components/ui";
@@ -103,9 +103,14 @@ export default async function AiReadingPage() {
                 <tr key={e.submissionId} data-testid="entry-row">
                   <td className="p-2">
                     {e.assetId ? (
-                      <Link href={`/assets/${e.assetId}`} className="link">
+                      <PeekLink
+                        kind="asset"
+                        id={e.assetId}
+                        href={`/assets/${e.assetId}`}
+                        className="link"
+                      >
                         <bdi dir="ltr">{e.assetCode}</bdi>
-                      </Link>
+                      </PeekLink>
                     ) : (
                       "—"
                     )}

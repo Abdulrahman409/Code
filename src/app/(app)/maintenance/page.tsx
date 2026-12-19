@@ -1,3 +1,4 @@
+import { PeekLink } from "@/components/peek/peek-link";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
@@ -72,17 +73,17 @@ export default async function MaintenancePage() {
         {list.map((r) => (
           <tr key={r.id} data-testid={testId} data-id={r.id} data-status={r.status}>
             <td className="p-1" dir="ltr">
-              <Link href={`/maintenance/${r.id}`} className="link">
+              <PeekLink kind="request" id={r.id} href={`/maintenance/${r.id}`} className="link">
                 {r.assetCode}
-              </Link>
+              </PeekLink>
             </td>
             <td className="p-1" dir="ltr">
               {r.unitCode ?? "—"}
             </td>
             <td className="p-1">
-              <Link href={`/maintenance/${r.id}`} className="link">
+              <PeekLink kind="request" id={r.id} href={`/maintenance/${r.id}`} className="link">
                 {r.jobType}
-              </Link>
+              </PeekLink>
               {r.source === "TENANT" && (
                 <span className="block text-xs text-gray-600">{t("fromTenant")}</span>
               )}

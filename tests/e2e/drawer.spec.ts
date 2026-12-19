@@ -5,6 +5,8 @@ import {
   email,
   expect,
   freshIp,
+  one,
+  pool,
   signIn,
   test,
   userId,
@@ -110,4 +112,145 @@ test("the asset summary is refused to the wrong role and to another company, and
   await other.goto("/peek/nothing/x");
   await expect(other.getByTestId("peek")).toHaveCount(0);
   await other.context().close();
+});
+
+/*
+ * Lease, expense and maintenance request drawers. Invented test data on
+ * A-BLD-001: one expense and one accepted request; the lease is the seed's
+ * demo lease, which has two unpaid quarters and so sits in the arrears list.
+ */
+const P = "e2e-drw";
+const EXPENSE = `${P}-exp`;
+const REQUEST = `${P}-mnt`;
+
+async function seedRecords() {
+  await pool.query(`DELETE FROM "Expense" WHERE id = $1`, [EXPENSE]);
+  await pool.query(`DELETE FROM "MaintenanceRequest" WHERE id = $1`, [REQUEST]);
+  const ref = await one<{ org: string; asset: string; job: string; manager: string }>(
+    `SELECT a."organizationId" AS org, a.id AS asset, j.id AS job, u.id AS manager
+       FROM "Asset" a
+       JOIN "JobType" j ON j."organizationId" = a."organizationId" AND j.name = 'سباكة'
+       JOIN "user" u ON u.email = $1
+      WHERE a.code = 'A-BLD-001'`,
+    [email("manager")],
+  );
+  await pool.query(
+    `INSERT INTO "Expense" (id, "organizationId", "assetId", type, date, amount, note, "createdById", "updatedAt")
+     VALUES ($1, $2, $3, 'MAINTENANCE', current_date, 1234.50, 'مصروف لاختبار الدرج', $4, now())`,
+    [EXPENSE, ref.org, ref.asset, ref.manager],
+  );
+  await pool.query(
+    `INSERT INTO "MaintenanceRequest" (id, "organizationId", "assetId", "jobTypeId", source, status,
+       description, "acceptedAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, 'STAFF', 'ACCEPTED', 'طلب لاختبار الدرج', now(), now())`,
+    [REQUEST, ref.org, ref.asset, ref.job],
+  );
+  return ref;
+}
+
+async function demoLease() {
+  return (
+    await one<{ id: string }>(
+      `SELECT l.id FROM "Lease" l JOIN "Unit" u ON u.id = l."unitId" JOIN "Asset" a ON a.id = u."assetId"
+        WHERE a.code = 'A-BLD-001' AND l."tenantName" = 'مستأجر تجريبي'`,
+    )
+  ).id;
+}
+
+test.describe("lease, expense and request drawers", () => {
+  test.describe.configure({ mode: "serial" });
+  let asset = "";
+  test.beforeAll(async () => {
+    asset = (await seedRecords()).asset;
+  });
+  test.afterAll(async () => {
+    await pool.query(`DELETE FROM "Expense" WHERE id = $1`, [EXPENSE]);
+    await pool.query(`DELETE FROM "MaintenanceRequest" WHERE id = $1`, [REQUEST]);
+  });
+
+  test("each list opens its record's summary in the drawer", async ({ browser, baseURL }) => {
+    const lease = await demoLease();
+    const page = await pageFor(browser, baseURL, "manager");
+    const drawer = page.getByTestId("drawer");
+
+    // Lease, from the tenant name in the arrears list.
+    await page.goto("/leases");
+    await page
+      .getByTestId("arrears-list")
+      .locator(`a[data-peek][href$="/leases/${lease}"]`)
+      .first()
+      .click();
+    await expect(drawer).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/peek/lease/${lease}$`));
+    await expect(drawer.getByTestId("peek-title")).toContainText("A-BLD-001");
+    await expect(drawer.getByTestId("peek-collected")).toBeVisible();
+    await expect(drawer.getByTestId("peek-arrears")).toBeVisible();
+    await expect(drawer.getByTestId("peek-case")).toBeVisible();
+    await expect(drawer).toContainText("مستأجر تجريبي");
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
+    await expect(page).toHaveURL(/\/leases$/);
+
+    // Expense, from the expenses panel on the asset page.
+    await page.goto(`/assets/${asset}`);
+    await page.locator(`[data-testid="expense-open"][href="/peek/expense/${EXPENSE}"]`).click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByTestId("peek-amount")).toContainText("1,234.50");
+    await expect(drawer).toContainText("مصروف لاختبار الدرج");
+    await expect(drawer.getByTestId("peek-activity")).toBeVisible();
+    await drawer.getByTestId("peek-open").click();
+    await expect(page.getByTestId("page-asset")).toBeVisible();
+    await expect(page.getByTestId("drawer")).toHaveCount(0);
+
+    // Maintenance request, from the maintenance list. No description or phone.
+    await page.goto("/maintenance");
+    await page.locator(`tr[data-id="${REQUEST}"] a[data-peek]`).last().click();
+    await expect(drawer).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/peek/request/${REQUEST}$`));
+    await expect(drawer.getByTestId("peek-title")).toHaveText("سباكة");
+    await expect(drawer.getByTestId("peek-status")).toBeVisible();
+    await expect(drawer).not.toContainText("طلب لاختبار الدرج");
+    await drawer.getByTestId("drawer-close").click();
+    await expect(drawer).toHaveCount(0);
+    await expect(page).toHaveURL(/\/maintenance$/);
+    await page.context().close();
+  });
+
+  test("each summary is refused to the wrong role and to another company, and logged", async ({
+    browser,
+    baseURL,
+  }) => {
+    const lease = await demoLease();
+    const cases: [RoleKey, string, string][] = [
+      ["admin", "lease", lease],
+      ["reviewer", "expense", EXPENSE],
+      ["agent", "expense", EXPENSE],
+      ["reviewer", "request", REQUEST],
+    ];
+    for (const [role, kind, id] of cases) {
+      const page = await pageFor(browser, baseURL, role);
+      const uid = await userId(email(role));
+      const before = await deniedCount(uid, `page:peek-${kind}`);
+      await page.goto(`/peek/${kind}/${id}`);
+      await expect(page.getByTestId("access-denied")).toBeVisible();
+      await expect(page.getByTestId("peek")).toHaveCount(0);
+      expect(await deniedCount(uid, `page:peek-${kind}`)).toBe(before + 1);
+      await page.context().close();
+    }
+
+    const other = await pageFor(browser, baseURL, "manager", "b");
+    const otherId = await userId(email("manager", "b"));
+    for (const [kind, id] of [
+      ["lease", lease],
+      ["expense", EXPENSE],
+      ["request", REQUEST],
+    ]) {
+      const before = await deniedCount(otherId, `page:peek-${kind}`);
+      await other.goto(`/peek/${kind}/${id}`);
+      await expect(other.getByTestId("access-denied")).toBeVisible();
+      await expect(other.getByTestId("peek")).toHaveCount(0);
+      expect(await deniedCount(otherId, `page:peek-${kind}`)).toBe(before + 1);
+    }
+    await other.context().close();
+  });
 });

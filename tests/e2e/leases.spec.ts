@@ -142,6 +142,7 @@ test("after a collection only the allowed fields change; overlaps are refused", 
   await signIn(page, email("manager"));
   await page.goto(unitPath);
   await page.getByTestId("lease-row").getByRole("link").click();
+  await page.getByTestId("drawer").getByTestId("peek-open").click();
   await page.getByTestId("edit-lease").click();
   await expect(page.getByTestId("lease-locked-note")).toBeVisible();
   await expect(page.getByTestId("locked-annualRent")).toContainText("40000");
@@ -193,6 +194,7 @@ test("read-only roles see the lease but cannot change it, even by calling the ac
   await signIn(page, email("manager"));
   await page.goto(unitPath);
   await page.getByTestId("lease-row").getByRole("link").click();
+  await page.getByTestId("drawer").getByTestId("peek-open").click();
   await expect(page.getByTestId("page-lease")).toBeVisible();
   const leasePath = new URL(page.url()).pathname;
   await page.goto(`${leasePath}/edit`);

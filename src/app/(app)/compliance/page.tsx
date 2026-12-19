@@ -1,3 +1,4 @@
+import { PeekLink } from "@/components/peek/peek-link";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
@@ -68,9 +69,14 @@ export default async function CompliancePage() {
                     data-type={r.typeName}
                   >
                     <td className="p-1" dir="ltr">
-                      <Link href={`/assets/${r.assetId}`} className="link">
+                      <PeekLink
+                        kind="asset"
+                        id={r.assetId}
+                        href={`/assets/${r.assetId}`}
+                        className="link"
+                      >
                         {r.assetCode}
-                      </Link>
+                      </PeekLink>
                     </td>
                     <td className="p-1" dir="ltr">
                       {r.unitId ? (

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PeekLink } from "@/components/peek/peek-link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { Badge, PageHeader, Panel, Stat } from "@/components/ui";
@@ -110,11 +110,16 @@ export default async function FeesPage({
                 {report.noCityRates.map((p) => (
                   <tr key={p.assetId} data-testid="fees-no-rates-plot" data-code={p.code}>
                     <td>
-                      <Link href={`/assets/${p.assetId}`} className="link">
+                      <PeekLink
+                        kind="asset"
+                        id={p.assetId}
+                        href={`/assets/${p.assetId}`}
+                        className="link"
+                      >
                         <bdi dir="ltr" className="code">
                           {p.code}
                         </bdi>
-                      </Link>
+                      </PeekLink>
                     </td>
                     <td>{p.ownerName}</td>
                     <td>{cityName(p.city, locale)}</td>
@@ -176,9 +181,15 @@ export default async function FeesPage({
                 {owner.plots.map((plot) => (
                   <tr key={plot.assetId} data-testid="fees-plot" data-status={plot.status}>
                     <td>
-                      <Link href={`/assets/${plot.assetId}`} className="link" dir="ltr">
+                      <PeekLink
+                        kind="asset"
+                        id={plot.assetId}
+                        href={`/assets/${plot.assetId}`}
+                        className="link"
+                        dir="ltr"
+                      >
                         <span className="code">{plot.code}</span>
-                      </Link>
+                      </PeekLink>
                     </td>
                     <td>{plot.input.priorityCategory ?? "—"}</td>
                     <td dir="ltr">{number(plot.input.areaSqm, 2)}</td>

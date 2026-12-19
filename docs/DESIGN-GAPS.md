@@ -4,12 +4,12 @@ The look and feel guide is kept in [DESIGN-GUIDE.md](DESIGN-GUIDE.md). New scree
 
 Approved in full on 19 December 2026: A, B and C are applied in that order, then each D item is scoped before any code.
 
-| Group | Status                                                          |
-| ----- | --------------------------------------------------------------- |
-| A     | Done 19 December 2026                                           |
-| B     | Done 19 December 2026                                           |
-| C     | Done 19 December 2026                                           |
-| D     | 17 done 19 December 2026; 16, 18, 19, 20 to scope one at a time |
+| Group | Status                                                             |
+| ----- | ------------------------------------------------------------------ |
+| A     | Done 19 December 2026                                              |
+| B     | Done 19 December 2026                                              |
+| C     | Done 19 December 2026                                              |
+| D     | 16 and 17 done 19 December 2026; 18, 19, 20 to scope one at a time |
 
 The app already follows most of the guide's approach: IBM Plex Sans Arabic served from our own server, one teal brand colour, thin borders, logical properties for right-to-left and left-to-right, Western digits for amounts, and muted status pills.
 
@@ -62,6 +62,18 @@ These add features. Each would go through the usual scoping before any code.
 | 18  | Tenant request page: category tiles, a ticket number on the confirmation screen                 |
 | 19  | Printed unit QR sheet on A5 with the layout in section 3.4                                      |
 | 20  | PDF reports with a letterhead, a four-figure summary strip and a footer on every page           |
+
+### 16. Side drawers (done 19 December 2026)
+
+Scoped answers: a read-only summary with an "open the full page" button; every list that links to an asset, lease, expense or maintenance request, reports included; the summary contents as listed below.
+
+- Asset: code, type, city, owner, agent, review status, units leased of total, rent due this year, arrears, open maintenance requests and compliance alerts (each only for roles that see them today).
+- Lease: property and unit, tenant name (only for roles that see it on the lease page today; never the phone), term, annual rent, payment frequency, collected, arrears, expiry alert, open case.
+- Expense: type, property, date, amount, note, who recorded it, receipt links.
+- Maintenance request: job type, step, late flag, property and unit, date raised, source, contractor, cost. No description or phone.
+- Every drawer shows the latest 5 changes from the activity log.
+- The drawer slides in from the inline end (the left in Arabic), 520 px wide. Esc, the close button, the backdrop and the browser back button close it; the list behind keeps its filters. A drawer address opened directly shows the same summary as a page. Access is checked on the server like the full page, and refusals are logged.
+- Breadcrumbs and single "open the lease" style links still go to the full page.
 
 ### 17. Activity log (done 19 December 2026)
 

@@ -22,6 +22,7 @@ import { mayEdit } from "@/lib/review/status";
 import { AssignAgentForm } from "./assign-agent-form";
 import { ExpenseForm } from "@/components/expenses/expense-form";
 import { ComplianceSection } from "@/components/compliance/compliance-section";
+import { PeekLink } from "@/components/peek/peek-link";
 import { AssetActivity } from "@/components/review/activity-sections";
 import { addMonths, fromDbDate } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
@@ -599,7 +600,17 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                     <td className="py-1" dir="ltr">
                       {fromDbDate(e.date)}
                     </td>
-                    <td className="py-1">{t(`expenses.types.${e.type}`)}</td>
+                    <td className="py-1">
+                      <PeekLink
+                        kind="expense"
+                        id={e.id}
+                        href={`/peek/expense/${e.id}`}
+                        className="link"
+                        data-testid="expense-open"
+                      >
+                        {t(`expenses.types.${e.type}`)}
+                      </PeekLink>
+                    </td>
                     <td className="py-1" data-testid="expense-amount">
                       {sar(e.amount)}
                     </td>

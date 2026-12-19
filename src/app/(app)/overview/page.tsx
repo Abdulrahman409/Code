@@ -1,3 +1,4 @@
+import { PeekLink } from "@/components/peek/peek-link";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
@@ -201,7 +202,9 @@ export default async function OverviewPage() {
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="property-cards">
             {o.assets.map((a) => (
               <li key={a.assetId} data-testid="property-card" data-code={a.code}>
-                <Link
+                <PeekLink
+                  kind="asset"
+                  id={a.assetId}
                   href={`/assets/${a.assetId}`}
                   className="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-raised"
                 >
@@ -258,7 +261,7 @@ export default async function OverviewPage() {
                       </Fact>
                     </dl>
                   </div>
-                </Link>
+                </PeekLink>
               </li>
             ))}
           </ul>

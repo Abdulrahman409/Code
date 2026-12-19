@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PeekLink } from "@/components/peek/peek-link";
 import { getTranslations } from "next-intl/server";
 import { Badge, Panel } from "@/components/ui";
 import type { vacantFeeReport } from "@/lib/fees/queries";
@@ -64,9 +64,15 @@ export async function VacantFeeSection({
                 {report.buildings.map((b) => (
                   <tr key={b.assetId} data-testid="vacant-building" data-status={b.status}>
                     <td>
-                      <Link href={`/assets/${b.assetId}`} className="link" dir="ltr">
+                      <PeekLink
+                        kind="asset"
+                        id={b.assetId}
+                        href={`/assets/${b.assetId}`}
+                        className="link"
+                        dir="ltr"
+                      >
                         <span className="code">{b.code}</span>
-                      </Link>
+                      </PeekLink>
                     </td>
                     <td>{b.ownerName}</td>
                     <td>{cityName(b.city, locale)}</td>

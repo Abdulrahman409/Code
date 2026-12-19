@@ -1,3 +1,4 @@
+import { PeekLink } from "@/components/peek/peek-link";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
@@ -63,9 +64,14 @@ export default async function DuplicatesPage() {
               </span>
             </h2>
             {d.existing && (
-              <Link href={`/assets/${d.existing.id}`} className="link">
+              <PeekLink
+                kind="asset"
+                id={d.existing.id}
+                href={`/assets/${d.existing.id}`}
+                className="link"
+              >
                 {t("import.duplicates.openAsset")}
-              </Link>
+              </PeekLink>
             )}
             <table className="data-table">
               <thead>

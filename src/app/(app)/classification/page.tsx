@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PeekLink } from "@/components/peek/peek-link";
 import { CityFilter, cityParam } from "@/components/city-filter";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
@@ -105,9 +105,15 @@ export default async function ClassificationPage({
                   >
                     <td>{i + 1}</td>
                     <td>
-                      <Link href={`/assets/${a.assetId}`} className="link" dir="ltr">
+                      <PeekLink
+                        kind="asset"
+                        id={a.assetId}
+                        href={`/assets/${a.assetId}`}
+                        className="link"
+                        dir="ltr"
+                      >
                         <span className="code">{a.code}</span>
-                      </Link>
+                      </PeekLink>
                     </td>
                     <td>{a.ownerName}</td>
                     <td>
