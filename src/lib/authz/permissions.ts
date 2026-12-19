@@ -110,6 +110,16 @@ export const PERMISSIONS = {
    * decided 18 December 2026). Owners see their own properties.
    */
   "trends:read": ["OWNER", "PORTFOLIO_MANAGER", "FINANCE"],
+  /**
+   * Improvement scenarios per property (after-pilot item 7, decided
+   * 19 December 2026): owners see their own by share, finance reads, agents
+   * and reviewers see nothing.
+   */
+  "scenario:read": ["OWNER", "PORTFOLIO_MANAGER", "FINANCE"],
+  /** Create, edit and delete scenarios, and change the starting point. */
+  "scenario:write": ["PORTFOLIO_MANAGER"],
+  /** Mark the option the owner prefers. */
+  "scenario:prefer": ["OWNER"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

@@ -63,6 +63,8 @@ export function rowScope(model: string, user: UserContext): object | null {
     case "ComplianceDocument":
     case "AssetMonth":
     case "AssetShare":
+    case "Scenario":
+    case "ScenarioChoice":
       return under((a) => ({ asset: a }));
     case "Lease":
       return under((a) => ({ unit: { asset: a } }));

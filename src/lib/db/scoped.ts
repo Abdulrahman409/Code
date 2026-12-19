@@ -69,6 +69,8 @@ const TENANT_MODELS = new Set([
   "AssetShare",
   "DeclineThreshold",
   "ScenarioSetting",
+  "Scenario",
+  "ScenarioChoice",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -227,10 +229,13 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   ImportDuplicate: { batchId: "ImportBatch", resolvedById: "User" },
   AssetMonth: { assetId: "Asset", snapshotMonthId: "SnapshotMonth" },
   AssetShare: { assetId: "Asset", ownerId: "Owner" },
+  Scenario: { assetId: "Asset", createdById: "User" },
+  ScenarioChoice: { assetId: "Asset", ownerId: "Owner", scenarioId: "Scenario" },
 };
 
 /** JSON columns whose content is free-form and must not be checked for nested writes. */
 const JSON_FIELDS = new Set([
+  "unitPlans",
   "enteredValues",
   "suggestedValues",
   "condition",

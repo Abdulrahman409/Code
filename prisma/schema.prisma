@@ -180,6 +180,15 @@ enum ScenarioKey {
   HORIZON_YEARS
 }
 
+/// The options compared for a property (after-pilot item 7).
+enum ScenarioKind {
+  /// Keep as it is: the starting point, with the manager's changes.
+  KEEP
+  LEASE
+  RENOVATE
+  SELL
+}
+
 enum FeeParameterKey {
   /// Annual white land fee rate (percent of land value) for one priority category.
   WHITE_LAND_RATE
@@ -238,6 +247,8 @@ model Organization {
   feeParameters       FeeParameter[]
   declineThresholds   DeclineThreshold[]
   scenarioSettings    ScenarioSetting[]
+  scenarios           Scenario[]
+  scenarioChoices     ScenarioChoice[]
   expenses            Expense[]
   arrearsCases        ArrearsCase[]
   caseContacts        CaseContact[]
@@ -284,6 +295,7 @@ model Owner {
 
   assets              Asset[]
   shares              AssetShare[]
+  scenarioChoices     ScenarioChoice[]
   users               User[]               @relation("OwnerUsers")
   classificationRules ClassificationRule[]
 
@@ -322,6 +334,7 @@ model User {
   /// Agents whose phone entries this reviewer receives by default.
   defaultForAgents     Agent[]              @relation("AgentDefaultReviewer")
   expensesCreated      Expense[]            @relation("ExpenseCreatedBy")
+  scenariosCreated     Scenario[]           @relation("ScenarioCreatedBy")
   casesOpened          ArrearsCase[]        @relation("CaseOpenedBy")
   casesClosed          ArrearsCase[]        @relation("CaseClosedBy")
   caseContacts         CaseContact[]        @relation("CaseContactBy")
@@ -498,21 +511,23 @@ model Asset {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  land         LandDetails?
-  warehouse    WarehouseDetails?
-  building     BuildingDetails?
-  restHouse    RestHouseDetails?
-  units        Unit[]
-  attachments  Attachment[]
-  expenses     Expense[]
-  arrearsCases ArrearsCase[]
-  caseContacts CaseContact[]
-  maintenance  MaintenanceRequest[]
-  compliance   ComplianceDocument[]
-  months       AssetMonth[]
-  submissions  Submission[]
-  aiCalls      AiReadingCall[]
-  shares       AssetShare[]
+  land            LandDetails?
+  warehouse       WarehouseDetails?
+  building        BuildingDetails?
+  restHouse       RestHouseDetails?
+  units           Unit[]
+  attachments     Attachment[]
+  expenses        Expense[]
+  arrearsCases    ArrearsCase[]
+  caseContacts    CaseContact[]
+  maintenance     MaintenanceRequest[]
+  compliance      ComplianceDocument[]
+  months          AssetMonth[]
+  submissions     Submission[]
+  aiCalls         AiReadingCall[]
+  shares          AssetShare[]
+  scenarios       Scenario[]
+  scenarioChoices ScenarioChoice[]
 
   @@unique([organizationId, code])
   @@index([organizationId, ownerId])
@@ -890,6 +905,56 @@ model DeclineThreshold {
   updatedAt      DateTime     @updatedAt
 
   @@unique([organizationId, key, effectiveFrom])
+}
+
+/// One option for a property, compared with keeping it as it is (after-pilot
+/// item 7, decided 19 December 2026). Amounts in riyals with two decimals.
+/// Empty fields fall back to the records: current leases, the last 12 months'
+/// expenses, the market value. A database index allows one KEEP per property.
+model Scenario {
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id])
+  assetId           String
+  asset             Asset        @relation(fields: [assetId], references: [id])
+  kind              ScenarioKind
+  name              String
+  /// Yearly rent increase in percent, from year 2.
+  rentGrowthPercent Decimal      @default(0) @db.Decimal(7, 4)
+  annualExpenses    Decimal?     @db.Decimal(14, 2)
+  worksCost         Decimal?     @db.Decimal(14, 2)
+  worksMonths       Int?
+  salePrice         Decimal?     @db.Decimal(14, 2)
+  sellingCosts      Decimal?     @db.Decimal(14, 2)
+  /// Per unit: [{ unitId, annualRent ("1234.50"), fromMonth (1-based) or null }].
+  /// Checked against the property's units when read.
+  unitPlans         Json?
+  note              String?
+  createdById       String
+  createdBy         User         @relation("ScenarioCreatedBy", fields: [createdById], references: [id])
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  choices ScenarioChoice[]
+
+  @@index([organizationId, assetId])
+}
+
+/// The option an owner prefers for a property; no scenario = keep as it is.
+model ScenarioChoice {
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id])
+  ownerId        String
+  owner          Owner        @relation(fields: [ownerId], references: [id])
+  scenarioId     String?
+  scenario       Scenario?    @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@id([assetId, ownerId])
+  @@index([organizationId, ownerId])
 }
 
 /// Scenario settings with an effective date, kept like the fee values (item 7).
