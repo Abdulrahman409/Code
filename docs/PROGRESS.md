@@ -1414,6 +1414,9 @@ Done:
 - docs/improvement-scenarios.md: the rules in plain language and eight worked examples, checked against the tests.
 - Tests: e2e for the list and the Excel file (manager, co-owner share, finance, company B sees nothing), and /scenarios and /api/export/scenarios refused for agent, reviewer and administrator. The roles test now checks the new menu entry and page. Unit tests: 442 passed.
 
-Next: the Mac check (Scenarios in the menu, a property's scenarios, the Excel file, an owner's view and preference). Then the next after-pilot item.
+- Full e2e run: 286 passed, 1 failed, 1 did not run (10.2 minutes). The failure was in shares-trends (the frozen month row did not appear within 5 seconds). It passed on its own and in two runs with the specs before it (26 of 26 each time), and passed in both earlier full runs on the same code, so it is treated as a timing flake and watched.
+- Checked on the Mac by you: scenarios work.
+
+Next: the next after-pilot item. Left on the list: 11 (short-term rental statements), 12 (short-term operations), 8 (developers' post-handover) and 9 (online collection and Ejar, waiting for an approved route).
 
 Open questions (unchanged): the co-owned land threshold rule, the official vacant fee text, the official Jeddah and Dammam fee values.
