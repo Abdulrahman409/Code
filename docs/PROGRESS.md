@@ -1222,3 +1222,12 @@ Design gaps D are now all done (16 to 20). Next: your Mac check of D16 to D20 an
 - You updated the Mac and confirmed the QR sheets (D19) and the printed report letterhead (D20) work there.
 - Not yet confirmed on the Mac: D16 drawers, D17 activity log, D18 tenant tiles and ticket numbers, and the property name field.
 - Still open before the pilot: co-owned land shares, the vacant property fee rate, and official Jeddah and Dammam fee values.
+
+### Vacant property fee rate (19 December 2026)
+
+- Searched for an announced rate: none found for vacant buildings. The "up to 10%" figure in the news is the new rate on undeveloped land.
+- Possible conflict found: press reports on the Ministry's executive regulations say the vacant building fee is based on the building's fair market rental value, while the app multiplies the rate by its market value (decided 16 December 2026). The articles are behind a paywall, so this is not confirmed. The fee also applies only in zones the Ministry announces; none found yet for vacant buildings.
+- Decided with you: keep the market value formula until you have the official text of the executive regulations. Nothing changed in the app; the rate stays an editable estimate (demo 0%).
+- When the text arrives: match the base and rate exactly. If the base is annual rental value, add an "estimated annual rent" field per building, since a vacant building has no lease to read the rent from.
+
+Open questions (before the pilot): official vacant fee regulation text (base, rate, zones), co-owned land shares, official Jeddah and Dammam fee values.
