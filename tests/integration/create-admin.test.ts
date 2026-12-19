@@ -27,6 +27,15 @@ describe("first admin command", () => {
       ["ARREARS_RISE_MIN_SAR", 1000],
       ["NET_INCOME_DROP_PERCENT", 10],
     ]);
+    // And with 8% a year over 5 years for scenarios.
+    const scenario = await rootDb.scenarioSetting.findMany({
+      where: { organizationId: org.id },
+      orderBy: { key: "asc" },
+    });
+    expect(scenario.map((r) => [r.key, Number(r.value)])).toEqual([
+      ["DISCOUNT_RATE_PERCENT", 8],
+      ["HORIZON_YEARS", 5],
+    ]);
 
     const user = await rootDb.user.findUniqueOrThrow({ where: { id: result.userId } });
     expect(user).toMatchObject({

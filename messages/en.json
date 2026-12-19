@@ -471,7 +471,8 @@
       "sharesSumMismatch": "The parts must add up exactly to the total on the deed.",
       "sharesLeadMissing": "The lead owner must be one of the holders.",
       "sharesNeedTwo": "A co-owned property needs at least two holders. Leave the total empty if one owner holds it all.",
-      "tooManyHolders": "Too many holders for one property."
+      "tooManyHolders": "Too many holders for one property.",
+      "years": "Enter a whole number of years from 1 to 30."
     }
   },
   "attachments": {
@@ -1897,5 +1898,28 @@
     "points": "{value} points",
     "sheetAlerts": "Decline alerts",
     "rule": "A property is compared with others of the same type. Its alerts are decided on the whole property's figures."
+  },
+  "scenarioSettings": {
+    "title": "Scenario settings",
+    "lead": "Values in force today ({date}). Improvement scenarios run over this many years, and their present values use this yearly rate.",
+    "addTitle": "Add or correct a scenario setting",
+    "addLead": "A new value applies from its date and earlier values stay on record. Saving a value for a setting and date that already has one corrects it.",
+    "historyTitle": "Scenario settings history",
+    "setting": "Setting",
+    "value": "Value",
+    "effectiveFrom": "In force from",
+    "note": "Note",
+    "standing": "Status",
+    "saved": "Setting saved.",
+    "save": "Save",
+    "missing": "No scenario settings are in force. Scenarios cannot be worked out until they are added.",
+    "keys": {
+      "DISCOUNT_RATE_PERCENT": "Discount rate",
+      "HORIZON_YEARS": "Scenario period"
+    },
+    "units": {
+      "DISCOUNT_RATE_PERCENT": "% a year",
+      "HORIZON_YEARS": "years"
+    }
   }
 }

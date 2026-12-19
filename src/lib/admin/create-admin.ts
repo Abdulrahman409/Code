@@ -2,6 +2,7 @@ import { hashPassword } from "better-auth/crypto";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { generateTempPassword } from "@/lib/temp-password";
 import { startingThresholds } from "@/lib/compare/thresholds";
+import { startingScenarioSettings } from "@/lib/scenarios/settings";
 
 export type CreateAdminInput = { organization: string; email: string; name: string };
 export type CreateAdminResult = {
@@ -46,6 +47,8 @@ export async function createAdmin(
       org = await tx.organization.create({ data: { name: organization } });
       // A new company starts with the agreed decline alert thresholds (item 6).
       await tx.declineThreshold.createMany({ data: startingThresholds(org.id) });
+      // And with the agreed scenario settings (item 7).
+      await tx.scenarioSetting.createMany({ data: startingScenarioSettings(org.id) });
     }
 
     const user = await tx.user.create({

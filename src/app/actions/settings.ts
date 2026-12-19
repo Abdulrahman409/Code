@@ -12,6 +12,7 @@ import { loadStartingRules, saveRule } from "@/lib/classification/service";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { feeParameterSchema, saveFeeParameter } from "@/lib/fees/parameters";
 import { declineThresholdSchema, saveDeclineThreshold } from "@/lib/compare/thresholds";
+import { saveScenarioSetting, scenarioSettingSchema } from "@/lib/scenarios/settings";
 import { jobTypeSchema, saveJobType } from "@/lib/maintenance/job-types";
 import { saveTileMapping, tileMappingSchema } from "@/lib/maintenance/tile-settings";
 import {
@@ -109,6 +110,18 @@ export const saveDeclineThresholdAction = protectedAction(
   declineThresholdSchema,
   async ({ db, user, input }) => {
     await saveDeclineThreshold(db, user.organizationId, input);
+    revalidatePath("/settings");
+    return { key: input.key };
+  },
+);
+
+/** The administrator adds or corrects a scenario setting from a date (item 7). */
+export const saveScenarioSettingAction = protectedAction(
+  "saveScenarioSetting",
+  "settings:manage",
+  scenarioSettingSchema,
+  async ({ db, user, input }) => {
+    await saveScenarioSetting(db, user.organizationId, input);
     revalidatePath("/settings");
     return { key: input.key };
   },

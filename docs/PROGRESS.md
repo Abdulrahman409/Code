@@ -1377,3 +1377,16 @@ Decided with you for improvement scenarios per property:
 - The portfolio manager creates and edits scenarios. The owner sees their own properties' scenarios (by share on co-owned ones) and can mark the option they prefer. Finance reads. Agents and reviewers see nothing.
 
 Proposed plan (to confirm): step 1 the calculation, checked by hand, and the discount rate setting; step 2 scenarios on the property page (create, edit, compare side by side) and the owner's preferred option; step 3 a list of properties with scenarios, Excel, role and other-company tests, docs and the Mac check.
+
+### Item 7 step 1: the scenario calculation and its settings (19 December 2026)
+
+Rules confirmed with you before building: cash counted year by year and discounted at each year end; rents flat unless an increase is entered; keep as it is from today's leases with vacant units staying vacant, last 12 months' expenses each year, and today's fee; lease better with new rents and the month each unit is let, the vacant fee stopping once the building is no longer vacant; renovate with the works cost paid now, no rent during the works, expenses continuing; sell with the price less costs now and nothing after.
+
+Done:
+
+- New table ScenarioSetting: the discount rate and the scenario period, each with an effective date and its history, like the fee values. Every company got 8% a year and 5 years from 1 January 2026, and so does every new company. The period is a setting too (1 to 30 years), so it is not fixed in the code.
+- Settings page (administrator only): today's values, a form to add or correct one, and the history.
+- The calculation (src/lib/scenarios/calc.ts), pure: cash by year with rent, expenses, fee and one-off amounts; net cash; net present value; the settled yearly net and yield on value; and against keep as it is, the change in net cash and present value and the payback in months on a works cost.
+- Tests: 12 unit tests with every figure worked by hand, among them a renovation that brings 45,000 SAR more cash over 5 years but 37,878.31 SAR less in present value, because its cost comes first, and pays back in 54 months; e2e for adding a future rate and for the wrong roles and company B, refused and logged.
+
+Next: step 2, scenarios on the property page (the manager creates and edits them, the options side by side, the owner marks the option they prefer).

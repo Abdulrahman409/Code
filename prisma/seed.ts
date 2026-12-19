@@ -14,6 +14,7 @@ import { rootDb as db } from "../src/lib/db/client";
 import type { Role } from "../src/generated/prisma/enums";
 import { STARTING_RULES } from "../src/lib/classification/rules";
 import { startingThresholds } from "../src/lib/compare/thresholds";
+import { startingScenarioSettings } from "../src/lib/scenarios/settings";
 
 const PASSWORD = process.env.SEED_PASSWORD ?? "Demo-Pass-2027";
 const ROLES: Role[] = ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE", "ADMIN"];
@@ -69,6 +70,7 @@ async function wipe() {
   await db.classificationRule.deleteMany();
   await db.feeParameter.deleteMany();
   await db.declineThreshold.deleteMany();
+  await db.scenarioSetting.deleteMany();
   await db.setting.deleteMany();
   await db.session.deleteMany();
   await db.account.deleteMany();
@@ -344,6 +346,8 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
 
   // Decline alert thresholds: the starting values agreed on 19 December 2026.
   await db.declineThreshold.createMany({ data: startingThresholds(org.id) });
+  // Scenario settings: 8% a year over 5 years, agreed on 19 December 2026.
+  await db.scenarioSetting.createMany({ data: startingScenarioSettings(org.id) });
 
   // Fee parameters. These are demo values to be confirmed before the pilot.
   const effectiveFrom = new Date("2026-01-01");

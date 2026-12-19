@@ -172,6 +172,14 @@ enum DeclineKey {
   NET_INCOME_DROP_PERCENT
 }
 
+/// Settings for improvement scenarios (after-pilot item 7, decided 19 December 2026).
+enum ScenarioKey {
+  /// Yearly rate for net present value, in percent.
+  DISCOUNT_RATE_PERCENT
+  /// Years each scenario runs over.
+  HORIZON_YEARS
+}
+
 enum FeeParameterKey {
   /// Annual white land fee rate (percent of land value) for one priority category.
   WHITE_LAND_RATE
@@ -229,6 +237,7 @@ model Organization {
   classificationRules ClassificationRule[]
   feeParameters       FeeParameter[]
   declineThresholds   DeclineThreshold[]
+  scenarioSettings    ScenarioSetting[]
   expenses            Expense[]
   arrearsCases        ArrearsCase[]
   caseContacts        CaseContact[]
@@ -874,6 +883,21 @@ model DeclineThreshold {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
   key            DeclineKey
+  value          Decimal      @db.Decimal(14, 4)
+  effectiveFrom  DateTime     @db.Date
+  note           String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, key, effectiveFrom])
+}
+
+/// Scenario settings with an effective date, kept like the fee values (item 7).
+model ScenarioSetting {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  key            ScenarioKey
   value          Decimal      @db.Decimal(14, 4)
   effectiveFrom  DateTime     @db.Date
   note           String?

@@ -4,6 +4,12 @@ import { AccessDenied } from "@/components/access-denied";
 import Link from "next/link";
 import { FeeForm } from "@/components/settings/fee-form";
 import { DeclineForm } from "@/components/settings/decline-form";
+import { ScenarioSettingForm } from "@/components/settings/scenario-setting-form";
+import {
+  scenarioSettingHistory,
+  scenarioSettingStanding,
+  scenarioSettingsInForce,
+} from "@/lib/scenarios/settings";
 import {
   declineThresholdHistory,
   thresholdStanding,
@@ -40,19 +46,31 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const t = await getTranslations();
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const [threshold, history, rules, brand, daysLate, limit, jobTypes, docTypes, tiles, declines] =
-    await Promise.all([
-      aiThreshold(db),
-      feeParameterHistory(db),
-      ruleList(db),
-      companyBrand(db),
-      caseDays(db),
-      approvalLimit(db),
-      listJobTypes(db),
-      listDocumentTypes(db),
-      tileMapping(db),
-      declineThresholdHistory(db),
-    ]);
+  const [
+    threshold,
+    history,
+    rules,
+    brand,
+    daysLate,
+    limit,
+    jobTypes,
+    docTypes,
+    tiles,
+    declines,
+    scenarioRows,
+  ] = await Promise.all([
+    aiThreshold(db),
+    feeParameterHistory(db),
+    ruleList(db),
+    companyBrand(db),
+    caseDays(db),
+    approvalLimit(db),
+    listJobTypes(db),
+    listDocumentTypes(db),
+    tileMapping(db),
+    declineThresholdHistory(db),
+    scenarioSettingHistory(db),
+  ]);
   const ruleParam = (await searchParams).rule;
   const editing = rules.find((r) => r.id === ruleParam);
   const conditionText = (r: RuleRow) => {
@@ -69,6 +87,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const standingOf = standing(history, today);
   // Stored with four decimals; shown without trailing zeros (7.5000 reads 7.5).
   const shown = (key: string, value: string) => `${Number(value)} ${t(`fees.units.${key}`)}`;
+  const scenarioNow = scenarioSettingsInForce(scenarioRows, today);
+  const scenarioStanding = scenarioSettingStanding(scenarioRows, today);
+  const scenarioShown = (key: string, value: string) =>
+    `${Number(value)} ${t(`scenarioSettings.units.${key}`)}`;
   const declineNow = thresholdsInForce(declines, today);
   const declineStanding = thresholdStanding(declines, today);
   const declineShown = (key: string, value: string) =>
@@ -224,6 +246,76 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
                   <tr key={r.id} data-testid="decline-history-row" data-standing={st}>
                     <td>{t(`decline.keys.${r.key}`)}</td>
                     <td>{declineShown(r.key, r.value)}</td>
+                    <td dir="ltr">{r.effectiveFrom}</td>
+                    <td>
+                      <Badge tone={TONE[st]}>{t(`fees.standings.${st}`)}</Badge>
+                    </td>
+                    <td dir="auto" className="text-gray-600">
+                      {r.note ?? "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Panel>
+      )}
+
+      <Panel
+        title={t("scenarioSettings.title")}
+        lead={t("scenarioSettings.lead", { date: isolateDate(today) })}
+        testId="scenario-settings"
+        flush
+      >
+        {scenarioNow.length === 0 ? (
+          <p data-testid="scenario-setting-missing" className="p-5 text-sm text-amber-800">
+            {t("scenarioSettings.missing")}
+          </p>
+        ) : (
+          <table className="data-table" data-testid="scenario-setting-in-force">
+            <thead>
+              <tr>
+                <th>{t("scenarioSettings.setting")}</th>
+                <th>{t("scenarioSettings.value")}</th>
+                <th>{t("scenarioSettings.effectiveFrom")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scenarioNow.map((r) => (
+                <tr key={r.id} data-testid="scenario-setting-current" data-key={r.key}>
+                  <td>{t(`scenarioSettings.keys.${r.key}`)}</td>
+                  <td>{scenarioShown(r.key, r.value)}</td>
+                  <td dir="ltr">{r.effectiveFrom}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Panel>
+
+      <Panel title={t("scenarioSettings.addTitle")} lead={t("scenarioSettings.addLead")}>
+        <ScenarioSettingForm today={today} />
+      </Panel>
+
+      {scenarioRows.length > 0 && (
+        <Panel title={t("scenarioSettings.historyTitle")} flush>
+          <table className="data-table" data-testid="scenario-setting-history">
+            <thead>
+              <tr>
+                <th>{t("scenarioSettings.setting")}</th>
+                <th>{t("scenarioSettings.value")}</th>
+                <th>{t("scenarioSettings.effectiveFrom")}</th>
+                <th>{t("scenarioSettings.standing")}</th>
+                <th>{t("scenarioSettings.note")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scenarioRows.map((r) => {
+                const st = scenarioStanding(r);
+                return (
+                  <tr key={r.id} data-testid="scenario-setting-history-row" data-standing={st}>
+                    <td>{t(`scenarioSettings.keys.${r.key}`)}</td>
+                    <td>{scenarioShown(r.key, r.value)}</td>
                     <td dir="ltr">{r.effectiveFrom}</td>
                     <td>
                       <Badge tone={TONE[st]}>{t(`fees.standings.${st}`)}</Badge>
