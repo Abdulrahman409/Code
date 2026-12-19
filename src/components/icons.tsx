@@ -47,6 +47,7 @@ const PATHS = {
   snowflake: "M12 2v20M4.9 6l14.2 12M4.9 18L19.1 6M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5",
   door: "M5 21V3h11v18M16 21h3M3 21h2M12.5 12h.01M16 5l3 1v15",
   dots: "M6 12h.01M12 12h.01M18 12h.01",
+  branch: "M6 3v12M18 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM18 9a9 9 0 01-9 9",
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -16,6 +16,7 @@ const CODES: Record<ReportKey, string> = {
   census: "CENSUS",
   "net-income": "NET",
   compare: "COMP",
+  scenarios: "SCEN",
 };
 
 /** Riyadh date and time as "2026-12-19 14:05". */

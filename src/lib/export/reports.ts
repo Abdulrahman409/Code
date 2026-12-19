@@ -13,6 +13,7 @@ import { netIncomeReport } from "@/lib/net-income/queries";
 import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 import { compareReport } from "@/lib/compare/queries";
 import { FIGURES, type FigureKey } from "@/lib/compare/report";
+import { scenarioList } from "@/lib/scenarios/list";
 import { monthEnd } from "@/lib/snapshots/months";
 import type { TrendViewer } from "@/lib/snapshots/queries";
 import type { ReportKey } from "./keys";
@@ -602,6 +603,65 @@ const compare: Report = {
   },
 };
 
+const scenarios: Report = {
+  permission: "scenario:read",
+  async build({ db, today, t, lens }) {
+    const { terms, properties } = await scenarioList(db, today, lens);
+    if (properties.length === 0) return [];
+    const ownerIds = [...new Set(properties.map((p) => p.ownerId))];
+    const owners = await db.owner.findMany({
+      where: { id: { in: ownerIds } },
+      select: { id: true, name: true },
+    });
+    const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? lens.name(id) ?? "";
+    const notes = [
+      terms.discountRatePercent === null
+        ? t("scenarios.termsNoteNoRate", { years: terms.horizonYears ?? 0 })
+        : t("scenarios.termsNote", {
+            years: terms.horizonYears ?? 0,
+            rate: terms.discountRatePercent,
+          }),
+      t("scenarios.startLead"),
+    ];
+    const pct = (v: number | null) => (v === null ? null : Math.round(v * 100) / 100);
+    return [
+      {
+        name: t("scenarios.sheet"),
+        title: t("scenarios.listTitle"),
+        notes,
+        columns: [
+          { header: t("scenarios.property"), kind: "code" as const },
+          { header: t("scenarios.owner"), kind: "text" as const },
+          { header: t("scenarios.option"), kind: "text" as const },
+          { header: t("scenarios.type"), kind: "text" as const },
+          { header: sarHeader(t, t("scenarios.netCashCol")), kind: "money" as const },
+          { header: sarHeader(t, t("scenarios.netCashChangeCol")), kind: "money" as const },
+          { header: sarHeader(t, t("scenarios.npvCol")), kind: "money" as const },
+          { header: sarHeader(t, t("scenarios.npvChangeCol")), kind: "money" as const },
+          { header: t("scenarios.yieldCol"), kind: "percent" as const },
+          { header: sarHeader(t, t("scenarios.settledNetCol")), kind: "money" as const },
+          { header: t("scenarios.paybackCol"), kind: "int" as const },
+        ],
+        rows: properties.flatMap((p) =>
+          p.options.map((o) => [
+            p.code,
+            ownerName(p.ownerId),
+            o.kind === "KEEP" ? t("scenarios.kind.KEEP") : o.name,
+            t(`scenarios.kind.${o.kind}`),
+            o.netCash,
+            o.netCashChange,
+            o.npv,
+            o.npvChange,
+            pct(o.yieldOnValue),
+            o.settledNet,
+            o.paybackMonths,
+          ]),
+        ),
+      },
+    ];
+  },
+};
+
 export const REPORTS: Record<ReportKey, Report> = {
   dashboard,
   scorecards,
@@ -611,10 +671,17 @@ export const REPORTS: Record<ReportKey, Report> = {
   census,
   "net-income": netIncome,
   compare,
+  scenarios,
 };
 
 /** Reports whose amounts follow the viewer's share of co-owned properties. */
-const BY_SHARE = new Set<ReportKey>(["dashboard", "fees", "classification", "net-income"]);
+const BY_SHARE = new Set<ReportKey>([
+  "dashboard",
+  "fees",
+  "classification",
+  "net-income",
+  "scenarios",
+]);
 
 /** The report's sheets, in the user's language. */
 export async function reportSheets(

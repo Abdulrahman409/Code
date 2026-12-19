@@ -1,4 +1,5 @@
 import type { Browser } from "@playwright/test";
+import ExcelJS from "exceljs";
 import {
   deniedCount,
   email,
@@ -277,6 +278,69 @@ test("finance reads the scenarios but cannot change or prefer them", async ({
   await page.context().close();
 });
 
+/** The rows of the scenarios Excel file for the test building: option type and net cash. */
+async function excelRows(page: import("@playwright/test").Page) {
+  const res = await page.request.get("/api/export/scenarios");
+  expect(res.status()).toBe(200);
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load((await res.body()) as unknown as ExcelJS.Buffer);
+  const rows: unknown[][] = [];
+  book.worksheets[0]?.eachRow((r) => {
+    if (r.getCell(1).value === CODE) rows.push([r.getCell(4).value, r.getCell(5).value]);
+  });
+  return rows;
+}
+
+test("the list shows each property's best option and the owners' choices, and so does Excel", async ({
+  browser,
+  baseURL,
+}) => {
+  const manager = await as(browser, baseURL!, "manager");
+  await manager.goto("/scenarios");
+  const row = manager.locator(`[data-testid="scenario-list-row"][data-code="${CODE}"]`);
+  await expect(row.getByTestId("scenario-list-count")).toHaveText("2");
+  await expect(row.getByTestId("scenario-list-keep")).toHaveAttribute("data-value", "24000000");
+  // The sale gains most in present value: 1,170,000 now against 191,650.08.
+  await expect(row.getByTestId("scenario-list-leading")).toHaveAttribute("data-kind", "SELL");
+  await expect(row.getByTestId("scenario-list-gain")).toHaveAttribute("data-value", "97834992");
+  await expect(row.getByTestId("scenario-list-prefs")).toContainText("تأجير الوحدة الشاغرة");
+  expect(await excelRows(manager)).toEqual([
+    ["الإبقاء على الحال", 240000],
+    ["تحسين التأجير", 430000],
+    ["البيع", 1170000],
+  ]);
+  await manager.context().close();
+
+  // The co-owner's 3 of 8, on the page and in the file.
+  const owner = await as(browser, baseURL!, "owner");
+  await owner.goto("/scenarios");
+  const mine = owner.locator(`[data-testid="scenario-list-row"][data-code="${CODE}"]`);
+  await expect(mine.getByTestId("scenario-list-keep")).toHaveAttribute("data-value", "9000000");
+  expect(await excelRows(owner)).toEqual([
+    ["الإبقاء على الحال", 90000],
+    ["تحسين التأجير", 161250],
+    ["البيع", 438750],
+  ]);
+  await owner.context().close();
+
+  const finance = await as(browser, baseURL!, "finance");
+  await finance.goto("/scenarios");
+  await expect(
+    finance.locator(`[data-testid="scenario-list-row"][data-code="${CODE}"]`),
+  ).toBeVisible();
+  await finance.context().close();
+
+  // Another company's manager does not see the building, on the page or in the file.
+  const other = await as(browser, baseURL!, "manager", "b");
+  await other.goto("/scenarios");
+  await expect(other.getByTestId("page-scenario-list")).toBeVisible();
+  await expect(other.locator(`[data-testid="scenario-list-row"][data-code="${CODE}"]`)).toHaveCount(
+    0,
+  );
+  expect(await excelRows(other)).toEqual([]);
+  await other.context().close();
+});
+
 test("agents, reviewers, the administrator and another company see nothing", async ({
   browser,
   baseURL,
@@ -296,6 +360,12 @@ test("agents, reviewers, the administrator and another company see nothing", asy
     expect(await deniedCount(uid, "page:scenarios")).toBe(before + 1);
     await page.goto(`/assets/${ID}`);
     await expect(page.getByTestId("open-scenarios")).toHaveCount(0);
+    if (o === "a") {
+      await page.goto("/scenarios");
+      await expect(page.getByTestId("access-denied")).toBeVisible();
+      const res = await page.request.get("/api/export/scenarios");
+      expect(res.status()).toBe(403);
+    }
     await page.context().close();
   }
 });

@@ -38,7 +38,8 @@
     "maintenance": "Maintenance",
     "compliance": "Compliance",
     "trends": "Trends",
-    "compare": "Compare"
+    "compare": "Compare",
+    "scenarios": "Scenarios"
   },
   "roles": {
     "OWNER": "Owner",
@@ -2018,6 +2019,31 @@
     "sellingCosts": "Selling costs (SAR)",
     "note": "Note",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "listTitle": "Improvement scenarios",
+    "listLead": "Properties with options worked out over {years} years against keeping them as they are.",
+    "listLeadNoTerms": "Properties with options worked out against keeping them as they are.",
+    "listEmpty": "No property has options yet. Open a property and press Improvement scenarios to add some.",
+    "property": "Property",
+    "type": "Type",
+    "owner": "Owner",
+    "options": "Options",
+    "keepNet": "Net cash if kept",
+    "leading": "Best option",
+    "leadingGain": "Gain",
+    "noLeading": "None beats keeping it",
+    "preferences": "Owners' choices",
+    "noPreferences": "None yet",
+    "sheet": "Scenarios",
+    "option": "Option",
+    "paybackCol": "Payback (months)",
+    "yieldCol": "Yield on value",
+    "netCashCol": "Net cash over the period",
+    "netCashChangeCol": "Change against keeping it",
+    "npvCol": "Present value",
+    "npvChangeCol": "Change in present value",
+    "settledNetCol": "Yearly net once settled",
+    "termsNote": "Period {years} years; discount rate {rate}% a year.",
+    "termsNoteNoRate": "Period {years} years; no discount rate in force."
   }
 }
