@@ -54,6 +54,15 @@ export function lensFor(
   };
 }
 
+/**
+ * Who reads the frozen months (trends and the overview's past months): an
+ * owner account sees each property as its share of that month, anyone else
+ * sees the months whole (null).
+ */
+export function trendViewer(user: UserContext, lens: ShareLens) {
+  return user.role === "OWNER" && user.ownerId ? { ownerId: user.ownerId, name: lens.name } : null;
+}
+
 /** The lens for the signed-in user: by share for an owner account, whole otherwise. */
 export async function shareLens(user: UserContext): Promise<ShareLens> {
   if (user.role !== "OWNER" || !user.ownerId) return WHOLE;

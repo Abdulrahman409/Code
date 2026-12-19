@@ -1271,3 +1271,16 @@ Done:
 Next: step 3. The white land fee for co-owned land shows "co-ownership rule pending" with no fee until the threshold rule is confirmed, and the overview's frozen past months follow the share.
 
 Open: the co-owned threshold rule (Abdulrahman is checking the regulation).
+
+### Co-owned shares step 3: white land and past months (19 December 2026)
+
+Done:
+
+- White land fee on co-owned land: a plot with recorded shares shows "co-ownership rule pending". It has no fee, and it is left out of the lead owner's counted area and of every total, never shown as 0. The lead owner's group on the fees page notes how many co-owned plots were not counted, since the counted area may change once the rule is known. A new panel on the fees page lists the co-owned plots for every holder, with the viewer's share; a co-owner cannot read the lead owner's group, so this is where they see it. The property page and the Excel file show the same status.
+- Past months by share: each frozen month now keeps the deed's shares as they stood when it was frozen (the total and the holders, in the order leftover halalas go to them; new columns on AssetMonth). An owner account sees its share of each co-owned property on the trends pages and the overview's past months, with a note and a share tag. A later change of shares does not change a frozen month. Staff see the months whole. "Changed since frozen" still compares whole figures.
+- Months frozen before today have no shares recorded, so a co-owner does not see a co-owned property in those months; the lead owner sees them whole, as frozen. An owner account also no longer sees a past month of a property it neither owned nor held a share of in that month.
+- Tests: unit tests for the pending status (counted area, threshold, totals) and for the frozen split (stored order, malformed data, who sees what, parts adding up). E2e: a co-owned plot of 6,000 m2 shows pending for the manager and the co-owner on the fees page, property page and Excel file; the month just ended is frozen again with a co-owned warehouse, the manager sees 10,000.01 whole, and the co-owner sees 3,750.00 (3 of 8) even after the shares change to 4 of 8.
+
+Next: step 4, the final checks and design notes for co-owned shares, then the Mac check of steps 1 to 3.
+
+Open: how co-owned land counts toward the white land threshold (Abdulrahman is checking the regulation); a month rebuilt later uses the shares at the time it is rebuilt.

@@ -156,9 +156,12 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
       : undefined;
   const landFee =
     asset.type === "LAND" && can(user.role, "reports:read")
-      ? (await whiteLandReport(db, todayInRiyadh(), asset.ownerId)).owners
-          .flatMap((o) => o.plots)
-          .find((p) => p.assetId === asset.id)
+      ? await whiteLandReport(db, todayInRiyadh(), asset.ownerId).then(
+          (r) =>
+            r.owners.flatMap((o) => o.plots).find((p) => p.assetId === asset.id) ??
+            // A co-owner does not see the lead owner's group; the plot is listed here too.
+            r.coOwnedPending.find((p) => p.assetId === asset.id),
+        )
       : undefined;
   const feeText = (() => {
     if (!landFee) return null;
@@ -171,6 +174,10 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         return <Badge tone="info">{t("whiteLand.status.awaitingApproval")}</Badge>;
       case "noCityRates":
         return <Badge>{t("whiteLand.status.noCityRates")}</Badge>;
+      case "coOwnedPending":
+        return (
+          <Badge testId="asset-co-owned-pending">{t("whiteLand.status.coOwnedPending")}</Badge>
+        );
       case "noRate":
         return (
           <Badge tone="danger">

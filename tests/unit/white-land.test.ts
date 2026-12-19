@@ -112,6 +112,39 @@ describe("owner total and threshold", () => {
     expect(r.plots.map((p) => p.status)).toEqual(["notDue", "awaitingApproval"]);
   });
 
+  it("a co-owned plot shows the rule as pending: no fee, not counted, never 0", () => {
+    // 3,000 + 2,500 m2 would pass 5,000 m2, but the co-owned 2,500 m2 is left out.
+    const r = ownerWhiteLandFees(
+      "o1",
+      [plot({ areaSqm: "3000.00" }), plot({ areaSqm: "2500.00", coOwned: true })],
+      settings,
+    );
+    expect(r.countedAreaSqm).toBe("3000.00");
+    expect(r.coOwnedPending).toBe(1);
+    expect(r.meetsThreshold).toBe(false);
+    expect(r.totalFeeHalalas).toBe(0);
+    expect(r.plots.map((p) => p.status)).toEqual(["notDue", "coOwnedPending"]);
+    expect(r.plots[1]).not.toHaveProperty("feeHalalas");
+  });
+
+  it("a co-owned plot stays pending even when the owner's other land is over the threshold", () => {
+    const r = ownerWhiteLandFees(
+      "o1",
+      [
+        plot({ areaSqm: "5000.00" }),
+        plot({ areaSqm: "4000.00", coOwned: true, pricePerSqm: null }),
+        plot({ areaSqm: "100.00", coOwned: true, approved: false }),
+      ],
+      settings,
+    );
+    expect(r.meetsThreshold).toBe(true);
+    expect(r.totalFeeHalalas).toBe(50_000_000);
+    expect(r.plotsWithoutArea).toBe(0);
+    expect(r.coOwnedPending).toBe(1);
+    expect(r.awaitingApproval).toBe(1);
+    expect(r.plots.map((p) => p.status)).toEqual(["due", "coOwnedPending", "awaitingApproval"]);
+  });
+
   it("missing data shows as missing, not as zero; its area still counts when known", () => {
     const r = ownerWhiteLandFees(
       "o1",

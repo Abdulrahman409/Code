@@ -1365,6 +1365,11 @@ model AssetMonth {
   netIncome12     Decimal  @db.Decimal(14, 2)
   marketValue     Decimal? @db.Decimal(14, 2)
   purchasePrice   Decimal? @db.Decimal(14, 2)
+  /// The deed's shares when the month was frozen (co-owned properties step 3):
+  /// the total, and the holders as [{ ownerId, parts }] in the order leftover
+  /// halalas go to them. Null when the property was not co-owned.
+  shareTotal      Int?
+  shareHolders    Json?
 
   @@unique([assetId, month])
   @@index([organizationId, month])

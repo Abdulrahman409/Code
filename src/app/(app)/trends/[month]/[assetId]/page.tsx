@@ -4,6 +4,8 @@ import { AccessDenied } from "@/components/access-denied";
 import { monthLong, monthPath } from "@/components/trends/format";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { logPageDenied, pageAccess } from "@/lib/authz/guard";
+import { MonthsByShareNote, ShareTag } from "@/components/shares/by-share-note";
+import { shareLens, trendViewer } from "@/lib/shares/lens";
 import { formatAmount, isolateDate } from "@/lib/leases/format";
 import type { AssetMonthFigures } from "@/lib/snapshots/service";
 import { filterQuery, parseMonth, readFilters, trendPropertyReport } from "@/lib/snapshots/queries";
@@ -48,7 +50,8 @@ export default async function TrendPropertyPage(props: PageProps<"/trends/[month
   const ta = await getTranslations("assets");
   const locale = await getLocale();
   const month = parseMonth(param);
-  const report = month ? await trendPropertyReport(db, month, assetId) : null;
+  const viewer = trendViewer(user, await shareLens(user));
+  const report = month ? await trendPropertyReport(db, month, assetId, viewer) : null;
   if (!month || !report) {
     await logPageDenied(user, "trends-property");
     return <AccessDenied />;
@@ -63,6 +66,7 @@ export default async function TrendPropertyPage(props: PageProps<"/trends/[month
         title={
           <span className="flex flex-wrap items-center gap-2">
             <bdi dir="ltr">{report.asset.code}</bdi>
+            <ShareTag share={report.frozen.share} />
             <span className="text-gray-500">·</span>
             {monthLong(month, locale)}
             {report.rebuilt && <Badge>{t("rebuilt")}</Badge>}
@@ -80,6 +84,7 @@ export default async function TrendPropertyPage(props: PageProps<"/trends/[month
           </Link>
         }
       />
+      <MonthsByShareNote show={report.frozen.share !== null} />
 
       <Panel
         title={t("frozen")}

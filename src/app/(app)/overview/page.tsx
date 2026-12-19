@@ -8,7 +8,7 @@ import { CountUp } from "@/components/count-up";
 import { Icon } from "@/components/icons";
 import { PortfolioMap, type MapPin } from "@/components/map/portfolio-map";
 import { ByShareNote } from "@/components/shares/by-share-note";
-import { shareLens } from "@/lib/shares/lens";
+import { shareLens, trendViewer } from "@/lib/shares/lens";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { portfolioOverview, type MonthCollection } from "@/lib/dashboard/overview";
@@ -39,6 +39,7 @@ export default async function OverviewPage() {
   const frozen = await frozenCollection(
     db,
     o.months.slice(0, -1).map((m) => `${m.month}-01`),
+    trendViewer(user, lens),
   );
   const months: MonthCollection[] = o.months.map((m) => {
     const f = frozen.get(`${m.month}-01`);

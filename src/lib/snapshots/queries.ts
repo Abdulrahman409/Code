@@ -3,6 +3,7 @@ import { isCity } from "@/lib/cities/list";
 import { fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { ASSET_TYPES, type AssetTypeName } from "@/lib/register/constants";
+import { forViewer, readFrozenShares, splitFrozen, type FrozenShares } from "@/lib/shares/frozen";
 import { monthEnd } from "./months";
 import { monthFigures, type AssetMonthFigures } from "./service";
 import { changedProperties, sumMonth, type MonthTotals } from "./trends";
@@ -11,7 +12,18 @@ import { changedProperties, sumMonth, type MonthTotals } from "./trends";
  * Reads for the trends page (after-pilot item 10). Everything goes through
  * the user's scoped client, so an owner sees only their own properties and
  * nobody sees another company's months.
+ *
+ * An owner account sees its share of each co-owned property, by the shares
+ * frozen with the month (co-owned properties step 3); `viewer` carries its
+ * owner id and the holders' names. Staff pass null and see the months whole.
+ * "Changed since frozen" always compares whole figures.
  */
+
+export type TrendViewer = {
+  ownerId: string;
+  /** A holder's name: an owner account reads only its own owner record. */
+  name(ownerId: string): string | undefined;
+} | null;
 
 /** Months shown on the trends page and the overview chart. */
 export const TREND_MONTHS = 12;
@@ -62,7 +74,7 @@ export function parseMonth(text: string): DateText | null {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(text) ? `${text}-01` : null;
 }
 
-export type FrozenRow = AssetMonthFigures & { month: DateText };
+export type FrozenRow = AssetMonthFigures & { month: DateText; shares: FrozenShares | null };
 
 const ROW_SELECT = {
   month: true,
@@ -86,6 +98,8 @@ const ROW_SELECT = {
   netIncome12: true,
   marketValue: true,
   purchasePrice: true,
+  shareTotal: true,
+  shareHolders: true,
 } as const;
 
 type Decimalish = { toString(): string };
@@ -120,7 +134,14 @@ async function frozenRows(db: ScopedDb, months: DateText[]): Promise<FrozenRow[]
     netIncome12: h(r.netIncome12),
     marketValue: hn(r.marketValue),
     purchasePrice: hn(r.purchasePrice),
+    shares: readFrozenShares(r.shareTotal, r.shareHolders),
   }));
+}
+
+/** Whole rows restricted to the properties a viewer sees, for comparing with today. */
+function sameProperties<R extends { assetId: string }>(rows: R[], shown: { assetId: string }[]) {
+  const ids = new Set(shown.map((r) => r.assetId));
+  return rows.filter((r) => ids.has(r.assetId));
 }
 
 function matches(f: TrendFilters) {
@@ -188,7 +209,11 @@ export type TrendMonth = {
  * The trends page: the latest frozen months, summed for the filtered
  * properties, each with a count of properties corrected since it was frozen.
  */
-export async function trendsReport(db: ScopedDb, filters: TrendFilters) {
+export async function trendsReport(
+  db: ScopedDb,
+  filters: TrendFilters,
+  viewer: TrendViewer = null,
+) {
   const months = await latestMonths(db);
   const all = await frozenRows(
     db,
@@ -198,19 +223,29 @@ export async function trendsReport(db: ScopedDb, filters: TrendFilters) {
   const now = await Promise.all(months.map((m) => monthFigures(db, m.month)));
   const result: TrendMonth[] = months.map((m, i) => {
     const frozen = rows.filter((r) => r.month === m.month);
+    const shown = forViewer(frozen, viewer?.ownerId ?? null);
     return {
       month: m.month,
       rebuilt: m.rebuilt,
-      totals: sumMonth(frozen),
-      changed: changedProperties(frozen, now[i]).size,
+      totals: sumMonth(shown),
+      changed: changedProperties(sameProperties(frozen, shown), now[i]).size,
     };
   });
-  return { months: result, options: await filterOptions(db, all) };
+  return {
+    months: result,
+    options: await filterOptions(db, forViewer(all, viewer?.ownerId ?? null)),
+    /** True when some property is shown as the viewer's share. */
+    byShare: forViewer(rows, viewer?.ownerId ?? null).some((r) => r.share !== null),
+  };
 }
 
 /** Frozen rent due and collected per month, for the overview chart. */
-export async function frozenCollection(db: ScopedDb, months: DateText[]) {
-  const rows = await frozenRows(db, months);
+export async function frozenCollection(
+  db: ScopedDb,
+  months: DateText[],
+  viewer: TrendViewer = null,
+) {
+  const rows = forViewer(await frozenRows(db, months), viewer?.ownerId ?? null);
   const frozen = await db.snapshotMonth.findMany({
     where: { month: { in: months.map(toDbDate) } },
     select: { month: true },
@@ -227,19 +262,26 @@ export async function frozenCollection(db: ScopedDb, months: DateText[]) {
 }
 
 export type MonthProperty = FrozenRow & {
+  share: { parts: number; total: number } | null;
   code: string;
   ownerName: string;
   changed: boolean;
 };
 
 /** One frozen month, property by property, for the filtered properties. */
-export async function trendMonthReport(db: ScopedDb, month: DateText, filters: TrendFilters) {
+export async function trendMonthReport(
+  db: ScopedDb,
+  month: DateText,
+  filters: TrendFilters,
+  viewer: TrendViewer = null,
+) {
   const snapshot = await db.snapshotMonth.findFirst({
     where: { month: toDbDate(month) },
     select: { rebuilt: true, frozenAt: true },
   });
   if (!snapshot) return null;
-  const rows = (await frozenRows(db, [month])).filter(matches(filters));
+  const whole = (await frozenRows(db, [month])).filter(matches(filters));
+  const rows = forViewer(whole, viewer?.ownerId ?? null);
   const [now, assets, owners] = await Promise.all([
     monthFigures(db, month),
     db.asset.findMany({
@@ -251,18 +293,23 @@ export async function trendMonthReport(db: ScopedDb, month: DateText, filters: T
       select: { id: true, name: true },
     }),
   ]);
-  const changed = changedProperties(rows, now);
+  const changed = changedProperties(sameProperties(whole, rows), now);
   const code = new Map(assets.map((a) => [a.id, a.code]));
   const owner = new Map(owners.map((o) => [o.id, o.name]));
   const properties: MonthProperty[] = rows
     .map((r) => ({
       ...r,
       code: code.get(r.assetId) ?? "",
-      ownerName: owner.get(r.ownerId) ?? "",
+      ownerName: owner.get(r.ownerId) ?? viewer?.name(r.ownerId) ?? "",
       changed: changed.has(r.assetId),
     }))
     .sort((a, b) => a.code.localeCompare(b.code));
-  return { ...snapshot, totals: sumMonth(rows), properties };
+  return {
+    ...snapshot,
+    totals: sumMonth(rows),
+    properties,
+    byShare: rows.some((r) => r.share !== null),
+  };
 }
 
 export type MonthPayment = {
@@ -279,7 +326,12 @@ export type MonthPayment = {
  * today's records, and the rent payments due or collected in the month as
  * they stand today.
  */
-export async function trendPropertyReport(db: ScopedDb, month: DateText, assetId: string) {
+export async function trendPropertyReport(
+  db: ScopedDb,
+  month: DateText,
+  assetId: string,
+  viewer: TrendViewer = null,
+) {
   const [snapshot, frozen, asset] = await Promise.all([
     db.snapshotMonth.findFirst({
       where: { month: toDbDate(month) },
@@ -289,7 +341,14 @@ export async function trendPropertyReport(db: ScopedDb, month: DateText, assetId
     db.asset.findFirst({ where: { id: assetId }, select: { id: true, code: true, type: true } }),
   ]);
   if (!snapshot || !frozen || !asset) return null;
-  const now = (await monthFigures(db, month)).find((r) => r.assetId === assetId) ?? null;
+  const wholeNow = (await monthFigures(db, month)).find((r) => r.assetId === assetId) ?? null;
+  // An owner account sees its share, by the month's frozen shares, on both sides.
+  const [shown] = forViewer([frozen], viewer?.ownerId ?? null);
+  if (!shown) return null;
+  const now =
+    wholeNow && shown.share && frozen.shares
+      ? splitFrozen(wholeNow, frozen.shares, viewer!.ownerId)
+      : wholeNow;
   const end = toDbDate(monthEnd(month));
   const units = await db.unit.findMany({ where: { assetId }, select: { id: true, code: true } });
   const leases = await db.lease.findMany({
@@ -324,6 +383,6 @@ export async function trendPropertyReport(db: ScopedDb, month: DateText, assetId
     amountCollected: toHalalas(p.amountCollected),
     collectionDate: p.collectionDate ? fromDbDate(p.collectionDate) : null,
   }));
-  const changed = now ? changedProperties([frozen], [now]).size > 0 : false;
-  return { ...snapshot, asset, frozen, now, changed, payments: rows };
+  const changed = wholeNow ? changedProperties([frozen], [wholeNow]).size > 0 : false;
+  return { ...snapshot, asset, frozen: shown, now, changed, payments: rows };
 }

@@ -98,6 +98,14 @@ export type Holder = { ownerId: string; name: string; parts: number };
  * the parts always add up to the whole amount. A negative amount is split
  * as its size and given back negative.
  */
+/** The order leftover halalas go in: largest share first, then by name, then by id. */
+export function leftoverOrder<H extends Holder>(holders: H[]): H[] {
+  return [...holders].sort(
+    (a, b) =>
+      b.parts - a.parts || a.name.localeCompare(b.name, "ar") || a.ownerId.localeCompare(b.ownerId),
+  );
+}
+
 export function splitHalalas(amount: number, holders: Holder[], total: number) {
   const out = new Map<string, number>();
   if (holders.length === 0) return out;
@@ -111,10 +119,7 @@ export function splitHalalas(amount: number, holders: Holder[], total: number) {
     out.set(h.ownerId, Number(part));
     given += part;
   }
-  const order = [...holders].sort(
-    (a, b) =>
-      b.parts - a.parts || a.name.localeCompare(b.name, "ar") || a.ownerId.localeCompare(b.ownerId),
-  );
+  const order = leftoverOrder(holders);
   let left = Number(size - given);
   for (let i = 0; left > 0; i = (i + 1) % order.length, left -= 1) {
     const id = order[i].ownerId;

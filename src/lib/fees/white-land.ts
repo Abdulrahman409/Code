@@ -22,6 +22,10 @@ import type { FeeParameterRow } from "./parameters";
  *   added up within one city only (after-pilot item 13, 18 December 2026).
  *   In a city with no white land values in force, an approved plot with its
  *   data shows "no rates yet": no fee, left out of totals, never 0.
+ * - A co-owned plot (shares recorded on the deed) shows "co-ownership rule
+ *   pending": no fee, left out of totals and of the owner's counted area,
+ *   never 0, until the regulation's rule for how co-owned land counts toward
+ *   the threshold is confirmed (decided 19 December 2026).
  *
  * Rates and the threshold come from the fee settings table, never from code.
  * Amounts are whole halalas; the fee is rounded once, halves up.
@@ -38,12 +42,16 @@ export type LandPlot = {
   areaSqm: string | null;
   pricePerSqm: string | null;
   priorityCategory: number | null;
+  /** True when the plot's shares are recorded (co-owned). */
+  coOwned?: boolean;
 };
 
 export type MissingField = "areaSqm" | "priorityCategory" | "pricePerSqm";
 
 export type PlotFee =
   | { assetId: string; code: string; status: "awaitingApproval" }
+  /** Co-owned: the rule for co-owned land is not confirmed yet. */
+  | { assetId: string; code: string; status: "coOwnedPending" }
   | { assetId: string; code: string; status: "missingData"; missing: MissingField[] }
   /** The city has no white land values in force on the day. */
   | { assetId: string; code: string; status: "noCityRates" }
@@ -76,6 +84,8 @@ export type OwnerFees = {
   /** Approved plots with no area: the total may be too low. */
   plotsWithoutArea: number;
   awaitingApproval: number;
+  /** Approved co-owned plots, left out of the counted area. */
+  coOwnedPending: number;
   /** null when no threshold is in force on the day. */
   thresholdSqm: string | null;
   meetsThreshold: boolean;
@@ -133,7 +143,8 @@ export function ownerWhiteLandFees(
   settings: ReturnType<typeof whiteLandSettings>,
 ): OwnerFees {
   const approved = plots.filter((p) => p.approved);
-  const countedCents = approved.reduce(
+  const counted = approved.filter((p) => !p.coOwned);
+  const countedCents = counted.reduce(
     (sum, p) => (p.areaSqm === null ? sum : sum + scaled(p.areaSqm, CENTS)),
     BigInt(0),
   );
@@ -144,6 +155,7 @@ export function ownerWhiteLandFees(
   const fees: PlotFee[] = plots.map((plot) => {
     const base = { assetId: plot.assetId, code: plot.code };
     if (!plot.approved) return { ...base, status: "awaitingApproval" };
+    if (plot.coOwned) return { ...base, status: "coOwnedPending" };
     // A city with no rates offers no priority category, so it is not missing there.
     const missing = missingFields(plot).filter(
       (f) => settings.hasRates || f !== "priorityCategory",
@@ -168,8 +180,9 @@ export function ownerWhiteLandFees(
     city: plots[0]?.city ?? "",
     cityHasRates: settings.hasRates,
     countedAreaSqm: formatArea(countedCents),
-    plotsWithoutArea: approved.filter((p) => p.areaSqm === null).length,
+    plotsWithoutArea: counted.filter((p) => p.areaSqm === null).length,
     awaitingApproval: plots.length - approved.length,
+    coOwnedPending: approved.length - counted.length,
     thresholdSqm: settings.thresholdSqm,
     meetsThreshold,
     totalFeeHalalas: total,

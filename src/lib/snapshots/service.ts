@@ -4,6 +4,8 @@ import { getSnapshotDb, type ScopedDb } from "@/lib/db/scoped";
 import { fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
 import { fromHalalas, toHalalas } from "@/lib/leases/money";
 import { netIncomeReport } from "@/lib/net-income/queries";
+import { storedHolders, type FrozenShares } from "@/lib/shares/frozen";
+import { leftoverOrder } from "@/lib/shares/rules";
 import { monthMoney, NO_MONEY } from "./figures";
 import { monthEnd, monthsToFreeze } from "./months";
 
@@ -132,6 +134,40 @@ export async function monthFigures(db: ScopedDb, start: DateText): Promise<Asset
   });
 }
 
+/**
+ * The deed's shares of the co-owned properties among `assetIds`, as they
+ * stand now, to freeze with the month (co-owned properties step 3). The
+ * holders are stored in leftover order, so the split never changes later.
+ */
+async function monthShares(db: ScopedDb, assetIds: string[]) {
+  const out = new Map<string, FrozenShares>();
+  if (!assetIds.length) return out;
+  const [assets, shares] = await Promise.all([
+    db.asset.findMany({
+      where: { id: { in: assetIds }, shareTotal: { not: null } },
+      select: { id: true, shareTotal: true },
+    }),
+    db.assetShare.findMany({
+      where: { assetId: { in: assetIds } },
+      select: { assetId: true, ownerId: true, parts: true },
+    }),
+  ]);
+  if (!assets.length) return out;
+  const owners = await db.owner.findMany({
+    where: { id: { in: [...new Set(shares.map((s) => s.ownerId))] } },
+    select: { id: true, name: true },
+  });
+  const name = new Map(owners.map((o) => [o.id, o.name]));
+  for (const a of assets) {
+    const holders = shares
+      .filter((s) => s.assetId === a.id)
+      .map((s) => ({ ownerId: s.ownerId, parts: s.parts, name: name.get(s.ownerId) ?? "" }));
+    if (holders.length < 2) continue;
+    out.set(a.id, { total: a.shareTotal!, holders: storedHolders(leftoverOrder(holders)) });
+  }
+  return out;
+}
+
 const money = (h: number) => fromHalalas(h);
 const maybe = (h: number | null) => (h === null ? null : fromHalalas(h));
 
@@ -146,6 +182,10 @@ async function freezeMonth(
   rebuilt: boolean,
 ) {
   const figures = await monthFigures(db, start);
+  const shares = await monthShares(
+    db,
+    figures.map((f) => f.assetId),
+  );
   let claimed: { id: string };
   try {
     // The unique month is the claim: a second request at the same moment stops here.
@@ -184,6 +224,8 @@ async function freezeMonth(
           netIncome12: money(f.netIncome12),
           marketValue: maybe(f.marketValue),
           purchasePrice: maybe(f.purchasePrice),
+          shareTotal: shares.get(f.assetId)?.total ?? null,
+          shareHolders: shares.get(f.assetId)?.holders ?? Prisma.DbNull,
         })),
       });
     }

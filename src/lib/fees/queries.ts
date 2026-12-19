@@ -13,8 +13,18 @@ import { whiteLandByOwnerCity, whiteLandSettings, type LandPlot } from "./white-
  *
  * One row per owner and city: the threshold and rates are the city's own,
  * and land in different cities is never added together (item 13).
+ *
+ * Co-owned plots show "co-ownership rule pending" in their lead owner's
+ * group, and are listed again in `coOwnedPending` for every holder: an owner
+ * account reads only its own owner record, so a co-owner would not see the
+ * lead owner's group. `lens` names the lead owner and the viewer's share.
  */
-export async function whiteLandReport(db: ScopedDb, day: string, ownerId?: string) {
+export async function whiteLandReport(
+  db: ScopedDb,
+  day: string,
+  ownerId?: string,
+  lens: ShareLens = WHOLE,
+) {
   const [params, owners, assets, details] = await Promise.all([
     feeParameterHistory(db),
     db.owner.findMany({
@@ -32,6 +42,7 @@ export async function whiteLandReport(db: ScopedDb, day: string, ownerId?: strin
         city: true,
         reviewStatus: true,
         areaSqm: true,
+        shareTotal: true,
       },
     }),
     db.landDetails.findMany({
@@ -53,9 +64,11 @@ export async function whiteLandReport(db: ScopedDb, day: string, ownerId?: strin
       areaSqm: a.areaSqm?.toString() ?? null,
       pricePerSqm: d?.pricePerSqm?.toString() ?? null,
       priorityCategory: d?.priorityCategory ?? null,
+      coOwned: a.shareTotal !== null,
     };
   });
   const groups = whiteLandByOwnerCity(plots, settingsFor);
+  const ownerNames = new Map(owners.map((o) => [o.id, o.name]));
   const rows = owners.flatMap((o) =>
     groups
       .filter((g) => g.ownerId === o.id)
@@ -77,6 +90,19 @@ export async function whiteLandReport(db: ScopedDb, day: string, ownerId?: strin
       r.plots
         .filter((p) => p.status === "noCityRates")
         .map((p) => ({ ...p, ownerName: r.ownerName, city: r.city })),
+    ),
+    /** Co-owned plots: no fee and left out of every total until the rule is confirmed. */
+    coOwnedPending: groups.flatMap((g) =>
+      g.plots
+        .filter((p) => p.status === "coOwnedPending")
+        .map((p) => ({
+          assetId: p.assetId,
+          code: p.code,
+          status: "coOwnedPending" as const,
+          city: g.city,
+          ownerName: ownerNames.get(g.ownerId) ?? lens.name(g.ownerId) ?? "",
+          share: lens.share(p.assetId),
+        })),
     ),
   };
 }

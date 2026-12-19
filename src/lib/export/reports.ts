@@ -194,7 +194,7 @@ const fees: Report = {
   permission: "reports:read",
   async build({ db, today, locale, t, lens }) {
     const [land, vacant] = await Promise.all([
-      whiteLandReport(db, today),
+      whiteLandReport(db, today, undefined, lens),
       vacantFeeReport(db, today, undefined, lens),
     ]);
     const lead = t("whiteLand.pageLead", { date: today });
@@ -231,34 +231,52 @@ const fees: Report = {
           { header: sarHeader(t, t("whiteLand.fee")), kind: "money" },
           { header: t("export.status"), kind: "text" },
         ],
-        rows: land.owners.flatMap((owner) =>
-          owner.plots.map((plot): CellInput[] => {
-            const valued = plot.status === "due" || plot.status === "notDue";
-            return [
-              owner.ownerName,
-              owner.meetsThreshold ? t("whiteLand.over") : t("whiteLand.notOver"),
-              plot.code,
-              plot.input.priorityCategory,
-              plot.input.areaSqm,
-              plot.input.pricePerSqm,
-              valued ? plot.valueHalalas : null,
-              valued ? plot.ratePercent : null,
-              plot.status === "due" ? plot.feeHalalas : null,
-              plot.status === "due"
-                ? null
-                : plot.status === "missingData"
-                  ? t("whiteLand.status.missingData", {
-                      fields: listOf(
-                        locale,
-                        plot.missing.map((m) => t(`whiteLand.missing.${m}`)),
-                      ),
-                    })
-                  : plot.status === "noRate"
-                    ? t("whiteLand.status.noRate", { zone: plot.priorityCategory })
-                    : t(`whiteLand.status.${plot.status}`),
-            ];
-          }),
-        ),
+        rows: land.owners
+          .flatMap((owner) =>
+            owner.plots.map((plot): CellInput[] => {
+              const valued = plot.status === "due" || plot.status === "notDue";
+              return [
+                owner.ownerName,
+                owner.meetsThreshold ? t("whiteLand.over") : t("whiteLand.notOver"),
+                plot.code,
+                plot.input.priorityCategory,
+                plot.input.areaSqm,
+                plot.input.pricePerSqm,
+                valued ? plot.valueHalalas : null,
+                valued ? plot.ratePercent : null,
+                plot.status === "due" ? plot.feeHalalas : null,
+                plot.status === "due"
+                  ? null
+                  : plot.status === "missingData"
+                    ? t("whiteLand.status.missingData", {
+                        fields: listOf(
+                          locale,
+                          plot.missing.map((m) => t(`whiteLand.missing.${m}`)),
+                        ),
+                      })
+                    : plot.status === "noRate"
+                      ? t("whiteLand.status.noRate", { zone: plot.priorityCategory })
+                      : t(`whiteLand.status.${plot.status}`),
+              ];
+            }),
+          )
+          .concat(
+            // Co-owned plots whose lead owner's group the viewer cannot read.
+            land.coOwnedPending
+              .filter((p) => !land.owners.some((o) => o.plots.some((q) => q.assetId === p.assetId)))
+              .map((p): CellInput[] => [
+                p.ownerName,
+                null,
+                p.code,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                t("whiteLand.status.coOwnedPending"),
+              ]),
+          ),
         total: [
           t("whiteLand.totalDue"),
           null,

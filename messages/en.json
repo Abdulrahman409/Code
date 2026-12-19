@@ -954,7 +954,8 @@
       "missingData": "Missing: {fields}",
       "noRate": "No rate in force for priority category {zone}",
       "notDue": "Not due",
-      "noCityRates": "No rates for this city yet"
+      "noCityRates": "No rates for this city yet",
+      "coOwnedPending": "Co-ownership rule pending"
     },
     "missing": {
       "areaSqm": "area",
@@ -973,7 +974,11 @@
     "noRatesTitle": "Land in cities with no rates yet",
     "noRatesLead": "White land values have not been entered for these plots' cities yet, so they are left out of every total. Add the values on the fee settings page.",
     "owner": "Owner",
-    "city": "City"
+    "city": "City",
+    "coOwnedTitle": "Co-owned land awaiting the rule",
+    "coOwnedLead": "No fee is worked out for co-owned land, and it is left out of the owner's counted area and of every total, until the regulation's rule for how it counts toward the area threshold is confirmed.",
+    "coOwnedNote": "{count, plural, one {One co-owned plot is} other {# co-owned plots are}} not counted, so the counted area may change.",
+    "leadOwner": "Lead owner"
   },
   "vacantFee": {
     "title": "Vacant property fees (estimate)",
@@ -1824,6 +1829,7 @@
     "sum": "Entered: {sum} of {total} parts",
     "partOf": "{parts} of {total}",
     "byShareNote": "Amounts on co-owned properties count your share only, by the parts on the deed. The properties themselves are shown whole.",
-    "yourShare": "Your share: {parts} of {total}"
+    "yourShare": "Your share: {parts} of {total}",
+    "byShareNoteMonths": "Amounts on co-owned properties count your share only, by the parts on the deed when each month was frozen. A property is not shown in a month when you did not own it or hold a share of it."
   }
 }

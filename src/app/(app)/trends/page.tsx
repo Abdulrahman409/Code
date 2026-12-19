@@ -14,6 +14,8 @@ import {
 } from "@/components/trends/format";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
+import { MonthsByShareNote } from "@/components/shares/by-share-note";
+import { shareLens, trendViewer } from "@/lib/shares/lens";
 import { formatAmount, formatSar } from "@/lib/leases/format";
 import { filterQuery, readFilters, trendsReport } from "@/lib/snapshots/queries";
 import { Money } from "@/components/money";
@@ -26,13 +28,13 @@ import { Money } from "@/components/money";
 export default async function TrendsPage(props: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { allowed, db } = await pageAccess("trends:read", "trends");
+  const { allowed, db, user } = await pageAccess("trends:read", "trends");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("trends");
   const ta = await getTranslations("assets");
   const locale = await getLocale();
   const filters = readFilters(await props.searchParams);
-  const report = await trendsReport(db, filters);
+  const report = await trendsReport(db, filters, trendViewer(user, await shareLens(user)));
   const query = filterQuery(filters);
   const months = report.months;
   const latest = months.at(-1);
@@ -59,6 +61,7 @@ export default async function TrendsPage(props: {
   return (
     <section data-testid="page-trends" className="flex flex-col gap-6">
       <PageHeader title={t("title")} lead={t("lead")} />
+      <MonthsByShareNote show={report.byShare} />
 
       {months.length === 0 ? (
         <Panel>

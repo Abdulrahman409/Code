@@ -4,6 +4,8 @@ import { AccessDenied } from "@/components/access-denied";
 import { monthLong, monthPath, percent } from "@/components/trends/format";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { logPageDenied, pageAccess } from "@/lib/authz/guard";
+import { MonthsByShareNote, ShareTag } from "@/components/shares/by-share-note";
+import { shareLens, trendViewer } from "@/lib/shares/lens";
 import { formatAmount } from "@/lib/leases/format";
 import { filterQuery, parseMonth, readFilters, trendMonthReport } from "@/lib/snapshots/queries";
 
@@ -21,7 +23,8 @@ export default async function TrendMonthPage(props: PageProps<"/trends/[month]">
   const locale = await getLocale();
   const month = parseMonth(param);
   const filters = readFilters(await props.searchParams);
-  const report = month ? await trendMonthReport(db, month, filters) : null;
+  const viewer = trendViewer(user, await shareLens(user));
+  const report = month ? await trendMonthReport(db, month, filters, viewer) : null;
   if (!month || !report) {
     await logPageDenied(user, "trends-month");
     return <AccessDenied />;
@@ -45,6 +48,7 @@ export default async function TrendMonthPage(props: PageProps<"/trends/[month]">
           </Link>
         }
       />
+      <MonthsByShareNote show={report.byShare} />
       {report.properties.some((p) => p.changed) && (
         <p className="text-xs text-gray-600" data-testid="month-changed-note">
           {t("changedNote")}
@@ -89,6 +93,7 @@ export default async function TrendMonthPage(props: PageProps<"/trends/[month]">
                       >
                         <span className="code">{p.code}</span>
                       </Link>
+                      <ShareTag share={p.share} />
                     </td>
                     <td>{ta(`types.${p.assetType}`)}</td>
                     <td className="min-w-32 !whitespace-normal">{p.ownerName}</td>

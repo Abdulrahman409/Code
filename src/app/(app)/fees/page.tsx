@@ -4,7 +4,7 @@ import { AccessDenied } from "@/components/access-denied";
 import { Badge, PageHeader, Panel, Stat } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { ReportLetterhead } from "@/components/export/report-letterhead";
-import { ByShareNote } from "@/components/shares/by-share-note";
+import { ByShareNote, ShareTag } from "@/components/shares/by-share-note";
 import { shareLens } from "@/lib/shares/lens";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
@@ -36,7 +36,7 @@ export default async function FeesPage({
   const today = todayInRiyadh();
   const lens = await shareLens(user);
   const [fullReport, fullVacant] = await Promise.all([
-    whiteLandReport(db, today),
+    whiteLandReport(db, today, undefined, lens),
     vacantFeeReport(db, today, undefined, lens),
   ]);
   // City filter (item 13): the totals follow the cities shown.
@@ -48,6 +48,7 @@ export default async function FeesPage({
     ...fullReport,
     owners,
     noCityRates: inCity(fullReport.noCityRates),
+    coOwnedPending: inCity(fullReport.coOwnedPending),
     totalFeeHalalas: owners.reduce((sum, o) => sum + o.totalFeeHalalas, 0),
   };
   const buildings = inCity(fullVacant.buildings);
@@ -97,6 +98,7 @@ export default async function FeesPage({
         action="/fees"
         cities={[
           ...fullReport.owners.map((o) => o.city),
+          ...fullReport.coOwnedPending.map((p) => p.city),
           ...fullVacant.buildings.map((b) => b.city),
         ]}
         city={city}
@@ -149,7 +151,44 @@ export default async function FeesPage({
         </Panel>
       )}
 
-      {report.owners.length === 0 && (
+      {report.coOwnedPending.length > 0 && (
+        <Panel testId="fees-co-owned" title={t("coOwnedTitle")} lead={t("coOwnedLead")} flush>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{t("code")}</th>
+                  <th>{t("leadOwner")}</th>
+                  <th>{t("city")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.coOwnedPending.map((p) => (
+                  <tr key={p.assetId} data-testid="fees-co-owned-plot" data-code={p.code}>
+                    <td>
+                      <PeekLink
+                        kind="asset"
+                        id={p.assetId}
+                        href={`/assets/${p.assetId}`}
+                        className="link"
+                      >
+                        <bdi dir="ltr" className="code">
+                          {p.code}
+                        </bdi>
+                      </PeekLink>
+                      <ShareTag share={p.share} />
+                    </td>
+                    <td>{p.ownerName}</td>
+                    <td>{cityName(p.city, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+
+      {report.owners.length === 0 && report.coOwnedPending.length === 0 && (
         <div className="card p-8 text-center text-sm text-gray-600">{t("empty")}</div>
       )}
 
@@ -172,6 +211,9 @@ export default async function FeesPage({
               )}
               {owner.plotsWithoutArea > 0 && (
                 <> · {t("noAreaNote", { count: owner.plotsWithoutArea })}</>
+              )}
+              {owner.coOwnedPending > 0 && (
+                <> · {t("coOwnedNote", { count: owner.coOwnedPending })}</>
               )}
             </>
           }
@@ -243,6 +285,8 @@ export default async function FeesPage({
                         </Badge>
                       ) : plot.status === "noCityRates" ? (
                         <Badge>{t("status.noCityRates")}</Badge>
+                      ) : plot.status === "coOwnedPending" ? (
+                        <Badge>{t("status.coOwnedPending")}</Badge>
                       ) : plot.status === "awaitingApproval" ? (
                         <Badge tone="info">{t("status.awaitingApproval")}</Badge>
                       ) : (
