@@ -1,5 +1,6 @@
 import type { ScopedDb } from "@/lib/db/scoped";
 import { occupancyByUnit } from "@/lib/leases/queries";
+import { shortTermOn } from "@/lib/shortterm/occupancy";
 import { DEFAULT_CITY } from "@/lib/cities/list";
 import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 import { feeParameterHistory, inForceByCity } from "./parameters";
@@ -141,6 +142,13 @@ export async function vacantFeeReport(
     }),
   ]);
   const occupancy = await occupancyByUnit(db, units, day);
+  // A unit let by the night is in use, so its building is not wholly vacant.
+  const nightly = await shortTermOn(
+    db,
+    units.map((u) => u.id),
+    day,
+  );
+  const inUse = { occupancy: "OCCUPIED", vacancyStartDate: null, fromLeases: false } as const;
   const byCity = inForceByCity(params, day);
   const settingsByCity = new Map<string, ReturnType<typeof vacantSettings>>();
   const settingsFor = (city: string) => {
@@ -160,7 +168,10 @@ export async function vacantFeeReport(
       marketValue: value.get(a.id) ?? null,
       units: units
         .filter((u) => u.assetId === a.id)
-        .map((u) => ({ code: u.code, occupancy: occupancy.get(u.id)! })),
+        .map((u) => ({
+          code: u.code,
+          occupancy: nightly.has(u.id) ? inUse : occupancy.get(u.id)!,
+        })),
     };
     const fee = buildingVacantFee(input, settingsFor(a.city), day);
     return {

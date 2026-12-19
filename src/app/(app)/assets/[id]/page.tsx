@@ -201,12 +201,12 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
   const canWriteExpenses = can(user.role, "expense:write");
   const today = todayInRiyadh();
   const yearAgo = addMonths(today, -12);
-  const [expenses, receipts] = canSeeExpenses
+  const [expenses, receipts, shortTermPeriods] = canSeeExpenses
     ? await Promise.all([
         db.expense.findMany({
           where: { assetId: id },
           orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-          select: { id: true, type: true, date: true, amount: true, note: true },
+          select: { id: true, type: true, date: true, amount: true, note: true, unitId: true },
         }),
         db.attachment.findMany({
           // A finished maintenance order's invoice is its expense's receipt.
@@ -214,8 +214,16 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           orderBy: { uploadedAt: "asc" },
           select: { id: true, expenseId: true },
         }),
+        db.shortTermPeriod.findMany({ where: { assetId: id }, select: { unitId: true } }),
       ])
-    : [[], []];
+    : [[], [], []];
+  // Units ever let by the night can carry their own expenses (item 11).
+  const shortTermIds = new Set(shortTermPeriods.map((p) => p.unitId));
+  const expenseUnits = (units ?? [])
+    .filter((u) => shortTermIds.has(u.id))
+    .map((u) => ({ id: u.id, code: u.code }));
+  const unitCode = (unitId: string | null) =>
+    unitId ? ((units ?? []).find((u) => u.id === unitId)?.code ?? "—") : t("expenses.wholeAsset");
   const receiptsOf = (expenseId: string) => receipts.filter((r) => r.expenseId === expenseId);
   // Summed in halalas so no rounding creeps in.
   const total12Halalas = expenses
@@ -686,6 +694,9 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                   <th className="py-1 text-start">{t("expenses.date")}</th>
                   <th className="py-1 text-start">{t("expenses.type")}</th>
                   <th className="py-1 text-start">{t("expenses.amount")}</th>
+                  {expenseUnits.length > 0 && (
+                    <th className="py-1 text-start">{t("expenses.unit")}</th>
+                  )}
                   <th className="py-1 text-start">{t("expenses.note")}</th>
                   <th className="py-1 text-start">{t("expenses.receipts")}</th>
                   {canWriteExpenses && <th />}
@@ -711,6 +722,11 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                     <td className="py-1" data-testid="expense-amount">
                       {sar(e.amount)}
                     </td>
+                    {expenseUnits.length > 0 && (
+                      <td className="py-1" data-testid="expense-unit">
+                        {unitCode(e.unitId)}
+                      </td>
+                    )}
                     <td className="py-1" dir="auto">
                       {e.note ?? "—"}
                     </td>
@@ -742,7 +758,9 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                             date: fromDbDate(e.date),
                             amount: e.amount.toString(),
                             note: e.note,
+                            unitId: e.unitId,
                           }}
+                          units={expenseUnits}
                         />
                       </td>
                     )}
@@ -756,6 +774,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
               assetId={asset.id}
               today={today}
               maxMb={Math.round(maxUploadBytes() / 1024 / 1024)}
+              units={expenseUnits}
             />
           )}
         </div>

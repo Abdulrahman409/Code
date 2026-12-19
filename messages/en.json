@@ -1253,7 +1253,9 @@
       "UTILITIES": "Utilities",
       "MANAGEMENT": "Management fees",
       "INSURANCE_GOVERNMENT": "Insurance and government fees"
-    }
+    },
+    "unit": "Unit",
+    "wholeAsset": "Whole property"
   },
   "netIncome": {
     "title": "Net income and yield",

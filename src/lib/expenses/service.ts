@@ -29,13 +29,15 @@ export const expenseSchema = z.object({
   date: requiredDate,
   amount: positiveMoney,
   note: optionalText(500),
+  /** A unit of the same asset, for a short-term unit's own costs (item 11); empty for the asset. */
+  unitId: z.string().max(100).optional(),
 });
 export type ExpenseInput = z.infer<typeof expenseSchema>;
 
 /** Reads the form's text fields; field errors use the "form.errors" keys. */
 export function parseExpense(form: FormData): ExpenseInput {
   const raw = Object.fromEntries(
-    ["type", "date", "amount", "note"].map((k) => [k, String(form.get(k) ?? "")]),
+    ["type", "date", "amount", "note", "unitId"].map((k) => [k, String(form.get(k) ?? "")]),
   );
   const parsed = expenseSchema.safeParse(raw);
   if (!parsed.success) {
@@ -50,6 +52,14 @@ export function parseExpense(form: FormData): ExpenseInput {
   }
   if (parsed.data.date > todayInRiyadh()) throw new InputError({ date: "expenseFuture" });
   return parsed.data;
+}
+
+/** The chosen unit, which must belong to the expense's asset; null for the asset as a whole. */
+async function unitFor(db: ScopedDb, assetId: string, unitId: string | undefined) {
+  if (!unitId) return null;
+  const unit = await db.unit.findFirst({ where: { id: unitId, assetId }, select: { id: true } });
+  if (!unit) throw new InputError({ unitId: "invalid" });
+  return unit.id;
 }
 
 /** The optional receipt: checked from its content, stored, and linked to the expense. */
@@ -104,11 +114,13 @@ export async function createExpense(
   const asset = await db.asset.findFirst({ where: { id: assetId }, select: { id: true } });
   if (!asset) deny();
   const input = parseExpense(form);
+  const unitId = await unitFor(db, asset.id, input.unitId);
   await checkReceipt(form.get("receipt"));
   const expense = await db.expense.create({
     data: {
       organizationId: user.organizationId,
       assetId: asset.id,
+      unitId,
       type: input.type,
       date: toDbDate(input.date),
       amount: input.amount!,
@@ -133,10 +145,12 @@ export async function updateExpense(
   });
   if (!existing) deny();
   const input = parseExpense(form);
+  const unitId = await unitFor(db, existing.assetId, input.unitId);
   await checkReceipt(form.get("receipt"));
   await db.expense.update({
     where: { id: existing.id },
     data: {
+      unitId,
       type: input.type,
       date: toDbDate(input.date),
       amount: input.amount!,

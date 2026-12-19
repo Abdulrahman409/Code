@@ -1253,7 +1253,9 @@
       "UTILITIES": "خدمات (كهرباء ومياه)",
       "MANAGEMENT": "رسوم إدارة",
       "INSURANCE_GOVERNMENT": "تأمين ورسوم حكومية"
-    }
+    },
+    "unit": "الوحدة",
+    "wholeAsset": "العقار كاملًا"
   },
   "netIncome": {
     "title": "صافي الدخل والعائد",

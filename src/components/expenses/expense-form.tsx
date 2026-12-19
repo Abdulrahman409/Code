@@ -12,6 +12,7 @@ export type ExpenseValues = {
   date: string;
   amount: string;
   note: string | null;
+  unitId: string | null;
 };
 
 /**
@@ -23,11 +24,14 @@ export function ExpenseForm({
   expense,
   today,
   maxMb,
+  units = [],
 }: {
   assetId: string;
   expense?: ExpenseValues;
   today: string;
   maxMb: number;
+  /** Short-term units an expense can name (item 11); no choice is shown when empty. */
+  units?: { id: string; code: string }[];
 }) {
   const t = useTranslations("expenses");
   const te = useTranslations("form.errors");
@@ -139,6 +143,25 @@ export function ExpenseForm({
         />
         {fieldError("amount")}
       </label>
+      {units.length > 0 && (
+        <label className="flex flex-col gap-1">
+          <span>{t("unit")}</span>
+          <select
+            name="unitId"
+            defaultValue={expense?.unitId ?? ""}
+            data-testid={`${prefix}-unit`}
+            className={input}
+          >
+            <option value="">{t("wholeAsset")}</option>
+            {units.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.code}
+              </option>
+            ))}
+          </select>
+          {fieldError("unitId")}
+        </label>
+      )}
       <label className="flex flex-col gap-1">
         <span>{t("note")}</span>
         <input

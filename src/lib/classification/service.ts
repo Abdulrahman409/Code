@@ -11,6 +11,7 @@ import { fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 import { occupancyByUnit } from "@/lib/leases/queries";
+import { shortTermOn } from "@/lib/shortterm/occupancy";
 import {
   classify,
   conditionFrom,
@@ -155,6 +156,12 @@ export async function classificationReport(
     },
   });
   const occupancy = await occupancyByUnit(db, units, day);
+  // Units let by the night have no lease and are not vacant: left out of the counts.
+  const nightly = await shortTermOn(
+    db,
+    units.map((u) => u.id),
+    day,
+  );
 
   const unitAsset = new Map(units.map((u) => [u.id, u.assetId]));
   const leaseAsset = new Map(leases.map((l) => [l.id, unitAsset.get(l.unitId)]));
@@ -192,7 +199,7 @@ export async function classificationReport(
     }
     const lines = linesByAsset.get(a.id) ?? [];
     const owed = lines.filter((l) => outstanding(l) > 0 && daysOverdue(l, day) > 0);
-    const own = units.filter((u) => u.assetId === a.id);
+    const own = units.filter((u) => u.assetId === a.id && !nightly.has(u.id));
     const facts: AssetFacts = {
       assetId: a.id,
       type: a.type,
