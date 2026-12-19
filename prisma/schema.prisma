@@ -249,6 +249,8 @@ model Organization {
   scenarioSettings    ScenarioSetting[]
   scenarios           Scenario[]
   scenarioChoices     ScenarioChoice[]
+  shortTermPeriods    ShortTermPeriod[]
+  bookings            Booking[]
   expenses            Expense[]
   arrearsCases        ArrearsCase[]
   caseContacts        CaseContact[]
@@ -335,6 +337,8 @@ model User {
   defaultForAgents     Agent[]              @relation("AgentDefaultReviewer")
   expensesCreated      Expense[]            @relation("ExpenseCreatedBy")
   scenariosCreated     Scenario[]           @relation("ScenarioCreatedBy")
+  shortTermCreated     ShortTermPeriod[]    @relation("ShortTermPeriodCreatedBy")
+  bookingsCreated      Booking[]            @relation("BookingCreatedBy")
   casesOpened          ArrearsCase[]        @relation("CaseOpenedBy")
   casesClosed          ArrearsCase[]        @relation("CaseClosedBy")
   caseContacts         CaseContact[]        @relation("CaseContactBy")
@@ -511,23 +515,25 @@ model Asset {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  land            LandDetails?
-  warehouse       WarehouseDetails?
-  building        BuildingDetails?
-  restHouse       RestHouseDetails?
-  units           Unit[]
-  attachments     Attachment[]
-  expenses        Expense[]
-  arrearsCases    ArrearsCase[]
-  caseContacts    CaseContact[]
-  maintenance     MaintenanceRequest[]
-  compliance      ComplianceDocument[]
-  months          AssetMonth[]
-  submissions     Submission[]
-  aiCalls         AiReadingCall[]
-  shares          AssetShare[]
-  scenarios       Scenario[]
-  scenarioChoices ScenarioChoice[]
+  land             LandDetails?
+  warehouse        WarehouseDetails?
+  building         BuildingDetails?
+  restHouse        RestHouseDetails?
+  units            Unit[]
+  attachments      Attachment[]
+  expenses         Expense[]
+  arrearsCases     ArrearsCase[]
+  caseContacts     CaseContact[]
+  maintenance      MaintenanceRequest[]
+  compliance       ComplianceDocument[]
+  months           AssetMonth[]
+  submissions      Submission[]
+  aiCalls          AiReadingCall[]
+  shares           AssetShare[]
+  scenarios        Scenario[]
+  scenarioChoices  ScenarioChoice[]
+  shortTermPeriods ShortTermPeriod[]
+  bookings         Booking[]
 
   @@unique([organizationId, code])
   @@index([organizationId, ownerId])
@@ -643,6 +649,9 @@ model Unit {
   leases      Lease[]
   maintenance MaintenanceRequest[]
   compliance  ComplianceDocument[]
+  shortTerm   ShortTermPeriod[]
+  bookings    Booking[]
+  expenses    Expense[]
 
   @@unique([assetId, code])
   @@index([organizationId])
@@ -1088,6 +1097,9 @@ model Expense {
   organization   Organization @relation(fields: [organizationId], references: [id])
   assetId        String
   asset          Asset        @relation(fields: [assetId], references: [id])
+  /// Set when the expense belongs to one unit (a short-term apartment, item 11).
+  unitId         String?
+  unit           Unit?        @relation(fields: [unitId], references: [id])
   type           ExpenseType
   /// The day it was paid (Gregorian).
   date           DateTime     @db.Date
@@ -1104,6 +1116,7 @@ model Expense {
 
   @@index([organizationId])
   @@index([assetId, date])
+  @@index([unitId])
 }
 
 /// An arrears case file for one lease (after-pilot item 3). Never deleted.
@@ -1493,4 +1506,61 @@ model AssetMonth {
 
   @@unique([assetId, month])
   @@index([organizationId, month])
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+/// A stretch of time when a unit is let by the night (after-pilot item 11,
+/// rules agreed 19 December 2026). No lease may overlap it. At most one open
+/// period per unit (partial unique index in the migration).
+model ShortTermPeriod {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id])
+  unitId         String
+  unit           Unit         @relation(fields: [unitId], references: [id])
+  /// First short-term day.
+  startDate      DateTime     @db.Date
+  /// First day the unit is no longer short-term; null while it still is.
+  endDate        DateTime?    @db.Date
+  createdById    String
+  createdBy      User         @relation("ShortTermPeriodCreatedBy", fields: [createdById], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([unitId])
+}
+
+/// One booking from a platform statement. No guest names or phone numbers
+/// are kept. The same platform and reference uploaded again replaces the row.
+model Booking {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id])
+  assetId        String
+  asset          Asset         @relation(fields: [assetId], references: [id])
+  unitId         String
+  unit           Unit          @relation(fields: [unitId], references: [id])
+  platform       String
+  reference      String
+  checkIn        DateTime      @db.Date
+  /// The day the guest leaves: the last night is the day before.
+  checkOut       DateTime      @db.Date
+  grossAmount    Decimal       @db.Decimal(14, 2)
+  commission     Decimal       @default(0) @db.Decimal(14, 2)
+  status         BookingStatus @default(CONFIRMED)
+  createdById    String
+  createdBy      User          @relation("BookingCreatedBy", fields: [createdById], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([organizationId, platform, reference])
+  @@index([organizationId])
+  @@index([unitId, checkIn])
 }

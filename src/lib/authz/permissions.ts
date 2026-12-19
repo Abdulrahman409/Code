@@ -120,6 +120,14 @@ export const PERMISSIONS = {
   "scenario:write": ["PORTFOLIO_MANAGER"],
   /** Mark the option the owner prefers. */
   "scenario:prefer": ["OWNER"],
+  /**
+   * Short-term rental figures (after-pilot item 11, rules agreed 19 December
+   * 2026): owners see their own by share, finance reads, agents, reviewers
+   * and the administrator see nothing.
+   */
+  "shortterm:read": ["OWNER", "PORTFOLIO_MANAGER", "FINANCE"],
+  /** Mark units short-term and upload booking statements. */
+  "shortterm:write": ["PORTFOLIO_MANAGER"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

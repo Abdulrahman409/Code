@@ -71,6 +71,8 @@ const TENANT_MODELS = new Set([
   "ScenarioSetting",
   "Scenario",
   "ScenarioChoice",
+  "ShortTermPeriod",
+  "Booking",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -172,7 +174,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   Owner: { aiConsentRecordedById: "User" },
   User: { ownerId: "Owner", agentId: "Agent" },
   Agent: { defaultReviewerId: "User" },
-  Expense: { assetId: "Asset", createdById: "User" },
+  Expense: { assetId: "Asset", unitId: "Unit", createdById: "User" },
   ArrearsCase: { assetId: "Asset", leaseId: "Lease", openedById: "User", closedById: "User" },
   CaseContact: { caseId: "ArrearsCase", assetId: "Asset", createdById: "User" },
   ContractorRate: { contractorId: "Contractor", jobTypeId: "JobType" },
@@ -230,6 +232,8 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   AssetMonth: { assetId: "Asset", snapshotMonthId: "SnapshotMonth" },
   AssetShare: { assetId: "Asset", ownerId: "Owner" },
   Scenario: { assetId: "Asset", createdById: "User" },
+  ShortTermPeriod: { assetId: "Asset", unitId: "Unit", createdById: "User" },
+  Booking: { assetId: "Asset", unitId: "Unit", createdById: "User" },
   ScenarioChoice: { assetId: "Asset", ownerId: "Owner", scenarioId: "Scenario" },
 };
 
