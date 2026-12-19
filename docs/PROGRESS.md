@@ -1345,3 +1345,15 @@ Done:
 - Tests: 7 unit tests worked by hand (medians, worse than median, three months needed, the co-owner's amounts, a small share still getting the whole property's alert); e2e on a made-up co-owned building put into the last four frozen months: the manager and finance see two alerts (collection 100% to 80%, arrears 2,000 to 4,000 SAR), the co-owner sees 1,500 against 750 SAR, the Excel files match, and agent, reviewer, admin and company B see nothing.
 
 Next: step 3, a decline line on the owner page, docs and the Mac check.
+
+### Item 6 step 3: owner page line, tests, docs (19 December 2026)
+
+Done:
+
+- Owner page: a line "Decline alerts: N properties fell from their three-month average" beside the compliance line, shown only when there is an alert, leading to the comparison page. The manager sees the company's count; an owner sees their own.
+- docs/compare-and-decline.md: where it shows, how each figure is worked out, the median, the alert rules, co-owned properties, and eight examples worked by hand, each checked by the unit tests.
+- Tests: the compare spec now also checks the owner page line for the manager and the co-owner; the role menu test includes the new page for owner, manager and finance and refuses it for agent, reviewer and admin. Full e2e run: 277 passed, and the 3 menu checks that needed the new page passed after the update (13 of 13 on the rerun).
+
+Item 6 is built (steps 1 to 3). Mac check to do: open Compare from the menu as the manager, look at the alerts and the type tables, download the Excel file, then sign in as an owner and look at the owner page line and the comparison. As the administrator, Settings shows the five decline thresholds.
+
+Open before the pilot (unchanged): the co-owned land threshold rule, the official vacant fee text, the official Jeddah and Dammam fee values.
