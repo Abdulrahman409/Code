@@ -254,6 +254,15 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           >
             {t("history.open")}
           </Link>
+          {can(user.role, "scenario:read") && (
+            <Link
+              href={`/assets/${id}/scenarios`}
+              data-testid="open-scenarios"
+              className="btn btn-secondary"
+            >
+              {t("scenarios.open")}
+            </Link>
+          )}
           {can(user.role, "review:read") && (
             <Link href={`/review/${id}`} data-testid="open-review" className="btn btn-secondary">
               {t("review.openReview")}
