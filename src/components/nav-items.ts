@@ -48,6 +48,7 @@ export const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
     key: "finance",
     items: [
       { href: "/net-income", key: "netIncome", permission: "reports:read", icon: "chart" },
+      { href: "/short-term", key: "shortTerm", permission: "shortterm:read", icon: "door" },
       { href: "/fees", key: "fees", permission: "reports:read", icon: "receipt" },
       {
         href: "/classification",

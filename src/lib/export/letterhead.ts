@@ -17,6 +17,7 @@ const CODES: Record<ReportKey, string> = {
   "net-income": "NET",
   compare: "COMP",
   scenarios: "SCEN",
+  "short-term": "STR",
 };
 
 /** Riyadh date and time as "2026-12-19 14:05". */

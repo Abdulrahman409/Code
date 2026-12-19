@@ -17,7 +17,7 @@ import { shareLens, trendViewer } from "@/lib/shares/lens";
 export const GET = protectedRoute<{ report: string }>(
   "export",
   "reports:export",
-  async ({ user, db, params }) => {
+  async ({ user, db, request, params }) => {
     if (!isReportKey(params.report)) {
       return NextResponse.json({ error: "notFound" }, { status: 404 });
     }
@@ -33,6 +33,7 @@ export const GET = protectedRoute<{ report: string }>(
       locale,
       lens,
       trendViewer(user, lens),
+      new URL(request.url).searchParams,
     );
     // The company's name heads every sheet (after-pilot item 4).
     const org = await db.organization.findFirst({ select: { name: true } });

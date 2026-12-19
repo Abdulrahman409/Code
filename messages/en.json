@@ -40,7 +40,8 @@
     "trends": "Trends",
     "compare": "Compare",
     "scenarios": "Scenarios",
-    "statements": "Booking statements"
+    "statements": "Booking statements",
+    "shortTerm": "Short-term rentals"
   },
   "roles": {
     "OWNER": "Owner",
@@ -2138,6 +2139,45 @@
         "overlapsBooking": "Overlaps booking {value} on the same unit.",
         "repeatedInFile": "Booking {value} appears earlier in this file."
       }
+    },
+    "report": {
+      "title": "Short-term rentals",
+      "lead": "Units let by the night: nights, rates, revenue and net income for one month, by unit and by platform.",
+      "none": "No unit is marked short-term yet. The portfolio manager marks a unit short-term on its page.",
+      "noneInMonth": "No short-term unit was available or booked in this month.",
+      "noBookings": "No bookings in this month.",
+      "month": "Month",
+      "show": "Show",
+      "inSar": "{label} (SAR)",
+      "property": "Property",
+      "unit": "Unit",
+      "platform": "Platform",
+      "total": "Total",
+      "available": "Available nights",
+      "booked": "Booked nights",
+      "occupancy": "Occupancy",
+      "averageRate": "Average nightly rate",
+      "revenuePerNight": "Revenue per available night",
+      "gross": "Revenue",
+      "commission": "Platform commission",
+      "netAfterCommission": "Net after commission",
+      "expenses": "Unit expenses",
+      "netIncome": "Net income",
+      "shareOfRevenue": "Share of revenue",
+      "nightsNote": "{booked} of {available} nights booked",
+      "netNote": "Revenue {gross} less commission {commission} and expenses {expenses}",
+      "unitsTitle": "Units",
+      "unitsLead": "An expense counts for a unit when it names the unit.",
+      "platformsTitle": "Revenue by platform",
+      "monthsTitle": "Last twelve months",
+      "monthsLead": "All short-term units together, month by month.",
+      "linksNote": "Short-term revenue after commission is counted in net income and in the frozen months.",
+      "trendsLink": "Monthly trends",
+      "unitsSheet": "Units",
+      "platformsSheet": "Platforms",
+      "monthsSheet": "Months",
+      "monthNote": "Month: {month}",
+      "rulesNote": "A booking crossing a month end is split by nights. A cancelled booking counts no nights; any amount paid counts in its check-in month. Occupancy = booked nights / available nights."
     }
   }
 }

@@ -9,6 +9,7 @@ export const REPORT_KEYS = [
   "net-income",
   "compare",
   "scenarios",
+  "short-term",
 ] as const;
 
 export type ReportKey = (typeof REPORT_KEYS)[number];

@@ -12,7 +12,7 @@ import type { ReportKey } from "@/lib/export/keys";
  * The buttons themselves never print; the printed page carries the
  * letterhead and footer from ReportLetterhead (design gap D20).
  */
-export function ExportButtons({ excel }: { excel: ReportKey }) {
+export function ExportButtons({ excel, query }: { excel: ReportKey; query?: string }) {
   const t = useTranslations("export");
   return (
     <div className="flex items-center gap-2 print:hidden" data-testid="export-buttons">
@@ -26,7 +26,7 @@ export function ExportButtons({ excel }: { excel: ReportKey }) {
         {t("pdf")}
       </button>
       <a
-        href={`/api/export/${excel}`}
+        href={`/api/export/${excel}${query ? `?${query}` : ""}`}
         download
         className="btn btn-secondary py-1"
         data-testid="export-excel"

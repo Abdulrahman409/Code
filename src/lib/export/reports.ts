@@ -14,6 +14,8 @@ import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 import { compareReport } from "@/lib/compare/queries";
 import { FIGURES, type FigureKey } from "@/lib/compare/report";
 import { scenarioList } from "@/lib/scenarios/list";
+import { monthOf, type MonthFigures } from "@/lib/shortterm/calc";
+import { monthParam, shortTermReport } from "@/lib/shortterm/report";
 import { monthEnd } from "@/lib/snapshots/months";
 import type { TrendViewer } from "@/lib/snapshots/queries";
 import type { ReportKey } from "./keys";
@@ -37,6 +39,8 @@ type Ctx = {
   t: T;
   lens: ShareLens;
   viewer: TrendViewer;
+  /** The address's query, for reports with a choice such as a month. */
+  query: URLSearchParams;
 };
 type Report = { permission: Permission; build: (ctx: Ctx) => Promise<SheetSpec[]> };
 
@@ -662,6 +666,75 @@ const scenarios: Report = {
   },
 };
 
+const shortTerm: Report = {
+  permission: "shortterm:read",
+  async build({ db, today, t, lens, query }) {
+    const month = monthParam(query.get("month"), today) ?? monthOf(today);
+    const r = await shortTermReport(db, month, today, lens);
+    if (!r.hasUnits) return [];
+    const title = t("shortTerm.report.title");
+    const notes = [t("shortTerm.report.monthNote", { month }), t("shortTerm.report.rulesNote")];
+    const pct = (v: number | null) => (v === null ? null : Math.round(v * 1000) / 10);
+    const figureColumns = [
+      { header: t("shortTerm.report.available"), kind: "int" as const },
+      { header: t("shortTerm.report.booked"), kind: "int" as const },
+      { header: t("shortTerm.report.occupancy"), kind: "percent" as const },
+      { header: sarHeader(t, t("shortTerm.report.averageRate")), kind: "money" as const },
+      { header: sarHeader(t, t("shortTerm.report.revenuePerNight")), kind: "money" as const },
+      { header: sarHeader(t, t("shortTerm.report.gross")), kind: "money" as const },
+      { header: sarHeader(t, t("shortTerm.report.commission")), kind: "money" as const },
+      { header: sarHeader(t, t("shortTerm.report.netAfterCommission")), kind: "money" as const },
+      { header: sarHeader(t, t("shortTerm.report.expenses")), kind: "money" as const },
+      { header: sarHeader(t, t("shortTerm.report.netIncome")), kind: "money" as const },
+    ];
+    const figureCells = (f: MonthFigures): CellInput[] => [
+      f.availableNights,
+      f.bookedNights,
+      pct(f.occupancy),
+      f.averageRate,
+      f.revenuePerNight,
+      f.gross,
+      f.commission,
+      f.netAfterCommission,
+      f.expenses,
+      f.netIncome,
+    ];
+    return [
+      {
+        name: t("shortTerm.report.unitsSheet"),
+        title,
+        notes,
+        columns: [
+          { header: t("shortTerm.report.property"), kind: "code" as const },
+          { header: t("shortTerm.report.unit"), kind: "code" as const },
+          ...figureColumns,
+        ],
+        rows: r.units.map((u) => [u.assetCode, u.unitCode, ...figureCells(u.figures)]),
+        total: [t("shortTerm.report.total"), null, ...figureCells(r.total)],
+      },
+      {
+        name: t("shortTerm.report.platformsSheet"),
+        title,
+        notes,
+        columns: [
+          { header: t("shortTerm.report.platform"), kind: "text" as const },
+          { header: t("shortTerm.report.booked"), kind: "int" as const },
+          { header: sarHeader(t, t("shortTerm.report.gross")), kind: "money" as const },
+          { header: t("shortTerm.report.shareOfRevenue"), kind: "percent" as const },
+        ],
+        rows: r.platforms.map((p) => [p.platform, p.nights, p.gross, pct(p.share)]),
+      },
+      {
+        name: t("shortTerm.report.monthsSheet"),
+        title,
+        notes: [t("shortTerm.report.rulesNote")],
+        columns: [{ header: t("shortTerm.report.month"), kind: "text" as const }, ...figureColumns],
+        rows: r.trend.map((m) => [m.month, ...figureCells(m.figures)]),
+      },
+    ];
+  },
+};
+
 export const REPORTS: Record<ReportKey, Report> = {
   dashboard,
   scorecards,
@@ -672,6 +745,7 @@ export const REPORTS: Record<ReportKey, Report> = {
   "net-income": netIncome,
   compare,
   scenarios,
+  "short-term": shortTerm,
 };
 
 /** Reports whose amounts follow the viewer's share of co-owned properties. */
@@ -681,6 +755,7 @@ const BY_SHARE = new Set<ReportKey>([
   "classification",
   "net-income",
   "scenarios",
+  "short-term",
 ]);
 
 /** The report's sheets, in the user's language. */
@@ -691,9 +766,10 @@ export async function reportSheets(
   locale: string,
   lens: ShareLens = WHOLE,
   viewer: TrendViewer = null,
+  query: URLSearchParams = new URLSearchParams(),
 ) {
   const t = await getTranslations();
-  const sheets = await REPORTS[key].build({ db, today, locale, t, lens, viewer });
+  const sheets = await REPORTS[key].build({ db, today, locale, t, lens, viewer, query });
   if (lens === WHOLE || !BY_SHARE.has(key)) return sheets;
   return sheets.map((s) => ({ ...s, notes: [...(s.notes ?? []), t("shares.byShareNote")] }));
 }

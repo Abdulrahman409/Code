@@ -220,3 +220,42 @@ export function rangesOverlap(
     end === null || parseDate(x) < parseDate(end);
   return before(aStart, bEnd) && before(bStart, aEnd);
 }
+
+/**
+ * Figures where the money is one owner's share of a co-owned property: the
+ * nights and the rates (occupancy, average nightly rate, revenue per
+ * available night) stay the property's own, the money is split by `part`,
+ * and the net amounts are worked out from the split money.
+ */
+export function shareFigures(whole: MonthTotals, part: (halalas: number) => number): MonthFigures {
+  const f = figures(whole);
+  const gross = part(whole.gross);
+  const commission = part(whole.commission);
+  const expenses = part(whole.expenses);
+  return {
+    ...f,
+    gross,
+    commission,
+    expenses,
+    netAfterCommission: gross - commission,
+    netIncome: gross - commission - expenses,
+  };
+}
+
+/** Totals over units already split by share: rates from the whole sums, money summed. */
+export function addUpShared(items: { whole: MonthTotals; shared: MonthFigures }[]): MonthFigures {
+  const rates = addUp(items.map((i) => i.whole));
+  const sum = (k: "gross" | "commission" | "expenses") =>
+    items.reduce((a, i) => a + i.shared[k], 0);
+  const gross = sum("gross");
+  const commission = sum("commission");
+  const expenses = sum("expenses");
+  return {
+    ...rates,
+    gross,
+    commission,
+    expenses,
+    netAfterCommission: gross - commission,
+    netIncome: gross - commission - expenses,
+  };
+}

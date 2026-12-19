@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   addUp,
+  addUpShared,
   availableNights,
   bookingShares,
   byPlatform,
   monthsBetween,
   rangesOverlap,
+  shareFigures,
   unitMonth,
   type StayBooking,
 } from "@/lib/shortterm/calc";
@@ -174,5 +176,46 @@ describe("date ranges", () => {
     expect(rangesOverlap("2026-01-10", "2027-01-11", "2027-01-10", null)).toBe(true);
     expect(rangesOverlap("2027-02-01", null, "2027-01-10", null)).toBe(true);
     expect(rangesOverlap("2027-01-01", "2027-01-05", "2027-01-20", "2027-02-01")).toBe(false);
+  });
+});
+
+describe("figures by share", () => {
+  it("splits the money and keeps the nights and rates of the whole property", () => {
+    // One third of 10 nights at 3000.00 gross, 450.00 commission, 300.00 expenses.
+    const whole = {
+      bookedNights: 10,
+      availableNights: 20,
+      gross: 300000,
+      commission: 45000,
+      expenses: 30000,
+    };
+    const third = (h: number) => Math.round(h / 3);
+    const f = shareFigures(whole, third);
+    expect(f.bookedNights).toBe(10);
+    expect(f.occupancy).toBe(0.5);
+    expect(f.averageRate).toBe(30000); // 3000.00 / 10, from the whole
+    expect(f.revenuePerNight).toBe(15000);
+    expect(f.gross).toBe(100000);
+    expect(f.commission).toBe(15000);
+    expect(f.expenses).toBe(10000);
+    expect(f.netAfterCommission).toBe(85000);
+    expect(f.netIncome).toBe(75000);
+
+    // Adding a unit held whole: 5 of 10 nights at 1000.00, no commission.
+    const other = {
+      bookedNights: 5,
+      availableNights: 10,
+      gross: 100000,
+      commission: 0,
+      expenses: 0,
+    };
+    const total = addUpShared([
+      { whole, shared: f },
+      { whole: other, shared: shareFigures(other, (h) => h) },
+    ]);
+    expect(total.occupancy).toBe(0.5); // 15 / 30
+    expect(total.averageRate).toBe(26667); // 4000.00 / 15, rounded
+    expect(total.gross).toBe(200000);
+    expect(total.netIncome).toBe(175000);
   });
 });
