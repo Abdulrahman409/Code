@@ -1118,4 +1118,16 @@ Part 2, wording, demo and map:
 - Map: `scripts/fetch-map.sh` now downloads a light Kingdom map (zoom 0 to 10) and one street-detail file for the chosen cities (Riyadh, Jeddah and Dammam by default, `MAP_CITIES` to change). Both maps draw the Kingdom file first and the city file on top. The older `riyadh.pmtiles` is still used when neither new file is there. The overview map starts on the whole Kingdom when no asset has a location.
 - Tests: `tests/unit/map-files.test.ts` (file order, older-file fallback, allowed names, layer stacking), e2e map tests updated to the new files.
 
-Next: step 3, wrong-role and other-organization tests for the new screens, then the Mac check (run `./scripts/fetch-map.sh` again to get the new map).
+Mac check, 19 December 2026: update done, the new map works.
+
+### Item 13 step 3: access tests (19 December 2026)
+
+`tests/e2e/cities-access.spec.ts`, 7 tests:
+
+- Fee values per city: an unknown city is refused; a listed city is saved with that city; manager, agent, reviewer, owner and finance are refused and logged; organization B's administrator writes only into B.
+- A priority category without a rate in the asset's city is refused on the register form and on the phone form; an unknown city is refused on both. The same register form in Riyadh is accepted, so the refusal is the city.
+- City filters: organization B is offered no city choice and sees none of A's records with `?city=jeddah` on the property list, fees, net income, classification and trends; an agent is not offered the city of an asset they are not assigned to and does not see it; refused roles stay refused with a city in the address, and it is logged; a city not on the list is ignored.
+
+Full run: 348 unit tests and 246 browser tests pass. Item 13 (several cities) is done.
+
+Next: the design gaps list (docs/DESIGN-GAPS.md) waits for your approval. Still open before the pilot: co-owned land shares and the vacant property fee rate. Jeddah and Dammam fee values wait for the official figures.
