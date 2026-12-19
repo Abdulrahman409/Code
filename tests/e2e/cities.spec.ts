@@ -58,11 +58,10 @@ test("a plot in a city with no rates is listed apart and adds nothing to the tot
   await expect(block.getByTestId("fees-owner-total")).toContainText("0");
 
   // Filtered to Jeddah, the total is that of the Jeddah block alone: nothing.
-  const riyadhTotal = await page.getByTestId("fees-total").innerText();
   await page.goto("/fees?city=jeddah");
   await expect(page.getByTestId(`fees-owner-${ownerId}`)).toHaveCount(0);
   await expect(page.getByTestId(`fees-owner-${ownerId}-jeddah`)).toBeVisible();
-  await expect(page.getByTestId("fees-total")).not.toHaveText(riyadhTotal);
+  await expect(page.getByTestId("fees-total")).toHaveText(/^0\.00\b/);
   await expect(page.getByTestId("vacant-lead-city")).toContainText("جدة");
 });
 

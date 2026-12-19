@@ -1110,3 +1110,12 @@ Part 1, forms, filters and fee screens:
 - Fee settings: a city on every value; the in-force and history tables show the city.
 - Plots in a city with no rates do not show the missing priority category as missing data, since no category can be chosen there.
 - Tests: `tests/unit/import-city.test.ts`, the required-city schema test, trends filter test, `tests/e2e/cities.spec.ts` (no-rates list and totals, filters, fee value per city, category options), and older tests updated with a city.
+
+Part 2, wording, demo and map:
+
+- Login tagline and the overview map label no longer say Riyadh only.
+- Demo: the showcase adds two plots, a warehouse and a building in Jeddah and Dammam. Their fee values stay empty until official figures are given, so they show as "no rates yet". The showcase now adds only the assets that are missing, so re-running it is safe.
+- Map: `scripts/fetch-map.sh` now downloads a light Kingdom map (zoom 0 to 10) and one street-detail file for the chosen cities (Riyadh, Jeddah and Dammam by default, `MAP_CITIES` to change). Both maps draw the Kingdom file first and the city file on top. The older `riyadh.pmtiles` is still used when neither new file is there. The overview map starts on the whole Kingdom when no asset has a location.
+- Tests: `tests/unit/map-files.test.ts` (file order, older-file fallback, allowed names, layer stacking), e2e map tests updated to the new files.
+
+Next: step 3, wrong-role and other-organization tests for the new screens, then the Mac check (run `./scripts/fetch-map.sh` again to get the new map).

@@ -1,6 +1,6 @@
 # Property portfolio control platform
 
-One verified register of a real estate portfolio in Riyadh: assets, leases,
+One verified register of a real estate portfolio in Saudi Arabia: assets, leases,
 arrears, fee estimates and a proposed action for each asset.
 
 - Run it locally: [docs/LOCAL.md](docs/LOCAL.md)

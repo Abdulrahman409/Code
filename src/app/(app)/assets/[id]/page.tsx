@@ -15,7 +15,7 @@ import { VacantStatus } from "@/components/fees/vacant-status";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar } from "@/lib/leases/format";
 import { occupancyByUnit } from "@/lib/leases/queries";
-import { mapAvailable } from "@/lib/map/files";
+import { mapSources } from "@/lib/map/files";
 import { maxUploadBytes } from "@/lib/storage/file-type";
 import { SendForReview } from "@/components/review/send-for-review";
 import { mayEdit } from "@/lib/review/status";
@@ -46,6 +46,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
     await logPageDenied(user, "asset");
     return <AccessDenied />;
   }
+  const mapFiles = await mapSources();
 
   const t = await getTranslations();
   const locale = await getLocale();
@@ -659,8 +660,9 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
             <p dir="ltr" data-testid="coordinates" className="mb-3 text-start">
               {asset.latitude.toString()}, {asset.longitude.toString()}
             </p>
-            {(await mapAvailable()) ? (
+            {mapFiles.length > 0 ? (
               <AssetMap
+                files={mapFiles}
                 latitude={Number(asset.latitude)}
                 longitude={Number(asset.longitude)}
                 locale={locale}

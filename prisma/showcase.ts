@@ -41,12 +41,15 @@ type UnitSpec = {
 type AssetSpec = {
   code: string;
   type: "LAND" | "WAREHOUSE" | "BUILDING" | "REST_HOUSE";
+  /** City id from src/lib/cities/list.ts. Riyadh when left out. */
+  city?: string;
   district: string;
   lat: string;
   lng: string;
   area: string;
   approved?: boolean;
-  land?: { zone: number; pricePerSqm: string; use: string };
+  /** zone is the white land category; null where the city has no rates yet. */
+  land?: { zone: number | null; pricePerSqm: string; use: string };
   value?: string;
   floors?: number;
   units?: UnitSpec[];
@@ -242,6 +245,71 @@ const ASSETS: AssetSpec[] = [
     approved: false,
     units: [{ code: "1", type: "WHOLE_PROPERTY", area: "6000.00", vacantSince: "2026-06-01" }],
   },
+  // Jeddah and Dammam have no fee values yet, so these show as "no rates yet".
+  {
+    code: "A-LND-006",
+    type: "LAND",
+    city: "jeddah",
+    district: "أبحر الشمالية",
+    lat: "21.765000",
+    lng: "39.115000",
+    area: "6000.00",
+    land: { zone: null, pricePerSqm: "1800.00", use: "residential" },
+  },
+  {
+    code: "A-LND-007",
+    type: "LAND",
+    city: "dammam",
+    district: "الفيصلية",
+    lat: "26.385000",
+    lng: "50.065000",
+    area: "4500.00",
+    land: { zone: null, pricePerSqm: "1200.00", use: "commercial" },
+  },
+  {
+    code: "A-WHS-003",
+    type: "WAREHOUSE",
+    city: "dammam",
+    district: "المدينة الصناعية الثانية",
+    lat: "26.320000",
+    lng: "50.120000",
+    area: "3000.00",
+    value: "5400000.00",
+    units: [
+      {
+        code: "W1",
+        type: "SUB_WAREHOUSE",
+        area: "1500.00",
+        lease: { tenant: "مستأجر وهمي 9", start: "2026-02-01", rent: 180000, every: "QUARTERLY" },
+      },
+      { code: "W2", type: "SUB_WAREHOUSE", area: "1500.00", vacantSince: "2026-04-01" },
+    ],
+  },
+  {
+    code: "A-BLD-004",
+    type: "BUILDING",
+    city: "jeddah",
+    district: "الروضة",
+    lat: "21.560000",
+    lng: "39.160000",
+    area: "600.00",
+    value: "8700000.00",
+    floors: 2,
+    units: [
+      ...["101", "102", "201"].map((code, i) => ({
+        code,
+        type: "APARTMENT" as UnitType,
+        area: "140.00",
+        lease: {
+          tenant: `مستأجر وهمي ${10 + i}`,
+          start: "2026-04-01",
+          rent: 48000,
+          every: "MONTHLY" as PaymentFrequency,
+        },
+      })),
+      { code: "202", type: "APARTMENT", area: "140.00", vacantSince: "2026-08-01" },
+    ],
+  },
 ];
 
 function addMonths(d: Date, n: number) {
@@ -253,7 +321,18 @@ function addMonths(d: Date, n: number) {
 async function main() {
   const org = await db.organization.findFirst({ where: { name: "المؤسسة التجريبية A" } });
   if (!org) throw new Error("Run the seed first: organization A is missing.");
-  if (await db.asset.findFirst({ where: { organizationId: org.id, code: "A-LND-002" } })) {
+  // Add only the assets that are not there yet, so a demo made before a new
+  // showcase asset was added picks it up on the next run.
+  const existing = new Set(
+    (
+      await db.asset.findMany({
+        where: { organizationId: org.id, code: { in: ASSETS.map((a) => a.code) } },
+        select: { code: true },
+      })
+    ).map((a) => a.code),
+  );
+  const toAdd = ASSETS.filter((a) => !existing.has(a.code));
+  if (toAdd.length === 0) {
     console.log("Showcase data is already there. Nothing changed.");
     return;
   }
@@ -269,7 +348,8 @@ async function main() {
     where: { organizationId: org.id, role: "AGENT" },
   });
 
-  for (const [i, a] of ASSETS.entries()) {
+  for (const a of toAdd) {
+    const i = ASSETS.indexOf(a);
     const approved = a.approved !== false;
     const asset = await db.asset.create({
       data: {
@@ -277,6 +357,7 @@ async function main() {
         ownerId: owner.id,
         code: a.code,
         type: a.type,
+        city: a.city ?? "riyadh",
         deedNumber: `DEMO-A-${9100 + i}`,
         district: a.district,
         latitude: a.lat,
@@ -374,7 +455,7 @@ async function main() {
       });
     }
   }
-  console.log(`Showcase data added: ${ASSETS.length} invented assets in organization A.`);
+  console.log(`Showcase data added: ${toAdd.length} invented assets in organization A.`);
 }
 
 main()

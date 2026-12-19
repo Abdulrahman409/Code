@@ -11,7 +11,7 @@ import { can } from "@/lib/authz/permissions";
 import { portfolioOverview, type MonthCollection } from "@/lib/dashboard/overview";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, longDates } from "@/lib/leases/format";
-import { mapAvailable } from "@/lib/map/files";
+import { mapSources } from "@/lib/map/files";
 import { frozenCollection } from "@/lib/snapshots/queries";
 import { groupCounts, TYPE_GROUPS } from "@/lib/register/constants";
 
@@ -43,7 +43,7 @@ export default async function OverviewPage() {
   const sar = (halalas: number) => formatSar(halalas, locale);
   const dates = longDates(today, locale);
   const canEdit = can(user.role, "asset:write");
-  const hasMap = await mapAvailable();
+  const mapFiles = await mapSources();
 
   const located = o.assets.filter((a) => a.latitude !== null && a.longitude !== null);
   const unlocated = o.assets.filter((a) => a.latitude === null || a.longitude === null);
@@ -123,8 +123,9 @@ export default async function OverviewPage() {
             <TypeLegend label={t("legend")} name={(type) => tt(type)} />
           </div>
           <div className="h-80 lg:h-96">
-            {hasMap ? (
+            {mapFiles.length > 0 ? (
               <PortfolioMap
+                files={mapFiles}
                 pins={pins}
                 locale={locale}
                 label={t("mapLabel")}

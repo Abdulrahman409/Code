@@ -122,20 +122,27 @@ It prints a one-time password, signs the user out everywhere, and asks for a new
 
 Asset pages show the location on a map served entirely from your own
 machine: the browser never contacts Google, Mapbox or any other map service
-while people use the app. The map is a single file of Riyadh streets taken
-from OpenStreetMap (through the Protomaps project), plus label fonts and
-icons, about 35 MB in all. Download it once:
+while people use the app. The map is two files taken from OpenStreetMap
+(through the Protomaps project): a light map of the whole Kingdom (main roads,
+towns, no streets) and street detail for Riyadh, Jeddah and Dammam (with
+Khobar, Dhahran and Qatif), plus label fonts and icons. Download it once:
 
 ```bash
 ./scripts/fetch-map.sh
 ```
 
-This needs Docker and an internet connection, takes a few minutes, and writes
-to `mapdata/` (change it with `MAP_DATA_DIR_HOST` in `.env`). Restart the app
-afterwards with `docker compose restart app`. Run it again every few months to
-refresh the streets. Until it has run, asset pages show the coordinates and a
-note that the map is not installed. The map covers greater Riyadh; for assets
-elsewhere, widen `MAP_BBOX` in the script.
+This needs Docker and an internet connection, takes several minutes, and
+writes to `mapdata/` (change it with `MAP_DATA_DIR_HOST` in `.env`). The script
+prints the total size at the end; expect it to be larger than the earlier
+Riyadh-only map. Restart the app afterwards with `docker compose restart app`.
+Run it again every few months to refresh the streets. Until it has run, asset
+pages show the coordinates and a note that the map is not installed. If you
+still have the older Riyadh-only file, the app keeps using it until you run
+the script again.
+
+To add street detail for another city, list it in `MAP_CITIES`, for example
+`MAP_CITIES="riyadh jeddah dammam makkah madinah" ./scripts/fetch-map.sh`.
+The cities the script knows are listed at the top of `scripts/fetch-map.sh`.
 
 The download only fetches public map data; nothing about your portfolio is
 sent anywhere. Map data © OpenStreetMap contributors (ODbL), credited on the
@@ -223,8 +230,10 @@ are satisfied. You must type `RESTORE` to confirm.
 This starts a second copy of the app with its own database, which is wiped
 and reloaded with seed data at every start and never holds real data.
 On top of the seed it loads a fuller invented portfolio for showing to
-clients (`prisma/showcase.ts`): land in several zones, a warehouse, two
-buildings and two rest houses, with leases, late payments and vacancies. A
+clients (`prisma/showcase.ts`): land in several zones, warehouses, buildings
+and rest houses in Riyadh, Jeddah and Dammam, with leases, late payments and
+vacancies. Jeddah and Dammam have no fee values in the demo, so their
+properties show as "no rates yet" on the fees page. A
 Cloudflare quick tunnel publishes it at a random
 `https://<words>.trycloudflare.com` address, printed at the end. No Cloudflare
 account is needed. Each run of `./scripts/up.sh --demo` starts a fresh tunnel,

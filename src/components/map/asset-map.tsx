@@ -2,6 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
+import { ownMapStyle } from "./style";
 
 /**
  * Map of one asset's location. Everything it loads (tiles, fonts, icons and
@@ -11,6 +12,8 @@ import { useEffect, useRef, useState } from "react";
 export function AssetMap(props: {
   latitude: number;
   longitude: number;
+  /** Map files to draw, bottom first, from mapSources(). */
+  files: string[];
   locale: string;
   label: string;
   failedText: string;
@@ -41,19 +44,13 @@ export function AssetMap(props: {
         zoom: 14,
         maxZoom: 18,
         attributionControl: { compact: false },
-        style: {
-          version: 8,
-          glyphs: `${origin}/api/map/fonts/{fontstack}/{range}.pbf`,
-          sprite: `${origin}/api/map/sprites/light`,
-          sources: {
-            protomaps: {
-              type: "vector",
-              url: `pmtiles://${origin}/api/map/riyadh.pmtiles`,
-              attribution: "© OpenStreetMap contributors",
-            },
-          },
-          layers: layers("protomaps", namedFlavor("light"), { lang: props.locale }),
-        },
+        style: ownMapStyle({
+          origin,
+          files: props.files,
+          locale: props.locale,
+          layers,
+          flavor: namedFlavor("light"),
+        }),
       });
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-left");
       new maplibre.Marker({ color: "#0f5b4b" })
@@ -70,7 +67,7 @@ export function AssetMap(props: {
       cancelled = true;
       map?.remove();
     };
-  }, [props.latitude, props.longitude, props.locale]);
+  }, [props.latitude, props.longitude, props.locale, props.files]);
 
   return (
     <div>
@@ -80,6 +77,7 @@ export function AssetMap(props: {
         aria-label={props.label}
         data-testid="asset-map"
         data-state={state}
+        data-files={props.files.join(" ")}
         dir="ltr"
         className="h-80 w-full overflow-hidden rounded border border-gray-200"
       />

@@ -26,7 +26,8 @@ async function writeFakeMap(dir: string) {
   await rm(dir, { recursive: true, force: true });
   await mkdir(path.join(dir, "fonts", "Noto Sans Regular"), { recursive: true });
   await mkdir(path.join(dir, "sprites"), { recursive: true });
-  await writeFile(path.join(dir, "riyadh.pmtiles"), FAKE_MAP_BYTES);
+  await writeFile(path.join(dir, "kingdom.pmtiles"), FAKE_MAP_BYTES);
+  await writeFile(path.join(dir, "cities.pmtiles"), FAKE_MAP_BYTES);
   await writeFile(
     path.join(dir, "fonts", "Noto Sans Regular", "0-255.pbf"),
     Buffer.from([1, 2, 3]),

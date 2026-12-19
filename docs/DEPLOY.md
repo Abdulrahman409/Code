@@ -86,7 +86,7 @@ Then:
 
 ```bash
 mkdir -p storage mapdata && sudo chown 1000:1000 storage
-bash scripts/fetch-map.sh      # self-hosted Riyadh map, once (see docs/LOCAL.md)
+bash scripts/fetch-map.sh      # self-hosted Kingdom and city map, once (see docs/LOCAL.md)
 bash scripts/vm/deploy.sh
 ```
 

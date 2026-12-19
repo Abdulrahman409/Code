@@ -2,6 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
+import { ownMapStyle } from "./style";
 
 export type MapPin = {
   assetId: string;
@@ -14,8 +15,8 @@ export type MapPin = {
   lines: string[];
 };
 
-/** Riyadh city centre, used when no asset has a location yet. */
-const RIYADH: [number, number] = [46.6753, 24.7136];
+/** Middle of Saudi Arabia, used when no asset has a location yet. */
+const KINGDOM: [number, number] = [45.0, 24.0];
 
 /**
  * Map of the whole portfolio, one coloured pin per asset with a location.
@@ -25,6 +26,8 @@ const RIYADH: [number, number] = [46.6753, 24.7136];
  */
 export function PortfolioMap(props: {
   pins: MapPin[];
+  /** Map files to draw, bottom first, from mapSources(). */
+  files: string[];
   locale: string;
   label: string;
   failedText: string;
@@ -32,7 +35,7 @@ export function PortfolioMap(props: {
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
-  const { pins, locale, openText } = props;
+  const { pins, files, locale, openText } = props;
 
   useEffect(() => {
     let map: import("maplibre-gl").Map | undefined;
@@ -53,24 +56,18 @@ export function PortfolioMap(props: {
       const origin = window.location.origin;
       map = new maplibre.Map({
         container: container.current,
-        center: RIYADH,
-        zoom: 10,
+        center: KINGDOM,
+        zoom: 4.5,
         maxZoom: 18,
         attributionControl: { compact: false },
         cooperativeGestures: false,
-        style: {
-          version: 8,
-          glyphs: `${origin}/api/map/fonts/{fontstack}/{range}.pbf`,
-          sprite: `${origin}/api/map/sprites/light`,
-          sources: {
-            protomaps: {
-              type: "vector",
-              url: `pmtiles://${origin}/api/map/riyadh.pmtiles`,
-              attribution: "© OpenStreetMap contributors",
-            },
-          },
-          layers: layers("protomaps", namedFlavor("light"), { lang: locale }),
-        },
+        style: ownMapStyle({
+          origin,
+          files,
+          locale: locale,
+          layers,
+          flavor: namedFlavor("light"),
+        }),
       });
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-left");
 
@@ -121,7 +118,7 @@ export function PortfolioMap(props: {
       cancelled = true;
       map?.remove();
     };
-  }, [pins, locale, openText]);
+  }, [pins, files, locale, openText]);
 
   return (
     <div className="relative h-full">
@@ -131,6 +128,7 @@ export function PortfolioMap(props: {
         aria-label={props.label}
         data-testid="portfolio-map"
         data-state={state}
+        data-files={files.join(" ")}
         data-pins={pins.map((p) => p.code).join(" ")}
         dir="ltr"
         className="size-full overflow-hidden rounded-md"
