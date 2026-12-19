@@ -207,3 +207,25 @@ export async function agentScorecards(db: ScopedDb, today: DateText) {
   }));
   return { cards, withoutAgent };
 }
+
+/**
+ * The printed scorecards' summary (design gap D20): the agents' figures
+ * taken together, weighted by size, so a large portfolio counts for more
+ * than a small one. Null when there is nothing to measure.
+ */
+export function allAgents(
+  cards: Pick<
+    Scorecard,
+    "collection" | "units" | "vacantUnits" | "completeAssets" | "assetCount"
+  >[],
+) {
+  const sum = (f: (c: (typeof cards)[number]) => number) => cards.reduce((n, c) => n + f(c), 0);
+  const due = sum((c) => c.collection.dueHalalas);
+  const units = sum((c) => c.units);
+  const assets = sum((c) => c.assetCount);
+  return {
+    collectionPercent: due === 0 ? null : (sum((c) => c.collection.collectedHalalas) / due) * 100,
+    vacancyPercent: units === 0 ? null : (sum((c) => c.vacantUnits) / units) * 100,
+    completenessPercent: assets === 0 ? null : (sum((c) => c.completeAssets) / assets) * 100,
+  };
+}

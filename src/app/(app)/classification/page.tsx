@@ -5,6 +5,8 @@ import { AccessDenied } from "@/components/access-denied";
 import { StatusBadge } from "@/components/classification/status-badge";
 import { PageHeader, Panel, Stat } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
+import { ReportLetterhead } from "@/components/export/report-letterhead";
+import { cityName } from "@/lib/cities/list";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { classificationReport } from "@/lib/classification/service";
@@ -25,6 +27,7 @@ export default async function ClassificationPage({
   const { allowed, db, user } = await pageAccess("reports:read", "classification");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("classification");
+  const tl = await getTranslations("letterhead");
   const locale = await getLocale();
   const today = todayInRiyadh();
   const full = await classificationReport(db, today);
@@ -41,14 +44,29 @@ export default async function ClassificationPage({
 
   return (
     <section data-testid="page-classification" className="flex flex-col gap-6">
+      <ReportLetterhead
+        db={db}
+        userName={user.name}
+        report="classification"
+        title={t("title")}
+        period={tl(city ? "asOfIn" : "asOf", {
+          date: isolateDate(today),
+          city: city ? cityName(city, locale) : "",
+        })}
+        figures={[
+          {
+            label: tl("classification.classified"),
+            value: report.assets.length - report.unclassified,
+          },
+          { label: tl("classification.atRisk"), value: sar(total) },
+          { label: tl("classification.unclassified"), value: report.unclassified },
+          { label: tl("classification.awaiting"), value: report.awaitingApproval },
+        ]}
+      />
       <PageHeader
         title={t("title")}
         lead={t("lead", { date: isolateDate(today) })}
-        actions={
-          can(user.role, "reports:export") && (
-            <ExportButtons printedOn={isolateDate(today)} excel="classification" />
-          )
-        }
+        actions={can(user.role, "reports:export") && <ExportButtons excel="classification" />}
       />
 
       <CityFilter action="/classification" cities={full.assets.map((a) => a.city)} city={city} />

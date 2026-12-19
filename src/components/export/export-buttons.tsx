@@ -9,35 +9,31 @@ import type { ReportKey } from "@/lib/export/keys";
  * dialog ("Save as PDF") with the print layout in globals.css, so Arabic
  * renders exactly as on screen and nothing is added to the server.
  * Excel downloads the same tables from /api/export/[report].
- * The buttons themselves never print.
+ * The buttons themselves never print; the printed page carries the
+ * letterhead and footer from ReportLetterhead (design gap D20).
  */
-export function ExportButtons({ printedOn, excel }: { printedOn: string; excel: ReportKey }) {
+export function ExportButtons({ excel }: { excel: ReportKey }) {
   const t = useTranslations("export");
   return (
-    <>
-      <div className="flex items-center gap-2 print:hidden" data-testid="export-buttons">
-        <button
-          type="button"
-          className="btn btn-secondary py-1"
-          data-testid="export-pdf"
-          onClick={() => window.print()}
-        >
-          <Icon name="printer" className="size-4 text-gray-500" />
-          {t("pdf")}
-        </button>
-        <a
-          href={`/api/export/${excel}`}
-          download
-          className="btn btn-secondary py-1"
-          data-testid="export-excel"
-        >
-          <Icon name="download" className="size-4 text-gray-500" />
-          {t("excel")}
-        </a>
-      </div>
-      <p className="hidden text-xs text-gray-500 print:block" data-testid="printed-on">
-        {t("printedOn", { date: printedOn })}
-      </p>
-    </>
+    <div className="flex items-center gap-2 print:hidden" data-testid="export-buttons">
+      <button
+        type="button"
+        className="btn btn-secondary py-1"
+        data-testid="export-pdf"
+        onClick={() => window.print()}
+      >
+        <Icon name="printer" className="size-4 text-gray-500" />
+        {t("pdf")}
+      </button>
+      <a
+        href={`/api/export/${excel}`}
+        download
+        className="btn btn-secondary py-1"
+        data-testid="export-excel"
+      >
+        <Icon name="download" className="size-4 text-gray-500" />
+        {t("excel")}
+      </a>
+    </div>
   );
 }

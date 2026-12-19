@@ -108,6 +108,24 @@ Scoped answers: the maintenance phone is one company setting the admin enters ne
 - Paper size: an A5 / A4 switch on the page; printing uses that paper size with no browser margins, and the report letterhead stays off.
 - Whole property: "print QR sheets for all units" on the property's units list (roles with maintenance work). One page per unit with a link; units without a link are counted on screen and left out.
 
+### 20. Printed report letterhead, summary strip and footer (done 19 December 2026)
+
+Scoped answers: each report shows its own four summary figures (listed below, agreed before building); the reference is the report code and the time the page was opened, e.g. `RPT-LEASES-20261219-1405`, not stored or counted.
+
+- Letterhead, print only: a 2.5 pt brand rule across the top, the company's logo and name on the start side, the report title, the period ("as of [date]", or the 12-month range for net income, plus the city when filtered) and the reference in the code font on the end side.
+- Summary strip: four equal bordered cells.
+  - Dashboard: total at risk, approved properties, market value, units let.
+  - Leases: total arrears, arrears over a year, leases ending soon, units with no collection.
+  - Fees: owners over the threshold, white land fees, vacant property fees, total.
+  - Net income: collected, expenses, net income, yield on value.
+  - Classification: classified, value at risk, unclassified, awaiting approval.
+  - Scorecards: agents, then collection, vacancy and data completeness for all agents taken together (weighted by size).
+  - Census: all properties, approved, under review, returned.
+- Footer on every page, drawn in the page margin so the browser numbers the pages: "أُصدر بواسطة: [name] · [Riyadh date and time]" on the start side, "صفحة X من Y" in the middle, the platform mark (6 mm) on the end side.
+- A4 portrait with 16 mm margins. Tables in print: stone header row, 0.5 pt row lines only, 1.5 pt line above the totals row.
+- The old "exported on" line and the plain company line give way to the letterhead on these seven pages; other pages print as before.
+- Not done: A4 landscape for wide rent rolls (no such report yet).
+
 ## Points to confirm
 
 - Demo data spread over Riyadh, Jeddah and Dammam: yes (decided 18 December 2026). Full multi-city chosen: scoped as after-pilot item 13 in AFTER-PILOT-PLAN.md.

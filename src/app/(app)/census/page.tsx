@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader, Panel, ReviewBadge } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
+import { ReportLetterhead } from "@/components/export/report-letterhead";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { isolateDate } from "@/lib/leases/format";
 import { pageAccess } from "@/lib/authz/guard";
@@ -16,19 +17,30 @@ export default async function CensusPage() {
   const today = todayInRiyadh();
   const groups = await db.asset.groupBy({ by: ["reviewStatus"], _count: { _all: true } });
   const total = groups.reduce((sum, g) => sum + g._count._all, 0);
+  const count = (...statuses: string[]) =>
+    groups.filter((g) => statuses.includes(g.reviewStatus)).reduce((n, g) => n + g._count._all, 0);
   const sorted = [...groups].sort(
     (a, b) => ORDER.indexOf(a.reviewStatus) - ORDER.indexOf(b.reviewStatus),
   );
   return (
     <section data-testid="page-census" className="flex flex-col gap-6">
+      <ReportLetterhead
+        db={db}
+        userName={user.name}
+        report="census"
+        title={t("census.title")}
+        period={t("letterhead.asOf", { date: isolateDate(today) })}
+        figures={[
+          { label: t("letterhead.census.all"), value: total },
+          { label: t("letterhead.census.approved"), value: count("APPROVED") },
+          { label: t("letterhead.census.inReview"), value: count("DRAFT", "PENDING") },
+          { label: t("letterhead.census.returned"), value: count("RETURNED") },
+        ]}
+      />
       <PageHeader
         title={t("census.title")}
         lead={t("census.note")}
-        actions={
-          can(user.role, "reports:export") && (
-            <ExportButtons printedOn={isolateDate(today)} excel="census" />
-          )
-        }
+        actions={can(user.role, "reports:export") && <ExportButtons excel="census" />}
       />
       <Panel title={t("census.byStatus")} flush>
         <table className="data-table">

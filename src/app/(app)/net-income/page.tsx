@@ -2,6 +2,8 @@ import { PeekLink } from "@/components/peek/peek-link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { ExportButtons } from "@/components/export/export-buttons";
+import { ReportLetterhead } from "@/components/export/report-letterhead";
+import { cityName } from "@/lib/cities/list";
 import { PageHeader, Panel, Stat } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
@@ -25,6 +27,7 @@ export default async function NetIncomePage({
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("netIncome");
   const ta = await getTranslations("assets");
+  const tl = await getTranslations("letterhead");
   const locale = await getLocale();
   const city = cityParam(await searchParams);
   const report = await netIncomeReport(db, todayInRiyadh(), city);
@@ -43,14 +46,27 @@ export default async function NetIncomePage({
 
   return (
     <section data-testid="page-net-income" className="flex flex-col gap-6">
+      <ReportLetterhead
+        db={db}
+        userName={user.name}
+        report="net-income"
+        title={t("title")}
+        period={tl(city ? "rangeIn" : "range", {
+          from: isolateDate(report.from),
+          to: isolateDate(report.today),
+          city: city ? cityName(city, locale) : "",
+        })}
+        figures={[
+          { label: tl("netIncome.collected"), value: sar(totals.collectedHalalas) },
+          { label: tl("netIncome.expenses"), value: sar(totals.expensesHalalas) },
+          { label: tl("netIncome.net"), value: sar(totals.netHalalas) },
+          { label: tl("netIncome.yield"), value: <bdi dir="ltr">{pct(totals.yieldOnValue)}</bdi> },
+        ]}
+      />
       <PageHeader
         title={t("title")}
         lead={t("lead", { from: isolateDate(report.from), to: isolateDate(report.today) })}
-        actions={
-          can(user.role, "reports:export") && (
-            <ExportButtons printedOn={isolateDate(report.today)} excel="net-income" />
-          )
-        }
+        actions={can(user.role, "reports:export") && <ExportButtons excel="net-income" />}
       />
 
       <CityFilter action="/net-income" cities={report.cities} city={city} />

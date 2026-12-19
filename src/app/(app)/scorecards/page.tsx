@@ -1,9 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { ExportButtons } from "@/components/export/export-buttons";
+import { ReportLetterhead } from "@/components/export/report-letterhead";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
-import { agentScorecards, shown, type Scorecard } from "@/lib/dashboard/scorecards";
+import { agentScorecards, allAgents, shown, type Scorecard } from "@/lib/dashboard/scorecards";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { Money } from "@/components/money";
@@ -21,21 +22,38 @@ export default async function ScorecardsPage() {
   const { allowed, db, user } = await pageAccess("scorecards:read", "scorecards");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("scorecards");
+  const tl = await getTranslations("letterhead");
   const locale = await getLocale();
   const today = todayInRiyadh();
   const { cards, withoutAgent } = await agentScorecards(db, today);
   const sar = (halalas: number) => <Money halalas={halalas} locale={locale} />;
   const list = new Intl.ListFormat(locale, { type: "unit" });
+  const all = allAgents(cards);
+  const percent = (v: number | null) => {
+    const n = shown(v);
+    return n === null ? "—" : <bdi dir="ltr">{n}%</bdi>;
+  };
 
   return (
     <section data-testid="page-scorecards" className="flex flex-col gap-4">
+      <ReportLetterhead
+        db={db}
+        userName={user.name}
+        report="scorecards"
+        title={t("title")}
+        period={tl("asOf", { date: isolateDate(today) })}
+        figures={[
+          { label: tl("scorecards.agents"), value: cards.length },
+          { label: tl("scorecards.collection"), value: percent(all.collectionPercent) },
+          { label: tl("scorecards.vacancy"), value: percent(all.vacancyPercent) },
+          { label: tl("scorecards.completeness"), value: percent(all.completenessPercent) },
+        ]}
+      />
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="page-title">{t("title")}</h1>
         <div className="flex items-center gap-3">
           <p className="text-sm text-gray-500">{t("asOf", { date: isolateDate(today) })}</p>
-          {can(user.role, "reports:export") && (
-            <ExportButtons printedOn={isolateDate(today)} excel="scorecards" />
-          )}
+          {can(user.role, "reports:export") && <ExportButtons excel="scorecards" />}
         </div>
       </div>
 

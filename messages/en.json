@@ -1096,7 +1096,6 @@
   "export": {
     "pdf": "Export PDF",
     "excel": "Export Excel",
-    "printedOn": "Exported on {date}",
     "inSar": "{label} (SAR)",
     "item": "Item",
     "amount": "Amount",
@@ -1743,5 +1742,56 @@
     "backToProperty": "Back to the property",
     "skipped": "{count, plural, one {One unit has no request link and will not print.} other {# units have no request link and will not print.}}",
     "none": "No unit in this property has a request link yet. The portfolio manager creates it from the unit page."
+  },
+  "letterhead": {
+    "asOf": "As of {date}",
+    "asOfIn": "As of {date} · {city}",
+    "range": "{from} to {to}",
+    "rangeIn": "{from} to {to} · {city}",
+    "issued": "Issued by: {name} · {at}",
+    "page": "Page",
+    "of": "of",
+    "dashboard": {
+      "atRisk": "Total value at risk",
+      "assets": "Approved properties",
+      "value": "Market value",
+      "occupancy": "Units let"
+    },
+    "leases": {
+      "arrears": "Total arrears",
+      "overYear": "Arrears over a year",
+      "expiring": "Leases ending soon",
+      "uncollected": "Units with no collection"
+    },
+    "fees": {
+      "ownersOver": "Owners over the threshold",
+      "whiteLand": "White land fees",
+      "vacant": "Vacant property fees",
+      "total": "Total fees"
+    },
+    "netIncome": {
+      "collected": "Collected",
+      "expenses": "Expenses",
+      "net": "Net income",
+      "yield": "Yield on value"
+    },
+    "classification": {
+      "classified": "Classified properties",
+      "atRisk": "Value at risk",
+      "unclassified": "Unclassified",
+      "awaiting": "Awaiting approval"
+    },
+    "scorecards": {
+      "agents": "Agents",
+      "collection": "Collection, all agents",
+      "vacancy": "Vacancy, all agents",
+      "completeness": "Data complete, all agents"
+    },
+    "census": {
+      "all": "All properties",
+      "approved": "Approved",
+      "inReview": "Under review",
+      "returned": "Returned"
+    }
   }
 }

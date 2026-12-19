@@ -79,6 +79,17 @@ test("the admin uploads a logo; the owner sees the company in the menu, on print
   expect(res.headers()["content-type"]).toBe("image/png");
   expect(Buffer.from(await res.body()).equals(PNG)).toBe(true);
 
+  // Printed reports carry the company in their letterhead (design gap D20).
+  await owner.page.emulateMedia({ media: "print" });
+  const head = owner.page.getByTestId("print-letterhead");
+  await expect(head).toBeVisible();
+  await expect(head).toContainText(org.name);
+  await expect(head.locator("img")).toBeVisible();
+  await owner.page.emulateMedia({ media: "screen" });
+  await expect(head).toBeHidden();
+
+  // Other pages keep the plain company line when printed.
+  await owner.page.goto("/assets");
   await owner.page.emulateMedia({ media: "print" });
   await expect(owner.page.getByTestId("print-brand")).toBeVisible();
   await expect(owner.page.getByTestId("print-brand")).toContainText(org.name);

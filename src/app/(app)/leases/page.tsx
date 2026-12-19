@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader, ReviewBadge } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
+import { ReportLetterhead } from "@/components/export/report-letterhead";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { todayInRiyadh } from "@/lib/leases/dates";
@@ -63,14 +64,23 @@ export default async function LeasesPage() {
 
   return (
     <section data-testid="page-leases" className="flex flex-col gap-6">
+      <ReportLetterhead
+        db={db}
+        userName={user.name}
+        report="leases"
+        title={t("leaseLists.title")}
+        period={t("letterhead.asOf", { date: isolateDate(today) })}
+        figures={[
+          { label: t("letterhead.leases.arrears"), value: sar(arrearsTotal.total) },
+          { label: t("letterhead.leases.overYear"), value: sar(arrearsTotal.over365) },
+          { label: t("letterhead.leases.expiring"), value: alerts.length },
+          { label: t("letterhead.leases.uncollected"), value: uncollected.length },
+        ]}
+      />
       <PageHeader
         title={t("leaseLists.title")}
         lead={t("leaseLists.asOf", { date: isolateDate(today) })}
-        actions={
-          can(user.role, "reports:export") && (
-            <ExportButtons printedOn={isolateDate(today)} excel="leases" />
-          )
-        }
+        actions={can(user.role, "reports:export") && <ExportButtons excel="leases" />}
       />
 
       <div className={card} data-testid="alerts-list">

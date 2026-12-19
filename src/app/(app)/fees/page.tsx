@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { Badge, PageHeader, Panel, Stat } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
+import { ReportLetterhead } from "@/components/export/report-letterhead";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { DEFAULT_CITY, cityName } from "@/lib/cities/list";
@@ -28,6 +29,7 @@ export default async function FeesPage({
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("whiteLand");
   const tv = await getTranslations("vacantFee");
+  const tl = await getTranslations("letterhead");
   const locale = await getLocale();
   const today = todayInRiyadh();
   const [fullReport, fullVacant] = await Promise.all([
@@ -65,14 +67,26 @@ export default async function FeesPage({
 
   return (
     <section data-testid="page-fees" className="flex flex-col gap-6">
+      <ReportLetterhead
+        db={db}
+        userName={user.name}
+        report="fees"
+        title={t("pageTitle")}
+        period={tl(city ? "asOfIn" : "asOf", {
+          date: isolateDate(today),
+          city: city ? cityName(city, locale) : "",
+        })}
+        figures={[
+          { label: tl("fees.ownersOver"), value: overCount },
+          { label: tl("fees.whiteLand"), value: sar(report.totalFeeHalalas) },
+          { label: tl("fees.vacant"), value: sar(vacant.totalFeeHalalas) },
+          { label: tl("fees.total"), value: sar(report.totalFeeHalalas + vacant.totalFeeHalalas) },
+        ]}
+      />
       <PageHeader
         title={t("pageTitle")}
         lead={t("pageLead", { date: isolateDate(today) })}
-        actions={
-          can(user.role, "reports:export") && (
-            <ExportButtons printedOn={isolateDate(today)} excel="fees" />
-          )
-        }
+        actions={can(user.role, "reports:export") && <ExportButtons excel="fees" />}
       />
 
       <CityFilter
