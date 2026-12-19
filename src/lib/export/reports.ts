@@ -11,6 +11,10 @@ import type { DateText } from "@/lib/leases/dates";
 import { leaseLists } from "@/lib/leases/lists";
 import { netIncomeReport } from "@/lib/net-income/queries";
 import { WHOLE, type ShareLens } from "@/lib/shares/lens";
+import { compareReport } from "@/lib/compare/queries";
+import { FIGURES, type FigureKey } from "@/lib/compare/report";
+import { monthEnd } from "@/lib/snapshots/months";
+import type { TrendViewer } from "@/lib/snapshots/queries";
 import type { ReportKey } from "./keys";
 import type { CellInput, SheetSpec } from "./workbook";
 
@@ -21,8 +25,18 @@ import type { CellInput, SheetSpec } from "./workbook";
  */
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
-/** `lens`: an owner account's amounts on co-owned properties are its share. */
-type Ctx = { db: ScopedDb; today: DateText; locale: string; t: T; lens: ShareLens };
+/**
+ * `lens`: an owner account's amounts on co-owned properties are its share.
+ * `viewer`: the same for frozen months, by the shares frozen with each month.
+ */
+type Ctx = {
+  db: ScopedDb;
+  today: DateText;
+  locale: string;
+  t: T;
+  lens: ShareLens;
+  viewer: TrendViewer;
+};
 type Report = { permission: Permission; build: (ctx: Ctx) => Promise<SheetSpec[]> };
 
 const sarHeader = (t: T, label: string) => t("export.inSar", { label });
@@ -533,6 +547,61 @@ const netIncome: Report = {
   },
 };
 
+const compare: Report = {
+  permission: "trends:read",
+  async build({ db, t, viewer }) {
+    const r = await compareReport(db, viewer);
+    if (!r) return [];
+    const money = (k: FigureKey) => k === "arrears" || k === "netIncome12";
+    const kindOf = (k: FigureKey) => (money(k) ? "money" : "percent") as "money" | "percent";
+    const cell = (k: FigureKey, v: number | null) =>
+      v === null ? null : money(k) ? Math.round(v) : Math.round(v * 100) / 100;
+    const header = (k: FigureKey) =>
+      money(k) ? sarHeader(t, t(`compare.figures.${k}`)) : t(`compare.figures.${k}`);
+    const month = t("compare.month", { month: r.month.slice(0, 7) });
+    const alerts = {
+      name: t("compare.sheetAlerts"),
+      title: t("compare.alertsTitle"),
+      notes: [month, t("compare.alertsLead", { date: monthEnd(r.month) })],
+      columns: [
+        { header: t("compare.property"), kind: "code" as const },
+        { header: t("compare.type"), kind: "text" as const },
+        { header: t("compare.figure"), kind: "text" as const },
+        { header: t("compare.latest"), kind: "text" as const },
+        { header: t("compare.average"), kind: "text" as const },
+      ],
+      rows: r.alerts.map((a) => [
+        a.code,
+        t(`assets.types.${a.assetType}`),
+        t(`compare.figures.${a.figure}`),
+        { kind: kindOf(a.figure), value: cell(a.figure, a.latest) },
+        { kind: kindOf(a.figure), value: cell(a.figure, a.average) },
+      ]),
+    };
+    const groups = r.groups.map((g) => ({
+      name: t(`assets.types.${g.type}`),
+      title: t("compare.title"),
+      notes: [month, t("compare.rule")],
+      columns: [
+        { header: t("compare.property"), kind: "code" as const },
+        { header: t("compare.owner"), kind: "text" as const },
+        ...FIGURES.map((k) => ({ header: header(k), kind: kindOf(k) })),
+      ],
+      rows: g.properties.map((p) => [
+        p.code,
+        p.ownerName,
+        ...FIGURES.map((k) => cell(k, p.figures[k])),
+      ]),
+      total: [t("compare.median"), null, ...FIGURES.map((k) => cell(k, g.median[k]))],
+    }));
+    const sheets = [alerts, ...groups];
+    // Frozen months follow the shares frozen with the month, not today's lens.
+    return r.byShare
+      ? sheets.map((s) => ({ ...s, notes: [...s.notes, t("shares.byShareNoteMonths")] }))
+      : sheets;
+  },
+};
+
 export const REPORTS: Record<ReportKey, Report> = {
   dashboard,
   scorecards,
@@ -541,6 +610,7 @@ export const REPORTS: Record<ReportKey, Report> = {
   leases,
   census,
   "net-income": netIncome,
+  compare,
 };
 
 /** Reports whose amounts follow the viewer's share of co-owned properties. */
@@ -553,9 +623,10 @@ export async function reportSheets(
   today: DateText,
   locale: string,
   lens: ShareLens = WHOLE,
+  viewer: TrendViewer = null,
 ) {
   const t = await getTranslations();
-  const sheets = await REPORTS[key].build({ db, today, locale, t, lens });
+  const sheets = await REPORTS[key].build({ db, today, locale, t, lens, viewer });
   if (lens === WHOLE || !BY_SHARE.has(key)) return sheets;
   return sheets.map((s) => ({ ...s, notes: [...(s.notes ?? []), t("shares.byShareNote")] }));
 }

@@ -37,7 +37,8 @@
     "netIncome": "Net income",
     "maintenance": "Maintenance",
     "compliance": "Compliance",
-    "trends": "Trends"
+    "trends": "Trends",
+    "compare": "Compare"
   },
   "roles": {
     "OWNER": "Owner",
@@ -1864,5 +1865,36 @@
       "ARREARS_RISE_PERCENT": "Arrears are flagged only when both the percent and the minimum amount are reached.",
       "ARREARS_RISE_MIN_SAR": "Arrears are flagged only when both the percent and the minimum amount are reached."
     }
+  },
+  "compare": {
+    "title": "Compare properties",
+    "lead": "Each property against the median of its type, from the latest frozen month, with the properties whose figures fell from their three-month average.",
+    "month": "Figures as frozen at the end of {month}.",
+    "empty": "No month has been frozen yet. The comparison appears after the first month ends.",
+    "noProperties": "No properties to compare in this month.",
+    "alertsTitle": "Decline alerts",
+    "alertsLead": "Properties whose latest month fell from the average of the three months before it, by the thresholds in Settings in force on {date}.",
+    "noAlerts": "No property fell past a threshold this month.",
+    "noThresholds": "No decline thresholds are in force, so no alerts are raised.",
+    "property": "Property",
+    "type": "Type",
+    "owner": "Owner",
+    "figure": "Figure",
+    "latest": "Latest month",
+    "average": "Three-month average",
+    "change": "Change",
+    "median": "Type median",
+    "worse": "Worse than the type median",
+    "groupLead": "{count, plural, one {# property} other {# properties}}. Figures in amber are worse than the type median.",
+    "figures": {
+      "collectionRate": "Collection rate",
+      "occupancy": "Occupancy",
+      "arrears": "Arrears",
+      "netIncome12": "Net income (12 months)",
+      "yieldOnValue": "Yield on value"
+    },
+    "points": "{value} points",
+    "sheetAlerts": "Decline alerts",
+    "rule": "A property is compared with others of the same type. Its alerts are decided on the whole property's figures."
   }
 }

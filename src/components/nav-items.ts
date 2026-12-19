@@ -14,6 +14,7 @@ export const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
       { href: "/overview", key: "overview", permission: "dashboard:read", icon: "pin" },
       { href: "/dashboard", key: "dashboard", permission: "dashboard:read", icon: "home" },
       { href: "/trends", key: "trends", permission: "trends:read", icon: "trend" },
+      { href: "/compare", key: "compare", permission: "trends:read", icon: "chart" },
     ],
   },
   {

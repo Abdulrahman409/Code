@@ -6,7 +6,7 @@ import { isReportKey } from "@/lib/export/keys";
 import { REPORTS, reportSheets } from "@/lib/export/reports";
 import { buildWorkbook } from "@/lib/export/workbook";
 import { todayInRiyadh } from "@/lib/leases/dates";
-import { shareLens } from "@/lib/shares/lens";
+import { shareLens, trendViewer } from "@/lib/shares/lens";
 
 /**
  * GET /api/export/[report]: the report as an Excel file (Phase 9, FR-18).
@@ -25,7 +25,15 @@ export const GET = protectedRoute<{ report: string }>(
 
     const today = todayInRiyadh();
     const locale = await getLocale();
-    const sheets = await reportSheets(params.report, db, today, locale, await shareLens(user));
+    const lens = await shareLens(user);
+    const sheets = await reportSheets(
+      params.report,
+      db,
+      today,
+      locale,
+      lens,
+      trendViewer(user, lens),
+    );
     // The company's name heads every sheet (after-pilot item 4).
     const org = await db.organization.findFirst({ select: { name: true } });
     const named = org?.name

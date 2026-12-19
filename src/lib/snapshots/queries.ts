@@ -106,7 +106,7 @@ type Decimalish = { toString(): string };
 const h = (v: Decimalish) => toHalalas(v);
 const hn = (v: Decimalish | null) => (v === null ? null : toHalalas(v));
 
-async function frozenRows(db: ScopedDb, months: DateText[]): Promise<FrozenRow[]> {
+export async function frozenRows(db: ScopedDb, months: DateText[]): Promise<FrozenRow[]> {
   if (!months.length) return [];
   const rows = await db.assetMonth.findMany({
     where: { month: { in: months.map(toDbDate) } },
