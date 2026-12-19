@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader } from "@/components/ui";
 import { ImportActions } from "@/components/import/import-actions";
 import { MappingForm } from "@/components/import/mapping-form";
 import { pageAccess } from "@/lib/authz/guard";
+import { cityName } from "@/lib/cities/list";
 import { describeIssue, describeRow } from "@/lib/import/describe";
 import { FIELDS_BY_KEY, IMPORT_FIELDS, type FieldKey } from "@/lib/import/fields";
 import { cellText } from "@/lib/import/normalize";
@@ -17,6 +18,7 @@ export default async function ImportBatchPage({ params }: PageProps<"/import/[id
   if (!allowed) return <AccessDenied />;
   const { id } = await params;
   const t = await getTranslations();
+  const locale = await getLocale();
   const translate = (key: string, values?: Record<string, string>) =>
     (t as unknown as T)(key, values);
 
@@ -90,13 +92,15 @@ export default async function ImportBatchPage({ params }: PageProps<"/import/[id
           field: columns[index] ?? "",
         }))}
         fields={IMPORT_FIELDS.map((f) => ({ value: f.key, label: label(f.key) }))}
+        defaultCity={batch.defaultCity ?? ""}
         unknownWords={Object.entries(unknownWords).map(([field, words]) => ({
           field,
           label: label(field as FieldKey),
           words: words ?? [],
           options: Object.keys(FIELDS_BY_KEY[field as FieldKey].values ?? {}).map((v) => ({
             value: v,
-            label: t(`import.values.${field}.${v}` as never),
+            label:
+              field === "city" ? cityName(v, locale) : t(`import.values.${field}.${v}` as never),
           })),
         }))}
       />

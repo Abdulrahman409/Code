@@ -1,21 +1,24 @@
 import type { ScopedDb } from "@/lib/db/scoped";
 
 /**
- * Priority categories the organization has white land rates for, as of today.
- * The asset form offers only these, so a category always maps to a rate.
+ * Priority categories the organization has white land rates for, as of today,
+ * per city (item 13). The forms offer the chosen city's categories, so a
+ * category always maps to a rate; a city with none takes a typed number.
  */
-export async function priorityCategories(db: ScopedDb): Promise<number[]> {
+export async function priorityCategories(db: ScopedDb): Promise<Record<string, number[]>> {
   const rows = await db.feeParameter.findMany({
     where: {
       key: "WHITE_LAND_RATE",
       effectiveFrom: { lte: new Date() },
       priorityCategory: { not: null },
     },
-    select: { priorityCategory: true },
-    distinct: ["priorityCategory"],
-    orderBy: { priorityCategory: "asc" },
+    select: { city: true, priorityCategory: true },
+    distinct: ["city", "priorityCategory"],
+    orderBy: [{ city: "asc" }, { priorityCategory: "asc" }],
   });
-  return rows.map((r) => r.priorityCategory as number);
+  const byCity: Record<string, number[]> = {};
+  for (const r of rows) (byCity[r.city] ??= []).push(r.priorityCategory as number);
+  return byCity;
 }
 
 /** Choices for the asset form: owners, agents and reviewers in the user's scope. */
@@ -47,6 +50,7 @@ export async function registerTree(db: ScopedDb, showEmptyOwners: boolean) {
         id: true,
         code: true,
         type: true,
+        city: true,
         district: true,
         reviewStatus: true,
         ownerId: true,

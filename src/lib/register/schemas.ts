@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CITY_IDS } from "@/lib/cities/list";
 import { AGENT_RELATIONSHIPS, ASSET_TYPES, OWNER_TYPES, TECHNICAL_CONDITIONS } from "./constants";
 
 /**
@@ -129,6 +130,7 @@ export { ASSET_TYPES };
 const assetCommon = {
   code: requiredText(40),
   deedNumber: optionalText(60),
+  city: z.enum(CITY_IDS, { message: "err.city" }),
   district: optionalText(100),
   latitude: coordinate(90),
   longitude: coordinate(180),
@@ -223,6 +225,7 @@ export function splitAsset(input: z.infer<typeof assetByType>) {
   const common = {
     code: input.code,
     deedNumber: input.deedNumber,
+    city: input.city,
     district: input.district,
     latitude: input.latitude,
     longitude: input.longitude,

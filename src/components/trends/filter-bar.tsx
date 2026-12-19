@@ -9,17 +9,24 @@ import type { FilterOption, TrendFilters } from "@/lib/snapshots/queries";
 export function TrendFilterBar(props: {
   filters: TrendFilters;
   options: {
+    cities: FilterOption[];
     districts: FilterOption[];
     owners: FilterOption[];
     types: FilterOption[];
     agents: FilterOption[];
   };
   labels: Record<
-    "filters" | "district" | "owner" | "type" | "agent" | "all" | "apply" | "clear",
+    "filters" | "city" | "district" | "owner" | "type" | "agent" | "all" | "apply" | "clear",
     string
   >;
 }) {
   const fields = [
+    {
+      name: "city",
+      label: props.labels.city,
+      options: props.options.cities,
+      value: props.filters.city,
+    },
     {
       name: "district",
       label: props.labels.district,

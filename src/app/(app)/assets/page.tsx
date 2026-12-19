@@ -1,20 +1,34 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { PageHeader, Panel, ReviewBadge } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { can, ORG_WIDE_ROLES } from "@/lib/authz/permissions";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { occupancyByUnit } from "@/lib/leases/queries";
+import { cityName } from "@/lib/cities/list";
+import { CityFilter, cityParam } from "@/components/city-filter";
 import { registerTree } from "@/lib/register/queries";
 
 /** The register as one tree: owner, asset, unit (FR-01). */
-export default async function AssetsPage() {
+export default async function AssetsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { user, allowed, db } = await pageAccess("asset:read", "assets");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations();
+  const locale = await getLocale();
   // Roles limited to assigned assets see only owners that have such assets.
-  const tree = await registerTree(db, ORG_WIDE_ROLES.includes(user.role));
+  const fullTree = await registerTree(db, ORG_WIDE_ROLES.includes(user.role));
+  // City filter (item 13).
+  const city = cityParam(await searchParams);
+  const tree = city
+    ? fullTree
+        .map((o) => ({ ...o, assets: o.assets.filter((a) => a.city === city) }))
+        .filter((o) => o.assets.length > 0)
+    : fullTree;
   // Occupancy from leases where a unit has any (decided 15 December 2026).
   const occupancy = await occupancyByUnit(
     db,
@@ -46,6 +60,12 @@ export default async function AssetsPage() {
         }
       />
 
+      <CityFilter
+        action="/assets"
+        cities={fullTree.flatMap((o) => o.assets.map((a) => a.city))}
+        city={city}
+      />
+
       {tree.length === 0 ? (
         <div className="card p-8 text-center text-sm text-gray-600">{t("assets.empty")}</div>
       ) : (
@@ -69,6 +89,7 @@ export default async function AssetsPage() {
                       <tr>
                         <th>{t("register.code")}</th>
                         <th>{t("register.type")}</th>
+                        <th>{t("register.city")}</th>
                         <th>{t("register.district")}</th>
                         <th>{t("register.status")}</th>
                         <th>{t("register.units")}</th>
@@ -87,6 +108,9 @@ export default async function AssetsPage() {
                             </Link>
                           </td>
                           <td>{t(`assets.types.${asset.type}`)}</td>
+                          <td className="text-gray-700" data-testid="tree-city">
+                            {cityName(asset.city, locale)}
+                          </td>
                           <td className="text-gray-700">{asset.district ?? "—"}</td>
                           <td>
                             <ReviewBadge

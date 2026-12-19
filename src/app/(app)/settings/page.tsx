@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { cityName } from "@/lib/cities/list";
 import { AccessDenied } from "@/components/access-denied";
 import Link from "next/link";
 import { FeeForm } from "@/components/settings/fee-form";
@@ -25,6 +26,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const { allowed, db } = await pageAccess("settings:manage", "settings");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations();
+  const locale = await getLocale();
   const today = todayInRiyadh();
   const [threshold, history, rules, brand, daysLate, limit, jobTypes, docTypes] = await Promise.all(
     [
@@ -76,6 +78,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           <table className="data-table" data-testid="fees-in-force">
             <thead>
               <tr>
+                <th>{t("fees.city")}</th>
                 <th>{t("fees.parameter")}</th>
                 <th>{t("fees.value")}</th>
                 <th>{t("fees.effectiveFrom")}</th>
@@ -88,7 +91,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
                   data-testid="fee-current"
                   data-key={r.key}
                   data-category={r.priorityCategory ?? ""}
+                  data-city={r.city}
                 >
+                  <td>{cityName(r.city, locale)}</td>
                   <td>{label(r.key, r.priorityCategory)}</td>
                   <td data-testid="fee-value">
                     {shown(r.key, r.value)}
@@ -115,6 +120,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           <table className="data-table" data-testid="fees-history">
             <thead>
               <tr>
+                <th>{t("fees.city")}</th>
                 <th>{t("fees.parameter")}</th>
                 <th>{t("fees.value")}</th>
                 <th>{t("fees.effectiveFrom")}</th>
@@ -127,6 +133,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
                 const st = standingOf(r);
                 return (
                   <tr key={r.id} data-testid="fee-history-row" data-standing={st}>
+                    <td>{cityName(r.city, locale)}</td>
                     <td>{label(r.key, r.priorityCategory)}</td>
                     <td>{shown(r.key, r.value)}</td>
                     <td dir="ltr">{r.effectiveFrom}</td>

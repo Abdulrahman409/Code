@@ -39,10 +39,13 @@ async function uniqueCode<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-/** The priority category must exist in the fee settings, never a value made up in the form. */
-async function checkPriorityCategory(db: ScopedDb, category: unknown) {
+/**
+ * The priority category must exist in the city's fee settings (item 13),
+ * never a value made up in the form.
+ */
+async function checkPriorityCategory(db: ScopedDb, category: unknown, city: string) {
   if (category === null || category === undefined) return;
-  const allowed = await priorityCategories(db);
+  const allowed = (await priorityCategories(db))[city] ?? [];
   if (!allowed.includes(category as number)) throw new InputError({ priorityCategory: "invalid" });
 }
 
@@ -71,7 +74,8 @@ export const createAssetAction = protectedAction(
   createAssetSchema,
   async ({ db, user, input }) => {
     const { common, details } = splitAsset(input);
-    if (input.type === "LAND") await checkPriorityCategory(db, details.priorityCategory);
+    if (input.type === "LAND")
+      await checkPriorityCategory(db, details.priorityCategory, common.city);
 
     // Only the portfolio manager chooses the agent and reviewer. An asset an
     // agent creates is assigned to that agent; whatever the form sent is ignored.
@@ -112,7 +116,8 @@ export const updateAssetAction = protectedAction(
     if (existing.type !== input.type) throw new InputError({ type: "typeLocked" });
 
     const { common, details } = splitAsset(input);
-    if (input.type === "LAND") await checkPriorityCategory(db, details.priorityCategory);
+    if (input.type === "LAND")
+      await checkPriorityCategory(db, details.priorityCategory, common.city);
 
     await uniqueCode(() =>
       db.asset.update({

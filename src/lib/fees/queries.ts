@@ -142,6 +142,8 @@ export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: strin
     buildings,
     /** The default city's values, for the page lead. */
     settings: settingsFor(DEFAULT_CITY),
+    /** Each city's values, for the cities of the buildings shown. */
+    settingsByCity: Object.fromEntries(settingsByCity),
     totalFeeHalalas: buildings.reduce((sum, b) => sum + (b.status === "due" ? b.feeHalalas : 0), 0),
   };
 }

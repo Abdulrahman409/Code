@@ -24,6 +24,7 @@ async function planInvented(values = {}) {
     columns,
     values,
     existingCodes: new Set(),
+    defaultCity: "riyadh",
     owners: [],
   });
   return { file, headerRow, columns, plan };
@@ -250,7 +251,7 @@ describe("header and value helpers", () => {
         ["اسم المالك", "كود الأصل", "النوع", "الإحداثيات"],
         ["مالك تجريبي", "T-LND-1", "أرض", "شمال الرياض"],
       ],
-      { headerRow: 0, columns, existingCodes: new Set(), owners: [] },
+      { headerRow: 0, columns, existingCodes: new Set(), defaultCity: "riyadh", owners: [] },
     );
     expect(plan.rows[0]).toMatchObject({
       status: "rejected",
@@ -265,7 +266,13 @@ describe("header and value helpers", () => {
     ];
     const columns = suggestColumns(headersOf(grid, 0));
     expect(Object.values(columns)).toContain("pricePerSqm");
-    const plan = buildPlan(grid, { headerRow: 0, columns, existingCodes: new Set(), owners: [] });
+    const plan = buildPlan(grid, {
+      headerRow: 0,
+      columns,
+      existingCodes: new Set(),
+      defaultCity: "riyadh",
+      owners: [],
+    });
     expect(plan.rows[0].status).toBe("accepted");
     expect(plan.assets[0].asset).toMatchObject({ pricePerSqm: "2500" });
   });

@@ -1,4 +1,5 @@
 import type { ScopedDb } from "@/lib/db/scoped";
+import { isCity } from "@/lib/cities/list";
 import { fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { ASSET_TYPES, type AssetTypeName } from "@/lib/register/constants";
@@ -16,6 +17,7 @@ import { changedProperties, sumMonth, type MonthTotals } from "./trends";
 export const TREND_MONTHS = 12;
 
 export type TrendFilters = {
+  city: string | null;
   district: string | null;
   ownerId: string | null;
   type: AssetTypeName | null;
@@ -32,7 +34,9 @@ const one = (v: string | string[] | undefined) => {
 /** Filters from the address. Unknown property types are ignored. */
 export function readFilters(params: Params): TrendFilters {
   const type = one(params.type);
+  const city = one(params.city);
   return {
+    city: city && isCity(city) ? city : null,
     district: one(params.district),
     ownerId: one(params.owner),
     type:
@@ -44,6 +48,7 @@ export function readFilters(params: Params): TrendFilters {
 /** The filters as an address query, to carry them to the month and property pages. */
 export function filterQuery(f: TrendFilters): string {
   const q = new URLSearchParams();
+  if (f.city) q.set("city", f.city);
   if (f.district) q.set("district", f.district);
   if (f.ownerId) q.set("owner", f.ownerId);
   if (f.type) q.set("type", f.type);
@@ -120,6 +125,7 @@ async function frozenRows(db: ScopedDb, months: DateText[]): Promise<FrozenRow[]
 
 function matches(f: TrendFilters) {
   return (r: FrozenRow) =>
+    (!f.city || r.city === f.city) &&
     (!f.district || r.district === f.district) &&
     (!f.ownerId || r.ownerId === f.ownerId) &&
     (!f.type || r.assetType === f.type) &&
@@ -158,6 +164,8 @@ async function filterOptions(db: ScopedDb, rows: FrozenRow[]) {
   ]);
   const byName = (a: FilterOption, b: FilterOption) => a.label.localeCompare(b.label, "ar");
   return {
+    // City ids; the page shows each in its language.
+    cities: distinct(rows.map((r) => r.city)).map((c) => ({ value: c, label: c })),
     districts: distinct(rows.map((r) => r.district)).map((d) => ({ value: d, label: d })),
     owners: owners.map((o) => ({ value: o.id, label: o.name })).sort(byName),
     types: ASSET_TYPES.filter((t) => rows.some((r) => r.assetType === t)).map((t) => ({

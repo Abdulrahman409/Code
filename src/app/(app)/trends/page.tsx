@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { cityName } from "@/lib/cities/list";
 import { AccessDenied } from "@/components/access-denied";
 import { MonthChart, type ChartMonth } from "@/components/trends/month-chart";
 import { TrendFilterBar } from "@/components/trends/filter-bar";
@@ -69,6 +70,10 @@ export default async function TrendsPage(props: {
           <TrendFilterBar
             filters={filters}
             options={{
+              cities: report.options.cities.map((o) => ({
+                value: o.value,
+                label: cityName(o.value, locale),
+              })),
               districts: report.options.districts,
               owners: report.options.owners,
               types: report.options.types.map((o) => ({
@@ -79,6 +84,7 @@ export default async function TrendsPage(props: {
             }}
             labels={{
               filters: t("filters"),
+              city: t("city"),
               district: t("district"),
               owner: t("owner"),
               type: t("type"),

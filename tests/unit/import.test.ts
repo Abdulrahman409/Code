@@ -113,6 +113,7 @@ describe("sample owner spreadsheet (tests/fixtures/import/README.md)", () => {
       headerRow,
       columns,
       existingCodes: new Set(existingCodes),
+      defaultCity: "riyadh",
       owners: [],
     });
     return { file, headerRow, plan };
@@ -223,6 +224,7 @@ describe("sample owner spreadsheet (tests/fixtures/import/README.md)", () => {
       headerRow: 3,
       columns,
       existingCodes: new Set(),
+      defaultCity: "riyadh",
       owners: [{ id: "o1", name: "شركة الواحه للتطوير العقاري (تجريبي)" }],
     });
     expect(plan.newOwners).toEqual(["مؤسسة النخيل للاستثمار (تجريبي)"]);
@@ -237,6 +239,7 @@ describe("codes repeated in one file", () => {
       headerRow: 0,
       columns,
       existingCodes: new Set(),
+      defaultCity: "riyadh",
       owners: [],
     });
 
@@ -271,6 +274,7 @@ describe("cells in columns that do not belong to the asset type (decided 15 Dece
         headerRow: 0,
         columns: { 0: "ownerName", 1: "code", 2: "type", 3: "value", 4: "insideUrbanBoundary" },
         existingCodes: new Set(),
+        defaultCity: "riyadh",
         owners: [],
       },
     );
@@ -309,6 +313,7 @@ describe("totals row (decided 15 December 2026)", () => {
       headerRow: 3,
       columns: suggestColumns(headersOf(file.rows, 3)),
       existingCodes: new Set(),
+      defaultCity: "riyadh",
       owners: [],
     });
     expect(plan.rows.map((r) => r.row)).not.toContain(23);
@@ -323,7 +328,7 @@ describe("purchase price column (after-pilot item 2)", () => {
     expect(columns[3]).toBe("purchasePrice");
     const p = buildPlan(
       [headers, ["مالك", "L-1", "أرض", "1,250,000"], ["مالك", "R-1", "استراحة", "٨٠٠٠٠٠"]],
-      { headerRow: 0, columns, existingCodes: new Set(), owners: [] },
+      { headerRow: 0, columns, existingCodes: new Set(), defaultCity: "riyadh", owners: [] },
     );
     expect(p.rows.map((r) => r.status)).toEqual(["accepted", "accepted"]);
     expect(p.assets.map((a) => a.asset.purchasePrice)).toEqual(["1250000", "800000"]);

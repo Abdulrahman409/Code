@@ -89,6 +89,8 @@ export type PlanContext = {
   existingCodes: Set<string>;
   /** Owners already in the organization. */
   owners: { id: string; name: string }[];
+  /** City for every row when no column is mapped to the city (item 13). */
+  defaultCity?: string | null;
 };
 
 // ---------------------------------------------------------------------------
@@ -193,6 +195,7 @@ function checkAsset(
   issues: RowIssue[],
   converted: Converted,
   notes: RowIssue[],
+  cityFallback: string | null,
 ): { owner: string; asset: ImportAssetInput } | null {
   const before = issues.length;
   const owner = requiredText().safeParse(text(raw, "ownerName"));
@@ -202,6 +205,10 @@ function checkAsset(
   const type = v("type");
   if (type === "" && !issues.some((i) => i.field === "type")) {
     issues.push({ field: "type", message: "err.required" });
+  }
+  const city = v("city") || (cityFallback ?? "");
+  if (city === "" && !issues.some((i) => i.field === "city")) {
+    issues.push({ field: "city", message: "err.city" });
   }
 
   // A cell in a column that does not belong to this asset type (for example the
@@ -235,6 +242,7 @@ function checkAsset(
     type,
     code: v("code"),
     deedNumber: v("deedNumber"),
+    city,
     district: v("district"),
     areaSqm: v("areaSqm"),
     purchasePrice: v("purchasePrice"),
@@ -334,6 +342,8 @@ export function buildPlan(grid: Grid, ctx: PlanContext): ImportPlan {
   const ownersByKey = new Map(ctx.owners.map((o) => [matchKey(o.name), o.id]));
   const existing = new Set([...ctx.existingCodes].map((c) => c.trim().toUpperCase()));
   let current: Group | null = null;
+  const cityMapped = Object.values(ctx.columns).includes("city");
+  const cityFallback = cityMapped ? null : (ctx.defaultCity ?? null);
 
   for (let r = ctx.headerRow + 1; r < grid.length; r++) {
     const raw = rawRow(grid[r] ?? [], ctx.columns);
@@ -412,7 +422,14 @@ export function buildPlan(grid: Grid, ctx: PlanContext): ImportPlan {
     }
 
     // A new asset.
-    const checked = checkAsset(raw, ctx.values, result.issues, result.converted, result.notes);
+    const checked = checkAsset(
+      raw,
+      ctx.values,
+      result.issues,
+      result.converted,
+      result.notes,
+      cityFallback,
+    );
     let unit: ImportUnitInput | null = null;
     if (checked && hasUnit) {
       if (checked.asset.type === "LAND") {

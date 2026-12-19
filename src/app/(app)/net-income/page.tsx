@@ -8,19 +8,25 @@ import { can } from "@/lib/authz/permissions";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatAmount, formatSar, isolateDate } from "@/lib/leases/format";
 import { netIncomeReport } from "@/lib/net-income/queries";
+import { CityFilter, cityParam } from "@/components/city-filter";
 
 /**
  * Net income and net yield over the last 12 months (after-pilot item 2).
  * Rules: src/lib/net-income/calc.ts. Owners see their own assets, the
  * portfolio manager and finance the whole company.
  */
-export default async function NetIncomePage() {
+export default async function NetIncomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { allowed, db, user } = await pageAccess("reports:read", "net-income");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("netIncome");
   const ta = await getTranslations("assets");
   const locale = await getLocale();
-  const report = await netIncomeReport(db, todayInRiyadh());
+  const city = cityParam(await searchParams);
+  const report = await netIncomeReport(db, todayInRiyadh(), city);
   const { totals } = report;
 
   const sar = (halalas: number | null) => (halalas === null ? "—" : formatSar(halalas, locale));
@@ -44,6 +50,8 @@ export default async function NetIncomePage() {
           )
         }
       />
+
+      <CityFilter action="/net-income" cities={report.cities} city={city} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t("collected")} value={sar(totals.collectedHalalas)} testId="ni-collected" />

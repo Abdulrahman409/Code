@@ -49,7 +49,8 @@ export type IntakeContext = {
     values: Record<string, string>;
   }[];
   owners: { id: string; name: string }[];
-  priorityCategories: number[];
+  /** Per city id (item 13). */
+  priorityCategories: Record<string, number[]>;
 };
 
 const DB_NAME = "portfolio-intake";

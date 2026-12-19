@@ -98,18 +98,27 @@ describe("changedProperties", () => {
 });
 
 describe("address filters and months", () => {
-  it("reads the four filters and drops an unknown type", () => {
+  it("reads the five filters and drops an unknown type or city", () => {
     expect(
-      readFilters({ district: " الملقا ", owner: "o1", type: "CASTLE", agent: ["g1", "g2"] }),
-    ).toEqual({ district: "الملقا", ownerId: "o1", type: null, agentId: "g1" });
+      readFilters({
+        city: "jeddah",
+        district: " الملقا ",
+        owner: "o1",
+        type: "CASTLE",
+        agent: ["g1", "g2"],
+      }),
+    ).toEqual({ city: "jeddah", district: "الملقا", ownerId: "o1", type: null, agentId: "g1" });
     expect(readFilters({ type: "LAND" }).type).toBe("LAND");
+    expect(readFilters({ city: "atlantis" }).city).toBeNull();
   });
 
   it("writes the filters back as a query", () => {
-    expect(filterQuery({ district: null, ownerId: null, type: null, agentId: null })).toBe("");
-    expect(filterQuery({ district: null, ownerId: "o1", type: "LAND", agentId: null })).toBe(
-      "?owner=o1&type=LAND",
-    );
+    expect(
+      filterQuery({ city: null, district: null, ownerId: null, type: null, agentId: null }),
+    ).toBe("");
+    expect(
+      filterQuery({ city: "dammam", district: null, ownerId: "o1", type: "LAND", agentId: null }),
+    ).toBe("?city=dammam&owner=o1&type=LAND");
   });
 
   it("accepts a month as yyyy-mm only", () => {

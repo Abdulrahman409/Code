@@ -144,7 +144,10 @@ export function ownerWhiteLandFees(
   const fees: PlotFee[] = plots.map((plot) => {
     const base = { assetId: plot.assetId, code: plot.code };
     if (!plot.approved) return { ...base, status: "awaitingApproval" };
-    const missing = missingFields(plot);
+    // A city with no rates offers no priority category, so it is not missing there.
+    const missing = missingFields(plot).filter(
+      (f) => settings.hasRates || f !== "priorityCategory",
+    );
     if (missing.length > 0) return { ...base, status: "missingData", missing };
     if (!settings.hasRates) return { ...base, status: "noCityRates" };
     const area = plot.areaSqm!;

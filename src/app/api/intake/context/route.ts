@@ -17,6 +17,7 @@ export const GET = protectedRoute("intake.context", "intake:submit", async ({ db
       id: true,
       code: true,
       type: true,
+      city: true,
       district: true,
       deedNumber: true,
       areaSqm: true,

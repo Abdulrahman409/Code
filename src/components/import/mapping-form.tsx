@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { updateMappingAction } from "@/app/actions/import";
-import { FormError, useReplyKey, type FormState } from "@/components/form";
+import { CityField, FormError, useReplyKey, type FormState } from "@/components/form";
 
 type Option = { value: string; label: string };
 
@@ -17,6 +17,8 @@ export type MappingFormProps = {
   columns: { index: number; header: string; sample: string; field: string }[];
   fields: Option[];
   unknownWords: { field: string; label: string; words: string[]; options: Option[] }[];
+  /** City for every row of a file without a city column. */
+  defaultCity: string;
 };
 
 const selectClass = "w-full rounded border border-gray-300 bg-white px-2 py-1";
@@ -74,6 +76,16 @@ export function MappingForm(props: MappingFormProps) {
           ))}
         </select>
       </label>
+
+      <div className="flex max-w-md flex-col gap-1" data-testid="default-city">
+        <CityField
+          name="defaultCity"
+          label={t("defaultCity")}
+          placeholder="—"
+          defaultValue={props.defaultCity}
+        />
+        <span className="text-sm text-gray-600">{t("defaultCityHint")}</span>
+      </div>
 
       <div className="overflow-x-auto">
         <table data-testid="mapping-table" className="data-table">

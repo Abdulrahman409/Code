@@ -35,6 +35,7 @@ export type BatchRow = {
   headerRow: number;
   columns: unknown;
   values: unknown;
+  defaultCity: string | null;
 };
 
 export class ImportStoreError extends Error {}
@@ -117,6 +118,7 @@ export async function planBatch(db: ScopedDb, user: UserContext, batch: BatchRow
     values: valuesOf(batch),
     existingCodes: new Set(taken),
     owners,
+    defaultCity: batch.defaultCity,
   });
 
   const unknownWords: BatchPlan["unknownWords"] = {};

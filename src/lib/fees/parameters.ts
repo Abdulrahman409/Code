@@ -33,7 +33,7 @@ export const feeParameterSchema = z
   .object({
     key: z.enum(FEE_KEYS, { message: "err.required" }),
     // The settings form sends the city from step 2 of item 13; until then, Riyadh.
-    city: z.enum(CITY_IDS, { message: "err.required" }).default(DEFAULT_CITY),
+    city: z.enum(CITY_IDS, { message: "err.city" }).default(DEFAULT_CITY),
     priorityCategory: optionalInt(0, 99),
     value: z.string({ message: "err.required" }).trim().min(1, { message: "err.required" }),
     effectiveFrom: requiredDate,

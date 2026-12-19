@@ -1,5 +1,11 @@
 import type { ASSET_TYPES } from "@/lib/register/schemas";
+import { CITIES } from "@/lib/cities/list";
 import { cellText } from "./normalize";
+
+/** City id -> its Arabic and English names, as found in files. */
+const CITY_WORDS: Record<string, string[]> = Object.fromEntries(
+  CITIES.map((c) => [c.id, [c.ar, c.en]]),
+);
 
 /**
  * The register fields a spreadsheet column can be mapped to.
@@ -58,6 +64,15 @@ export const IMPORT_FIELDS = [
     level: "asset",
     kind: "text",
     headers: ["رقم الصك", "الصك", "deed number", "deed"],
+  },
+  {
+    // Optional column (item 13). A file without it takes the city chosen on
+    // the mapping screen; an empty cell in it is an error, never a silent Riyadh.
+    key: "city",
+    level: "asset",
+    kind: "choice",
+    headers: ["المدينة", "المحافظة", "city"],
+    values: CITY_WORDS,
   },
   { key: "district", level: "asset", kind: "text", headers: ["الحي", "district"] },
   {

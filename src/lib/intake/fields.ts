@@ -9,13 +9,14 @@ export type { AssetTypeName } from "@/lib/register/constants";
 import type { AssetTypeName } from "@/lib/register/constants";
 
 export type FieldKind =
-  "text" | "code" | "integer" | "decimal" | "yesNo" | "condition" | "priority";
+  "text" | "code" | "integer" | "decimal" | "yesNo" | "condition" | "priority" | "city";
 
 export type FieldDef = { name: string; label: string; kind: FieldKind };
 
 const COMMON: FieldDef[] = [
   { name: "code", label: "assetForm.code", kind: "code" },
   { name: "deedNumber", label: "assetForm.deedNumber", kind: "code" },
+  { name: "city", label: "assetForm.city", kind: "city" },
   { name: "district", label: "assetForm.district", kind: "text" },
   { name: "areaSqm", label: "assetForm.areaSqm", kind: "decimal" },
   { name: "technicalCondition", label: "assetForm.technicalCondition", kind: "condition" },

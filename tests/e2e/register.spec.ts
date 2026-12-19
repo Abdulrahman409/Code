@@ -28,6 +28,7 @@ async function createAsset(
   await page.goto("/assets/new");
   await page.locator('select[name="type"]').selectOption(type);
   await page.locator('select[name="ownerId"]').selectOption({ index: 1 });
+  await page.locator('select[name="city"]').selectOption(fields.city ?? "riyadh");
   for (const [name, value] of Object.entries(fields)) {
     const el = page.locator(`[name="${name}"]`);
     if ((await el.evaluate((e) => e.tagName)) === "SELECT") await el.selectOption(value);
@@ -150,10 +151,17 @@ test("invalid input is refused with field messages and keeps what was typed", as
   await page.locator('input[name="latitude"]').fill("24.7");
   await page.getByTestId("asset-save").click();
   await expect(page.getByText("أدخل مبلغًا بخانتين عشريتين على الأكثر.")).toBeVisible();
-  await expect(page.getByText("أدخل خط العرض وخط الطول معًا.")).toBeVisible();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "اختر المدينة من القائمة." }),
+  ).toBeVisible();
   await expect(page.locator('input[name="estimatedValue"]')).toHaveValue("12.345");
 
+  // The coordinates are checked together once the other fields are valid.
+  await page.locator('select[name="city"]').selectOption("jeddah");
   await page.locator('input[name="estimatedValue"]').fill("12.34");
+  await page.getByTestId("asset-save").click();
+  await expect(page.getByText("أدخل خط العرض وخط الطول معًا.")).toBeVisible();
+
   await page.locator('input[name="latitude"]').fill("");
   await page.getByTestId("asset-save").click();
   await expect(page.getByText("هذا الرمز مستخدم من قبل.")).toBeVisible();
@@ -247,6 +255,7 @@ for (const role of ["reviewer", "finance", "owner", "admin"] as const) {
       async (p) => {
         await p.locator('select[name="type"]').selectOption("LAND");
         await p.locator('select[name="ownerId"]').selectOption({ index: 1 });
+        await p.locator('select[name="city"]').selectOption("riyadh");
       },
     );
     const ownerFields = await captureForm(browser, "/owners/new", '[data-testid="owner-form"]');
@@ -274,6 +283,7 @@ test("an agent creates an asset; it is assigned to them and starts as draft", as
   await expect(page.locator('[name="agentId"], [name="reviewerId"]')).toHaveCount(0);
   await page.locator('select[name="type"]').selectOption("WAREHOUSE");
   await page.locator('select[name="ownerId"]').selectOption({ index: 1 });
+  await page.locator('select[name="city"]').selectOption("riyadh");
   await page.locator('input[name="code"]').fill(code("AGT"));
   await page.getByTestId("asset-save").click();
   await page.waitForURL(/\/assets\/[a-z0-9]+$/);
@@ -306,6 +316,7 @@ test("an agent cannot assign an asset to someone else or create an owner", async
     async (p) => {
       await p.locator('select[name="type"]').selectOption("LAND");
       await p.locator('select[name="ownerId"]').selectOption({ index: 1 });
+      await p.locator('select[name="city"]').selectOption("riyadh");
     },
   );
   const ownerFields = await captureForm(browser, "/owners/new", '[data-testid="owner-form"]');
@@ -352,6 +363,7 @@ test("a portfolio manager cannot create an asset under another organization's ow
   await page.goto("/assets/new");
   await page.locator('select[name="type"]').selectOption("LAND");
   await page.locator('select[name="ownerId"]').selectOption({ index: 1 });
+  await page.locator('select[name="city"]').selectOption("riyadh");
   const fields = await formFields(page, '[data-testid="asset-form"]');
   const ownerB = (
     await one<{ id: string }>(`SELECT o.id FROM "Owner" o WHERE o.name LIKE '%B للاستثمار%'`)

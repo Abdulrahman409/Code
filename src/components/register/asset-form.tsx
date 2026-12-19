@@ -6,6 +6,7 @@ import { useActionState, useState } from "react";
 import { createAssetAction, updateAssetAction } from "@/app/actions/register";
 import { ASSET_TYPES, TECHNICAL_CONDITIONS, type AssetTypeName } from "@/lib/register/constants";
 import {
+  CityField,
   Fieldset,
   FormError,
   NumberField,
@@ -28,7 +29,12 @@ type AssetType = AssetTypeName;
 export function AssetForm(props: {
   mode: "create" | "edit";
   initial: Record<string, string>;
-  choices: { owners: Choice[]; agents: Choice[]; reviewers: Choice[]; categories: number[] };
+  choices: {
+    owners: Choice[];
+    agents: Choice[];
+    reviewers: Choice[];
+    categories: Record<string, number[]>;
+  };
   canAssign: boolean;
   cancelHref: string;
 }) {
@@ -38,9 +44,12 @@ export function AssetForm(props: {
   const [state, formAction, pending] = useActionState(action, null);
   const s = state as FormState;
   const [type, setType] = useState<AssetType | "">((props.initial.type as AssetType) ?? "");
+  const [city, setCity] = useState(props.initial.city ?? "");
+  const categories = props.choices.categories[city] ?? [];
   const v = (name: string) => valueOf(s, props.initial, name);
   const formKey = useReplyKey(s, (next) => {
     if (next?.values?.type !== undefined) setType(next.values.type as AssetType | "");
+    if (next?.values?.city !== undefined) setCity(next.values.city);
   });
   const e = (name: string) => s?.fieldErrors?.[name];
   const yesNo = [
@@ -109,6 +118,14 @@ export function AssetForm(props: {
           defaultValue={v("deedNumber")}
           error={e("deedNumber")}
           dir="ltr"
+        />
+        <CityField
+          label={t("city")}
+          placeholder={t("chooseCity")}
+          required
+          value={city}
+          onChange={setCity}
+          error={e("city")}
         />
         <TextField
           name="district"
@@ -184,14 +201,25 @@ export function AssetForm(props: {
             defaultValue={v("insideUrbanBoundary")}
             error={e("insideUrbanBoundary")}
           />
-          <SelectField
-            name="priorityCategory"
-            label={t("land.priorityCategory")}
-            placeholder={t("unknown")}
-            options={props.choices.categories.map((c) => ({ value: String(c), label: String(c) }))}
-            defaultValue={v("priorityCategory")}
-            error={e("priorityCategory")}
-          />
+          {categories.length > 0 ? (
+            <SelectField
+              name="priorityCategory"
+              label={t("land.priorityCategory")}
+              placeholder={t("unknown")}
+              options={categories.map((c) => ({ value: String(c), label: String(c) }))}
+              defaultValue={v("priorityCategory")}
+              error={e("priorityCategory")}
+            />
+          ) : (
+            <div className="flex flex-col gap-1.5" data-testid="no-categories">
+              <span className="text-sm font-medium text-gray-700">
+                {t("land.priorityCategory")}
+              </span>
+              <span className="text-sm text-gray-600">
+                {city ? t("land.noCityCategories") : t("land.chooseCityFirst")}
+              </span>
+            </div>
+          )}
           <NumberField
             name="estimatedValue"
             label={t("land.estimatedValue")}

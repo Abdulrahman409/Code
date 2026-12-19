@@ -42,7 +42,11 @@ test("an agent sends a new asset; sending it again keeps one entry", async ({ pa
     clientRequestId,
     assetId: null,
     newAsset: { ownerId: await ownerOfA(), type: "LAND" },
-    values: { code: `E2E-INT-${clientRequestId.slice(0, 8)}`, district: "النرجس" },
+    values: {
+      code: `E2E-INT-${clientRequestId.slice(0, 8)}`,
+      city: "riyadh",
+      district: "النرجس",
+    },
   };
   const first = await page.request.post("/api/intake", { multipart: body(entry) });
   expect(first.status()).toBe(201);
@@ -72,7 +76,10 @@ test("bad values come back as field errors the phone can show", async ({ page })
     }),
   });
   expect(res.status()).toBe(400);
-  expect(await res.json()).toEqual({ error: "invalid", fieldErrors: { code: "required" } });
+  expect(await res.json()).toEqual({
+    error: "invalid",
+    fieldErrors: { code: "required", city: "city" },
+  });
 });
 
 test("other roles and another organization are refused and logged", async ({

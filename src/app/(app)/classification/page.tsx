@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CityFilter, cityParam } from "@/components/city-filter";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { StatusBadge } from "@/components/classification/status-badge";
@@ -15,13 +16,25 @@ import { formatSar, isolateDate } from "@/lib/leases/format";
  * its status and proposed action, ranked by value at risk.
  * Rules: src/lib/classification/rules.ts.
  */
-export default async function ClassificationPage() {
+export default async function ClassificationPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { allowed, db, user } = await pageAccess("reports:read", "classification");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("classification");
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const report = await classificationReport(db, today);
+  const full = await classificationReport(db, today);
+  // City filter (item 13): the list and its totals follow the city shown.
+  const city = cityParam(await searchParams);
+  const assets = city ? full.assets.filter((a) => a.city === city) : full.assets;
+  const report = {
+    ...full,
+    assets,
+    unclassified: assets.filter((a) => a.status === null).length,
+  };
   const sar = (halalas: number) => formatSar(halalas, locale);
   const total = report.assets.reduce((sum, a) => sum + a.valueAtRiskHalalas, 0);
 
@@ -36,6 +49,8 @@ export default async function ClassificationPage() {
           )
         }
       />
+
+      <CityFilter action="/classification" cities={full.assets.map((a) => a.city)} city={city} />
 
       {report.ruleCount === 0 && (
         <div role="alert" className="card p-4 text-sm text-red-800" data-testid="no-rules">

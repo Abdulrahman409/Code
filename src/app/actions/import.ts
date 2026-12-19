@@ -1,5 +1,6 @@
 "use server";
 
+import { isCity } from "@/lib/cities/list";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -119,9 +120,16 @@ export const updateMappingAction = protectedAction(
       values[field] = own;
     }
 
+    // City for every row of a file without a city column; "" clears it.
+    const city = extra.defaultCity;
+    if (city !== undefined && city !== "" && !isCity(city)) {
+      throw new InputError({ _form: "invalid" });
+    }
+    const defaultCity = city === undefined ? batch.defaultCity : city || null;
+
     await db.importBatch.update({
       where: { id: batch.id },
-      data: { sheetName, headerRow, columns, values } as never,
+      data: { sheetName, headerRow, columns, values, defaultCity } as never,
     });
     revalidatePath(`/import/${batch.id}`);
   },

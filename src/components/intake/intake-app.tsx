@@ -17,6 +17,14 @@ import { sendWaiting } from "@/lib/intake/sender";
 import { shrinkImage } from "@/lib/intake/shrink";
 import { OutboxList } from "./outbox-list";
 import { ASSET_TYPES, typeOptionKey } from "@/lib/register/constants";
+import { citiesByRegion, cityName } from "@/lib/cities/list";
+
+/** The agent's last city, kept on this phone for the next new property (item 13). */
+const LAST_CITY = "intake.lastCity";
+const rememberedCity = (): Record<string, string> => {
+  const city = typeof window === "undefined" ? null : window.localStorage.getItem(LAST_CITY);
+  return city ? { city } : {};
+};
 
 /**
  * The phone intake form (Phase 6, FR-04, NFR-06). Everything the agent saves
@@ -136,7 +144,7 @@ export function IntakeApp({ userId }: { userId: string }) {
   );
 
   function reset() {
-    setValues({});
+    setValues(mode === "new" ? rememberedCity() : {});
     setFiles([]);
     setAssetId("");
     setOwnerId("");
@@ -188,6 +196,11 @@ export function IntakeApp({ userId }: { userId: string }) {
       setNotice({ kind: "error", text: t("intake.nothingEntered") });
       return;
     }
+    if (mode === "new" && !filled.city) {
+      setNotice({ kind: "error", text: t("intake.cityRequired") });
+      return;
+    }
+    if (mode === "new") window.localStorage.setItem(LAST_CITY, filled.city);
     const entry: OutboxEntry = {
       id: newId(),
       userId,
@@ -276,7 +289,7 @@ export function IntakeApp({ userId }: { userId: string }) {
             disabled={m === "new" && (context?.owners.length ?? 0) === 0}
             onClick={() => {
               setMode(m);
-              setValues({});
+              setValues(m === "new" ? rememberedCity() : {});
             }}
             className={`flex-1 rounded border px-3 py-3 ${mode === m ? "border-brand bg-brand text-white" : "border-gray-300 bg-white"} disabled:opacity-50`}
           >
@@ -357,10 +370,12 @@ export function IntakeApp({ userId }: { userId: string }) {
               key={f.name}
               def={f}
               label={t(f.label)}
-              required={mode === "new" && f.name === "code"}
+              required={mode === "new" && (f.name === "code" || f.name === "city")}
               value={values[f.name] ?? ""}
               current={asset?.values[f.name] ?? ""}
-              categories={context?.priorityCategories ?? []}
+              categories={
+                context?.priorityCategories[values.city || asset?.values.city || ""] ?? []
+              }
               onChange={(v) => setValues((old) => ({ ...old, [f.name]: v }))}
             />
           ))}
@@ -477,10 +492,12 @@ function Field({
   onChange: (v: string) => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
   // The current value is isolated, so Arabic and Latin text do not mix up.
   const hint = current ? (
     <>
-      {t("intake.current")} <bdi dir="auto">{current}</bdi>
+      {t("intake.current")}{" "}
+      <bdi dir="auto">{def.kind === "city" ? cityName(current, locale) : current}</bdi>
     </>
   ) : undefined;
   const common = {
@@ -490,7 +507,22 @@ function Field({
     value,
   };
   let control;
-  if (def.kind === "yesNo" || def.kind === "condition" || def.kind === "priority") {
+  if (def.kind === "city") {
+    control = (
+      <select {...common} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{current ? t("intake.keep") : t("assetForm.chooseCity")}</option>
+        {citiesByRegion(locale).map((g) => (
+          <optgroup key={g.region} label={g.region}>
+            {g.cities.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    );
+  } else if (def.kind === "yesNo" || def.kind === "condition" || def.kind === "priority") {
     const options =
       def.kind === "yesNo"
         ? [

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { saveFeeParameterAction } from "@/app/actions/settings";
 import {
+  CityField,
   FormError,
   NumberField,
   SelectField,
@@ -36,6 +37,13 @@ export function FeeForm({ today }: { today: string }) {
           onChange={setKey}
           options={FEE_KEYS.map((k) => ({ value: k, label: t(`keys.${k}`) }))}
           error={s?.fieldErrors?.key}
+          required
+        />
+        <CityField
+          label={t("city")}
+          placeholder={t("chooseCity")}
+          defaultValue={v("city", "riyadh")}
+          error={s?.fieldErrors?.city}
           required
         />
         {key === "WHITE_LAND_RATE" && (

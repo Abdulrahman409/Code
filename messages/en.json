@@ -122,6 +122,7 @@
     "title": "Assets",
     "code": "Code",
     "type": "Type",
+    "city": "City",
     "district": "District",
     "owner": "Owner",
     "status": "Review status",
@@ -267,10 +268,14 @@
     "assetCount": "{count, plural, =0 {No assets} one {# asset} other {# assets}}",
     "code": "Code",
     "type": "Type",
+    "city": "City",
     "district": "District",
     "status": "Status",
     "units": "Units",
-    "restHouseOneUnit": "A rest house has one unit only, standing for the whole property. Other units cannot be added."
+    "restHouseOneUnit": "A rest house has one unit only, standing for the whole property. Other units cannot be added.",
+    "allCities": "All cities",
+    "filter": "Show",
+    "clearFilter": "Clear filter"
   },
   "owner": {
     "title": "New owner",
@@ -294,6 +299,7 @@
     "typeLocked": "The asset type cannot change after creation.",
     "code": "Asset code",
     "deedNumber": "Deed number",
+    "city": "City",
     "district": "District",
     "latitude": "Latitude",
     "longitude": "Longitude",
@@ -310,7 +316,9 @@
       "estimatedValue": "Estimated value (SAR)",
       "pricePerSqm": "Price per m² (SAR)",
       "fencing": "Fencing",
-      "encroachments": "Encroachments"
+      "encroachments": "Encroachments",
+      "noCityCategories": "No white land rates have been entered for this city yet, so no priority category can be chosen now.",
+      "chooseCityFirst": "Choose the city first to see its priority categories."
     },
     "warehouse": {
       "numberOfUnits": "Number of units",
@@ -344,7 +352,8 @@
       "wholeUnitNote": "A rest house is let as a whole. It has one unit, created automatically; its lease and occupancy are recorded on that unit."
     },
     "purchasePrice": "Purchase price (SAR)",
-    "purchasePriceHint": "Optional. What the owner paid for the property; used for the yield on cost."
+    "purchasePriceHint": "Optional. What the owner paid for the property; used for the yield on cost.",
+    "chooseCity": "Choose the city"
   },
   "unitForm": {
     "code": "Unit code",
@@ -438,7 +447,8 @@
       "oneFile": "Attach one file only.",
       "expiryBeforeIssue": "The expiry date must be after the issue date.",
       "alreadyRenewed": "This document was already renewed. Refresh the page.",
-      "dateFuture": "The date cannot be in the future."
+      "dateFuture": "The date cannot be in the future.",
+      "city": "Choose a city from the list."
     }
   },
   "attachments": {
@@ -567,6 +577,7 @@
       "code": "Asset code",
       "type": "Asset type",
       "deedNumber": "Deed number",
+      "city": "City",
       "district": "District",
       "areaSqm": "Area (m²)",
       "latitude": "Latitude",
@@ -635,6 +646,7 @@
         "ownerName": "Owner",
         "type": "Asset type",
         "deedNumber": "Deed number",
+        "city": "City",
         "district": "District",
         "areaSqm": "Area (m²)",
         "latitude": "Latitude",
@@ -653,7 +665,9 @@
       }
     },
     "notesTitle": "Notes on accepted rows",
-    "noteItem": "Row {row}: {text}"
+    "noteItem": "Row {row}: {text}",
+    "defaultCity": "City for every row",
+    "defaultCityHint": "Used when the file has no city column. If the file has a city column, an empty cell in it is an error to fix."
   },
   "leases": {
     "unitTitle": "Unit",
@@ -788,7 +802,8 @@
       "kind": "Invalid attachment type.",
       "file": "One of the files is empty."
     },
-    "add": "Add"
+    "add": "Add",
+    "cityRequired": "Choose the new property's city."
   },
   "owners": {
     "title": "Owners",
@@ -887,7 +902,9 @@
       "inForce": "In force",
       "upcoming": "Upcoming",
       "replaced": "Replaced"
-    }
+    },
+    "city": "City",
+    "chooseCity": "Choose the city"
   },
   "whiteLand": {
     "title": "White land fees",
@@ -925,7 +942,15 @@
     "assetNotDue": "Not due: the owner's land is not over the threshold",
     "seeAll": "All fees",
     "pageTitle": "Fees",
-    "pageLead": "Yearly fees at the values in force on {date}. Only approved assets are used."
+    "pageLead": "Yearly fees at the values in force on {date}. Only approved assets are used.",
+    "thresholdPerCity": "Each owner's land is added up per city and compared with that city's area threshold in the fee settings.",
+    "thresholdShort": "Threshold {area} m²",
+    "noThresholdShort": "No area threshold set",
+    "noCityRatesShort": "No rates for this city yet",
+    "noRatesTitle": "Land in cities with no rates yet",
+    "noRatesLead": "White land values have not been entered for these plots' cities yet, so they are left out of every total. Add the values on the fee settings page.",
+    "owner": "Owner",
+    "city": "City"
   },
   "vacantFee": {
     "title": "Vacant property fees (estimate)",
@@ -955,7 +980,9 @@
       "units": "units",
       "vacancyStartDate": "vacancy start date (units {codes})"
     },
-    "assetLine": "Vacant property fee (yearly, estimate)"
+    "assetLine": "Vacant property fee (yearly, estimate)",
+    "city": "City",
+    "leadCity": "Values shown for {city}. Each city has its own values in the fee settings."
   },
   "classification": {
     "title": "Classification",
@@ -1537,6 +1564,7 @@
     "title": "Monthly trends",
     "lead": "Each month's figures as they stood on its last day. A month is frozen once it ends and does not change.",
     "filters": "Filter",
+    "city": "City",
     "district": "District",
     "owner": "Owner",
     "type": "Property type",

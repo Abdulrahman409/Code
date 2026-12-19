@@ -11,7 +11,13 @@ import { createAssetSchema, unitSchema } from "@/lib/register/schemas";
 
 function plan(rows: (string | null)[][]) {
   const columns = suggestColumns(headersOf(rows, 0));
-  return buildPlan(rows, { headerRow: 0, columns, existingCodes: new Set(), owners: [] });
+  return buildPlan(rows, {
+    headerRow: 0,
+    columns,
+    existingCodes: new Set(),
+    defaultCity: "riyadh",
+    owners: [],
+  });
 }
 
 const HEADERS = [
@@ -29,6 +35,7 @@ describe("rest house in the register form", () => {
     const parsed = createAssetSchema.safeParse({
       type: "REST_HOUSE",
       ownerId: "o1",
+      city: "riyadh",
       code: "RH-1",
       marketValue: "2750000",
     });
@@ -40,6 +47,7 @@ describe("rest house in the register form", () => {
     const parsed = createAssetSchema.safeParse({
       type: "REST_HOUSE",
       ownerId: "o1",
+      city: "riyadh",
       code: "RH-1",
       floors: "3",
     });

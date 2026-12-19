@@ -6,7 +6,7 @@ import {
   updateAssetSchema,
 } from "@/lib/register/schemas";
 
-const base = { code: "R-1", ownerId: "o1" };
+const base = { code: "R-1", ownerId: "o1", city: "riyadh" };
 
 describe("asset input by type", () => {
   it("land keeps land fields and drops building fields", () => {
@@ -80,9 +80,28 @@ describe("asset input by type", () => {
   });
 
   it("an edit carries the asset id and no owner", () => {
-    const r = updateAssetSchema.parse({ assetId: "a1", type: "LAND", code: "X" });
+    const r = updateAssetSchema.parse({
+      assetId: "a1",
+      type: "LAND",
+      code: "X",
+      city: "jeddah",
+    });
     expect(r).toMatchObject({ assetId: "a1" });
     expect(r).not.toHaveProperty("ownerId");
+  });
+});
+
+describe("city (item 13)", () => {
+  it("is required and must be on the list", () => {
+    const noCity = { code: "R-1", ownerId: "o1" };
+    const missing = createAssetSchema.safeParse({ ...noCity, type: "LAND" });
+    expect(missing.error?.issues.map((i) => [i.path[0], i.message])).toEqual([
+      ["city", "err.city"],
+    ]);
+    expect(createAssetSchema.safeParse({ ...base, type: "LAND", city: "atlantis" }).success).toBe(
+      false,
+    );
+    expect(createAssetSchema.parse({ ...base, type: "LAND", city: "dammam" }).city).toBe("dammam");
   });
 });
 

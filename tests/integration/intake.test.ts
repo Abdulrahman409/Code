@@ -214,7 +214,12 @@ describe("a new asset from the field", () => {
       entry({
         assetId: null,
         newAsset: { ownerId, type: "LAND" },
-        values: { code: "INT-LND-1", district: "الرمال", insideUrbanBoundary: "yes" },
+        values: {
+          code: "INT-LND-1",
+          city: "riyadh",
+          district: "الرمال",
+          insideUrbanBoundary: "yes",
+        },
       }),
       [{ kind: "PHOTO", name: "plot.png", bytes: PNG }],
     );
@@ -235,7 +240,7 @@ describe("a new asset from the field", () => {
     const dup = entry({
       assetId: null,
       newAsset: { ownerId, type: "LAND" },
-      values: { code: "INT-LND-1" },
+      values: { code: "INT-LND-1", city: "riyadh" },
     });
     expect(await fields(submitEntry(getScopedDb(agent), agent, dup, []))).toEqual({
       code: "duplicate",
@@ -246,7 +251,11 @@ describe("a new asset from the field", () => {
   });
 
   it("a new asset needs a code", async () => {
-    const noCode = entry({ assetId: null, newAsset: { ownerId, type: "LAND" }, values: {} });
+    const noCode = entry({
+      assetId: null,
+      newAsset: { ownerId, type: "LAND" },
+      values: { city: "riyadh" },
+    });
     expect(await fields(submitEntry(getScopedDb(agent), agent, noCode, []))).toEqual({
       code: "required",
     });
@@ -262,7 +271,11 @@ describe("scope", () => {
       submitEntry(
         db,
         other,
-        entry({ assetId: null, newAsset: { ownerId, type: "LAND" }, values: { code: "INT-X" } }),
+        entry({
+          assetId: null,
+          newAsset: { ownerId, type: "LAND" },
+          values: { code: "INT-X", city: "riyadh" },
+        }),
         [],
       ),
     ).rejects.toBeInstanceOf(AccessDeniedError);

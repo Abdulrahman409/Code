@@ -87,6 +87,7 @@ test("a new asset with a code in use comes back to be fixed, then goes through",
   await page.getByTestId("mode-new").click();
   await page.getByTestId("intake-owner").selectOption({ index: 1 });
   await page.getByTestId("intake-type").selectOption("LAND");
+  await page.getByTestId("intake-field-city").selectOption("riyadh");
   await page.getByTestId("intake-field-code").fill("A-LND-001");
   await page.getByTestId("intake-save").click();
   const entry = entryFor(page, "A-LND-001");
@@ -100,6 +101,10 @@ test("a new asset with a code in use comes back to be fixed, then goes through",
   await page.getByTestId("intake-save").click();
   await expect(entryFor(page, code)).toHaveAttribute("data-status", "sent", { timeout: 20_000 });
   await expect(entryFor(page, "A-LND-001")).toHaveCount(0);
+
+  // The next new property starts with the agent's last city (item 13).
+  await page.getByTestId("intake-type").selectOption("LAND");
+  await expect(page.getByTestId("intake-field-city")).toHaveValue("riyadh");
 
   const asset = await one<{ status: string; agent: string }>(
     `SELECT a."reviewStatus" AS status, u.email AS agent

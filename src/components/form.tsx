@@ -1,7 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
+import { citiesByRegion } from "@/lib/cities/list";
 
 /**
  * Small form building blocks shared by the register forms.
@@ -165,5 +166,51 @@ export function FormError({ state }: { state: FormState }) {
     >
       {message}
     </p>
+  );
+}
+
+/**
+ * City select, cities grouped by region (item 13). The list is in our code
+ * (src/lib/cities/list.ts), so the browser loads nothing extra.
+ */
+export function CityField(props: {
+  name?: string;
+  label: string;
+  placeholder: string;
+  defaultValue?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  error?: string;
+  required?: boolean;
+}) {
+  const locale = useLocale();
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium text-gray-700">
+        {props.label}
+        {props.required && <span className="ms-1 text-red-700">*</span>}
+      </span>
+      <select
+        name={props.name ?? "city"}
+        data-testid="city-select"
+        defaultValue={props.onChange ? undefined : props.defaultValue}
+        value={props.onChange ? props.value : undefined}
+        onChange={props.onChange ? (e) => props.onChange!(e.target.value) : undefined}
+        aria-invalid={props.error ? true : undefined}
+        className={inputClass}
+      >
+        <option value="">{props.placeholder}</option>
+        {citiesByRegion(locale).map((g) => (
+          <optgroup key={g.region} label={g.region}>
+            {g.cities.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      <FieldError error={props.error} />
+    </label>
   );
 }

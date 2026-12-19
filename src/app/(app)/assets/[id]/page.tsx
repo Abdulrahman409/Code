@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { cityName } from "@/lib/cities/list";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
 import { Badge, ReviewBadge } from "@/components/ui";
@@ -288,6 +289,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
             testId="review-status"
           />
           <Row label={t("assetForm.deedNumber")} value={asset.deedNumber} testId="deed-number" />
+          <Row label={t("assets.city")} value={cityName(asset.city, locale)} testId="asset-city" />
           <Row label={t("assets.district")} value={asset.district} />
           <Row label={t("assetForm.areaSqm")} value={number(asset.areaSqm, 2)} />
           <Row

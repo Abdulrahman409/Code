@@ -867,6 +867,8 @@ model ImportBatch {
   headerRow Int     @default(0)
   columns   Json
   values    Json
+  /// City for every row when the file has no city column (item 13).
+  defaultCity String?
 
   status      ImportStatus @default(PREVIEW)
   /// Row results and counts, saved when the import is confirmed.

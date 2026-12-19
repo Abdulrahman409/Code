@@ -1093,6 +1093,20 @@ Done:
 
 Checks: type check, lint and 337 unit and database tests pass. Full browser suite: 234 passed.
 
-Choice made, please confirm: the white land threshold (5,000 m2) and the legal vacancy period (6 months) are also set per city, like the rates. Riyadh keeps today's values. If the threshold is one national figure, I will make it company-wide instead.
+Decided 18 December 2026: the white land threshold and the legal vacancy period stay per city, like the rates.
 
 Next: step 2, the screens.
+
+### Item 13 step 2: screens (18 and 19 December 2026)
+
+Part 1, forms, filters and fee screens:
+
+- Register form: a required city list, grouped by region. The land priority category list shows only the chosen city's categories; a city with no rates yet shows a note instead, and the server accepts only a category that has a rate in that city.
+- Phone form: city is required for a new property and the agent's last city is filled in for the next one (kept on the phone). An existing property shows its current city.
+- Import: an optional City column, read from Arabic or English names; an unknown name is translated on the mapping screen like other words. A file without the column takes a city chosen for the whole file on the mapping screen. An empty cell in the column is an error to fix, never a silent Riyadh.
+- Property page shows the city; the property list has a city column.
+- City filters on the property list, trends, fees, net income and classification. Only cities the user's records are in are offered; the totals follow the filter.
+- Fees page: each owner block names its city and threshold; a separate list of plots in cities with no rates yet; the vacant fee table has a city column and its lead names the city whose values it shows.
+- Fee settings: a city on every value; the in-force and history tables show the city.
+- Plots in a city with no rates do not show the missing priority category as missing data, since no category can be chosen there.
+- Tests: `tests/unit/import-city.test.ts`, the required-city schema test, trends filter test, `tests/e2e/cities.spec.ts` (no-rates list and totals, filters, fee value per city, category options), and older tests updated with a city.

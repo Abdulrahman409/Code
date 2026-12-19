@@ -3,13 +3,23 @@ import { getTranslations } from "next-intl/server";
 import { Badge, Panel } from "@/components/ui";
 import type { vacantFeeReport } from "@/lib/fees/queries";
 import { VacantStatus } from "@/components/fees/vacant-status";
+import { cityName } from "@/lib/cities/list";
 import { formatSar } from "@/lib/leases/format";
 import { toHalalas } from "@/lib/leases/money";
 
 type Report = Awaited<ReturnType<typeof vacantFeeReport>>;
 
 /** The vacant property fee estimate per building (Phase 7 step 3). */
-export async function VacantFeeSection({ report, locale }: { report: Report; locale: string }) {
+export async function VacantFeeSection({
+  report,
+  locale,
+  city,
+}: {
+  report: Report;
+  locale: string;
+  /** The city whose values the lead shows (item 13). */
+  city: string;
+}) {
   const t = await getTranslations("vacantFee");
   const sar = (halalas: number) => formatSar(halalas, locale);
   const { settings } = report;
@@ -21,6 +31,9 @@ export async function VacantFeeSection({ report, locale }: { report: Report; loc
         <h2 className="text-base font-semibold text-gray-900">{t("title")}</h2>
         <p className="mt-0.5 text-sm text-gray-600">
           {complete ? t("lead", { months: settings.legalMonths! }) : t("noSettings")}
+        </p>
+        <p className="mt-0.5 text-sm text-gray-600" data-testid="vacant-lead-city">
+          {t("leadCity", { city: cityName(city, locale) })}
         </p>
         {settings.ratePercent !== null && (
           <p className="mt-2 flex items-center gap-2 text-sm text-gray-700">
@@ -40,6 +53,7 @@ export async function VacantFeeSection({ report, locale }: { report: Report; loc
                 <tr>
                   <th>{t("building")}</th>
                   <th>{t("owner")}</th>
+                  <th>{t("city")}</th>
                   <th>{t("units")}</th>
                   <th>{t("value")}</th>
                   <th>{t("fee")}</th>
@@ -54,6 +68,7 @@ export async function VacantFeeSection({ report, locale }: { report: Report; loc
                       </Link>
                     </td>
                     <td>{b.ownerName}</td>
+                    <td>{cityName(b.city, locale)}</td>
                     <td>{b.unitCount}</td>
                     <td dir="ltr">
                       {b.marketValue === null ? "—" : sar(toHalalas(b.marketValue))}
@@ -66,7 +81,7 @@ export async function VacantFeeSection({ report, locale }: { report: Report; loc
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={4}>{t("total")}</td>
+                  <td colSpan={5}>{t("total")}</td>
                   <td dir="ltr">{sar(report.totalFeeHalalas)}</td>
                 </tr>
               </tfoot>

@@ -39,7 +39,13 @@ async function pageAs(browser: Browser, baseURL: string, role: RoleKey, org: "a"
 }
 
 /** Uploads a file through the import screen and waits for its mapping screen. */
-async function uploadFile(page: Page, name: string, mimeType: string, buffer: Buffer) {
+async function uploadFile(
+  page: Page,
+  name: string,
+  mimeType: string,
+  buffer: Buffer,
+  cityForFile: string | null = "riyadh",
+) {
   await page.goto("/import");
   await page
     .getByTestId("import-upload-form")
@@ -48,6 +54,14 @@ async function uploadFile(page: Page, name: string, mimeType: string, buffer: Bu
   await page.getByTestId("import-upload-submit").click();
   await page.waitForURL(/\/import\/[^/]+$/);
   await expect(page.getByTestId("import-preview")).toBeVisible();
+  // The sample files have no city column: choose one city for the whole file (item 13).
+  if (cityForFile) {
+    await page.getByTestId("default-city").locator("select").selectOption(cityForFile);
+    const saved = page.waitForResponse((r) => r.request().method() === "POST");
+    await page.getByTestId("mapping-save").click();
+    await saved;
+    await expect(page.getByTestId("import-preview")).toBeVisible();
+  }
   return page.url().split("/").pop()!;
 }
 

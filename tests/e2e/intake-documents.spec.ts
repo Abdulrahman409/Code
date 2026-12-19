@@ -56,6 +56,7 @@ test("20 invented deeds and leases go through the phone form to the review queue
     await page.getByTestId("mode-new").click();
     await page.getByTestId("intake-owner").selectOption(owner.id);
     await page.getByTestId("intake-type").selectOption(asset.type);
+    await page.getByTestId("intake-field-city").selectOption("riyadh");
     await page.getByTestId("intake-field-code").fill(code);
     await page.getByTestId("intake-field-deedNumber").fill(deed.deedNumber);
     await page.getByTestId("intake-field-district").fill(deed.district);

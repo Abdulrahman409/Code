@@ -59,7 +59,7 @@ async function sendNewAsset(page: Page) {
         clientRequestId: id,
         assetId: null,
         newAsset: { ownerId: owner.id, type: "LAND" },
-        values: { code, district: "النرجس" },
+        values: { code, city: "riyadh", district: "النرجس" },
       }),
       kind: "PHOTO",
       file: { name: "site.png", mimeType: "image/png", buffer: PNG },

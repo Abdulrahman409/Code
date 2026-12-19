@@ -9,27 +9,30 @@ import { netIncome, type NetIncomeInput } from "./calc";
  * the same assets as the owner dashboard. Values come from the same
  * function as the dashboard's market value.
  */
-export async function netIncomeReport(db: ScopedDb, today: DateText) {
+export async function netIncomeReport(db: ScopedDb, today: DateText, city: string | null = null) {
   const from = addMonths(today, -12);
-  const [assets, awaitingApproval, land, warehouses, buildings, restHouses] = await Promise.all([
+  const [allAssets, awaitingApproval, land, warehouses, buildings, restHouses] = await Promise.all([
     db.asset.findMany({
       where: { reviewStatus: "APPROVED" },
       select: {
         id: true,
         code: true,
         type: true,
+        city: true,
         ownerId: true,
         areaSqm: true,
         purchasePrice: true,
       },
       orderBy: { code: "asc" },
     }),
-    db.asset.count({ where: { reviewStatus: { not: "APPROVED" } } }),
+    db.asset.count({ where: { reviewStatus: { not: "APPROVED" }, ...(city ? { city } : {}) } }),
     db.landDetails.findMany({ select: { assetId: true, pricePerSqm: true } }),
     db.warehouseDetails.findMany({ select: { assetId: true, marketValue: true } }),
     db.buildingDetails.findMany({ select: { assetId: true, marketValue: true } }),
     db.restHouseDetails.findMany({ select: { assetId: true, marketValue: true } }),
   ]);
+  // City filter (item 13); every city is still offered in the filter.
+  const assets = city ? allAssets.filter((a) => a.city === city) : allAssets;
   const ids = assets.map((a) => a.id);
   const text = (v: { toString(): string } | null | undefined) => (v == null ? null : v.toString());
   const price = new Map(land.map((l) => [l.assetId, text(l.pricePerSqm)]));
@@ -83,5 +86,5 @@ export async function netIncomeReport(db: ScopedDb, today: DateText) {
     })),
     expenses.map((e) => ({ assetId: e.assetId, halalas: toHalalas(e.amount) })),
   );
-  return { ...result, from, today, awaitingApproval };
+  return { ...result, from, today, awaitingApproval, cities: allAssets.map((a) => a.city) };
 }

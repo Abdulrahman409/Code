@@ -52,6 +52,7 @@ export type IntakeResult = { submissionId: string; assetId: string; repeated: bo
 const COMMON_FIELDS = [
   "code",
   "deedNumber",
+  "city",
   "district",
   "latitude",
   "longitude",
@@ -191,7 +192,7 @@ export async function submitEntry(
   }
   const { common, details } = splitAsset(parsed);
   if (parsed.type === "LAND" && details.priorityCategory != null) {
-    const allowed = await priorityCategories(db);
+    const allowed = (await priorityCategories(db))[common.city] ?? [];
     if (!allowed.includes(details.priorityCategory as number)) {
       throw new InputError({ priorityCategory: "invalid" });
     }

@@ -5,7 +5,8 @@ import { Badge, PageHeader, Panel, Stat } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
-import { DEFAULT_CITY } from "@/lib/cities/list";
+import { DEFAULT_CITY, cityName } from "@/lib/cities/list";
+import { CityFilter, cityParam } from "@/components/city-filter";
 import { vacantFeeReport, whiteLandReport } from "@/lib/fees/queries";
 import { VacantFeeSection } from "./vacant-section";
 import { todayInRiyadh } from "@/lib/leases/dates";
@@ -17,17 +18,39 @@ import { toHalalas } from "@/lib/leases/money";
  * property fee estimate per building. Rules: src/lib/fees/white-land.ts and
  * src/lib/fees/vacant.ts.
  */
-export default async function FeesPage() {
+export default async function FeesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { allowed, db, user } = await pageAccess("reports:read", "fees");
   if (!allowed) return <AccessDenied />;
   const t = await getTranslations("whiteLand");
   const tv = await getTranslations("vacantFee");
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const [report, vacant] = await Promise.all([
+  const [fullReport, fullVacant] = await Promise.all([
     whiteLandReport(db, today),
     vacantFeeReport(db, today),
   ]);
+  // City filter (item 13): the totals follow the cities shown.
+  const city = cityParam(await searchParams);
+  const inCity = <T extends { city: string }>(rows: T[]) =>
+    city ? rows.filter((r) => r.city === city) : rows;
+  const owners = inCity(fullReport.owners);
+  const report = {
+    ...fullReport,
+    owners,
+    noCityRates: inCity(fullReport.noCityRates),
+    totalFeeHalalas: owners.reduce((sum, o) => sum + o.totalFeeHalalas, 0),
+  };
+  const buildings = inCity(fullVacant.buildings);
+  const vacant = {
+    ...fullVacant,
+    buildings,
+    settings: fullVacant.settingsByCity[city ?? DEFAULT_CITY] ?? fullVacant.settings,
+    totalFeeHalalas: buildings.reduce((sum, b) => sum + (b.status === "due" ? b.feeHalalas : 0), 0),
+  };
 
   const number = (v: string | null, digits = 0) =>
     v === null
@@ -51,6 +74,15 @@ export default async function FeesPage() {
         }
       />
 
+      <CityFilter
+        action="/fees"
+        cities={[
+          ...fullReport.owners.map((o) => o.city),
+          ...fullVacant.buildings.map((b) => b.city),
+        ]}
+        city={city}
+      />
+
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label={t("ownersOver")} value={overCount} testId="fees-owners-over" />
         <Stat label={t("totalDue")} value={sar(report.totalFeeHalalas)} testId="fees-total" />
@@ -59,12 +91,37 @@ export default async function FeesPage() {
 
       <div>
         <h2 className="text-base font-semibold text-gray-900">{t("title")}</h2>
-        <p className="mt-0.5 text-sm text-gray-600">
-          {report.thresholdSqm === null
-            ? t("noThreshold")
-            : t("threshold", { area: number(report.thresholdSqm) })}
-        </p>
+        <p className="mt-0.5 text-sm text-gray-600">{t("thresholdPerCity")}</p>
       </div>
+
+      {report.noCityRates.length > 0 && (
+        <Panel testId="fees-no-rates" title={t("noRatesTitle")} lead={t("noRatesLead")} flush>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{t("code")}</th>
+                  <th>{t("owner")}</th>
+                  <th>{t("city")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.noCityRates.map((p) => (
+                  <tr key={p.assetId} data-testid="fees-no-rates-plot" data-code={p.code}>
+                    <td>
+                      <Link href={`/assets/${p.assetId}`} className="link">
+                        <bdi dir="ltr">{p.code}</bdi>
+                      </Link>
+                    </td>
+                    <td>{p.ownerName}</td>
+                    <td>{cityName(p.city, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
 
       {report.owners.length === 0 && (
         <div className="card p-8 text-center text-sm text-gray-600">{t("empty")}</div>
@@ -77,6 +134,12 @@ export default async function FeesPage() {
           title={owner.ownerName}
           lead={
             <>
+              <span data-testid="fees-owner-city">{cityName(owner.city, locale)}</span>
+              {" · "}
+              {owner.thresholdSqm === null
+                ? t(owner.cityHasRates ? "noThresholdShort" : "noCityRatesShort")
+                : t("thresholdShort", { area: number(owner.thresholdSqm) })}
+              {" · "}
               {t("countedArea", { area: number(owner.countedAreaSqm, 2) })}
               {owner.awaitingApproval > 0 && (
                 <> · {t("awaitingNote", { count: owner.awaitingApproval })}</>
@@ -169,7 +232,7 @@ export default async function FeesPage() {
           </div>
         </Panel>
       ))}
-      <VacantFeeSection report={vacant} locale={locale} />
+      <VacantFeeSection report={vacant} locale={locale} city={city ?? DEFAULT_CITY} />
     </section>
   );
 }
