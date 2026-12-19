@@ -41,6 +41,12 @@ const PATHS = {
   eyeOff:
     "M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.2M6.6 6.6A17 17 0 002 12s3.5 7 10 7a9.7 9.7 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2",
   globe: "M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18",
+  // Tenant report tiles (design gaps D18).
+  bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
+  droplet: "M12 3s-6 6.5-6 11a6 6 0 0012 0c0-4.5-6-11-6-11z",
+  snowflake: "M12 2v20M4.9 6l14.2 12M4.9 18L19.1 6M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5",
+  door: "M5 21V3h11v18M16 21h3M3 21h2M12.5 12h.01M16 5l3 1v15",
+  dots: "M6 12h.01M12 12h.01M18 12h.01",
 } as const;
 
 export type IconName = keyof typeof PATHS;

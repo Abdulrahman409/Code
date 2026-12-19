@@ -2,9 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { saveJobTypeAction, updateApprovalLimitAction } from "@/app/actions/settings";
+import {
+  saveJobTypeAction,
+  saveTileMappingAction,
+  updateApprovalLimitAction,
+} from "@/app/actions/settings";
+import { Icon } from "@/components/icons";
 import { FormError, NumberField, TextField, useReplyKey, type FormState } from "@/components/form";
 import type { JobTypeRow } from "@/lib/maintenance/job-types";
+import type { TileMapping } from "@/lib/maintenance/tile-settings";
+import { TENANT_CATEGORIES, TILE_ICONS } from "@/lib/maintenance/tiles";
 
 /** The cost above which a work order waits for the portfolio manager. */
 export function ApprovalLimitForm({ limit }: { limit: string | null }) {
@@ -150,5 +157,77 @@ export function JobTypesForm({ rows }: { rows: JobTypeRow[] }) {
       ))}
       <JobTypeAdd />
     </div>
+  );
+}
+
+/**
+ * The six tiles on the tenant's report page and the job type each becomes
+ * (design gaps D18). A tile left empty is not shown to tenants.
+ */
+export function TenantTilesForm({
+  mapping,
+  jobTypes,
+}: {
+  mapping: TileMapping;
+  jobTypes: JobTypeRow[];
+}) {
+  const t = useTranslations("maintenanceSetup");
+  const tc = useTranslations("tenantLink.categories");
+  const [state, action, pending] = useActionState(saveTileMappingAction, null);
+  const s = state as FormState;
+  const key = useReplyKey(s);
+  const active = jobTypes.filter((j) => j.active);
+  return (
+    <form key={key} action={action} data-testid="tenant-tiles-form" className="flex flex-col gap-3">
+      <h3 className="font-semibold">{t("tilesTitle")}</h3>
+      <p className="text-sm text-gray-600">{t("tilesHelp")}</p>
+      <FormError state={s} />
+      <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        {TENANT_CATEGORIES.map((c) => (
+          <label
+            key={c}
+            className="flex items-center gap-3 text-sm"
+            data-testid="tile-row"
+            data-category={c}
+          >
+            <span className="flex w-40 shrink-0 items-center gap-2 font-medium text-gray-700">
+              <Icon name={TILE_ICONS[c]} className="size-4 text-gray-500" />
+              {tc(c)}
+            </span>
+            <select
+              name={c}
+              defaultValue={s && !s.ok ? (s.values?.[c] ?? "") : (mapping[c] ?? "")}
+              className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-2 py-1.5"
+              data-testid="tile-job-type"
+            >
+              <option value="">{t("tileHidden")}</option>
+              {active.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.name}
+                </option>
+              ))}
+            </select>
+            {s?.fieldErrors?.[c] && (
+              <span role="alert" className="text-xs text-red-700">
+                {t("tileInvalid")}
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+      {s?.ok && (
+        <p role="status" data-testid="tiles-saved" className="text-sm text-green-800">
+          {t("tilesSaved")}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={pending}
+        data-testid="tiles-save"
+        className="self-start btn btn-primary"
+      >
+        {t("save")}
+      </button>
+    </form>
   );
 }

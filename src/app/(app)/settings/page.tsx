@@ -7,8 +7,13 @@ import { LogoForm } from "@/components/settings/logo-form";
 import { companyBrand, maxLogoBytes } from "@/lib/branding";
 import { LoadStartingRules, RuleForm } from "@/components/settings/rule-form";
 import { CaseDaysForm } from "@/components/settings/case-days-form";
-import { ApprovalLimitForm, JobTypesForm } from "@/components/settings/maintenance-setup";
+import {
+  ApprovalLimitForm,
+  JobTypesForm,
+  TenantTilesForm,
+} from "@/components/settings/maintenance-setup";
 import { listJobTypes } from "@/lib/maintenance/job-types";
+import { tileMapping } from "@/lib/maintenance/tile-settings";
 import { DocumentTypesForm } from "@/components/compliance/document-types-form";
 import { listDocumentTypes } from "@/lib/compliance/document-types";
 import { ThresholdForm } from "@/components/settings/threshold-form";
@@ -28,8 +33,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const t = await getTranslations();
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const [threshold, history, rules, brand, daysLate, limit, jobTypes, docTypes] = await Promise.all(
-    [
+  const [threshold, history, rules, brand, daysLate, limit, jobTypes, docTypes, tiles] =
+    await Promise.all([
       aiThreshold(db),
       feeParameterHistory(db),
       ruleList(db),
@@ -38,8 +43,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       approvalLimit(db),
       listJobTypes(db),
       listDocumentTypes(db),
-    ],
-  );
+      tileMapping(db),
+    ]);
   const ruleParam = (await searchParams).rule;
   const editing = rules.find((r) => r.id === ruleParam);
   const conditionText = (r: RuleRow) => {
@@ -257,6 +262,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <div className="flex flex-col gap-6" data-testid="maintenance-setup">
           <ApprovalLimitForm limit={limit} />
           <JobTypesForm rows={jobTypes} />
+          <TenantTilesForm mapping={tiles} jobTypes={jobTypes} />
         </div>
       </Panel>
 

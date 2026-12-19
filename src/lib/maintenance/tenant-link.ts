@@ -3,7 +3,7 @@ import { InputError } from "@/lib/authz/types";
 import { companyBrand } from "@/lib/branding";
 import { findTenantLink, getTenantLinkDb, type ScopedDb } from "@/lib/db/scoped";
 import { requiredText } from "@/lib/register/schemas";
-import { listJobTypes } from "./job-types";
+import { TENANT_CATEGORIES, type TenantCategory } from "./tiles";
 import { checkFiles, files, storeFile } from "@/lib/storage/attach";
 import { MAX_PHOTOS } from "./service";
 import { newToken, overIpLimit, PHONE_PATTERN, UNIT_LIMIT_PER_DAY } from "./tenant-rules";
@@ -31,16 +31,52 @@ export async function setUnitLink(db: ScopedDb, unitId: string) {
   return token;
 }
 
-/** What the public page shows for a working link, or null. */
+/**
+ * The tiles a company shows: each of the six that the manager has mapped to
+ * a job type that is still switched on, in the fixed order.
+ */
+async function activeTiles(db: ScopedDb) {
+  const rows = await db.tenantTile.findMany({ select: { category: true, jobTypeId: true } });
+  const active = new Set(
+    (
+      await db.jobType.findMany({
+        where: { id: { in: rows.map((r) => r.jobTypeId) }, active: true },
+        select: { id: true },
+      })
+    ).map((j) => j.id),
+  );
+  const byCategory = new Map(rows.map((r) => [r.category, r.jobTypeId]));
+  return TENANT_CATEGORIES.flatMap((category) => {
+    const jobTypeId = byCategory.get(category);
+    return jobTypeId && active.has(jobTypeId) ? [{ category, jobTypeId }] : [];
+  });
+}
+
+/**
+ * What the public page shows for a working link, or null: the company, the
+ * property's type and district (never its code, owner or address) and the
+ * unit, so the tenant can tell the link is right, and the tiles.
+ */
 export async function publicLinkInfo(token: string) {
   const link = await findTenantLink(token);
   if (!link) return null;
   const db = getTenantLinkDb(link);
-  const [brand, jobTypes] = await Promise.all([companyBrand(db), listJobTypes(db, true)]);
+  const [brand, asset, tiles] = await Promise.all([
+    companyBrand(db),
+    db.asset.findFirst({
+      where: { id: link.assetId },
+      select: { type: true, city: true, district: true },
+    }),
+    activeTiles(db),
+  ]);
   return {
     unitCode: link.code,
+    assetType: asset?.type ?? null,
+    city: asset?.city ?? null,
+    district: asset?.district ?? null,
     companyName: brand.name,
-    jobTypes: jobTypes.map((j) => ({ id: j.id, name: j.name })),
+    hasLogo: Boolean(brand.logoUrl),
+    tiles: tiles.map((t) => t.category),
   };
 }
 
@@ -49,7 +85,8 @@ export async function publicLinkInfo(token: string) {
 // ---------------------------------------------------------------------------
 
 const tenantSchema = z.object({
-  jobTypeId: z.string().min(1, { message: "err.required" }),
+  category: z.enum(TENANT_CATEGORIES, { message: "err.required" }),
+  name: z.string().trim().max(100, { message: "err.tooLong" }),
   description: requiredText(1000),
   phone: z
     .string()
@@ -79,11 +116,12 @@ export async function submitTenantRequest(token: string, form: FormData, ip: str
 
   // A hidden field people do not see; scripts that fill every field do.
   if (String(form.get("website") ?? "").trim()) {
-    return { ok: true as const };
+    return { ok: true as const, ticketNumber: null, createdAt: new Date() };
   }
 
   const raw = {
-    jobTypeId: String(form.get("jobTypeId") ?? ""),
+    category: String(form.get("category") ?? ""),
+    name: String(form.get("name") ?? ""),
     description: String(form.get("description") ?? ""),
     phone: String(form.get("phone") ?? ""),
   };
@@ -92,11 +130,8 @@ export async function submitTenantRequest(token: string, form: FormData, ip: str
   const input = parsed.data;
 
   const db = getTenantLinkDb(link);
-  const jobType = await db.jobType.findFirst({
-    where: { id: input.jobTypeId, active: true },
-    select: { id: true },
-  });
-  if (!jobType) throw new InputError({ jobTypeId: "required" });
+  const tile = (await activeTiles(db)).find((t) => t.category === input.category);
+  if (!tile) throw new InputError({ category: "required" });
 
   const photos = files(form, "photos");
   if (photos.length > MAX_PHOTOS) throw new InputError({ photos: "tooManyPhotos" });
@@ -114,13 +149,15 @@ export async function submitTenantRequest(token: string, form: FormData, ip: str
       organizationId: link.organizationId,
       assetId: link.assetId,
       unitId: link.id,
-      jobTypeId: jobType.id,
+      jobTypeId: tile.jobTypeId,
+      category: tile.category as TenantCategory,
       source: "TENANT",
       status: "RECEIVED",
       description: input.description,
+      reporterName: input.name || null,
       tenantPhone: input.phone.replace(/[\s-]/g, ""),
     },
-    select: { id: true },
+    select: { id: true, ticketNumber: true, createdAt: true },
   });
   const uploader = { userId: "", organizationId: link.organizationId };
   for (const [i, photo] of photos.entries()) {
@@ -133,5 +170,5 @@ export async function submitTenantRequest(token: string, form: FormData, ip: str
       `photo-${i + 1}`,
     );
   }
-  return { ok: true as const };
+  return { ok: true as const, ticketNumber: created.ticketNumber, createdAt: created.createdAt };
 }

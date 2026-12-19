@@ -49,6 +49,8 @@ async function wipe() {
   await db.documentType.deleteMany();
   await db.contractorRate.deleteMany();
   await db.contractor.deleteMany();
+  await db.tenantTile.deleteMany();
+  await db.ticketCounter.deleteMany();
   await db.jobType.deleteMany();
   await db.expense.deleteMany();
   await db.submission.deleteMany();
@@ -270,6 +272,27 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
       organizationId: org.id,
       name,
       sortOrder: i + 1,
+    })),
+  });
+  // The tenant page's six tiles, each pointing to one of the job types above
+  // (an example mapping the manager can change).
+  const jobs = new Map(
+    (await db.jobType.findMany({ where: { organizationId: org.id } })).map((j) => [j.name, j.id]),
+  );
+  await db.tenantTile.createMany({
+    data: (
+      [
+        ["ELECTRICAL", "كهرباء"],
+        ["PLUMBING", "سباكة"],
+        ["AC", "تكييف"],
+        ["STRUCTURAL", "نجارة"],
+        ["CLEANING", "أخرى"],
+        ["OTHER", "أخرى"],
+      ] as const
+    ).map(([category, name]) => ({
+      organizationId: org.id,
+      category,
+      jobTypeId: jobs.get(name)!,
     })),
   });
 

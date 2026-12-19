@@ -30,6 +30,7 @@ import {
 
 const DESC = "تسرب ماء تحت المغسلة للاختبار";
 const PHONE = "0551234567";
+const NAME = "مبلّغ اختبار البلاغ";
 
 test.describe.configure({ mode: "serial" });
 
@@ -147,29 +148,66 @@ test("a tenant reports without signing in; staff accept it", async ({ browser, b
   const tenant = await pageFor(browser, baseURL, null);
   await tenant.goto(`/m/${firstToken}`);
   await expect(tenant.getByTestId("tenant-unit")).toContainText(unit.code);
+  // The header names the kind of property and where, never its code.
+  await expect(tenant.getByTestId("tenant-place")).toBeVisible();
+  await expect(tenant.getByTestId("tenant-footer")).toBeVisible();
+  // Six tiles in the fixed order, each mapped by the company (seed mapping).
+  await expect(tenant.getByTestId("tenant-tile")).toHaveCount(6);
+  await expect(tenant.getByTestId("tenant-tile").first()).toHaveAttribute(
+    "data-category",
+    "ELECTRICAL",
+  );
 
   // Missing fields are named; nothing is saved.
   await tenant.getByTestId("tenant-submit").click();
-  await expect(tenant.getByTestId("tenant-error-jobTypeId")).toBeVisible();
+  await expect(tenant.getByTestId("tenant-error-category")).toBeVisible();
   await expect(tenant.getByTestId("tenant-error-phone")).toBeVisible();
 
-  await tenant.getByTestId("tenant-job-type").selectOption({ label: "سباكة" });
+  const plumbing = tenant.locator('[data-testid="tenant-tile"][data-category="PLUMBING"]');
+  await plumbing.click();
+  await expect(plumbing.locator("input")).toBeChecked();
   await tenant.getByTestId("tenant-description").fill(DESC);
+  await tenant.getByTestId("tenant-name").fill(NAME);
   await tenant.getByTestId("tenant-phone").fill(PHONE);
   await tenant.getByTestId("tenant-photos").setInputFiles({
     name: "leak.png",
     mimeType: "image/png",
     buffer: PNG,
   });
+  await expect(tenant.getByTestId("tenant-thumb")).toHaveCount(1);
   await tenant.getByTestId("tenant-submit").click();
   await expect(tenant.getByTestId("tenant-sent")).toBeVisible();
 
-  const row = await one<{ id: string; status: string; source: string; createdById: string | null }>(
-    `SELECT id, status, source, "createdById" FROM "MaintenanceRequest" WHERE description = $1`,
+  const row = await one<{
+    id: string;
+    status: string;
+    source: string;
+    createdById: string | null;
+    ticketNumber: string;
+    category: string;
+    reporterName: string;
+    job: string;
+  }>(
+    `SELECT m.id, m.status, m.source, m."createdById", m."ticketNumber", m.category,
+            m."reporterName", j.name AS job
+       FROM "MaintenanceRequest" m JOIN "JobType" j ON j.id = m."jobTypeId"
+      WHERE m.description = $1`,
     [DESC],
   );
   requestId = row.id;
-  expect(row).toMatchObject({ status: "RECEIVED", source: "TENANT", createdById: null });
+  expect(row).toMatchObject({
+    status: "RECEIVED",
+    source: "TENANT",
+    createdById: null,
+    category: "PLUMBING",
+    reporterName: NAME,
+    job: "سباكة",
+  });
+  // The confirmation shows the ticket number from the database and the time.
+  expect(row.ticketNumber).toMatch(/^MT-\d{4}-\d{4}$/);
+  await expect(tenant.getByTestId("tenant-ticket")).toHaveText(`#${row.ticketNumber}`);
+  await expect(tenant.getByTestId("tenant-sent-at")).toContainText(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+  await expect(tenant.getByTestId("tenant-share")).toBeVisible();
   const photo = await one<{ n: number }>(
     `SELECT count(*)::int AS n FROM "Attachment" WHERE "maintenanceRequestId" = $1 AND kind = 'MAINTENANCE_PHOTO' AND "uploadedById" IS NULL`,
     [requestId],
@@ -179,9 +217,10 @@ test("a tenant reports without signing in; staff accept it", async ({ browser, b
   // The phone and description never reach the audit log.
   const audit = await one<{ n: number; leak: number }>(
     `SELECT count(*)::int AS n,
-            count(*) FILTER (WHERE "after"::text LIKE $2 OR "after"::text LIKE $3)::int AS leak
+            count(*) FILTER (WHERE "after"::text LIKE $2 OR "after"::text LIKE $3
+                                OR "after"::text LIKE $4)::int AS leak
        FROM "AuditLog" WHERE "entityId" = $1`,
-    [requestId, `%${PHONE}%`, "%تسرب%"],
+    [requestId, `%${PHONE}%`, "%تسرب%", `%${NAME}%`],
   );
   expect(audit.n).toBeGreaterThan(0);
   expect(audit.leak).toBe(0);
@@ -189,13 +228,18 @@ test("a tenant reports without signing in; staff accept it", async ({ browser, b
   // Staff see it in the tenant list, not yet among working requests.
   const agent = await pageFor(browser, baseURL, "agent");
   await agent.goto("/maintenance");
-  await expect(agent.locator(`[data-testid="inbox-row"][data-id="${requestId}"]`)).toBeVisible();
+  const inboxRow = agent.locator(`[data-testid="inbox-row"][data-id="${requestId}"]`);
+  await expect(inboxRow).toBeVisible();
+  await expect(inboxRow.getByTestId("request-ticket")).toHaveText(row.ticketNumber);
   await expect(agent.locator(`[data-testid="request-row"][data-id="${requestId}"]`)).toHaveCount(0);
 
   // The request page shows the phone and the photo to staff; accepting moves it.
   await agent.goto(`/maintenance/${requestId}`);
   await expect(agent.getByTestId("page-request")).toHaveAttribute("data-status", "RECEIVED");
   await expect(agent.getByTestId("page-request")).toContainText(PHONE);
+  await expect(agent.getByTestId("request-ticket")).toHaveText(`#${row.ticketNumber}`);
+  await expect(agent.getByTestId("request-reporter")).toContainText(NAME);
+  await expect(agent.getByTestId("request-category")).toContainText("سباكة");
   await expect(agent.getByTestId("request-photos").locator("img")).toHaveCount(1);
   await agent.getByTestId("accept-submit").click();
   await expect(agent.getByTestId("page-request")).toHaveAttribute("data-status", "ACCEPTED");
@@ -216,7 +260,7 @@ test("a wrong or replaced link shows nothing about the property", async ({
     await expect(tenant.getByTestId("tenant-form")).toHaveCount(0);
     await expect(tenant.locator("body")).not.toContainText(unit.code);
     const res = await request.post(`/api/public/maintenance/${bad}`, {
-      multipart: { jobTypeId: "x", description: DESC, phone: PHONE },
+      multipart: { category: "PLUMBING", description: DESC, phone: PHONE },
       headers: { "x-forwarded-for": freshIp() },
     });
     expect(res.status()).toBe(404);
@@ -235,7 +279,7 @@ test("a wrong or replaced link shows nothing about the property", async ({
   await expect(tenant.getByTestId("tenant-link-invalid")).toBeVisible();
   await expect(tenant.locator("body")).not.toContainText(unit.code);
   const old = await request.post(`/api/public/maintenance/${firstToken}`, {
-    multipart: { jobTypeId: "x", description: DESC, phone: PHONE },
+    multipart: { category: "PLUMBING", description: DESC, phone: PHONE },
     headers: { "x-forwarded-for": freshIp() },
   });
   expect(old.status()).toBe(404);
@@ -253,16 +297,11 @@ test("bad input, wrong photos and the limits are refused", async ({
   await manager.getByTestId("link-save").click();
   await expect(manager.getByTestId("tenant-link-url")).toBeVisible();
   const t = (await token(spare.id))!;
-  const jobType = await one<{ id: string }>(
-    `SELECT j.id FROM "JobType" j JOIN "Asset" a ON a."organizationId" = j."organizationId"
-      WHERE a.id = $1 AND j.name = 'سباكة'`,
-    [spare.assetId],
-  );
   const url = `/api/public/maintenance/${t}`;
   const send = (ip: string, extra: Record<string, unknown> = {}) =>
     request.post(url, {
       multipart: {
-        jobTypeId: jobType.id,
+        category: "PLUMBING",
         description: `بلاغ ${ip} للاختبار`,
         phone: PHONE,
         ...extra,
@@ -286,7 +325,7 @@ test("bad input, wrong photos and the limits are refused", async ({
   });
   expect((await pdf.json()).fieldErrors).toEqual({ photos: "photoType" });
   const four = new FormData();
-  four.set("jobTypeId", jobType.id);
+  four.set("category", "PLUMBING");
   four.set("description", "أربع صور للاختبار");
   four.set("phone", PHONE);
   for (let i = 0; i < 4; i += 1) {

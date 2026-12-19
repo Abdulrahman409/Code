@@ -4,12 +4,12 @@ The look and feel guide is kept in [DESIGN-GUIDE.md](DESIGN-GUIDE.md). New scree
 
 Approved in full on 19 December 2026: A, B and C are applied in that order, then each D item is scoped before any code.
 
-| Group | Status                                                             |
-| ----- | ------------------------------------------------------------------ |
-| A     | Done 19 December 2026                                              |
-| B     | Done 19 December 2026                                              |
-| C     | Done 19 December 2026                                              |
-| D     | 16 and 17 done 19 December 2026; 18, 19, 20 to scope one at a time |
+| Group | Status                                                                |
+| ----- | --------------------------------------------------------------------- |
+| A     | Done 19 December 2026                                                 |
+| B     | Done 19 December 2026                                                 |
+| C     | Done 19 December 2026                                                 |
+| D     | 16, 17 and 18 done 19 December 2026; 19 and 20 to scope one at a time |
 
 The app already follows most of the guide's approach: IBM Plex Sans Arabic served from our own server, one teal brand colour, thin borders, logical properties for right-to-left and left-to-right, Western digits for amounts, and muted status pills.
 
@@ -74,6 +74,17 @@ Scoped answers: a read-only summary with an "open the full page" button; every l
 - Every drawer shows the latest 5 changes from the activity log.
 - The drawer slides in from the inline end (the left in Arabic), 520 px wide. Esc, the close button, the backdrop and the browser back button close it; the list behind keeps its filters. A drawer address opened directly shows the same summary as a page. Access is checked on the server like the full page, and refusals are logged.
 - Breadcrumbs and single "open the lease" style links still go to the full page.
+
+### 18. Tenant report tiles and ticket number (done 19 December 2026)
+
+Scoped answers: six fixed tiles as in the guide (electrical, plumbing, AC, doors and structure, cleaning, other); the manager maps each tile once to one of the company's job types; a ticket number "MT-2026-0001" on every request, counting up per company and restarting each January; an optional reporter name and a header naming the property.
+
+- Tiles: the 2 x 3 grid in the guide, selected tile in brand border and tint. A tile the manager leaves empty is not shown, and is refused if sent anyway. The mapping sits with the job types on the maintenance page and in Settings.
+- Header: company logo and name, then "type in district · unit" with a lock icon. Properties have no name field yet, so type and district stand in (see the property name item that follows).
+- Form: description, a photo button with up to three thumbnails, optional name, phone, full-width 48 px send button. The name is personal data: hidden in the audit log, shown only to staff who see the phone.
+- Confirmation: check icon, the ticket number in the code font, the Riyadh time, and a button that shares the number (or copies it where sharing is not offered).
+- Ticket numbers are set by the database on insert, so staff requests, tenant reports and imports all get one, and they cannot be changed afterwards. Existing requests were numbered oldest first. The number shows on the maintenance list, the request page and the drawer.
+- Footer: "مدار عبر منصة ضبط المحفظة العقارية".
 
 ### 17. Activity log (done 19 December 2026)
 

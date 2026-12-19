@@ -178,6 +178,7 @@ export async function requestSummary(db: ScopedDb, id: string, now = new Date())
   // The tenant's phone and the description never go into the drawer.
   return {
     id: r.id,
+    ticketNumber: r.ticketNumber,
     assetId: r.assetId,
     assetCode: r.assetCode,
     unitCode: r.unitCode,

@@ -1181,3 +1181,16 @@ Next: D16 (side drawers), D18 (tenant tiles and ticket number), D19 (A5 QR sheet
 - Tests: 4 browser tests (tests/e2e/drawer.spec.ts): the asset, lease, expense and request drawers open from their lists with the right fields, 520 px on the left in Arabic, close by Esc, button and back with the list's filters kept, and "open the full page" works; the wrong role (admin for assets and leases, reviewer and agent for expenses, reviewer for requests) and company B are refused for every kind, each refusal logged.
 
 Next: D18 (tenant tiles and ticket number), D19 (A5 QR sheet), D20 (PDF letterhead), each scoped first. Mac check of D16 and D17 after the update.
+
+### Design gaps D18: tenant report tiles and ticket number (19 December 2026)
+
+- Scoped with you: six fixed tiles; the manager maps each tile to a job type once; ticket numbers per company per year on every request; optional reporter name; property named in the header.
+- Data (migration 20261219100000_tenant_tiles_tickets): `TenantTile` (company, tile, job type), and on each request `ticketNumber`, `category` and `reporterName`. A database trigger numbers each new request from `TicketCounter` and keeps the number fixed afterwards; existing requests were numbered oldest first. The demo maps cleaning and other to "أخرى" and doors and structure to "نجارة".
+- Tenant page (src/app/m/[token], src/components/maintenance/tenant-form.tsx): header card, tiles, photo thumbnails, name, phone, 48 px send button, confirmation with ticket, time and share or copy, platform footer. The logo comes from a new public route reached only through the unit's token (`/api/public/maintenance/[token]/logo`).
+- Manager: "tenant report tiles" form on the maintenance page and in Settings (permission maintenance:setup).
+- The ticket number shows on the maintenance list, the request page and the drawer; the request page also shows the tenant's tile and name (name only for roles that see the phone).
+- Tests: tests/e2e/tenant-tiles.spec.ts (3 tests: a hidden tile disappears and is refused; numbers count up per company, run separately for company B and cannot be changed; agent, finance, owner and reviewer are refused and logged, and company B cannot point a tile at company A's job type), and tests/e2e/maintenance-tenant.spec.ts updated (tiles, name, thumbnail, ticket on the confirmation, list and request page, name kept out of the audit log).
+
+Open question: properties have no name, so the header shows type and district. You asked to add a property name field; that is the next step, and I need to confirm whether it is optional or required.
+
+Next: property name field, then D19 (A5 QR sheet) and D20 (PDF letterhead), each scoped first.

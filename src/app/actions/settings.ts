@@ -11,6 +11,7 @@ import { loadStartingRules, saveRule } from "@/lib/classification/service";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { feeParameterSchema, saveFeeParameter } from "@/lib/fees/parameters";
 import { jobTypeSchema, saveJobType } from "@/lib/maintenance/job-types";
+import { saveTileMapping, tileMappingSchema } from "@/lib/maintenance/tile-settings";
 import {
   approvalLimitSchema,
   caseDaysSchema,
@@ -71,6 +72,19 @@ export const saveJobTypeAction = protectedAction(
     revalidatePath("/settings");
     revalidatePath("/maintenance");
     return { id };
+  },
+);
+
+/** Maintenance: which job type each tenant tile becomes (design gaps D18). */
+export const saveTileMappingAction = protectedAction(
+  "saveTileMapping",
+  "maintenance:setup",
+  tileMappingSchema,
+  async ({ db, user, input }) => {
+    await saveTileMapping(db, user.organizationId, input);
+    revalidatePath("/settings");
+    revalidatePath("/maintenance");
+    return {};
   },
 );
 

@@ -12,6 +12,7 @@ const money = (v: { toString(): string } | null) => (v === null ? null : v.toStr
 
 const ROW_SELECT = {
   id: true,
+  ticketNumber: true,
   status: true,
   source: true,
   createdAt: true,
@@ -31,6 +32,7 @@ const ROW_SELECT = {
 
 export type RequestRow = {
   id: string;
+  ticketNumber: string | null;
   status: MaintenanceStatusName;
   source: "STAFF" | "TENANT";
   createdAt: Date;
@@ -55,6 +57,7 @@ export type RequestRow = {
 
 type RawRow = {
   id: string;
+  ticketNumber: string | null;
   status: string;
   source: string;
   createdAt: Date;
@@ -78,6 +81,7 @@ function toRow(r: RawRow, now: Date): RequestRow {
   const late = status === "CANCELLED" ? null : isLate(r, now);
   return {
     id: r.id,
+    ticketNumber: r.ticketNumber,
     status,
     source: r.source as "STAFF" | "TENANT",
     createdAt: r.createdAt,
@@ -147,6 +151,8 @@ export async function requestDetail(db: ScopedDb, id: string, now = new Date()) 
       ...ROW_SELECT,
       description: true,
       tenantPhone: true,
+      reporterName: true,
+      category: true,
       cancelReason: true,
       expenseId: true,
       approvedAt: true,
@@ -170,6 +176,8 @@ export async function requestDetail(db: ScopedDb, id: string, now = new Date()) 
     open: isOpen(row.status),
     description: raw.description,
     tenantPhone: raw.tenantPhone,
+    reporterName: raw.reporterName,
+    category: raw.category,
     cancelReason: raw.cancelReason,
     expenseId: raw.expenseId,
     jobTypeId: raw.jobTypeId,

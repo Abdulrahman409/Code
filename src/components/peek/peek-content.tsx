@@ -234,6 +234,17 @@ export async function PeekContent({ kind, id }: { kind: PeekKind; id: string }) 
       openLabel={t("peek.openFull")}
       fields={[
         [
+          t("maintenance.ticket"),
+          r.ticketNumber ? (
+            <bdi dir="ltr" className="code" key="t">
+              #{r.ticketNumber}
+            </bdi>
+          ) : (
+            "—"
+          ),
+          "peek-ticket",
+        ],
+        [
           t("maintenance.property"),
           <span key="p">
             <span className="code">{r.assetCode}</span>

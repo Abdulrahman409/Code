@@ -33,6 +33,7 @@ export default async function MaintenanceRequestPage({ params }: PageProps<"/mai
     return <AccessDenied />;
   }
   const t = await getTranslations("maintenance");
+  const tl = await getTranslations("tenantLink");
   const locale = await getLocale();
   const sar = (v: string | null) =>
     v === null ? "—" : <Money halalas={toHalalas(v)} locale={locale} />;
@@ -60,6 +61,14 @@ export default async function MaintenanceRequestPage({ params }: PageProps<"/mai
         <PageHeader
           title={
             <>
+              {r.ticketNumber && (
+                <>
+                  <bdi dir="ltr" className="code" data-testid="request-ticket">
+                    #{r.ticketNumber}
+                  </bdi>{" "}
+                  ·{" "}
+                </>
+              )}
               {r.jobType} · <span dir="ltr">{r.assetCode}</span>
               {r.unitCode && (
                 <>
@@ -103,6 +112,11 @@ export default async function MaintenanceRequestPage({ params }: PageProps<"/mai
               {r.source === "TENANT" ? ` · ${t("fromTenant")}` : who(r.createdBy)}
             </>,
           )}
+          {r.category &&
+            line(t("tenantCategory"), tl(`categories.${r.category}`), "request-category")}
+          {r.reporterName &&
+            canWork &&
+            line(t("reporterName"), <bdi>{r.reporterName}</bdi>, "request-reporter")}
           {r.tenantPhone &&
             canWork &&
             line(t("tenantPhone"), <span dir="ltr">{r.tenantPhone}</span>)}

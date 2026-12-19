@@ -1338,7 +1338,12 @@
     "jobTypeNew": "New job type",
     "jobTypeSaved": "Saved.",
     "add": "Add",
-    "save": "Save"
+    "save": "Save",
+    "tilesTitle": "Tenant report tiles",
+    "tilesHelp": "The six tiles a tenant picks the type of problem from on the report page. Choose the job type each report becomes; an empty tile is not shown to tenants.",
+    "tileHidden": "Not shown",
+    "tileInvalid": "Choose a job type that is switched on.",
+    "tilesSaved": "Tiles saved."
   },
   "maintenance": {
     "title": "Maintenance",
@@ -1416,7 +1421,10 @@
     "keep": "Keep it",
     "failed": "Could not save. Try again.",
     "inboxTitle": "New from tenants",
-    "inboxLead": "Sent through a unit link. Open a report to accept it, or cancel it with a reason."
+    "inboxLead": "Sent through a unit link. Open a report to accept it, or cancel it with a reason.",
+    "ticket": "Ticket",
+    "tenantCategory": "Tenant's choice",
+    "reporterName": "Reported by"
   },
   "contractors": {
     "title": "Contractors",
@@ -1452,8 +1460,6 @@
   "tenantLink": {
     "title": "Maintenance report",
     "unit": "Unit",
-    "jobType": "Problem type",
-    "choose": "Choose",
     "description": "What is the problem?",
     "phone": "Mobile number",
     "phoneHint": "We will call you on this number to arrange the visit.",
@@ -1463,10 +1469,29 @@
     "sending": "Sending…",
     "failed": "Could not send. Please try again.",
     "sentTitle": "Your report has arrived",
-    "sentBody": "The property team will review it and contact you.",
+    "sentBody": "Keep this number. The property team will review the report and contact you.",
     "another": "Send another report",
     "invalidTitle": "This link is not valid",
-    "invalidBody": "This link no longer works. Ask the property team for the new link."
+    "invalidBody": "This link no longer works. Ask the property team for the new link.",
+    "category": "Type of problem",
+    "categories": {
+      "ELECTRICAL": "Electrical",
+      "PLUMBING": "Plumbing",
+      "AC": "Air conditioning",
+      "STRUCTURAL": "Doors and structure",
+      "CLEANING": "Cleaning",
+      "OTHER": "Other"
+    },
+    "in": " in ",
+    "addPhotos": "Take or attach a photo",
+    "photoAlt": "Photo {n}",
+    "name": "Name",
+    "optional": "(optional)",
+    "ticket": "Report number",
+    "share": "Save or share the report number",
+    "copied": "Report number copied",
+    "shareText": "Maintenance report {ticket}, sent at {time}",
+    "managedBy": "Managed through {platform}"
   },
   "tenantLinkPanel": {
     "title": "Tenant report link",

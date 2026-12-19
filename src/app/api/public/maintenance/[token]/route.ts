@@ -5,8 +5,9 @@ import { submitTenantRequest } from "@/lib/maintenance/tenant-link";
 import { maxUploadBytes } from "@/lib/storage/file-type";
 
 /**
- * POST /api/public/maintenance/[token] (multipart: jobTypeId, description,
- * phone, photos? up to 3). A tenant's report through a unit's link.
+ * POST /api/public/maintenance/[token] (multipart: category, name?,
+ * description, phone, photos? up to 3). A tenant's report through a unit's
+ * link. Answers the ticket number and the time it was received.
  *
  * This is the one public route that writes. It needs no sign-in: the secret
  * token is the permission, and it reaches only its own unit through
@@ -23,7 +24,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/public/main
   try {
     const saved = await submitTenantRequest(token, form, ip);
     if (!saved) return NextResponse.json({ error: "notFound" }, { status: 404 });
-    return NextResponse.json({ ok: true }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, ticketNumber: saved.ticketNumber, receivedAt: saved.createdAt.toISOString() },
+      { status: 201 },
+    );
   } catch (err) {
     if (err instanceof InputError) {
       const status = err.fields._form === "tooManyRequests" ? 429 : 400;

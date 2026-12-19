@@ -218,6 +218,8 @@ model Organization {
   contractors         Contractor[]
   contractorRates     ContractorRate[]
   maintenanceRequests MaintenanceRequest[]
+  tenantTiles         TenantTile[]
+  ticketCounters      TicketCounter[]
   documentTypes       DocumentType[]
   complianceDocuments ComplianceDocument[]
   snapshotMonths      SnapshotMonth[]
@@ -1018,6 +1020,18 @@ enum MaintenanceSource {
   TENANT
 }
 
+/// The six tiles on the tenant's report page (design gaps D18, decided
+/// 19 December 2026). A fixed list; each company maps every tile to one of
+/// its own job types (TenantTile).
+enum TenantCategory {
+  ELECTRICAL
+  PLUMBING
+  AC
+  STRUCTURAL
+  CLEANING
+  OTHER
+}
+
 enum MaintenanceStatus {
   RECEIVED
   ACCEPTED
@@ -1042,6 +1056,7 @@ model JobType {
 
   rates    ContractorRate[]
   requests MaintenanceRequest[]
+  tiles    TenantTile[]
 
   @@unique([organizationId, name])
   @@index([organizationId])
@@ -1099,6 +1114,14 @@ model MaintenanceRequest {
   jobType        JobType           @relation(fields: [jobTypeId], references: [id])
   source         MaintenanceSource
   status         MaintenanceStatus @default(RECEIVED)
+  /// "MT-2026-0001": counts up per company and restarts each January
+  /// (Riyadh time). Set by the database on insert (trigger
+  /// maintenance_ticket_number), so every way of adding a request gets one.
+  ticketNumber   String?
+  /// The tile the tenant tapped (tenant requests only).
+  category       TenantCategory?
+  /// The name the tenant gave, if any. Personal data.
+  reporterName   String?
   /// What is wrong. Kept out of the audit log: it may hold personal details.
   description    String
   /// The tenant's phone number (tenant requests only). Personal data.
@@ -1135,9 +1158,36 @@ model MaintenanceRequest {
 
   attachments Attachment[]
 
+  @@unique([organizationId, ticketNumber])
   @@index([organizationId, status])
   @@index([assetId])
   @@index([contractorId])
+}
+
+/// Which job type a tenant tile becomes, per company. Set by the manager on
+/// the maintenance settings page. A tile with no row is not shown.
+model TenantTile {
+  id             String         @id @default(cuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  category       TenantCategory
+  jobTypeId      String
+  jobType        JobType        @relation(fields: [jobTypeId], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([organizationId, category])
+}
+
+/// The last ticket number used per company and year. Written only by the
+/// database trigger that numbers maintenance requests; app code never touches it.
+model TicketCounter {
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  year           Int
+  last           Int
+
+  @@id([organizationId, year])
 }
 
 // ---------------------------------------------------------------------------

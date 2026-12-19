@@ -60,6 +60,8 @@ const TENANT_MODELS = new Set([
   "Contractor",
   "ContractorRate",
   "MaintenanceRequest",
+  "TenantTile",
+  "TicketCounter",
   "DocumentType",
   "ComplianceDocument",
   "SnapshotMonth",
@@ -70,7 +72,8 @@ const TENANT_MODELS = new Set([
 const BLOCKED_MODELS = new Set(["Session", "Account", "Verification", "RateLimit"]);
 
 /** Read-only through the scoped client. */
-const READ_ONLY_MODELS = new Set(["AuditLog"]);
+// TicketCounter: only the database trigger that numbers maintenance requests writes it.
+const READ_ONLY_MODELS = new Set(["AuditLog", "TicketCounter"]);
 
 /**
  * Register records are never deleted (decided 14 December 2026): they stay,
@@ -112,7 +115,7 @@ const PERSONAL_FIELDS: Record<string, string[]> = {
   ArrearsCase: ["nextStep", "closeNote"],
   CaseContact: ["note", "nextStep"],
   // Maintenance requests may hold what the tenant wrote and their phone number.
-  MaintenanceRequest: ["description", "tenantPhone", "cancelReason"],
+  MaintenanceRequest: ["description", "tenantPhone", "reporterName", "cancelReason"],
   Contractor: ["phone"],
   Owner: ["contactPhone"],
   Agent: ["contactPhone"],
@@ -168,6 +171,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   ArrearsCase: { assetId: "Asset", leaseId: "Lease", openedById: "User", closedById: "User" },
   CaseContact: { caseId: "ArrearsCase", assetId: "Asset", createdById: "User" },
   ContractorRate: { contractorId: "Contractor", jobTypeId: "JobType" },
+  TenantTile: { jobTypeId: "JobType" },
   MaintenanceRequest: {
     assetId: "Asset",
     unitId: "Unit",
