@@ -1420,3 +1420,19 @@ Done:
 Next: the next after-pilot item. Left on the list: 11 (short-term rental statements), 12 (short-term operations), 8 (developers' post-handover) and 9 (online collection and Ejar, waiting for an approved route).
 
 Open questions (unchanged): the co-owned land threshold rule, the official vacant fee text, the official Jeddah and Dammam fee values.
+
+### Item 11 step 1: short-term units and the figures calculation (19 December 2026)
+
+Rules agreed with you on 19 December 2026 (see the conversation summary in the item 11 rules document, to come in step 4): units are marked short-term rather than a new property type; our own Excel template plus column matching, with readers per platform later once real files with names removed are available; one row per booking; commission from the statement and other costs as expenses.
+
+Done:
+
+- New tables ShortTermPeriod (when a unit is let by the night; at most one open period per unit) and Booking (platform, reference, check-in and check-out days, gross amount, commission, confirmed or cancelled; no guest names). The same platform and reference can only exist once, so an upload in step 2 replaces rather than doubles. Expenses can now name one unit (column only; the expense form gets the unit choice in step 3).
+- Permissions: shortterm:read (owner, manager, finance) and shortterm:write (manager). Both tables go through the scoped client.
+- The calculation (src/lib/shortterm/calc.ts): nights split across months, amount and commission shared by nights so the parts add up to the halala, cancelled bookings counting their amount in the check-in month with no nights, available nights from the periods, occupancy, average nightly rate, revenue per available night, net after commission and net income, totals over several units worked out from the sums, and the split by platform.
+- Unit page: a "Short-term rental" section on apartment units and rest houses. The manager marks the unit short-term from a date and ends it on a date; earlier periods are listed. Owners and finance see the status only. A unit with a lease on or after the date cannot be marked, the lease form refuses dates that overlap a period, "Add lease" is hidden while a unit is short-term, and a period cannot end before nights already booked.
+- Tests: 11 unit tests worked by hand (453 unit tests in all, passing); e2e (4 tests): start, end and restart with every refusal, the lease clash both ways, a shop refused, owner and finance read only, the action refused and logged for owner, finance, agent, reviewer and administrator, and company B changes nothing. The lease, roles and server-action specs still pass (27 of 27).
+
+Noted for step 3: a short-term unit with no lease shows as vacant in the lease-based occupancy and could enter the vacant property fee; it will be taken out of those there.
+
+Next: step 2, the template, upload, column matching, preview and confirm.

@@ -11,6 +11,8 @@ import { formatSar, isolateDate } from "@/lib/leases/format";
 import { occupancyByUnit, unitLeases } from "@/lib/leases/queries";
 import { qrSvg, tenantLinkUrl } from "@/lib/maintenance/qr";
 import { Money } from "@/components/money";
+import { ShortTermForm } from "@/components/shortterm/short-term-form";
+import { SHORT_TERM_TYPES, unitPeriods } from "@/lib/shortterm/service";
 
 /** A unit with its leases (FR-07), each with its arrears and expiry alert. */
 export default async function UnitPage({ params }: PageProps<"/assets/[id]/units/[unitId]">) {
@@ -29,6 +31,12 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
     occupancyByUnit(db, [unit], today),
   ]);
   const occ = occupancy.get(unit.id)!;
+  // Short-term rental (item 11): apartment units and rest houses only.
+  const showShortTerm =
+    can(user.role, "shortterm:read") && (SHORT_TERM_TYPES as readonly string[]).includes(unit.type);
+  const periods = showShortTerm ? await unitPeriods(db, unit.id) : [];
+  const openPeriod = periods.find((p) => p.endDate === null) ?? null;
+  const pastPeriods = periods.filter((p) => p.endDate !== null);
   const canWrite = can(user.role, "lease:write");
   const sar = (h: number) => <Money halalas={h} locale={locale} />;
   const card = "card panel";
@@ -64,10 +72,45 @@ export default async function UnitPage({ params }: PageProps<"/assets/[id]/units
         </dd>
       </dl>
 
+      {showShortTerm && (
+        <div className={card} data-testid="short-term-section">
+          <h2 className="font-semibold">{t("shortTerm.title")}</h2>
+          <p
+            className="mt-1 text-sm"
+            data-testid="short-term-status"
+            data-open={openPeriod ? "yes" : "no"}
+          >
+            {openPeriod
+              ? t("shortTerm.since", { date: isolateDate(openPeriod.startDate) })
+              : t("shortTerm.not")}
+          </p>
+          {pastPeriods.length > 0 && (
+            <div className="mt-3">
+              <h3 className="text-sm font-medium text-gray-700">{t("shortTerm.earlier")}</h3>
+              <ul className="mt-1 text-sm text-gray-700">
+                {pastPeriods.map((p) => (
+                  <li key={p.startDate} data-testid="short-term-period">
+                    {t("shortTerm.range", {
+                      from: isolateDate(p.startDate),
+                      to: isolateDate(p.endDate!),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {can(user.role, "shortterm:write") && (
+            <div className="mt-4">
+              <ShortTermForm unitId={unit.id} open={Boolean(openPeriod)} />
+            </div>
+          )}
+        </div>
+      )}
+
       <div className={card} data-testid="leases-section">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="font-semibold">{t("leases.title")}</h2>
-          {canWrite && (
+          {canWrite && !openPeriod && (
             <Link
               href={`/assets/${id}/units/${unit.id}/leases/new`}
               data-testid="add-lease"

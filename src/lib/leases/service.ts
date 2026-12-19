@@ -3,6 +3,7 @@ import { AccessDeniedError, InputError } from "@/lib/authz/types";
 import type { Role } from "@/generated/prisma/enums";
 import type { ScopedDb } from "@/lib/db/scoped";
 import { statusAfterChange } from "@/lib/review/status";
+import { shortTermClashes } from "@/lib/shortterm/service";
 import { overlaps } from "./arrears";
 import { fromDbDate, toDbDate, type DateText } from "./dates";
 import { fromHalalas, toHalalas } from "./money";
@@ -54,6 +55,10 @@ export async function saveLease(db: ScopedDb, user: { role: Role }, input: Lease
     overlaps(term, { startDate: fromDbDate(o.startDate), endDate: fromDbDate(o.endDate) }),
   );
   if (clash) throw new InputError({ startDate: "leaseOverlap" });
+  // A unit let by the night has no lease over the same days (item 11).
+  if (await shortTermClashes(db, unit.id, input.startDate, input.endDate)) {
+    throw new InputError({ startDate: "shortTermOverlap" });
+  }
 
   const schedule = buildSchedule(
     input.startDate,

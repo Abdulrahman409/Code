@@ -475,7 +475,13 @@
       "tooManyHolders": "Too many holders for one property.",
       "years": "Enter a whole number of years from 1 to 30.",
       "monthNumber": "Enter a month number from 1 to 360.",
-      "worksMonths": "Enter a whole number of months from 0 to 360."
+      "worksMonths": "Enter a whole number of months from 0 to 360.",
+      "shortTermType": "Only apartment units and rest houses can be let by the night.",
+      "shortTermOpen": "This unit is already let by the night.",
+      "shortTermNotOpen": "This unit is not let by the night.",
+      "shortTermOverlap": "These dates overlap a time when the unit is let by the night.",
+      "leaseInForce": "This unit has a lease on or after this date. A unit with a lease cannot be let by the night over the same days.",
+      "bookingsAfterEnd": "There are confirmed bookings with nights on or after this date. Choose a later date."
     }
   },
   "attachments": {
@@ -2045,5 +2051,18 @@
     "settledNetCol": "Yearly net once settled",
     "termsNote": "Period {years} years; discount rate {rate}% a year.",
     "termsNoteNoRate": "Period {years} years; no discount rate in force."
+  },
+  "shortTerm": {
+    "title": "Short-term rental",
+    "since": "Let by the night since {date}.",
+    "not": "Not let by the night. Its figures come from its leases.",
+    "earlier": "Earlier periods",
+    "range": "From {from} to {to}",
+    "startLabel": "Let by the night from",
+    "startHint": "From this date the unit earns from bookings, not from a lease.",
+    "endLabel": "No longer let by the night from",
+    "endHint": "The first day the unit is not let by the night.",
+    "start": "Mark as short-term",
+    "end": "End short-term"
   }
 }
