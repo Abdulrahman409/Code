@@ -1363,3 +1363,17 @@ Open before the pilot (unchanged): the co-owned land threshold rule, the officia
 Abdulrahman updated the Mac and confirmed item 6 works there: the comparison page, the decline alerts, the Excel file, the owner page line and the thresholds in Settings.
 
 Next: waiting on the open items before the pilot (co-owned land threshold rule, official vacant fee text, official Jeddah and Dammam fee values), or the next item from docs/AFTER-PILOT-PLAN.md.
+
+### Item 7: decisions (19 December 2026)
+
+Decided with you for improvement scenarios per property:
+
+- Options compared against "keep as it is": lease better (fill vacant units, change rents, no works), renovate then lease (works cost and period with no income, then new rents and occupancy), and sell (sale price less selling costs). Developing land is left for later.
+- Measures: both simple figures (net cash over 5 years, yield on value after the change, payback on any cost, no discounting) and net present value.
+- Net present value uses a company discount rate kept in Settings with an effective date; starting value 8% a year, over 5 years.
+- Government fees count: each option shows the white land or vacant property fee it keeps or avoids, from the fee settings. Co-owned land stays "rule pending" with no fee.
+- "Keep as it is" starts from the leases in force today (assumed renewed at the same rent within the 5 years) less the last 12 months' expenses, less fees. The manager can override any figure.
+- Sell: the manager enters the sale price and selling costs in each scenario; the market value on record is offered as the starting price.
+- The portfolio manager creates and edits scenarios. The owner sees their own properties' scenarios (by share on co-owned ones) and can mark the option they prefer. Finance reads. Agents and reviewers see nothing.
+
+Proposed plan (to confirm): step 1 the calculation, checked by hand, and the discount rate setting; step 2 scenarios on the property page (create, edit, compare side by side) and the owner's preferred option; step 3 a list of properties with scenarios, Excel, role and other-company tests, docs and the Mac check.
