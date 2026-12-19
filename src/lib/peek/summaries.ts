@@ -23,6 +23,7 @@ export async function assetSummary(db: ScopedDb, user: UserContext, id: string, 
     select: {
       id: true,
       code: true,
+      name: true,
       type: true,
       city: true,
       district: true,

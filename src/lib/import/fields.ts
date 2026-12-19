@@ -60,6 +60,12 @@ export const IMPORT_FIELDS = [
     },
   },
   {
+    key: "name",
+    level: "asset",
+    kind: "text",
+    headers: ["اسم العقار", "اسم الأصل", "property name", "asset name"],
+  },
+  {
     key: "deedNumber",
     level: "asset",
     kind: "text",

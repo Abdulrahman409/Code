@@ -68,6 +68,11 @@ describe("column and value words", () => {
     expect(m).toEqual({ 0: null, 1: "ownerName", 2: "code", 3: "areaSqm", 4: null });
   });
 
+  it("maps a property name column, without taking the owner's name column", () => {
+    const m = suggestColumns(["اسم المالك", "اسم العقار", "property name"]);
+    expect(m).toEqual({ 0: "ownerName", 1: "name", 2: null });
+  });
+
   it("lets a saved mapping win over the defaults", () => {
     const m = suggestColumns(["المساحة (م²)", "الرقم المرجعي"], {
       columns: { المساحة: null, "الرقم المرجعي": "code" },

@@ -80,7 +80,7 @@ Scoped answers: a read-only summary with an "open the full page" button; every l
 Scoped answers: six fixed tiles as in the guide (electrical, plumbing, AC, doors and structure, cleaning, other); the manager maps each tile once to one of the company's job types; a ticket number "MT-2026-0001" on every request, counting up per company and restarting each January; an optional reporter name and a header naming the property.
 
 - Tiles: the 2 x 3 grid in the guide, selected tile in brand border and tint. A tile the manager leaves empty is not shown, and is refused if sent anyway. The mapping sits with the job types on the maintenance page and in Settings.
-- Header: company logo and name, then "type in district · unit" with a lock icon. Properties have no name field yet, so type and district stand in (see the property name item that follows).
+- Header: company logo and name, then "type in district · unit" with a lock icon. The property's name when it has one (added the same day, optional), otherwise type and district.
 - Form: description, a photo button with up to three thumbnails, optional name, phone, full-width 48 px send button. The name is personal data: hidden in the audit log, shown only to staff who see the phone.
 - Confirmation: check icon, the ticket number in the code font, the Riyadh time, and a button that shares the number (or copies it where sharing is not offered).
 - Ticket numbers are set by the database on insert, so staff requests, tenant reports and imports all get one, and they cannot be changed afterwards. Existing requests were numbered oldest first. The number shows on the maintenance list, the request page and the drawer.

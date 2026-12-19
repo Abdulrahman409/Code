@@ -129,6 +129,7 @@ export { ASSET_TYPES };
 /** Fields every asset has, whatever its type. */
 const assetCommon = {
   code: requiredText(40),
+  name: optionalText(120),
   deedNumber: optionalText(60),
   city: z.enum(CITY_IDS, { message: "err.city" }),
   district: optionalText(100),
@@ -224,6 +225,7 @@ export type UpdateAssetInput = z.infer<typeof updateAssetSchema>;
 export function splitAsset(input: z.infer<typeof assetByType>) {
   const common = {
     code: input.code,
+    name: input.name,
     deedNumber: input.deedNumber,
     city: input.city,
     district: input.district,

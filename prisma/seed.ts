@@ -157,6 +157,7 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
     data: {
       ...base,
       code: `${L}-WHS-001`,
+      name: `مستودعات السلي ${L}`,
       type: "WAREHOUSE",
       deedNumber: `DEMO-${L}-2001`,
       district: "السلي",
@@ -189,6 +190,7 @@ async function seedOrganization(letter: "a" | "b", passwordHash: string) {
     data: {
       ...base,
       code: `${L}-BLD-001`,
+      name: `عمارة العليا ${L}`,
       type: "BUILDING",
       deedNumber: `DEMO-${L}-3001`,
       district: "العليا",

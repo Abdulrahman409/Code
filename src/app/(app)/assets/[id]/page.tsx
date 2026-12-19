@@ -219,9 +219,20 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           <Link href="/assets" className="text-xs text-gray-500 hover:text-brand">
             {t("register.title")}
           </Link>
-          <h1 className="page-title" dir="ltr">
-            {asset.code}
-          </h1>
+          {asset.name ? (
+            <>
+              <h1 className="page-title" data-testid="asset-name">
+                {asset.name}
+              </h1>
+              <bdi dir="ltr" className="code text-sm text-gray-600">
+                {asset.code}
+              </bdi>
+            </>
+          ) : (
+            <h1 className="page-title" dir="ltr">
+              {asset.code}
+            </h1>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Link

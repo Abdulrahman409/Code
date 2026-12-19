@@ -143,7 +143,8 @@
       "APPROVED": "Approved",
       "RETURNED": "Returned"
     },
-    "restHouseOption": "Rest house (a kind of building)"
+    "restHouseOption": "Rest house (a kind of building)",
+    "name": "Property name"
   },
   "census": {
     "title": "Census progress",
@@ -284,7 +285,8 @@
     "restHouseOneUnit": "A rest house has one unit only, standing for the whole property. Other units cannot be added.",
     "allCities": "All cities",
     "filter": "Show",
-    "clearFilter": "Clear filter"
+    "clearFilter": "Clear filter",
+    "name": "Property name"
   },
   "owner": {
     "title": "New owner",
@@ -362,7 +364,9 @@
     },
     "purchasePrice": "Purchase price (SAR)",
     "purchasePriceHint": "Optional. What the owner paid for the property; used for the yield on cost.",
-    "chooseCity": "Choose the city"
+    "chooseCity": "Choose the city",
+    "name": "Property name",
+    "nameHint": "Optional. What people call the property, such as “Al Olaya Tower”. Tenants see it on the report page."
   },
   "unitForm": {
     "code": "Unit code",
@@ -604,7 +608,8 @@
       "vacancyStartDate": "Vacancy start date",
       "coordinates": "Coordinates (latitude, longitude)",
       "pricePerSqm": "Price per m² (SAR)",
-      "purchasePrice": "Purchase price (SAR)"
+      "purchasePrice": "Purchase price (SAR)",
+      "name": "Property name"
     },
     "values": {
       "type": {
@@ -670,7 +675,8 @@
         "unit_type": "Type",
         "unit_areaSqm": "Area (m²)",
         "unit_occupancy": "Occupancy",
-        "unit_vacancyStartDate": "Vacancy start date"
+        "unit_vacancyStartDate": "Vacancy start date",
+        "name": "Property name"
       }
     },
     "notesTitle": "Notes on accepted rows",

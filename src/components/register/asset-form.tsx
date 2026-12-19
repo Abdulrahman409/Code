@@ -113,6 +113,13 @@ export function AssetForm(props: {
           dir="ltr"
         />
         <TextField
+          name="name"
+          label={t("name")}
+          hint={t("nameHint")}
+          defaultValue={v("name")}
+          error={e("name")}
+        />
+        <TextField
           name="deedNumber"
           label={t("deedNumber")}
           defaultValue={v("deedNumber")}

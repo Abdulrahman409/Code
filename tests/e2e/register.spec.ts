@@ -183,6 +183,46 @@ test("the assigned agent can edit their asset; editing returns it to draft", asy
   await expect(page.getByTestId("technical-condition")).toHaveText("متوسطة");
 });
 
+test("a property's optional name shows on its page and in the tree, and can be cleared", async ({
+  page,
+}) => {
+  await signIn(page, email("manager"));
+  // Too long: refused with a field message, nothing saved.
+  await page.goto("/assets/new");
+  await page.locator('select[name="type"]').selectOption("WAREHOUSE");
+  await page.locator('select[name="ownerId"]').selectOption({ index: 1 });
+  await page.locator('select[name="city"]').selectOption("riyadh");
+  await page.locator('input[name="code"]').fill(code("NAME"));
+  await page.locator('input[name="name"]').fill("م".repeat(121));
+  await page.getByTestId("asset-save").click();
+  await expect(page.getByTestId("page-asset")).toHaveCount(0);
+  await expect(page.locator('input[name="name"]')).toHaveAttribute("aria-invalid", "true");
+
+  await page.locator('input[name="name"]').fill("مستودعات اختبار الاسم");
+  await page.getByTestId("asset-save").click();
+  // "/assets/new" also looks like an asset address: wait for the asset page itself.
+  await expect(page.getByTestId("page-asset")).toBeVisible();
+  const id = new URL(page.url()).pathname.split("/").pop()!;
+  await expect(page.getByTestId("asset-name")).toHaveText("مستودعات اختبار الاسم");
+  await expect(page.getByTestId("page-asset")).toContainText(code("NAME"));
+  await page.goto("/assets");
+  await expect(
+    page
+      .locator(`[data-testid="tree-asset"][data-code="${code("NAME")}"]`)
+      .getByTestId("tree-asset-name"),
+  ).toHaveText("مستودعات اختبار الاسم");
+
+  // Optional: clearing it leaves the code as the page title.
+  await page.goto(`/assets/${id}/edit`);
+  await page.locator('input[name="name"]').fill("");
+  await page.getByTestId("asset-save").click();
+  await page.waitForURL(new RegExp(`/assets/${id}$`));
+  await expect(page.getByTestId("asset-name")).toHaveCount(0);
+  await expect(page.locator("h1")).toHaveText(code("NAME"));
+  const row = await one<{ name: string | null }>(`SELECT name FROM "Asset" WHERE id = $1`, [id]);
+  expect(row.name).toBeNull();
+});
+
 test("a portfolio manager adds an owner", async ({ page }) => {
   await signIn(page, email("manager"));
   await page.goto("/assets");

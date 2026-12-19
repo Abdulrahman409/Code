@@ -49,6 +49,7 @@ export async function registerTree(db: ScopedDb, showEmptyOwners: boolean) {
       select: {
         id: true,
         code: true,
+        name: true,
         type: true,
         city: true,
         district: true,

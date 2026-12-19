@@ -60,7 +60,15 @@ export async function PeekContent({ kind, id }: { kind: PeekKind; id: string }) 
     return (
       <Summary
         kind={t("peek.kinds.asset")}
-        title={<span className="code">{a.code}</span>}
+        title={
+          a.name ? (
+            <>
+              {a.name} <span className="code text-sm font-normal text-gray-600">{a.code}</span>
+            </>
+          ) : (
+            <span className="code">{a.code}</span>
+          )
+        }
         badge={
           <ReviewBadge status={a.reviewStatus} label={t(`assets.reviewStatus.${a.reviewStatus}`)} />
         }

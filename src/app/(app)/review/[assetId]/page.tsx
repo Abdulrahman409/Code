@@ -63,6 +63,7 @@ export default async function ReviewAssetPage({ params }: PageProps<"/review/[as
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="page-title">
           {t("review.assetTitle")} · <span dir="ltr">{asset.code}</span>
+          {asset.name && <> · {asset.name}</>}
         </h1>
         <div className="flex gap-4">
           <Link href={`/assets/${asset.id}/history`} className="link">

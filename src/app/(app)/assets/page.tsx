@@ -111,6 +111,14 @@ export default async function AssetsPage({
                                 {asset.code}
                               </bdi>
                             </PeekLink>
+                            {asset.name && (
+                              <span
+                                className="block text-xs text-gray-600"
+                                data-testid="tree-asset-name"
+                              >
+                                {asset.name}
+                              </span>
+                            )}
                           </td>
                           <td>{t(`assets.types.${asset.type}`)}</td>
                           <td className="text-gray-700" data-testid="tree-city">

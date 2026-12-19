@@ -43,6 +43,7 @@ export type DuplicateView = {
 };
 
 const ASSET_FIELDS = [
+  "name",
   "deedNumber",
   "district",
   "areaSqm",

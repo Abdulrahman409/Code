@@ -65,12 +65,13 @@ export async function publicLinkInfo(token: string) {
     companyBrand(db),
     db.asset.findFirst({
       where: { id: link.assetId },
-      select: { type: true, city: true, district: true },
+      select: { name: true, type: true, city: true, district: true },
     }),
     activeTiles(db),
   ]);
   return {
     unitCode: link.code,
+    assetName: asset?.name ?? null,
     assetType: asset?.type ?? null,
     city: asset?.city ?? null,
     district: asset?.district ?? null,

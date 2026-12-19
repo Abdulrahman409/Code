@@ -409,6 +409,9 @@ model Asset {
   ownerId        String
   owner          Owner        @relation(fields: [ownerId], references: [id])
   code           String
+  /// What people call the property ("عمارة العليا"). Optional (decided
+  /// 19 December 2026); screens fall back to the code when it is empty.
+  name           String?
   type           AssetType
   deedNumber     String?
   /// City id from src/lib/cities/list.ts (after-pilot item 13). Existing

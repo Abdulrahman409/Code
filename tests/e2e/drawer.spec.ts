@@ -51,7 +51,8 @@ test("an asset row opens its summary in the drawer over the filtered list", asyn
   const drawer = page.getByTestId("drawer");
   await expect(drawer).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/peek/asset/${id}$`));
-  await expect(drawer.getByTestId("peek-title")).toHaveText("A-BLD-001");
+  await expect(drawer.getByTestId("peek-title")).toContainText("A-BLD-001");
+  await expect(drawer.getByTestId("peek-title")).toContainText("عمارة العليا A");
   await expect(drawer.getByTestId("peek-units")).toContainText("من");
   await expect(drawer.getByTestId("peek-activity")).toBeVisible();
   // The list stays behind the drawer, 520 px wide, on the left in Arabic.
@@ -83,7 +84,7 @@ test("an asset row opens its summary in the drawer over the filtered list", asyn
 
   // Opened directly, the address shows the summary as a page.
   await page.goto(`/peek/asset/${id}`);
-  await expect(page.getByTestId("page-peek").getByTestId("peek-title")).toHaveText("A-BLD-001");
+  await expect(page.getByTestId("page-peek").getByTestId("peek-title")).toContainText("A-BLD-001");
   await expect(page.getByTestId("drawer")).toHaveCount(0);
   await page.context().close();
 });

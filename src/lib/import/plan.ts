@@ -241,6 +241,7 @@ function checkAsset(
   const input: Record<string, unknown> = {
     type,
     code: v("code"),
+    name: v("name"),
     deedNumber: v("deedNumber"),
     city,
     district: v("district"),

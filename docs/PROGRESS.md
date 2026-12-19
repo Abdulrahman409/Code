@@ -1191,6 +1191,12 @@ Next: D18 (tenant tiles and ticket number), D19 (A5 QR sheet), D20 (PDF letterhe
 - The ticket number shows on the maintenance list, the request page and the drawer; the request page also shows the tenant's tile and name (name only for roles that see the phone).
 - Tests: tests/e2e/tenant-tiles.spec.ts (3 tests: a hidden tile disappears and is refused; numbers count up per company, run separately for company B and cannot be changed; agent, finance, owner and reviewer are refused and logged, and company B cannot point a tile at company A's job type), and tests/e2e/maintenance-tenant.spec.ts updated (tiles, name, thumbnail, ticket on the confirmation, list and request page, name kept out of the audit log).
 
-Open question: properties have no name, so the header shows type and district. You asked to add a property name field; that is the next step, and I need to confirm whether it is optional or required.
+### Property name field (19 December 2026)
 
-Next: property name field, then D19 (A5 QR sheet) and D20 (PDF letterhead), each scoped first.
+- Your request: a name for each property. Decided with you: optional.
+- `Asset.name` (migration 20261219110000_asset_name), up to 120 characters. Entered on the register form (create and edit) with a short hint, read from an import column headed "اسم العقار", "اسم الأصل", "property name" or "asset name", and compared on the import duplicates screen. Changes go through review and the audit log like any other field.
+- Shown as the asset page title (code underneath), under the code in the assets tree, in the asset drawer, on the review page title, and in the tenant page header in place of "type in district". With no name, screens show the code as before.
+- Demo data: the warehouse and the building of each company have names (مستودعات السلي, عمارة العليا); the land does not, to show the fallback.
+- Tests: a register test (too long refused; the name shows on the page and in the tree; clearing it brings back the code), a unit test for the import column, and the drawer and tenant tests now expect the name.
+
+Next: D19 (A5 QR sheet) and D20 (PDF letterhead), each scoped first. Mac check of D16, D17, D18 and the name field after the update.
