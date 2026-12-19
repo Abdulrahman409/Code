@@ -1423,7 +1423,7 @@ Open questions (unchanged): the co-owned land threshold rule, the official vacan
 
 ### Item 11 step 1: short-term units and the figures calculation (19 December 2026)
 
-Rules agreed with you on 19 December 2026 (see the conversation summary in the item 11 rules document, to come in step 4): units are marked short-term rather than a new property type; our own Excel template plus column matching, with readers per platform later once real files with names removed are available; one row per booking; commission from the statement and other costs as expenses.
+Rules agreed with you on 19 December 2026 (the rules document follows in step 4): units are marked short-term rather than a new property type; our own Excel template plus column matching, with readers per platform later once real files with names removed are available; one row per booking; commission from the statement and other costs as expenses.
 
 Done:
 
