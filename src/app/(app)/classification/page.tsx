@@ -7,6 +7,8 @@ import { PageHeader, Panel, Stat } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { ReportLetterhead } from "@/components/export/report-letterhead";
 import { cityName } from "@/lib/cities/list";
+import { ByShareNote, ShareTag } from "@/components/shares/by-share-note";
+import { shareLens } from "@/lib/shares/lens";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { classificationReport } from "@/lib/classification/service";
@@ -30,7 +32,8 @@ export default async function ClassificationPage({
   const tl = await getTranslations("letterhead");
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const full = await classificationReport(db, today);
+  const lens = await shareLens(user);
+  const full = await classificationReport(db, today, undefined, lens);
   // City filter (item 13): the list and its totals follow the city shown.
   const city = cityParam(await searchParams);
   const assets = city ? full.assets.filter((a) => a.city === city) : full.assets;
@@ -68,6 +71,7 @@ export default async function ClassificationPage({
         lead={t("lead", { date: isolateDate(today) })}
         actions={can(user.role, "reports:export") && <ExportButtons excel="classification" />}
       />
+      <ByShareNote lens={lens} />
 
       <CityFilter action="/classification" cities={full.assets.map((a) => a.city)} city={city} />
 
@@ -132,6 +136,7 @@ export default async function ClassificationPage({
                       >
                         <span className="code">{a.code}</span>
                       </PeekLink>
+                      <ShareTag share={a.share} />
                     </td>
                     <td>{a.ownerName}</td>
                     <td>

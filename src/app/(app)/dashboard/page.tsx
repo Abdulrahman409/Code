@@ -7,6 +7,8 @@ import { TypeIcon } from "@/components/asset-type";
 import { CountUp } from "@/components/count-up";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { ReportLetterhead } from "@/components/export/report-letterhead";
+import { ByShareNote, ShareTag } from "@/components/shares/by-share-note";
+import { shareLens } from "@/lib/shares/lens";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { complianceAlerts } from "@/lib/compliance/queries";
@@ -34,8 +36,9 @@ export default async function DashboardPage() {
   const tcm = await getTranslations("compliance");
   const locale = await getLocale();
   const today = todayInRiyadh();
+  const lens = await shareLens(user);
   const [d, compliance] = await Promise.all([
-    ownerDashboard(db, today),
+    ownerDashboard(db, today, lens),
     can(user.role, "compliance:read") ? complianceAlerts(db, today) : Promise.resolve(null),
   ]);
   const cc = compliance?.counts;
@@ -68,6 +71,7 @@ export default async function DashboardPage() {
           },
         ]}
       />
+      <ByShareNote lens={lens} />
       <div className="flex items-baseline justify-between gap-4">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
           <h1 className="page-title" data-testid="greeting">
@@ -245,6 +249,7 @@ export default async function DashboardPage() {
                       >
                         <span className="code">{a.code}</span>
                       </PeekLink>
+                      <ShareTag share={a.share} />
                     </td>
                     {manyOwners && <td>{a.ownerName}</td>}
                     <td>

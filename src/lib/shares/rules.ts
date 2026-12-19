@@ -88,3 +88,38 @@ export function checkShares(shares: Shares, leadOwnerId: string) {
 export function sharePercent(parts: number, total: number): number {
   return (parts * 100) / total;
 }
+
+export type Holder = { ownerId: string; name: string; parts: number };
+
+/**
+ * Splits an amount of halalas between the holders by their parts (decided
+ * 19 December 2026): each holder's part is rounded down, then the halalas
+ * left over go one at a time to the largest shares, ties by owner name, so
+ * the parts always add up to the whole amount. A negative amount is split
+ * as its size and given back negative.
+ */
+export function splitHalalas(amount: number, holders: Holder[], total: number) {
+  const out = new Map<string, number>();
+  if (holders.length === 0) return out;
+  const sign = amount < 0 ? -1 : 1;
+  // BigInt: amount x parts can pass the largest exact JavaScript number.
+  const size = BigInt(Math.abs(amount));
+  const whole = BigInt(total);
+  let given = BigInt(0);
+  for (const h of holders) {
+    const part = (size * BigInt(h.parts)) / whole;
+    out.set(h.ownerId, Number(part));
+    given += part;
+  }
+  const order = [...holders].sort(
+    (a, b) =>
+      b.parts - a.parts || a.name.localeCompare(b.name, "ar") || a.ownerId.localeCompare(b.ownerId),
+  );
+  let left = Number(size - given);
+  for (let i = 0; left > 0; i = (i + 1) % order.length, left -= 1) {
+    const id = order[i].ownerId;
+    out.set(id, out.get(id)! + 1);
+  }
+  if (sign < 0) for (const [k, v] of out) out.set(k, v === 0 ? 0 : -v);
+  return out;
+}

@@ -1822,6 +1822,8 @@
     "add": "Add a co-owner",
     "remove": "Remove",
     "sum": "Entered: {sum} of {total} parts",
-    "partOf": "{parts} of {total}"
+    "partOf": "{parts} of {total}",
+    "byShareNote": "Amounts on co-owned properties count your share only, by the parts on the deed. The properties themselves are shown whole.",
+    "yourShare": "Your share: {parts} of {total}"
   }
 }

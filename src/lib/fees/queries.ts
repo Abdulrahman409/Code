@@ -1,6 +1,7 @@
 import type { ScopedDb } from "@/lib/db/scoped";
 import { occupancyByUnit } from "@/lib/leases/queries";
 import { DEFAULT_CITY } from "@/lib/cities/list";
+import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 import { feeParameterHistory, inForceByCity } from "./parameters";
 import { buildingVacantFee, vacantSettings, type BuildingInput } from "./vacant";
 import { whiteLandByOwnerCity, whiteLandSettings, type LandPlot } from "./white-land";
@@ -84,8 +85,14 @@ export async function whiteLandReport(db: ScopedDb, day: string, ownerId?: strin
  * Vacant property fee estimates for every building in the user's scope, at
  * the values in force on `day` (Phase 7 step 3). Same permission as above.
  * Each building uses its own city's rate and legal period (item 13).
+ * Through `lens`, an owner account's fee on a co-owned building is its share.
  */
-export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: string) {
+export async function vacantFeeReport(
+  db: ScopedDb,
+  day: string,
+  assetId?: string,
+  lens: ShareLens = WHOLE,
+) {
   const [params, owners, assets] = await Promise.all([
     feeParameterHistory(db),
     db.owner.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
@@ -129,10 +136,12 @@ export async function vacantFeeReport(db: ScopedDb, day: string, assetId?: strin
         .filter((u) => u.assetId === a.id)
         .map((u) => ({ code: u.code, occupancy: occupancy.get(u.id)! })),
     };
+    const fee = buildingVacantFee(input, settingsFor(a.city), day);
     return {
-      ...buildingVacantFee(input, settingsFor(a.city), day),
+      ...(fee.status === "due" ? { ...fee, feeHalalas: lens.part(a.id, fee.feeHalalas) } : fee),
+      share: lens.share(a.id),
       city: a.city,
-      ownerName: ownerName.get(a.ownerId) ?? "",
+      ownerName: ownerName.get(a.ownerId) ?? lens.name(a.ownerId) ?? "",
       unitCount: input.units.length,
       marketValue: input.marketValue,
     };

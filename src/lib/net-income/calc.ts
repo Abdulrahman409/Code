@@ -20,6 +20,8 @@ export type NetIncomeInput = {
   code: string;
   type: string;
   ownerName: string;
+  /** The viewer's parts of a co-owned property; its amounts are this share. */
+  share?: { parts: number; total: number } | null;
   valueHalalas: number | null;
   purchaseHalalas: number | null;
 };

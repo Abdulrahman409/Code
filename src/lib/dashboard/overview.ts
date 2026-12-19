@@ -3,6 +3,7 @@ import { dashboardAssets, summarize, type DashboardAsset } from "@/lib/dashboard
 import { collection, type Instalment } from "@/lib/dashboard/scorecards";
 import { addMonths, fromDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
+import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 
 /**
  * The portfolio overview: the same approved assets and figures as the owner
@@ -47,8 +48,8 @@ export type OverviewAsset = DashboardAsset & {
 };
 
 /** Everything the overview page shows, for the approved assets the user may see. */
-export async function portfolioOverview(db: ScopedDb, day: DateText) {
-  const { rows } = await dashboardAssets(db, day);
+export async function portfolioOverview(db: ScopedDb, day: DateText, lens: ShareLens = WHOLE) {
+  const { rows } = await dashboardAssets(db, day, lens);
   const ids = rows.map((r) => r.assetId);
   const [places, photos, units] = await Promise.all([
     db.asset.findMany({
@@ -60,16 +61,18 @@ export async function portfolioOverview(db: ScopedDb, day: DateText) {
       select: { id: true, assetId: true },
       orderBy: { uploadedAt: "desc" },
     }),
-    db.unit.findMany({ where: { assetId: { in: ids } }, select: { id: true } }),
+    db.unit.findMany({ where: { assetId: { in: ids } }, select: { id: true, assetId: true } }),
   ]);
   const leases = await db.lease.findMany({
     where: { unitId: { in: units.map((u) => u.id) } },
-    select: { id: true },
+    select: { id: true, unitId: true },
   });
   const payments = await db.payment.findMany({
     where: { leaseId: { in: leases.map((l) => l.id) } },
-    select: { dueDate: true, amountDue: true, amountCollected: true },
+    select: { leaseId: true, dueDate: true, amountDue: true, amountCollected: true },
   });
+  const unitAsset = new Map(units.map((u) => [u.id, u.assetId]));
+  const leaseAsset = new Map(leases.map((l) => [l.id, unitAsset.get(l.unitId) ?? ""]));
 
   const place = new Map(places.map((p) => [p.id, p]));
   const photo = new Map<string, string>();
@@ -86,11 +89,15 @@ export async function portfolioOverview(db: ScopedDb, day: DateText) {
       photoId: photo.get(r.assetId) ?? null,
     };
   });
-  const lines: Instalment[] = payments.map((p) => ({
-    dueDate: fromDbDate(p.dueDate),
-    amountDue: toHalalas(p.amountDue),
-    amountCollected: toHalalas(p.amountCollected),
-  }));
+  // Each instalment counts the viewer's share of a co-owned property.
+  const lines: Instalment[] = payments.map((p) => {
+    const asset = leaseAsset.get(p.leaseId) ?? "";
+    return {
+      dueDate: fromDbDate(p.dueDate),
+      amountDue: lens.part(asset, toHalalas(p.amountDue)),
+      amountCollected: lens.part(asset, toHalalas(p.amountCollected)),
+    };
+  });
 
   return {
     ...summarize(rows),

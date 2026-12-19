@@ -10,6 +10,7 @@ import type { BuildingFee } from "@/lib/fees/vacant";
 import type { DateText } from "@/lib/leases/dates";
 import { leaseLists } from "@/lib/leases/lists";
 import { netIncomeReport } from "@/lib/net-income/queries";
+import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 import type { ReportKey } from "./keys";
 import type { CellInput, SheetSpec } from "./workbook";
 
@@ -20,7 +21,8 @@ import type { CellInput, SheetSpec } from "./workbook";
  */
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
-type Ctx = { db: ScopedDb; today: DateText; locale: string; t: T };
+/** `lens`: an owner account's amounts on co-owned properties are its share. */
+type Ctx = { db: ScopedDb; today: DateText; locale: string; t: T; lens: ShareLens };
 type Report = { permission: Permission; build: (ctx: Ctx) => Promise<SheetSpec[]> };
 
 const sarHeader = (t: T, label: string) => t("export.inSar", { label });
@@ -29,8 +31,8 @@ const listOf = (locale: string, items: string[]) =>
 
 const dashboard: Report = {
   permission: "dashboard:read",
-  async build({ db, today, t }) {
-    const d = await ownerDashboard(db, today);
+  async build({ db, today, t, lens }) {
+    const d = await ownerDashboard(db, today, lens);
     const title = t("dashboard.title");
     const asOf = t("dashboard.asOf", { date: today });
     return [
@@ -190,10 +192,10 @@ function vacantStatus(fee: BuildingFee, t: T, locale: string): string {
 
 const fees: Report = {
   permission: "reports:read",
-  async build({ db, today, locale, t }) {
+  async build({ db, today, locale, t, lens }) {
     const [land, vacant] = await Promise.all([
       whiteLandReport(db, today),
-      vacantFeeReport(db, today),
+      vacantFeeReport(db, today, undefined, lens),
     ]);
     const lead = t("whiteLand.pageLead", { date: today });
     const vacantNotes = [lead];
@@ -297,8 +299,8 @@ const fees: Report = {
 
 const classification: Report = {
   permission: "reports:read",
-  async build({ db, today, t }) {
-    const report = await classificationReport(db, today);
+  async build({ db, today, t, lens }) {
+    const report = await classificationReport(db, today, undefined, lens);
     const notes = [t("classification.lead", { date: today })];
     if (report.awaitingApproval > 0) {
       notes.push(t("classification.awaitingNote", { count: report.awaitingApproval }));
@@ -465,8 +467,8 @@ const census: Report = {
 
 const netIncome: Report = {
   permission: "reports:read",
-  async build({ db, today, t }) {
-    const r = await netIncomeReport(db, today);
+  async build({ db, today, t, lens }) {
+    const r = await netIncomeReport(db, today, null, lens);
     return [
       {
         name: t("netIncome.title"),
@@ -523,8 +525,19 @@ export const REPORTS: Record<ReportKey, Report> = {
   "net-income": netIncome,
 };
 
+/** Reports whose amounts follow the viewer's share of co-owned properties. */
+const BY_SHARE = new Set<ReportKey>(["dashboard", "fees", "classification", "net-income"]);
+
 /** The report's sheets, in the user's language. */
-export async function reportSheets(key: ReportKey, db: ScopedDb, today: DateText, locale: string) {
+export async function reportSheets(
+  key: ReportKey,
+  db: ScopedDb,
+  today: DateText,
+  locale: string,
+  lens: ShareLens = WHOLE,
+) {
   const t = await getTranslations();
-  return REPORTS[key].build({ db, today, locale, t });
+  const sheets = await REPORTS[key].build({ db, today, locale, t, lens });
+  if (lens === WHOLE || !BY_SHARE.has(key)) return sheets;
+  return sheets.map((s) => ({ ...s, notes: [...(s.notes ?? []), t("shares.byShareNote")] }));
 }

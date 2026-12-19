@@ -7,6 +7,8 @@ import { StatusBadge } from "@/components/classification/status-badge";
 import { CountUp } from "@/components/count-up";
 import { Icon } from "@/components/icons";
 import { PortfolioMap, type MapPin } from "@/components/map/portfolio-map";
+import { ByShareNote } from "@/components/shares/by-share-note";
+import { shareLens } from "@/lib/shares/lens";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { portfolioOverview, type MonthCollection } from "@/lib/dashboard/overview";
@@ -31,7 +33,8 @@ export default async function OverviewPage() {
   const td = await getTranslations("dashboard");
   const locale = await getLocale();
   const today = todayInRiyadh();
-  const o = await portfolioOverview(db, today);
+  const lens = await shareLens(user);
+  const o = await portfolioOverview(db, today, lens);
   // Past months as frozen at their end (after-pilot item 10); this month to date.
   const frozen = await frozenCollection(
     db,
@@ -68,6 +71,7 @@ export default async function OverviewPage() {
 
   return (
     <section data-testid="page-overview" className="flex flex-col gap-4">
+      <ByShareNote lens={lens} />
       <div>
         <h1 className="page-title">{t("title")}</h1>
         <p className="text-sm text-gray-600">

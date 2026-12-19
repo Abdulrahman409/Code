@@ -1257,3 +1257,17 @@ Done:
 Known gap: on the history page an owner account sees "—" for another co-owner's name in old share entries; staff see the names.
 
 Next: step 2, money by share on the owner's dashboard, net income, arrears, fees and exports.
+
+### Co-owned shares step 2: money by share (19 December 2026)
+
+Done:
+
+- One rule for splitting money (src/lib/shares/rules.ts, splitHalalas): each holder's part of an amount in halalas, rounded down, then the halalas left over go one at a time to the largest shares (ties by name). The parts always add up to the whole amount.
+- A "share lens" (src/lib/shares/lens.ts) picked once per request: an owner account that holds shares gets its own share of each co-owned property; every other role gets the figures whole. Company-wide figures for staff are unchanged.
+- Split by share for a co-owner: the owner page (value, amounts at risk), the portfolio overview (value, expected instalments), net income (value, purchase price, collected, expenses, so the yields stay right), classification (each ageing band, white land and vacant fees) and the vacant property fee. Each of these pages shows a short note that amounts on co-owned properties are the owner's share, and a "your share: 3 of 8" tag next to the property code. The Excel files of these reports carry the same split and the note.
+- Kept whole on purpose: the property page and side drawer (they describe the property), and the lease and arrears lists (they describe what a tenant owes).
+- Tests: unit tests for the split (rounding, ties, negative and very large amounts, the lens); e2e on a made-up building held 5 of 8 and 3 of 8, checked by hand: the co-owner sees 20,625.18 of 55,000.50 collected with the same yields, the note and tag on the page and the note and figures in the Excel file; the manager and finance see it whole with no note.
+
+Next: step 3. The white land fee for co-owned land shows "co-ownership rule pending" with no fee until the threshold rule is confirmed, and the overview's frozen past months follow the share.
+
+Open: the co-owned threshold rule (Abdulrahman is checking the regulation).

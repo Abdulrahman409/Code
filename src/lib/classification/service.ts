@@ -9,6 +9,7 @@ import {
 } from "@/lib/leases/arrears";
 import { fromDbDate, toDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
+import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 import { occupancyByUnit } from "@/lib/leases/queries";
 import {
   classify,
@@ -105,8 +106,17 @@ export async function loadStartingRules(
  * by value at risk (FR-14, FR-15). Approved assets only are classified; the
  * others are counted as awaiting approval. Same permission as the fee
  * reports, whose roles see all of an owner's assets.
+ *
+ * Amounts pass through `lens`: an owner account counts its share of a
+ * co-owned property (src/lib/shares/lens.ts). The classification itself
+ * looks at the whole property.
  */
-export async function classificationReport(db: ScopedDb, day: DateText, assetId?: string) {
+export async function classificationReport(
+  db: ScopedDb,
+  day: DateText,
+  assetId?: string,
+  lens: ShareLens = WHOLE,
+) {
   const [assets, owners, units, rows, land, vacant] = await Promise.all([
     db.asset.findMany({
       where: assetId ? { id: assetId } : {},
@@ -195,16 +205,22 @@ export async function classificationReport(db: ScopedDb, day: DateText, assetId?
       (r) => r.ownerId === null || r.ownerId === a.ownerId,
     );
     const rule = classify(facts, rulesForOwner);
-    const ageing = ageArrears(lines, day);
+    const whole = ageArrears(lines, day);
+    // Each age band is split, and the total is their sum, so they always agree.
+    const upTo90 = lens.part(a.id, whole.upTo90);
+    const upTo365 = lens.part(a.id, whole.upTo365);
+    const over365 = lens.part(a.id, whole.over365);
+    const ageing = { upTo90, upTo365, over365, total: upTo90 + upTo365 + over365 };
     const arrearsHalalas = ageing.total;
-    const whiteLandFeeHalalas = landFee.get(a.id) ?? 0;
-    const vacantFeeHalalas = vacantFee.get(a.id) ?? 0;
+    const whiteLandFeeHalalas = lens.part(a.id, landFee.get(a.id) ?? 0);
+    const vacantFeeHalalas = lens.part(a.id, vacantFee.get(a.id) ?? 0);
     classified.push({
       assetId: a.id,
       code: a.code,
       type: a.type,
       city: a.city,
-      ownerName: ownerName.get(a.ownerId) ?? "",
+      ownerName: ownerName.get(a.ownerId) ?? lens.name(a.ownerId) ?? "",
+      share: lens.share(a.id),
       status: rule?.status ?? null,
       proposedAction: rule?.proposedAction ?? null,
       ruleName: rule?.name ?? null,

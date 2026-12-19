@@ -2,14 +2,24 @@ import type { ScopedDb } from "@/lib/db/scoped";
 import { assetValueHalalas } from "@/lib/dashboard/owner";
 import { addMonths, toDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
+import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 import { netIncome, type NetIncomeInput } from "./calc";
 
 /**
  * The net income page's figures for the approved assets the user may see,
  * the same assets as the owner dashboard. Values come from the same
  * function as the dashboard's market value.
+ *
+ * Through `lens`, an owner account counts its share of a co-owned property:
+ * rent, expenses, value and purchase price are each split, and the net and
+ * yields are worked out from the split amounts.
  */
-export async function netIncomeReport(db: ScopedDb, today: DateText, city: string | null = null) {
+export async function netIncomeReport(
+  db: ScopedDb,
+  today: DateText,
+  city: string | null = null,
+  lens: ShareLens = WHOLE,
+) {
   const from = addMonths(today, -12);
   const [allAssets, awaitingApproval, land, warehouses, buildings, restHouses] = await Promise.all([
     db.asset.findMany({
@@ -66,25 +76,41 @@ export async function netIncomeReport(db: ScopedDb, today: DateText, city: strin
   const leaseAsset = new Map(leases.map((l) => [l.id, unitAsset.get(l.unitId)!]));
   const ownerName = new Map(owners.map((o) => [o.id, o.name]));
 
-  const inputs: NetIncomeInput[] = assets.map((a) => ({
-    assetId: a.id,
-    code: a.code,
-    type: a.type,
-    ownerName: ownerName.get(a.ownerId) ?? "—",
-    valueHalalas: assetValueHalalas(
+  const inputs: NetIncomeInput[] = assets.map((a) => {
+    const value = assetValueHalalas(
       a.type === "LAND"
         ? { type: "LAND", areaSqm: text(a.areaSqm), pricePerSqm: price.get(a.id) ?? null }
         : { type: a.type, marketValue: market.get(a.id) ?? null },
-    ),
-    purchaseHalalas: a.purchasePrice === null ? null : toHalalas(a.purchasePrice),
-  }));
+    );
+    return {
+      assetId: a.id,
+      code: a.code,
+      type: a.type,
+      ownerName: ownerName.get(a.ownerId) ?? lens.name(a.ownerId) ?? "—",
+      share: lens.share(a.id),
+      valueHalalas: value === null ? null : lens.part(a.id, value),
+      purchaseHalalas:
+        a.purchasePrice === null ? null : lens.part(a.id, toHalalas(a.purchasePrice)),
+    };
+  });
+  // Each property's totals are split once, so a share never gathers rounding.
+  const perAsset = (items: { assetId: string; halalas: number }[]) => {
+    const sums = new Map<string, number>();
+    for (const i of items) sums.set(i.assetId, (sums.get(i.assetId) ?? 0) + i.halalas);
+    return [...sums].map(([assetId, halalas]) => ({
+      assetId,
+      halalas: lens.part(assetId, halalas),
+    }));
+  };
   const result = netIncome(
     inputs,
-    payments.map((p) => ({
-      assetId: leaseAsset.get(p.leaseId)!,
-      halalas: toHalalas(p.amountCollected),
-    })),
-    expenses.map((e) => ({ assetId: e.assetId, halalas: toHalalas(e.amount) })),
+    perAsset(
+      payments.map((p) => ({
+        assetId: leaseAsset.get(p.leaseId)!,
+        halalas: toHalalas(p.amountCollected),
+      })),
+    ),
+    perAsset(expenses.map((e) => ({ assetId: e.assetId, halalas: toHalalas(e.amount) }))),
   );
   return { ...result, from, today, awaitingApproval, cities: allAssets.map((a) => a.city) };
 }

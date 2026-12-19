@@ -5,6 +5,8 @@ import { ExportButtons } from "@/components/export/export-buttons";
 import { ReportLetterhead } from "@/components/export/report-letterhead";
 import { cityName } from "@/lib/cities/list";
 import { PageHeader, Panel, Stat } from "@/components/ui";
+import { ByShareNote, ShareTag } from "@/components/shares/by-share-note";
+import { shareLens } from "@/lib/shares/lens";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { todayInRiyadh } from "@/lib/leases/dates";
@@ -30,7 +32,8 @@ export default async function NetIncomePage({
   const tl = await getTranslations("letterhead");
   const locale = await getLocale();
   const city = cityParam(await searchParams);
-  const report = await netIncomeReport(db, todayInRiyadh(), city);
+  const lens = await shareLens(user);
+  const report = await netIncomeReport(db, todayInRiyadh(), city, lens);
   const { totals } = report;
 
   const sar = (halalas: number | null) =>
@@ -68,6 +71,7 @@ export default async function NetIncomePage({
         lead={t("lead", { from: isolateDate(report.from), to: isolateDate(report.today) })}
         actions={can(user.role, "reports:export") && <ExportButtons excel="net-income" />}
       />
+      <ByShareNote lens={lens} />
 
       <CityFilter action="/net-income" cities={report.cities} city={city} />
 
@@ -147,6 +151,7 @@ export default async function NetIncomePage({
                       >
                         <span className="code">{r.code}</span>
                       </PeekLink>
+                      <ShareTag share={r.share} />
                     </td>
                     <td>{ta(`types.${r.type}`)}</td>
                     <td className="min-w-32 !whitespace-normal">{r.ownerName}</td>

@@ -14,6 +14,7 @@ function asset(code: string, over: Partial<DashboardAsset> = {}): DashboardAsset
     code,
     type: "BUILDING",
     ownerName: "Owner",
+    share: null,
     status: "INCOME_PRODUCING",
     proposedAction: "Keep",
     arrearsHalalas: 0,

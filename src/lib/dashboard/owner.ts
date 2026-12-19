@@ -5,6 +5,7 @@ import { plotValueHalalas } from "@/lib/fees/white-land";
 import type { DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { ASSET_TYPES } from "@/lib/register/schemas";
+import { WHOLE, type ShareLens } from "@/lib/shares/lens";
 
 /**
  * The owner dashboard (FR-17), decided 16 December 2026:
@@ -40,6 +41,8 @@ export type DashboardAsset = {
   code: string;
   type: AssetType;
   ownerName: string;
+  /** The viewer's parts of a co-owned property; its amounts are this share. */
+  share: { parts: number; total: number } | null;
   status: ClassificationStatus | null;
   proposedAction: string | null;
   arrearsHalalas: number;
@@ -109,9 +112,9 @@ export function summarize(assets: DashboardAsset[]) {
 }
 
 /** One row per approved asset the user may see, ranked by value at risk. */
-export async function dashboardAssets(db: ScopedDb, day: DateText) {
+export async function dashboardAssets(db: ScopedDb, day: DateText, lens: ShareLens = WHOLE) {
   const [report, assets, land, warehouses, buildings, restHouses] = await Promise.all([
-    classificationReport(db, day),
+    classificationReport(db, day, undefined, lens),
     db.asset.findMany({
       where: { reviewStatus: "APPROVED" },
       select: { id: true, areaSqm: true },
@@ -128,21 +131,8 @@ export async function dashboardAssets(db: ScopedDb, day: DateText) {
     [...warehouses, ...buildings, ...restHouses].map((d) => [d.assetId, text(d.marketValue)]),
   );
 
-  const rows: DashboardAsset[] = report.assets.map((a) => ({
-    assetId: a.assetId,
-    code: a.code,
-    type: a.type,
-    ownerName: a.ownerName,
-    status: a.status,
-    proposedAction: a.proposedAction,
-    arrearsHalalas: a.arrearsHalalas,
-    arrearsAgeing: a.arrearsAgeing,
-    whiteLandFeeHalalas: a.whiteLandFeeHalalas,
-    vacantFeeHalalas: a.vacantFeeHalalas,
-    valueAtRiskHalalas: a.valueAtRiskHalalas,
-    unitCount: a.unitCount,
-    vacantUnitCount: a.vacantUnitCount,
-    valueHalalas: assetValueHalalas(
+  const rows: DashboardAsset[] = report.assets.map((a) => {
+    const value = assetValueHalalas(
       a.type === "LAND"
         ? {
             type: "LAND",
@@ -150,13 +140,30 @@ export async function dashboardAssets(db: ScopedDb, day: DateText) {
             pricePerSqm: price.get(a.assetId) ?? null,
           }
         : { type: a.type, marketValue: market.get(a.assetId) ?? null },
-    ),
-  }));
+    );
+    return {
+      assetId: a.assetId,
+      code: a.code,
+      type: a.type,
+      ownerName: a.ownerName,
+      share: a.share,
+      status: a.status,
+      proposedAction: a.proposedAction,
+      arrearsHalalas: a.arrearsHalalas,
+      arrearsAgeing: a.arrearsAgeing,
+      whiteLandFeeHalalas: a.whiteLandFeeHalalas,
+      vacantFeeHalalas: a.vacantFeeHalalas,
+      valueAtRiskHalalas: a.valueAtRiskHalalas,
+      unitCount: a.unitCount,
+      vacantUnitCount: a.vacantUnitCount,
+      valueHalalas: value === null ? null : lens.part(a.assetId, value),
+    };
+  });
   return { rows, awaitingApproval: report.awaitingApproval };
 }
 
 /** Everything the owner page shows, for the assets the user may see. */
-export async function ownerDashboard(db: ScopedDb, day: DateText) {
-  const { rows, awaitingApproval } = await dashboardAssets(db, day);
+export async function ownerDashboard(db: ScopedDb, day: DateText, lens: ShareLens = WHOLE) {
+  const { rows, awaitingApproval } = await dashboardAssets(db, day, lens);
   return { ...summarize(rows), awaitingApproval };
 }

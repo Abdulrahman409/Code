@@ -1,3 +1,4 @@
+import { ShareTag } from "@/components/shares/by-share-note";
 import { PeekLink } from "@/components/peek/peek-link";
 import { getTranslations } from "next-intl/server";
 import { Badge, Panel } from "@/components/ui";
@@ -73,6 +74,7 @@ export async function VacantFeeSection({
                       >
                         <span className="code">{b.code}</span>
                       </PeekLink>
+                      <ShareTag share={b.share} />
                     </td>
                     <td>{b.ownerName}</td>
                     <td>{cityName(b.city, locale)}</td>

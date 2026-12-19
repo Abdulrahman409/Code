@@ -4,6 +4,8 @@ import { AccessDenied } from "@/components/access-denied";
 import { Badge, PageHeader, Panel, Stat } from "@/components/ui";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { ReportLetterhead } from "@/components/export/report-letterhead";
+import { ByShareNote } from "@/components/shares/by-share-note";
+import { shareLens } from "@/lib/shares/lens";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { DEFAULT_CITY, cityName } from "@/lib/cities/list";
@@ -32,9 +34,10 @@ export default async function FeesPage({
   const tl = await getTranslations("letterhead");
   const locale = await getLocale();
   const today = todayInRiyadh();
+  const lens = await shareLens(user);
   const [fullReport, fullVacant] = await Promise.all([
     whiteLandReport(db, today),
-    vacantFeeReport(db, today),
+    vacantFeeReport(db, today, undefined, lens),
   ]);
   // City filter (item 13): the totals follow the cities shown.
   const city = cityParam(await searchParams);
@@ -88,6 +91,7 @@ export default async function FeesPage({
         lead={t("pageLead", { date: isolateDate(today) })}
         actions={can(user.role, "reports:export") && <ExportButtons excel="fees" />}
       />
+      <ByShareNote lens={lens} />
 
       <CityFilter
         action="/fees"
