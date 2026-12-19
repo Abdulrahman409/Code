@@ -1404,3 +1404,16 @@ Done:
 - Tests: 16 unit tests for the starting point, the fee rules and the form; e2e (5 tests) with a made-up co-owned building worked by hand: the manager adds, edits and deletes options and changes the starting point; the co-owner sees 3 of 8 and marks a preference; finance reads only; agent, reviewer, administrator and company B are refused and logged; the save, delete and prefer actions called directly by the wrong roles and by company B change nothing.
 
 Next: step 3, a list of properties with scenarios, Excel, a rules document with worked examples, a full e2e run and the Mac check.
+
+### Item 7 step 3: scenarios list, Excel and rules document (19 December 2026)
+
+Done:
+
+- New page "Scenarios" in the menu (overview group, after compare), for owner, manager and finance. One row per property that has options: how many options, the net cash of keeping it as it is, the option with the largest gain and that gain, and the owners' preferences. A co-owner sees their share. Properties with no options are left out.
+- Excel export of the list (one row per option per property, with the owner, the measures and the payback), with the letterhead code SCEN. Co-owners get their share and the share note.
+- docs/improvement-scenarios.md: the rules in plain language and eight worked examples, checked against the tests.
+- Tests: e2e for the list and the Excel file (manager, co-owner share, finance, company B sees nothing), and /scenarios and /api/export/scenarios refused for agent, reviewer and administrator. The roles test now checks the new menu entry and page. Unit tests: 442 passed.
+
+Next: the Mac check (Scenarios in the menu, a property's scenarios, the Excel file, an owner's view and preference). Then the next after-pilot item.
+
+Open questions (unchanged): the co-owned land threshold rule, the official vacant fee text, the official Jeddah and Dammam fee values.

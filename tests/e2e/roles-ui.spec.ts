@@ -32,9 +32,13 @@ const PAGES = {
   settings: "/settings",
 } as const;
 type PageKey = keyof typeof PAGES;
-/** Page test ids follow the address, so "aiReading" is "page-ai-reading". */
-const testId = (key: PageKey) =>
-  key === "aiReading" ? "ai-reading" : key === "netIncome" ? "net-income" : key;
+/** Page test ids mostly follow the address, so "aiReading" is "page-ai-reading". */
+const TEST_IDS: Partial<Record<PageKey, string>> = {
+  aiReading: "ai-reading",
+  netIncome: "net-income",
+  scenarios: "scenario-list",
+};
+const testId = (key: PageKey) => TEST_IDS[key] ?? key;
 
 const ALLOWED: Record<RoleKey, PageKey[]> = {
   owner: [
