@@ -22,6 +22,7 @@ import { mayEdit } from "@/lib/review/status";
 import { AssignAgentForm } from "./assign-agent-form";
 import { ExpenseForm } from "@/components/expenses/expense-form";
 import { ComplianceSection } from "@/components/compliance/compliance-section";
+import { AssetActivity } from "@/components/review/activity-sections";
 import { addMonths, fromDbDate } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { Money } from "@/components/money";
@@ -689,6 +690,8 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
           agents={agents.map((a) => ({ id: a.id, name: a.name }))}
         />
       )}
+
+      <AssetActivity db={db} assetId={asset.id} />
     </section>
   );
 }

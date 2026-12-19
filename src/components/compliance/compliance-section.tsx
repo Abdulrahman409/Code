@@ -5,6 +5,8 @@ import { listDocumentTypes } from "@/lib/compliance/document-types";
 import { complianceFor, type FileRow } from "@/lib/compliance/queries";
 import type { ScopedDb } from "@/lib/db/scoped";
 import type { DateText } from "@/lib/leases/dates";
+import { RecordActivity } from "@/components/review/activity-sections";
+import { complianceActivity } from "@/lib/review/activity";
 import { AddDocumentForm, AppliedForm, RenewForm } from "./document-forms";
 import { DocumentState } from "./state";
 
@@ -174,6 +176,17 @@ export async function ComplianceSection({
                     ))}
                   </ul>
                 </details>
+              )}
+              {(current || history.length > 0) && (
+                <RecordActivity
+                  db={db}
+                  activity={complianceActivity(db, [
+                    ...(current ? [current.id] : []),
+                    ...history.map((h) => h.id),
+                  ])}
+                  testId="doc-activity"
+                  inline
+                />
               )}
             </li>
           ))}

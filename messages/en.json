@@ -182,7 +182,8 @@
       "Unit": "Unit {code}",
       "Lease": "Lease on unit {code}",
       "Payment": "Payment on unit {code} lease",
-      "Attachment": "Attachment"
+      "Attachment": "Attachment",
+      "Expense": "Expense"
     },
     "fields": {
       "classificationStatus": "Classification",
@@ -196,7 +197,17 @@
       "returnedAt": "Returned on",
       "returnedById": "Returned by",
       "returnReason": "Reason for returning",
-      "mimeType": "File type"
+      "mimeType": "File type",
+      "createdById": "Added by",
+      "acceptedById": "Accepted by",
+      "cancelledById": "Cancelled by",
+      "cancelledAt": "Cancelled on",
+      "openedById": "Opened by",
+      "closedById": "Closed by",
+      "openedAutomatically": "Opened automatically",
+      "replacedAt": "Replaced by a newer record on",
+      "source": "Source",
+      "responseHours": "Response time in hours"
     },
     "hidden": "(hidden)",
     "hiddenChanged": "(hidden, changed)",
@@ -742,7 +753,7 @@
   "history": {
     "open": "Change history",
     "title": "Change history",
-    "note": "Every change to the asset, its units, leases, collections and attachments, newest first. Personal data is hidden.",
+    "note": "Every change to the asset, its units, leases, collections, expenses and attachments, newest first. Personal data is hidden.",
     "empty": "No recorded changes.",
     "truncated": "Only the latest {count} changes are shown."
   },
@@ -1640,5 +1651,30 @@
     "collectionDate": "Collection date",
     "noPayments": "No payments were due or collected in this month.",
     "changedBadge": "Corrected after freezing"
+  },
+  "activity": {
+    "title": "Change history",
+    "count": "{count, plural, =0 {No changes} one {# change} other {# changes}}",
+    "empty": "No recorded changes.",
+    "note": "Personal data is hidden.",
+    "latest": "Showing the latest {count} changes.",
+    "more": "Open the full history",
+    "noUser": "Tenant link or system",
+    "set": "{field}: <after></after>",
+    "change": "{field}: <before></before> → <after></after>",
+    "sources": {
+      "STAFF": "Staff",
+      "TENANT": "Tenant"
+    },
+    "entity": {
+      "Lease": "Lease",
+      "Payment": "Payment",
+      "Attachment": "Attachment",
+      "MaintenanceRequest": "Maintenance request",
+      "ComplianceDocument": "Document",
+      "ArrearsCase": "Arrears case",
+      "CaseContact": "Contact",
+      "other": "Record"
+    }
   }
 }

@@ -4,12 +4,12 @@ The look and feel guide is kept in [DESIGN-GUIDE.md](DESIGN-GUIDE.md). New scree
 
 Approved in full on 19 December 2026: A, B and C are applied in that order, then each D item is scoped before any code.
 
-| Group | Status                       |
-| ----- | ---------------------------- |
-| A     | Done 19 December 2026        |
-| B     | Done 19 December 2026        |
-| C     | Done 19 December 2026        |
-| D     | To scope, one item at a time |
+| Group | Status                                                          |
+| ----- | --------------------------------------------------------------- |
+| A     | Done 19 December 2026                                           |
+| B     | Done 19 December 2026                                           |
+| C     | Done 19 December 2026                                           |
+| D     | 17 done 19 December 2026; 16, 18, 19, 20 to scope one at a time |
 
 The app already follows most of the guide's approach: IBM Plex Sans Arabic served from our own server, one teal brand colour, thin borders, logical properties for right-to-left and left-to-right, Western digits for amounts, and muted status pills.
 
@@ -62,6 +62,17 @@ These add features. Each would go through the usual scoping before any code.
 | 18  | Tenant request page: category tiles, a ticket number on the confirmation screen                 |
 | 19  | Printed unit QR sheet on A5 with the layout in section 3.4                                      |
 | 20  | PDF reports with a letterhead, a four-figure summary strip and a footer on every page           |
+
+### 17. Activity log (done 19 December 2026)
+
+Scoped answers: logs on the asset, lease, maintenance request, compliance document and arrears case; anyone who can open the record sees its log; a closed section at the bottom of each page, and the full asset history page stays.
+
+- Asset page: the asset, its type details, units, leases, payments, expenses and files. Links to the full history page.
+- Lease page: the lease, its payments and files.
+- Maintenance request page: the request, its work order steps, photos and invoice.
+- Each compliance row on the asset and unit pages: that document type's current and earlier records and their scans.
+- Case page: every saved case on the lease, its contacts and notice files.
+- Each entry: `[2026-12-19 14:05]` in the code font, name (role), what changed, the action, then one line per field: "from 48,000.00 ر.س to 52,000.00 ر.س". The latest 20 show; personal fields stay hidden as they are in the audit log.
 
 ## Points to confirm
 

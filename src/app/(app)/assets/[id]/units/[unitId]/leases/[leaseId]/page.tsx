@@ -11,6 +11,8 @@ import { formatSar, isolateDate } from "@/lib/leases/format";
 import { fromHalalas } from "@/lib/leases/money";
 import { lineStatus, unitLeases } from "@/lib/leases/queries";
 import { Money } from "@/components/money";
+import { RecordActivity } from "@/components/review/activity-sections";
+import { leaseActivity } from "@/lib/review/activity";
 
 /**
  * One lease: its fields, payment schedule, collections and arrears ageing
@@ -148,6 +150,8 @@ export default async function LeasePage({
           </tbody>
         </table>
       </div>
+
+      <RecordActivity db={db} activity={leaseActivity(db, lease.id)} />
     </section>
   );
 }

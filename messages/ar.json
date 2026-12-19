@@ -182,7 +182,8 @@
       "Unit": "الوحدة {code}",
       "Lease": "عقد إيجار الوحدة {code}",
       "Payment": "دفعة عقد الوحدة {code}",
-      "Attachment": "مرفق"
+      "Attachment": "مرفق",
+      "Expense": "مصروف"
     },
     "fields": {
       "classificationStatus": "التصنيف",
@@ -196,7 +197,17 @@
       "returnedAt": "تاريخ الإعادة",
       "returnedById": "أعاده",
       "returnReason": "سبب الإعادة",
-      "mimeType": "نوع الملف"
+      "mimeType": "نوع الملف",
+      "createdById": "أضافه",
+      "acceptedById": "قبله",
+      "cancelledById": "ألغاه",
+      "cancelledAt": "تاريخ الإلغاء",
+      "openedById": "فتحه",
+      "closedById": "أغلقه",
+      "openedAutomatically": "فُتح تلقائياً",
+      "replacedAt": "تاريخ الاستبدال بسجل أحدث",
+      "source": "المصدر",
+      "responseHours": "مدة الوصول بالساعات"
     },
     "hidden": "(مخفي)",
     "hiddenChanged": "(مخفي، تغيّر)",
@@ -742,7 +753,7 @@
   "history": {
     "open": "سجل التغييرات",
     "title": "سجل التغييرات",
-    "note": "كل تغيير على الأصل ووحداته وعقوده وتحصيلاته ومرفقاته، الأحدث أولاً. البيانات الشخصية مخفية.",
+    "note": "كل تغيير على الأصل ووحداته وعقوده وتحصيلاته ومصروفاته ومرفقاته، الأحدث أولاً. البيانات الشخصية مخفية.",
     "empty": "لا توجد تغييرات مسجلة.",
     "truncated": "يُعرض آخر {count} تغيير فقط."
   },
@@ -1640,5 +1651,30 @@
     "collectionDate": "تاريخ التحصيل",
     "noPayments": "لا توجد دفعات مستحقة أو محصّلة في هذا الشهر.",
     "changedBadge": "صُحّح بعد التجميد"
+  },
+  "activity": {
+    "title": "سجل التغييرات",
+    "count": "{count, plural, =0 {لا تغييرات} one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييراً} other {# تغيير}}",
+    "empty": "لا توجد تغييرات مسجلة.",
+    "note": "البيانات الشخصية مخفية.",
+    "latest": "تُعرض آخر {count} من التغييرات.",
+    "more": "عرض السجل كاملاً",
+    "noUser": "رابط المستأجر أو النظام",
+    "set": "{field}: <after></after>",
+    "change": "{field}: من <before></before> إلى <after></after>",
+    "sources": {
+      "STAFF": "فريق العمل",
+      "TENANT": "المستأجر"
+    },
+    "entity": {
+      "Lease": "العقد",
+      "Payment": "دفعة",
+      "Attachment": "مرفق",
+      "MaintenanceRequest": "طلب الصيانة",
+      "ComplianceDocument": "الوثيقة",
+      "ArrearsCase": "ملف المتأخرات",
+      "CaseContact": "تواصل",
+      "other": "سجل"
+    }
   }
 }

@@ -1161,3 +1161,13 @@ Next: C (menu groups, menu footer, logo square, login).
 - Full run: 246 browser tests pass.
 
 Next: D, one item at a time, scoping questions before any code.
+
+### Design gaps D17: activity log (19 December 2026)
+
+- Scoped with you: asset, lease, maintenance request, compliance document and arrears case; anyone who can open the record sees its log; a closed section at the bottom of each page, full asset history page kept.
+- One shared query (`auditEntries` in src/lib/review/service.ts) reads the audit log only for ids already read through the user's scope, so a log never reaches past what the user may open. Loaders per record in src/lib/review/activity.ts; the timeline in src/components/review/activity-log.tsx.
+- Labels and values now cover expenses, maintenance, compliance and cases: form labels, step and type names, contractor and document type names instead of ids, amounts with the currency symbol, Riyadh times.
+- The full asset history now includes expenses too, and additions that recorded only an id (case contacts) are shown instead of dropped.
+- Tests: 6 unit tests (labels, values, Riyadh stamp) and 7 browser tests (tests/e2e/activity-log.spec.ts): a real collection, case contact, cancellation and renewal-applied each appear in the right log with name, role and from/to values; the note and cancel reason stay hidden; owner and finance see the logs; the reviewer and admin are refused with no log; company B is refused and it is logged.
+
+Next: D16 (side drawers), D18 (tenant tiles and ticket number), D19 (A5 QR sheet), D20 (PDF letterhead), each scoped first.

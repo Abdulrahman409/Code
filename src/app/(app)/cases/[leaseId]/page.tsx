@@ -3,7 +3,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { CloseCaseForm, ContactForm, OpenCaseButton } from "@/components/cases/case-forms";
 import { Badge, PageHeader, Panel } from "@/components/ui";
+import { RecordActivity } from "@/components/review/activity-sections";
 import { logPageDenied, pageAccess } from "@/lib/authz/guard";
+import { caseActivity } from "@/lib/review/activity";
 import { can } from "@/lib/authz/permissions";
 import { caseContacts, closedDay, leaseCaseState } from "@/lib/cases/queries";
 import { daysOverdue, outstanding } from "@/lib/leases/arrears";
@@ -243,6 +245,8 @@ export default async function CasePage({ params }: PageProps<"/cases/[leaseId]">
           </div>
         </Panel>
       )}
+
+      <RecordActivity db={db} activity={caseActivity(db, state.lease.id)} />
     </section>
   );
 }

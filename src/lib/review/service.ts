@@ -67,7 +67,12 @@ type AuditRow = {
   after: unknown;
 };
 
-function toEntries(rows: AuditRow[], ignored: Set<string>): ChangeEntry[] {
+export function toEntries(
+  rows: AuditRow[],
+  ignored: Set<string>,
+  /** Keep an addition even when it recorded no field (a create that kept only the id). */
+  keepCreates = false,
+): ChangeEntry[] {
   const out: ChangeEntry[] = [];
   for (const r of rows) {
     const fields = fieldChanges(
@@ -75,7 +80,7 @@ function toEntries(rows: AuditRow[], ignored: Set<string>): ChangeEntry[] {
       r.after as Record<string, unknown> | null,
       ignored,
     );
-    if (fields.length === 0) continue;
+    if (fields.length === 0 && !(keepCreates && r.action === "CREATE")) continue;
     out.push({
       id: r.id,
       at: r.createdAt,
@@ -132,7 +137,7 @@ export async function changesSinceApproval(
 }
 
 /** Columns left out of the full history: keys and bookkeeping only. */
-const HISTORY_IGNORED = new Set([
+export const HISTORY_IGNORED = new Set([
   "id",
   "organizationId",
   "createdAt",
@@ -143,36 +148,64 @@ const HISTORY_IGNORED = new Set([
   "submissionId",
   "storageKey",
   "checksumSha256",
+  "caseId",
+  "expenseId",
+  "caseContactId",
+  "maintenanceRequestId",
+  "complianceDocumentId",
+  // The newer record says it replaced this one; replacedAt carries the date.
+  "replacedById",
 ]);
 export const HISTORY_LIMIT = 500;
 
 /**
  * The full change history of an asset, newest first: its data, review steps,
- * units, leases, collections and attachments. Personal fields are already
+ * units, leases, collections, expenses and attachments. Personal fields are already
  * masked in the audit log. At most HISTORY_LIMIT entries.
  */
-export async function assetHistory(db: ScopedDb, assetId: string) {
+export async function assetHistory(db: ScopedDb, assetId: string, limit = HISTORY_LIMIT) {
   const { unitIds, leaseIds } = await childIds(db, assetId);
-  const [payments, attachments] = await Promise.all([
+  const [payments, attachments, expenses] = await Promise.all([
     db.payment.findMany({ where: { leaseId: { in: leaseIds } }, select: { id: true } }),
     db.attachment.findMany({ where: { assetId }, select: { id: true } }),
+    db.expense.findMany({ where: { assetId }, select: { id: true } }),
   ]);
+  return auditEntries(
+    db,
+    [
+      { entity: DATA_ENTITIES, ids: [assetId] },
+      { entity: "Unit", ids: unitIds },
+      { entity: "Lease", ids: leaseIds },
+      { entity: "Payment", ids: payments.map((p) => p.id) },
+      { entity: "Attachment", ids: attachments.map((a) => a.id) },
+      { entity: "Expense", ids: expenses.map((e) => e.id) },
+    ],
+    limit,
+  );
+}
+
+export type AuditSource = { entity: string | string[]; ids: string[] };
+
+/**
+ * The data changes to the given records, newest first, at most `limit`.
+ * The caller passes only ids it has read through its own scope, so the
+ * entries never reach past what the user may open.
+ */
+export async function auditEntries(db: ScopedDb, sources: AuditSource[], limit: number) {
+  const OR = sources
+    .filter((s) => s.ids.length > 0)
+    .map((s) => ({
+      entity: typeof s.entity === "string" ? s.entity : { in: s.entity },
+      entityId: { in: s.ids },
+    }));
+  if (OR.length === 0) return { entries: [] as ChangeEntry[], truncated: false };
   const rows = await db.auditLog.findMany({
-    where: {
-      action: { in: ["CREATE", "UPDATE", "DELETE"] },
-      OR: [
-        { entity: { in: DATA_ENTITIES }, entityId: assetId },
-        { entity: "Unit", entityId: { in: unitIds } },
-        { entity: "Lease", entityId: { in: leaseIds } },
-        { entity: "Payment", entityId: { in: payments.map((p) => p.id) } },
-        { entity: "Attachment", entityId: { in: attachments.map((a) => a.id) } },
-      ],
-    },
+    where: { action: { in: ["CREATE", "UPDATE", "DELETE"] }, OR },
     orderBy: { createdAt: "desc" },
-    take: HISTORY_LIMIT + 1,
+    take: limit + 1,
   });
-  const entries = toEntries(rows.slice(0, HISTORY_LIMIT), HISTORY_IGNORED);
-  return { entries, truncated: rows.length > HISTORY_LIMIT };
+  const entries = toEntries(rows.slice(0, limit), HISTORY_IGNORED, true);
+  return { entries, truncated: rows.length > limit };
 }
 
 async function findAsset(db: ScopedDb, assetId: string) {

@@ -18,6 +18,8 @@ import { riyadhDateTime, riyadhInputValue, STATUS_TONE } from "@/lib/maintenance
 import { contractorChoices, requestDetail } from "@/lib/maintenance/queries";
 import { approvalLimit } from "@/lib/settings/service";
 import { Money } from "@/components/money";
+import { RecordActivity } from "@/components/review/activity-sections";
+import { maintenanceActivity } from "@/lib/review/activity";
 
 /** One maintenance request: what is wrong, its work order, and the next step. */
 export default async function MaintenanceRequestPage({ params }: PageProps<"/maintenance/[id]">) {
@@ -247,6 +249,8 @@ export default async function MaintenanceRequestPage({ params }: PageProps<"/mai
           </div>
         </Panel>
       )}
+
+      <RecordActivity db={db} activity={maintenanceActivity(db, r.id)} />
     </section>
   );
 }
