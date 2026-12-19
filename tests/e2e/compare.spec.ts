@@ -153,6 +153,12 @@ test("the manager sees the building against its type and its two decline alerts"
   expect(lines).toHaveLength(2);
   expect(lines).toContainEqual(["المتأخرات", 4000]);
   expect(lines).toContainEqual(["نسبة التحصيل", 0.8]);
+
+  // The owner page carries a line that leads to the comparison.
+  await page.goto("/dashboard");
+  await expect(page.getByTestId("decline-count")).toContainText("تنبيهات التراجع");
+  await page.getByTestId("decline-count").click();
+  await expect(page.getByTestId("page-compare")).toBeVisible();
   await context.close();
 });
 
@@ -185,6 +191,9 @@ test("finance sees the page read only; the co-owner sees their share", async ({
       arrears.push(r.getCell(4).value, r.getCell(5).value);
   });
   expect(arrears).toEqual([1500, 750]);
+
+  await page.goto("/dashboard");
+  await expect(page.getByTestId("decline-count")).toBeVisible();
   await context.close();
 });
 

@@ -115,7 +115,8 @@
       "REST_HOUSE": "استراحات"
     },
     "restHousesOf": "منها {count, plural, one {استراحة واحدة} two {استراحتان} few {# استراحات} many {# استراحة} other {# استراحة}}",
-    "compliance": "الامتثال:"
+    "compliance": "الامتثال:",
+    "declines": "تنبيهات التراجع: {count, plural, one {عقار واحد تراجع} two {عقاران تراجعا} few {# عقارات تراجعت} many {# عقارًا تراجع} other {# عقار تراجع}} عن متوسط الأشهر الثلاثة"
   },
   "assets": {
     "title": "الأصول",

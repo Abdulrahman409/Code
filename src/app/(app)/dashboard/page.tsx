@@ -8,10 +8,11 @@ import { CountUp } from "@/components/count-up";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { ReportLetterhead } from "@/components/export/report-letterhead";
 import { ByShareNote, ShareTag } from "@/components/shares/by-share-note";
-import { shareLens } from "@/lib/shares/lens";
+import { shareLens, trendViewer } from "@/lib/shares/lens";
 import { pageAccess } from "@/lib/authz/guard";
 import { can } from "@/lib/authz/permissions";
 import { complianceAlerts } from "@/lib/compliance/queries";
+import { compareReport } from "@/lib/compare/queries";
 import { ownerDashboard } from "@/lib/dashboard/owner";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate, longDates, riyadhHour } from "@/lib/leases/format";
@@ -37,10 +38,15 @@ export default async function DashboardPage() {
   const locale = await getLocale();
   const today = todayInRiyadh();
   const lens = await shareLens(user);
-  const [d, compliance] = await Promise.all([
+  const [d, compliance, compare] = await Promise.all([
     ownerDashboard(db, today, lens),
     can(user.role, "compliance:read") ? complianceAlerts(db, today) : Promise.resolve(null),
+    can(user.role, "trends:read")
+      ? compareReport(db, trendViewer(user, lens))
+      : Promise.resolve(null),
   ]);
+  // Properties with a decline alert in the latest frozen month (item 6).
+  const declining = new Set(compare?.alerts.map((a) => a.assetId) ?? []).size;
   const cc = compliance?.counts;
   const complianceDue = cc ? cc.expired + cc.missing + cc.dueSoon : 0;
   const groups = groupCounts(d.byType);
@@ -211,6 +217,15 @@ export default async function DashboardPage() {
                   .filter((k) => cc[k] > 0)
                   .map((k) => `${cc[k]} ${tcm(`counts.${k}`)}`)
                   .join(locale === "ar" ? "، " : ", ")}
+              </Link>
+            )}
+            {declining > 0 && (
+              <Link
+                href="/compare"
+                className="text-sm text-amber-800 underline-offset-2 hover:underline"
+                data-testid="decline-count"
+              >
+                {t("declines", { count: declining })}
               </Link>
             )}
             <Link href="/classification" className="link text-sm">

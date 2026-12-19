@@ -1332,3 +1332,16 @@ Done:
 
 Next: step 2, the comparison page grouped by type against the type median, the list of decline alerts and its Excel file, with an owner seeing only their properties, by share.
 
+
+### Item 6 step 2: comparison page, decline alerts, Excel (19 December 2026)
+
+Done:
+
+- New page "Compare properties" (/compare, in the menu under Trends), for the manager, finance (read only) and owners, like the trends pages. It reads the latest frozen month.
+- Decline alerts at the top: each property and figure that fell past a threshold, with the latest month, the three-month average and the change. The thresholds used are those in force on the last day of that month.
+- One table per property type: each property's collection rate, occupancy, arrears, net income over twelve months and yield on value, with the type's median at the top. A figure worse than the median shows in amber.
+- Owner accounts: only their own properties, and the medians are taken over those properties. On a co-owned property the money is their share, by the shares frozen with the month, with the share tag and the note. Rates and yield are the same for every holder. Whether an alert fires is decided on the whole property.
+- Excel file: a sheet of alerts and a sheet per type with the median row.
+- Tests: 7 unit tests worked by hand (medians, worse than median, three months needed, the co-owner's amounts, a small share still getting the whole property's alert); e2e on a made-up co-owned building put into the last four frozen months: the manager and finance see two alerts (collection 100% to 80%, arrears 2,000 to 4,000 SAR), the co-owner sees 1,500 against 750 SAR, the Excel files match, and agent, reviewer, admin and company B see nothing.
+
+Next: step 3, a decline line on the owner page, docs and the Mac check.

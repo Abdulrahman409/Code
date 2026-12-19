@@ -115,7 +115,8 @@
       "REST_HOUSE": "Rest houses"
     },
     "restHousesOf": "including {count, plural, one {# rest house} other {# rest houses}}",
-    "compliance": "Compliance:"
+    "compliance": "Compliance:",
+    "declines": "Decline alerts: {count, plural, one {# property} other {# properties}} fell from their three-month average"
   },
   "assets": {
     "title": "Assets",
