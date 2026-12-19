@@ -1216,3 +1216,9 @@ Next: D18 (tenant tiles and ticket number), D19 (A5 QR sheet), D20 (PDF letterhe
 - Tests: tests/e2e/export-pdf.spec.ts now covers all seven reports in print (letterhead with company, title, period, reference format, four figures, footer with issuer and page numbers, 16 mm margins, hidden on screen); tests/e2e/branding.spec.ts checks the logo in the letterhead and the plain company line on other pages; tests/unit/letterhead.test.ts (reference across midnight, escaping, footer sides, weighted figures).
 
 Design gaps D are now all done (16 to 20). Next: your Mac check of D16 to D20 and the name field after the update (print one QR sheet on A5 and one on A4 and scan both; save one report as PDF and check the footer shows "page 1 of N" on every page). Still open before the pilot: co-owned land shares, the vacant property fee rate, and official Jeddah and Dammam fee values.
+
+### Mac check: QR sheets and report letterhead (19 December 2026)
+
+- You updated the Mac and confirmed the QR sheets (D19) and the printed report letterhead (D20) work there.
+- Not yet confirmed on the Mac: D16 drawers, D17 activity log, D18 tenant tiles and ticket numbers, and the property name field.
+- Still open before the pilot: co-owned land shares, the vacant property fee rate, and official Jeddah and Dammam fee values.
