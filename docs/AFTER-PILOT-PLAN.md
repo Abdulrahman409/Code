@@ -14,7 +14,7 @@ The items are the backlog in docs/DIRECTION.md. Hours are rough first estimates 
 - 18 December 2026: item 10 is built: each month frozen per property after it ends (the last 12 rebuilt on first run), a trends page with four headline figures, six monthly charts and filters by district, owner, type and agent, drill-down to a month and a property, a note where records were corrected after freezing, and the overview chart on frozen months. Targets were left out, as you chose. Checked on the Mac. See docs/PROGRESS.md.
 - 18 to 19 December 2026: item 13 is built: a city per property, fee values per city, city filters, the Kingdom map and a demo over Riyadh, Jeddah and Dammam. Official Jeddah and Dammam values still to confirm. See docs/PROGRESS.md.
 - 19 December 2026: co-owned shares are built (asked for outside this list): shares as parts of the deed, co-owners' access, money by share, white land "rule pending" and frozen months by share. Checked on the Mac. See docs/PROGRESS.md and docs/co-owned-shares.md.
-- 19 December 2026: item 6 is built: a comparison page with each property against its type's median, decline alerts against the three-month average with thresholds in Settings, an Excel file and a line on the owner page. Owners see their own properties, by share. Mac check to do. See docs/PROGRESS.md and docs/compare-and-decline.md.
+- 19 December 2026: item 6 is built: a comparison page with each property against its type's median, decline alerts against the three-month average with thresholds in Settings, an Excel file and a line on the owner page. Owners see their own properties, by share. Checked on the Mac. See docs/PROGRESS.md and docs/compare-and-decline.md.
 
 ## What already exists
 

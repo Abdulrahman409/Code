@@ -1357,3 +1357,9 @@ Done:
 Item 6 is built (steps 1 to 3). Mac check to do: open Compare from the menu as the manager, look at the alerts and the type tables, download the Excel file, then sign in as an owner and look at the owner page line and the comparison. As the administrator, Settings shows the five decline thresholds.
 
 Open before the pilot (unchanged): the co-owned land threshold rule, the official vacant fee text, the official Jeddah and Dammam fee values.
+
+### Mac check: comparing properties and decline alerts (19 December 2026)
+
+Abdulrahman updated the Mac and confirmed item 6 works there: the comparison page, the decline alerts, the Excel file, the owner page line and the thresholds in Settings.
+
+Next: waiting on the open items before the pilot (co-owned land threshold rule, official vacant fee text, official Jeddah and Dammam fee values), or the next item from docs/AFTER-PILOT-PLAN.md.
