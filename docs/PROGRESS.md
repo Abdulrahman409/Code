@@ -1231,3 +1231,15 @@ Design gaps D are now all done (16 to 20). Next: your Mac check of D16 to D20 an
 - When the text arrives: match the base and rate exactly. If the base is annual rental value, add an "estimated annual rent" field per building, since a vacant building has no lease to read the rent from.
 
 Open questions (before the pilot): official vacant fee regulation text (base, rate, zones), co-owned land shares, official Jeddah and Dammam fee values.
+
+### Co-owned shares: decisions (19 December 2026)
+
+Decided with you:
+
+- Co-owners are always owners registered in the company. Any property type can be co-owned.
+- Shares are entered as parts of a total, as on the deed (3 of 8); the parts add up exactly to the total; the percentage shows beside it.
+- The owner already on the property stays its lead owner: their AI reading consent and classification rule apply to it, and agents pick them in the phone form and import. A property with no shares is 100% its lead owner's.
+- A co-owner sees the whole property (units, leases, files, the other co-owners' names and shares); their dashboards and reports count only their share of the money.
+- Split amounts: each part rounded down, the leftover halalas go one by one to the largest shares (ties by owner name), so parts always add up to the whole.
+- White land fee on a co-owned plot: "co-ownership rule pending" (no fee, out of totals, never 0) until you confirm from the regulation how a co-owned plot counts toward the 5,000 m2 threshold.
+- Plan: step 1 shares and access; step 2 money by share; step 3 white land and trends; step 4 tests and docs. Not yet: shares from Excel import or the phone form.
