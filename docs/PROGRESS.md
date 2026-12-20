@@ -1720,3 +1720,5 @@ Checked here: the script run twice in a scratch folder (second run refuses), the
 Not checked: the script on the Mac itself, two copies running side by side under Docker, and Safari with the second address. This container has no Docker service to start the stack.
 
 Next: run the one command from docs/LOCAL.md on the Mac and tell me what it prints.
+
+Confirmed on the Mac (20 December 2026): the second copy runs from its own folder and the booking calendars show. Still not checked: a live read of a real link from an app, and whether Gathern gives hosts a calendar link.
