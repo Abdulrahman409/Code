@@ -550,7 +550,28 @@ async function main() {
             createdById: manager.id,
           })),
         });
-        // Cleaning and supplies on the 5th of each month so far, named to the unit.
+        // Calendar links, only where calendars are invented (the demo): a real
+        // server would try to download these made-up addresses.
+        if (process.env.CALENDAR_SOURCE === "sample") {
+          const first = shortTermSeed === 1;
+          const made = [
+            `https://www.airbnb.com/calendar/ical/demo-${shortTermSeed}.ics${first ? "?stays=1+3,10+2,19+4" : ""}`,
+            // The first unit is also listed on a second app, with one night booked twice.
+            ...(first
+              ? ["https://admin.booking.com/hotel/ical.html?t=demo-1&stays=3+2&closed=10+2,19+4"]
+              : []),
+          ];
+          await db.calendarLink.createMany({
+            data: made.map((url) => ({
+              organizationId: org.id,
+              assetId: asset.id,
+              unitId: unit.id,
+              host: new URL(url).hostname.split(".").slice(-2).join("."),
+              url,
+              createdById: manager.id,
+            })),
+          });
+        }
         for (
           let m = new Date(shortTermStart.getTime() + 4 * DAY);
           m <= TODAY;

@@ -167,6 +167,8 @@ services:
       NODE_ENV: production
       ALLOW_DB_RESET: "true"
       SEED_PASSWORD: ${DEMO_SEED_PASSWORD:-Demo-Pass-2027}
+      # Sample calendar links are seeded only where calendars are invented.
+      CALENDAR_SOURCE: sample
     # The seed, then the fuller invented showcase portfolio (prisma/showcase.ts).
     command:
       [

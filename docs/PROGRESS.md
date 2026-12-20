@@ -1680,3 +1680,29 @@ So a direct link from our platform to the apps is not open to us today. Three ro
 3. Calendar links (iCal) that the apps give each host. Free, no partnership, refreshed every few hours. Dates only: live occupancy, no amounts and no guest data. Money still comes from the monthly statement. Whether Gathern gives such a link is not confirmed.
 
 Open question for you: which route to build first.
+
+### Build branch: booking calendars from the apps' calendar links (20 December 2026)
+
+Your choice: calendar links first (route 3). Built on claude/after-pilot-build; the pilot branch is unchanged. Rules and limits are in docs/booking-calendars.md.
+
+The idea: each booking app gives a host a calendar link for a listing. The manager pastes it against a short-term unit, the platform downloads it every few hours and shows the nights the apps count as taken. Dates only: no prices, no guest names. Income and the official occupancy figure still come from the monthly statement.
+
+- New page "Booking calendars" (/short-term/calendar) under Finance: units with a calendar, nights taken in the next 30 days, possible double bookings, the current and coming nights per unit and app, and the links with their last read and state.
+- The manager adds and removes links and can read one now. Owner and finance read only and never see the links. Agent, reviewer and administrator are refused.
+- A link must be https and on a listed app (Airbnb, Booking.com, Gathern, Agoda, Expedia, Vrbo, Almosafer). The server refuses anything else, re-checks every redirect and never fetches an address inside the machine or the office network.
+- The link is treated as a secret: hidden in part on screen, masked in the audit log. Entry titles and notes are read once to tell booked from closed and then dropped.
+- Two new tables (calendar links, calendar nights) with one migration. Three settings in .env.example: CALENDAR_REFRESH_MINUTES (180), CALENDAR_ALLOWED_HOSTS, CALENDAR_SOURCE.
+- The demo shows invented calendars and downloads nothing (CALENDAR_SOURCE=sample); its data has sample links, with one night booked twice so the alert shows.
+
+Choices I made that you may want changed:
+
+1. Calendar nights stay separate from the statement figures. Nothing on /short-term, net income or the frozen months changes.
+2. Only a unit let by the night now can take a link; at most 8 links per unit.
+3. A possible double booking is counted only when two apps both say "booked". Closed days are left out, since apps that copy each other's calendars show bookings that way. Booking.com shows its own bookings as closed days, so a clash between Booking.com and another app can be missed.
+4. Links are read when someone opens the page and the last read is older than the interval, not on a timer.
+
+Checked: 499 unit and integration tests (21 new). Full browser run: 328 passed and 3 failed; the 3 were the menu test's expected lists, which lacked the new entry. After adding it, the menu and calendar files passed 13 of 13; the full run was not repeated after that one-line test change. tsc and eslint clean. Arabic screenshot at 1366 wide looked right.
+
+Not checked: a real link from any app. This container cannot reach the apps, so the real download path (redirects, timeouts, size limit) is covered by unit tests of its checks only, not by a live read. Gathern's link is still unconfirmed.
+
+Next: your update on the Mac from the build branch, then one real Airbnb or Booking.com calendar link pasted on the main app to see a live read. Open question: does a Gathern host get a calendar link.

@@ -9,7 +9,7 @@ After-pilot item 11, rules agreed 19 December 2026. This note sets out how units
 - Short-term rentals (/short-term), in the menu under Finance after net income: one month at a time, per unit, per platform, and the last twelve months.
 - The Excel file of that page: three sheets (units, platforms, months).
 - Net income, the frozen months, and the property page (unit list and expenses).
-- No email or SMS. No link to any platform.
+- No email or SMS. No link to any platform in the pilot copy. On the build branch, booking apps' calendar links show coming nights (docs/booking-calendars.md); money still comes only from statements.
 
 ## Who does what
 
