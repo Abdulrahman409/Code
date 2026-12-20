@@ -6,6 +6,7 @@ import {
   expect,
   freshIp,
   one,
+  pool,
   signIn,
   test,
   userId,
@@ -63,6 +64,52 @@ test("an agent sends a new asset; sending it again keeps one entry", async ({ pa
     [clientRequestId],
   );
   expect(row).toEqual({ n: "1", status: "PENDING", files: "1" });
+});
+
+test("a try that stopped half way is finished by the next one, with no file lost", async ({
+  page,
+}) => {
+  await signIn(page, email("agent"));
+  const clientRequestId = randomUUID();
+  const entry = {
+    clientRequestId,
+    assetId: null,
+    newAsset: { ownerId: await ownerOfA(), type: "LAND" },
+    values: { code: `E2E-INT-${clientRequestId.slice(0, 8)}`, city: "riyadh", district: "النرجس" },
+  };
+  const first = await page.request.post("/api/intake", { multipart: body(entry) });
+  expect(first.status()).toBe(201);
+  const created = await first.json();
+
+  // As if the server had stopped after the asset and before the file was recorded.
+  await pool.query(`DELETE FROM "Attachment" WHERE "submissionId" = $1`, [created.submissionId]);
+  await pool.query(`UPDATE "Submission" SET "completedAt" = NULL WHERE id = $1`, [
+    created.submissionId,
+  ]);
+
+  // While the first try could still be running, the phone is told to wait and keeps its copy.
+  const early = await page.request.post("/api/intake", { multipart: body(entry) });
+  expect(early.status()).toBe(503);
+
+  // Later, the same entry is finished: the file is saved, and nothing is made twice.
+  await pool.query(
+    `UPDATE "Submission" SET "createdAt" = now() - interval '5 minutes' WHERE id = $1`,
+    [created.submissionId],
+  );
+  const later = await page.request.post("/api/intake", { multipart: body(entry) });
+  expect(later.status()).toBe(201);
+  expect(await later.json()).toEqual(created);
+  const row = await one<{ assets: string; files: string; done: boolean }>(
+    `SELECT (SELECT count(*) FROM "Asset" WHERE code = $2) AS assets,
+       (SELECT count(*) FROM "Attachment" WHERE "submissionId" = s.id) AS files,
+       s."completedAt" IS NOT NULL AS done
+     FROM "Submission" s WHERE s."clientRequestId" = $1`,
+    [clientRequestId, entry.values.code],
+  );
+  expect(row).toEqual({ assets: "1", files: "1", done: true });
+
+  const again = await page.request.post("/api/intake", { multipart: body(entry) });
+  expect(again.status()).toBe(200);
 });
 
 test("bad values come back as field errors the phone can show", async ({ page }) => {

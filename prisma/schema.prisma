@@ -773,6 +773,9 @@ model Submission {
   reviewer        User?            @relation("SubmissionReviewer", fields: [reviewerId], references: [id])
   reviewedAt      DateTime?
   returnReason    String?
+  /// Set when the asset and every file of the entry are saved. Until then a
+  /// retry from the phone finishes the entry instead of being told it arrived.
+  completedAt     DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 

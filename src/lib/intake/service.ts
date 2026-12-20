@@ -28,6 +28,10 @@ import { detectFileType, maxUploadBytes } from "@/lib/storage/file-type";
  *
  * The phone gives each entry its own request id. Sending the same entry again
  * (after a dropped connection) returns the first result and changes nothing.
+ * An entry counts as arrived only once every file is saved (completedAt). If
+ * an earlier try stopped half way, the next one finishes it: it adds the
+ * files that are missing and never repeats what was already written. The
+ * phone keeps its copy until then.
  *
  * For an existing asset only the fields the agent filled in change; blank
  * fields keep what the register already holds. That way an entry made offline
@@ -116,12 +120,27 @@ function isUniqueViolation(err: unknown, field?: string) {
   return JSON.stringify(err.meta ?? {}).includes(field);
 }
 
-async function previous(db: ScopedDb, user: UserContext, clientRequestId: string) {
-  const found = await db.submission.findFirst({
+/** Another try of the same entry is still being written: the phone waits and tries again. */
+export class IntakeBusyError extends Error {}
+
+/** A try with no result after this long has stopped; the next one takes over. */
+const STALE_MS = 60_000;
+
+type Claim = { id: string; assetId: string | null; completedAt: Date | null; createdAt: Date };
+
+async function findClaim(db: ScopedDb, user: UserContext, clientRequestId: string) {
+  return (await db.submission.findFirst({
     where: { clientRequestId, submittedById: user.userId },
-    select: { id: true, assetId: true },
-  });
-  return found?.assetId ? { submissionId: found.id, assetId: found.assetId, repeated: true } : null;
+    select: { id: true, assetId: true, completedAt: true, createdAt: true },
+  })) as Claim | null;
+}
+
+async function hasDetails(db: ScopedDb, assetId: string, type: AssetType) {
+  const where = { where: { assetId }, select: { assetId: true } } as never;
+  if (type === "LAND") return !!(await db.landDetails.findFirst(where));
+  if (type === "WAREHOUSE") return !!(await db.warehouseDetails.findFirst(where));
+  if (type === "BUILDING") return !!(await db.buildingDetails.findFirst(where));
+  return !!(await db.restHouseDetails.findFirst(where));
 }
 
 /** The reviewer set for the sending agent, if it is still an active reviewer. */
@@ -146,19 +165,34 @@ export async function submitEntry(
   files: IntakeFile[],
 ): Promise<IntakeResult> {
   if (!REQUEST_ID.test(entry.clientRequestId)) throw new InputError({ _form: "invalid" });
-  const again = await previous(db, user, entry.clientRequestId);
-  if (again) return again;
+  let claim = await findClaim(db, user, entry.clientRequestId);
+  if (claim?.completedAt && claim.assetId) {
+    return { submissionId: claim.id, assetId: claim.assetId, repeated: true };
+  }
+  if (claim && Date.now() - claim.createdAt.getTime() < STALE_MS) throw new IntakeBusyError();
+  if (claim && !claim.assetId && entry.assetId) {
+    // Cannot happen for an entry on an existing asset; start it again cleanly.
+    await db.submission.delete({ where: { id: claim.id } });
+    claim = null;
+  }
 
   const checkedFiles = checkFiles(files);
 
   // 1. Check the values exactly as the register forms do, before writing anything.
   let existing: { id: string; type: AssetType; reviewerId: string | null } | null = null;
+  let valuesWritten = false;
   let parsed;
   let entered: Record<string, string>;
   if (entry.assetId) {
     const asset = await db.asset.findFirst({ where: { id: entry.assetId } });
     if (!asset) throw new AccessDeniedError("Asset not found or not permitted");
-    assertMayEdit(user, asset.reviewStatus);
+    // An earlier try of this entry already wrote the values and sent the asset to review.
+    valuesWritten =
+      !!claim &&
+      asset.submittedById === user.userId &&
+      !!asset.submittedAt &&
+      asset.submittedAt >= claim.createdAt;
+    if (!valuesWritten) assertMayEdit(user, asset.reviewStatus);
     existing = { id: asset.id, type: asset.type, reviewerId: asset.reviewerId };
     const [land, warehouse, building, restHouse] = await Promise.all([
       db.landDetails.findFirst({ where: { assetId: asset.id } }),
@@ -204,83 +238,127 @@ export async function submitEntry(
 
   // 2. Claim the request id. A retry that arrives meanwhile finds this record.
   let submissionId: string;
-  try {
-    const submission = await db.submission.create({
-      data: {
-        assetId: existing?.id ?? null,
-        source: "WEB_FORM",
-        clientRequestId: entry.clientRequestId,
-        submittedById: user.userId,
-        enteredValues: entry.newAsset ? { ...entered, ...entry.newAsset } : entered,
-        reviewerId,
-        status: "PENDING",
-      } as Prisma.SubmissionUncheckedCreateInput,
-      select: { id: true },
-    });
-    submissionId = submission.id;
-  } catch (err) {
-    if (isUniqueViolation(err, "clientRequestId")) {
-      const found = await previous(db, user, entry.clientRequestId);
-      if (found) return found;
-      throw new InputError({ _form: "invalid" });
+  let assetId: string | null = claim?.assetId ?? null;
+  if (claim) {
+    submissionId = claim.id;
+  } else {
+    try {
+      const submission = await db.submission.create({
+        data: {
+          assetId: existing?.id ?? null,
+          source: "WEB_FORM",
+          clientRequestId: entry.clientRequestId,
+          submittedById: user.userId,
+          enteredValues: entry.newAsset ? { ...entered, ...entry.newAsset } : entered,
+          reviewerId,
+          status: "PENDING",
+        } as Prisma.SubmissionUncheckedCreateInput,
+        select: { id: true },
+      });
+      submissionId = submission.id;
+    } catch (err) {
+      // Another try claimed it a moment ago and is still writing.
+      if (isUniqueViolation(err, "clientRequestId")) throw new IntakeBusyError();
+      throw err;
     }
-    throw err;
   }
 
-  // 3. Write the asset, then the files. Undo the claim if the asset write fails.
-  const stored: string[] = [];
+  // 3. Write the asset, then the files, then mark the entry complete. Each
+  // step is skipped if an earlier try already did it.
   try {
     const sent = {
       reviewStatus: "PENDING" as const,
       submittedAt: new Date(),
       submittedById: user.userId,
     };
-    let assetId: string;
     if (existing) {
       assetId = existing.id;
-      await db.asset.update({ where: { id: assetId }, data: { ...common, ...sent } });
-      await upsertAssetDetails(db, assetId, parsed.type, details);
+      if (!valuesWritten) {
+        await db.asset.update({ where: { id: assetId }, data: { ...common, ...sent } });
+        await upsertAssetDetails(db, assetId, parsed.type, details);
+      }
     } else {
-      const asset = await db.asset.create({
-        data: {
-          ...common,
-          type: parsed.type,
-          ownerId: entry.newAsset!.ownerId,
-          // A new asset from the field belongs to the agent who found it.
-          agentId: user.role === "AGENT" ? user.agentId : null,
-          reviewerId,
-          ...sent,
-        } as Prisma.AssetUncheckedCreateInput,
-        select: { id: true },
-      });
-      assetId = asset.id;
-      await createAssetDetails(db, assetId, parsed.type, details);
-      await db.submission.update({ where: { id: submissionId }, data: { assetId } });
+      if (!assetId && claim && common.code) {
+        // The earlier try may have stopped between creating the asset and noting it here.
+        const made = await db.asset.findFirst({
+          where: {
+            code: common.code as string,
+            submittedById: user.userId,
+            createdAt: { gte: claim.createdAt },
+          },
+          select: { id: true },
+        });
+        assetId = made?.id ?? null;
+        if (assetId) await db.submission.update({ where: { id: submissionId }, data: { assetId } });
+      }
+      if (!assetId) {
+        const asset = await db.asset.create({
+          data: {
+            ...common,
+            type: parsed.type,
+            ownerId: entry.newAsset!.ownerId,
+            // A new asset from the field belongs to the agent who found it.
+            agentId: user.role === "AGENT" ? user.agentId : null,
+            reviewerId,
+            ...sent,
+          } as Prisma.AssetUncheckedCreateInput,
+          select: { id: true },
+        });
+        assetId = asset.id;
+        // Noted at once, so a later try finds this asset instead of making a second one.
+        await db.submission.update({ where: { id: submissionId }, data: { assetId } });
+      }
+      if (!(await hasDetails(db, assetId, parsed.type))) {
+        await createAssetDetails(db, assetId, parsed.type, details);
+      }
     }
 
+    const saved = await db.attachment.findMany({
+      where: { submissionId },
+      select: { kind: true, checksumSha256: true },
+    });
+    // How many of each file an earlier try already saved. Counted, not a set:
+    // one entry may carry the same image twice, as two kinds or two photos.
+    const have = new Map<string, number>();
+    for (const a of saved) {
+      const k = `${a.kind}:${a.checksumSha256}`;
+      have.set(k, (have.get(k) ?? 0) + 1);
+    }
     const storage = getStorage();
     for (const f of checkedFiles) {
+      const checksum = sha256(f.bytes);
+      const already = have.get(`${f.kind}:${checksum}`) ?? 0;
+      if (already > 0) {
+        have.set(`${f.kind}:${checksum}`, already - 1);
+        continue;
+      }
       const key = `org/${user.organizationId}/assets/${assetId}/${randomUUID()}.${f.type.ext}`;
       await storage.put(key, f.bytes);
-      stored.push(key);
-      await db.attachment.create({
-        data: {
-          assetId,
-          submissionId,
-          kind: f.kind,
-          storageKey: key,
-          fileName: cleanFileName(f.name, f.type.ext),
-          mimeType: f.type.mime,
-          sizeBytes: f.bytes.length,
-          checksumSha256: sha256(f.bytes),
-          uploadedById: user.userId,
-        } as never,
-      });
+      try {
+        await db.attachment.create({
+          data: {
+            assetId,
+            submissionId,
+            kind: f.kind,
+            storageKey: key,
+            fileName: cleanFileName(f.name, f.type.ext),
+            mimeType: f.type.mime,
+            sizeBytes: f.bytes.length,
+            checksumSha256: checksum,
+            uploadedById: user.userId,
+          } as never,
+        });
+      } catch (err) {
+        // Only the file with no record is removed; files already recorded stay.
+        await storage.remove(key).catch(() => undefined);
+        throw err;
+      }
     }
+    await db.submission.update({ where: { id: submissionId }, data: { completedAt: new Date() } });
     return { submissionId, assetId, repeated: false };
   } catch (err) {
-    for (const key of stored) await getStorage().remove(key);
-    if (stored.length === 0) {
+    // Nothing lasting was written: drop the claim so the entry can start again.
+    if (!assetId) {
       await db.submission.delete({ where: { id: submissionId } }).catch(() => undefined);
     }
     if (isUniqueViolation(err, "code")) throw new InputError({ code: "duplicate" });

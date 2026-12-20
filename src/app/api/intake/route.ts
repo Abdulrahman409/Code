@@ -3,7 +3,7 @@ import { z } from "zod";
 import { readSubmission } from "@/lib/ai-reading/service";
 import { protectedRoute } from "@/lib/authz/guard";
 import { InputError } from "@/lib/authz/types";
-import { MAX_FILES, submitEntry, type IntakeFile } from "@/lib/intake/service";
+import { IntakeBusyError, MAX_FILES, submitEntry, type IntakeFile } from "@/lib/intake/service";
 import { maxUploadBytes } from "@/lib/storage/file-type";
 import { ASSET_TYPES } from "@/lib/register/constants";
 
@@ -23,7 +23,8 @@ const entrySchema = z.object({
  * then any number of "file" parts, each with a "kind" part in the same order.
  *
  * 201 with { submissionId, assetId } for a new entry; 200 with the same body
- * when the phone sends an entry again that already arrived. 400 with field
+ * when the phone sends an entry again that already arrived in full. 503 while
+ * an earlier try of the same entry is still being saved. 400 with field
  * errors the phone shows to the agent; 403 outside the user's scope.
  * When the owner has consented, deeds and leases are then read by AI
  * (src/lib/ai-reading/service.ts).
@@ -82,6 +83,13 @@ export const POST = protectedRoute(
     } catch (err) {
       if (err instanceof InputError) {
         return NextResponse.json({ error: "invalid", fieldErrors: err.fields }, { status: 400 });
+      }
+      if (err instanceof IntakeBusyError) {
+        // An earlier try of this entry is still being saved; the phone keeps it and tries again.
+        return NextResponse.json(
+          { error: "busy" },
+          { status: 503, headers: { "Retry-After": "60" } },
+        );
       }
       throw err;
     }
