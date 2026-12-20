@@ -139,6 +139,41 @@ test("admin reset issues a temporary password that must be changed at next sign-
   expect(await auditCount("SIGN_IN", target)).toBeGreaterThanOrEqual(2);
 });
 
+test("a user cannot rename themself through the sign-in service", async ({ page, baseURL }) => {
+  const address = email("finance", "a");
+  await signIn(page, address);
+  const before = await one<{ name: string }>(`SELECT name FROM "user" WHERE email = $1`, [address]);
+  const res = await page.request.post("/api/auth/update-user", {
+    data: { name: "اسم آخر" },
+    headers: { Origin: baseURL! },
+  });
+  expect(res.status()).toBe(403);
+  expect(
+    await one<{ name: string }>(`SELECT name FROM "user" WHERE email = $1`, [address]),
+  ).toEqual(before);
+});
+
+test("a password changed through the sign-in service directly is logged too", async ({
+  page,
+  baseURL,
+}) => {
+  const address = email("finance", "a");
+  await signIn(page, address);
+  const before = await auditCount("PASSWORD_CHANGED", address);
+  const there = await page.request.post("/api/auth/change-password", {
+    data: { currentPassword: PASSWORD, newPassword: "Another-Pass-2027" },
+    headers: { Origin: baseURL! },
+  });
+  expect(there.status()).toBe(200);
+  expect(await auditCount("PASSWORD_CHANGED", address)).toBe(before + 1);
+  // Put the seed password back for the other tests.
+  const back = await page.request.post("/api/auth/change-password", {
+    data: { currentPassword: "Another-Pass-2027", newPassword: PASSWORD },
+    headers: { Origin: baseURL! },
+  });
+  expect(back.status()).toBe(200);
+});
+
 test("sign-in and sign-out are logged", async ({ page }) => {
   const address = email("owner", "b");
   const inBefore = await auditCount("SIGN_IN", address);

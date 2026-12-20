@@ -120,6 +120,11 @@ export const auth = betterAuth({
         }
         return;
       }
+      // A user's name and details are set by the admin, on audited screens.
+      // The library's own "update user" call would change them with no trace.
+      if (ctx.path === "/update-user") {
+        throw new APIError("FORBIDDEN", { message: "Not available" });
+      }
       if (ctx.path !== "/sign-out") return;
       const session = await auth.api.getSession({ headers: ctx.headers ?? new Headers() });
       if (!session) return;
@@ -133,8 +138,27 @@ export const auth = betterAuth({
       });
     }),
     after: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== "/sign-in/email") return;
       const returned = ctx.context.returned;
+      if (ctx.path === "/change-password") {
+        // Recorded here, so a change made through the sign-in service
+        // directly is logged like one made on the change-password page.
+        const changed = ctx.context.session?.user as
+          { id: string; organizationId?: string } | undefined;
+        if (returned instanceof Error || !changed) return;
+        await rootDb.user.update({
+          where: { id: changed.id },
+          data: { mustChangePassword: false },
+        });
+        await writeAudit({
+          organizationId: changed.organizationId ?? null,
+          userId: changed.id,
+          action: "PASSWORD_CHANGED",
+          entity: "User",
+          entityId: changed.id,
+        });
+        return;
+      }
+      if (ctx.path !== "/sign-in/email") return;
       if (!(returned instanceof Error)) return;
       // A try refused by the limit is not another failed try.
       if (returned instanceof APIError && returned.status === "TOO_MANY_REQUESTS") return;

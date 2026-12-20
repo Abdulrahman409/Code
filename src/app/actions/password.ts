@@ -4,8 +4,6 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/authz/guard";
-import { writeAudit } from "@/lib/db/audit";
-import { rootDb } from "@/lib/db/client";
 
 type State = { error: "mismatch" | "tooShort" | "failed" } | null;
 
@@ -26,13 +24,7 @@ export async function changePasswordAction(_prev: State, formData: FormData): Pr
   } catch {
     return { error: "failed" };
   }
-  await rootDb.user.update({ where: { id: user.userId }, data: { mustChangePassword: false } });
-  await writeAudit({
-    organizationId: user.organizationId,
-    userId: user.userId,
-    action: "PASSWORD_CHANGED",
-    entity: "User",
-    entityId: user.userId,
-  });
+  // The "must change" mark is cleared and the change logged by the sign-in
+  // service itself (src/lib/auth.ts), whichever way the change was made.
   redirect("/");
 }
