@@ -66,16 +66,21 @@ Backup: take one now (see "Taking a backup" below).
    the number of assets, units and new owners must match the client's file.
    Rows rejected with a reason are fixed in the file and uploaded again, not
    typed in afterwards.
-3. Confirm. The assets land as drafts. Settle duplicate codes on the import
-   page.
+3. Confirm. The assets go to the review queue, each to be approved on its
+   own. Settle duplicate codes on the import page.
 4. Repeat for the other owners, one file at a time.
 5. Mark co-owned assets and their shares, and give rest houses and
    short-term units their settings, on each asset page.
 6. Assign an agent to each asset, and a reviewer to each agent on the
-   agents page.
+   agents page, in either order. An imported asset has no reviewer of its
+   own: it takes its agent's reviewer, and only then does it show in that
+   reviewer's queue. The manager cannot approve assets they imported, so an
+   asset left without an agent, or with an agent who has no reviewer, stays
+   waiting.
 
 Check: "تقدم الحصر" (census progress) shows every imported asset; the count
-per owner matches the client's file; no duplicate codes wait for review.
+per owner matches the client's file; no duplicate codes wait for review;
+the reviewer's queue ("المراجعة") shows the imported assets.
 
 Backup: take one now.
 

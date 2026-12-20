@@ -143,6 +143,65 @@ test("without a reviewer set, a phone entry waits for the portfolio manager", as
   expect(await assetReviewer(code)).toEqual({ asset: null, submission: null });
 });
 
+/**
+ * Decided 20 December 2026: an asset with no reviewer takes the agent's
+ * reviewer when the manager assigns the agent, or when the agent's reviewer
+ * is set afterwards. The manager's own entries and imports arrive with no
+ * reviewer, and the manager cannot approve them, so without this they would
+ * wait in a queue no reviewer sees.
+ */
+const ASSIGN = '[data-testid="assign-agent-form"]';
+
+async function assign(page: Page, code: string, agentId: string) {
+  const asset = await one<{ id: string }>(`SELECT id FROM "Asset" WHERE code = $1`, [code]);
+  await page.goto(`/assets/${asset.id}`);
+  await page.locator(`${ASSIGN} select[name="agentId"]`).selectOption(agentId);
+  await page.locator(`${ASSIGN} button[type="submit"]`).click();
+  await expect(page.locator(ASSIGN).getByTestId("action-result")).toHaveText("تم الحفظ.");
+}
+
+test("assigning an agent gives an asset with no reviewer that agent's reviewer", async ({
+  page,
+  browser,
+}) => {
+  const agent = await agentA1();
+  const reviewer = await userId(email("reviewer"));
+  await setReviewer(agent, reviewer);
+
+  await signIn(page, email("manager"));
+  const code = await sendNewAsset(page);
+  expect((await assetReviewer(code)).asset).toBeNull();
+  await assign(page, code, agent);
+  expect((await assetReviewer(code)).asset).toBe(reviewer);
+
+  // The reviewer now finds the manager's entry in their queue.
+  const context = await browser.newContext({
+    extraHTTPHeaders: { "x-forwarded-for": "10.210.1.3" },
+  });
+  const reviewerPage = await context.newPage();
+  await signIn(reviewerPage, email("reviewer"));
+  await reviewerPage.goto("/review");
+  await expect(reviewerPage.getByText(code)).toBeVisible();
+  await context.close();
+});
+
+test("setting an agent's reviewer later reaches that agent's waiting assets", async ({ page }) => {
+  const agent = await agentA1();
+  const reviewer = await userId(email("reviewer"));
+  await setReviewer(agent, null);
+
+  await signIn(page, email("manager"));
+  const code = await sendNewAsset(page);
+  await assign(page, code, agent);
+  expect((await assetReviewer(code)).asset).toBeNull();
+
+  await page.goto("/agents");
+  await rowForm(page, agent).locator("select").selectOption(reviewer);
+  await rowForm(page, agent).locator('button[type="submit"]').click();
+  await expect(rowForm(page, agent).getByTestId("action-result")).toHaveText("تم الحفظ.");
+  expect((await assetReviewer(code)).asset).toBe(reviewer);
+});
+
 test("a reviewer from another organization cannot be set", async ({ page }) => {
   const agent = await agentA1();
   const reviewerB = await userId(email("reviewer", "b"));
