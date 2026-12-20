@@ -1543,4 +1543,4 @@ Done:
 
 Not checked here: a real iPhone or Android phone installing the certificate, and macOS's own name and address lookups (this machine is Linux). That is your check on the Mac.
 
-Next: your Mac check of the office network, then the Arabic onboarding guide for the client's reviewer and the full-cycle browser test.
+Next: your Mac check of the office network, then the Arabic onboarding guide for the client's reviewer and the full-cycle browser test. **Checked on the Mac and an iPhone, 20 December 2026: the office network works.**
