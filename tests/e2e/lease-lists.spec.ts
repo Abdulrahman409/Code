@@ -1,4 +1,5 @@
 import {
+  clickNav,
   assetId,
   email,
   expect,
@@ -74,7 +75,7 @@ test.beforeAll(async () => {
 
 test("manager sees the three lists with the hand-calculated figures", async ({ page }) => {
   await signIn(page, email("manager"));
-  await page.getByTestId("nav-leases").click();
+  await clickNav(page, "leases");
   await expect(page.getByTestId("page-leases")).toBeVisible();
 
   const past = rowOf("arrears-list", PAST)(page);

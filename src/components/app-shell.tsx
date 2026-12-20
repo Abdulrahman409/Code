@@ -23,6 +23,19 @@ import type { Brand } from "@/lib/branding";
  */
 const noSubscribe = () => () => {};
 
+/** Which menu groups the user left open, kept on this device. */
+const OPEN_GROUPS_KEY = "menu-open-groups";
+
+function storedGroups(): string[] | null {
+  try {
+    const raw = window.localStorage.getItem(OPEN_GROUPS_KEY);
+    const list: unknown = raw ? JSON.parse(raw) : null;
+    return Array.isArray(list) ? list.filter((k) => typeof k === "string") : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AppShell({
   groups,
   brand,
@@ -60,6 +73,29 @@ export function AppShell({
     .filter(matches)
     .sort((a, b) => b.length - a.length)[0];
   const isActive = (href: string) => href === current;
+  const currentGroup = groups.find((g) => g.items.some((i) => i.href === current))?.key ?? null;
+
+  // Each group folds under its heading. The group of the current page starts
+  // open and the rest folded; what the user opens or folds is kept on this
+  // device. Moving to a page in a folded group opens that group.
+  const [openGroups, setOpenGroups] = useState<string[]>(currentGroup ? [currentGroup] : []);
+  useEffect(() => {
+    const stored = storedGroups();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read from the device after the first paint
+    setOpenGroups((now) => [
+      ...new Set([...(stored ?? now), ...(currentGroup ? [currentGroup] : [])]),
+    ]);
+  }, [currentGroup]);
+  const toggleGroup = (key: string) =>
+    setOpenGroups((now) => {
+      const next = now.includes(key) ? now.filter((k) => k !== key) : [...now, key];
+      try {
+        window.localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(next));
+      } catch {
+        // Private browsing: the choice lasts for this visit only.
+      }
+      return next;
+    });
 
   // The highlight behind the current page slides to the new entry when the
   // page changes. Until the scripts run, the entry itself carries the
@@ -72,7 +108,8 @@ export function AppShell({
     if (!list || !marker) return;
     const place = (instant: boolean) => {
       const current = list.querySelector<HTMLElement>('a[aria-current="page"]');
-      if (!current) {
+      // No highlight when the current page's group is folded.
+      if (!current || getComputedStyle(current).visibility === "hidden") {
         marker.style.opacity = "0";
         return;
       }
@@ -90,7 +127,7 @@ export function AppShell({
     const resized = new ResizeObserver(() => place(true));
     resized.observe(list);
     return () => resized.disconnect();
-  }, [pathname]);
+  }, [pathname, openGroups]);
 
   return (
     <div className="min-h-screen lg:flex print:block">
@@ -174,39 +211,69 @@ export function AppShell({
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 rounded-md bg-white/12 opacity-0 transition-[transform,height,opacity] duration-300 ease-out before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand-200"
             />
-            {groups.map((group) => (
-              <div
-                key={group.key}
-                className="mt-3 border-t border-white/10 pt-3 first:mt-0 first:border-t-0 first:pt-0"
-              >
-                <p className="px-3 pb-1.5 text-xs font-medium text-brand-200">
-                  {t(`nav.groups.${group.key}`)}
-                </p>
-                <ul className="flex flex-col gap-0.5">
-                  {group.items.map((item) => {
-                    const active = isActive(item.href);
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          data-testid={`nav-${item.key}`}
-                          aria-current={active ? "page" : undefined}
-                          onClick={() => setOpen(false)}
-                          className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-150 [&_svg]:transition-opacity ${
-                            active
-                              ? "bg-white/12 font-semibold text-white before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand-200 group-data-[marker=on]/menu:bg-transparent group-data-[marker=on]/menu:before:hidden"
-                              : "text-brand-100 hover:bg-white/8 hover:text-white [&_svg]:opacity-75 hover:[&_svg]:opacity-100"
-                          }`}
-                        >
-                          <Icon name={item.icon} />
-                          {t(`nav.${item.key}`)}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
+            {groups.map((group) => {
+              const expanded = openGroups.includes(group.key);
+              const holdsCurrent = group.key === currentGroup;
+              return (
+                <div
+                  key={group.key}
+                  data-testid={`nav-group-${group.key}`}
+                  className="mt-2 border-t border-white/10 pt-2 first:mt-0 first:border-t-0 first:pt-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.key)}
+                    aria-expanded={expanded}
+                    aria-controls={`nav-items-${group.key}`}
+                    data-testid="nav-group-toggle"
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-start text-xs font-medium transition-colors hover:bg-white/8 hover:text-white ${
+                      holdsCurrent && !expanded ? "text-white" : "text-brand-200"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      {t(`nav.groups.${group.key}`)}
+                      {holdsCurrent && !expanded && (
+                        <span className="size-1.5 rounded-full bg-brand-200" aria-hidden />
+                      )}
+                    </span>
+                    <Icon
+                      name="chevronDown"
+                      className={`size-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  <div
+                    id={`nav-items-${group.key}`}
+                    className={`grid transition-[grid-template-rows,visibility] duration-200 ease-out motion-reduce:transition-none ${
+                      expanded ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+                    }`}
+                  >
+                    <ul className="flex min-h-0 flex-col gap-0.5 overflow-hidden">
+                      {group.items.map((item) => {
+                        const active = isActive(item.href);
+                        return (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              data-testid={`nav-${item.key}`}
+                              aria-current={active ? "page" : undefined}
+                              onClick={() => setOpen(false)}
+                              className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-150 [&_svg]:transition-opacity ${
+                                active
+                                  ? "bg-white/12 font-semibold text-white before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand-200 group-data-[marker=on]/menu:bg-transparent group-data-[marker=on]/menu:before:hidden"
+                                  : "text-brand-100 hover:bg-white/8 hover:text-white [&_svg]:opacity-75 hover:[&_svg]:opacity-100"
+                              }`}
+                            >
+                              <Icon name={item.icon} />
+                              {t(`nav.${item.key}`)}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </nav>
 

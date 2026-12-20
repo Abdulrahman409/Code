@@ -1647,3 +1647,16 @@ Also noted, no code: your questions on live booking feeds and on features beyond
 Still open from the review: item 7 (four narrow timing gaps) and item 9 (update.sh follows the working branch; custom folders inside the project folder).
 
 Next: your update on the Mac, then a separate build branch for the after-pilot features, as you asked, and your choice of the first feature.
+
+### Side menu groups fold (20 December 2026)
+
+Your request: make the side menu's sub-items collapsible into the main headings.
+
+- Each group heading is now a button with an arrow. The group of the page you are on starts open and the others folded. What you open or fold is kept on that device. Going to a page in a folded group opens it. A folded group that holds the current page shows a dot beside its name.
+- Same on the phone drawer. No new wording was needed.
+
+Checked: the 8 browser spec files that use the menu, 30 of 30 (1 new: folding, keeping the choice, opening on navigation), and screenshots in Arabic at 1366 by 768. The full run was not repeated for this change alone.
+
+Branches: the pilot stays on claude/confident-einstein-didvl7. After-pilot features are built on claude/after-pilot-build, started from this point, so the pilot copy you show around does not change under you. Pilot fixes go to the pilot branch first and are then brought into the build branch.
+
+Next: your update on the Mac and a look at the menu, then your choice of the first after-pilot feature (docs/DIRECTION.md items 14 to 20, or an earlier one).

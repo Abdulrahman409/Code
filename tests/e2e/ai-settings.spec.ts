@@ -1,5 +1,6 @@
 import type { Browser } from "@playwright/test";
 import {
+  clickNav,
   deniedCount,
   email,
   expect,
@@ -140,7 +141,7 @@ test("only the administrator can change the threshold", async ({ browser, baseUR
 test("the manager records and withdraws an owner's consent", async ({ page }) => {
   await signIn(page, email("manager"));
   await page.goto("/assets");
-  await page.getByTestId("nav-owners").click();
+  await clickNav(page, "owners");
   const row = page.locator(`[data-testid="owner-row"]`).first();
   await expect(row.getByTestId("consent-status")).toHaveText("غير موافق");
   await row.getByTestId("change-consent").click();

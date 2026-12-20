@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { email, expect, one, signIn, test } from "../support/e2e";
+import { email, expect, one, signIn, test, clickNav } from "../support/e2e";
 
 /**
  * Phase 6 "done when", on invented documents (your decision, 16 December
@@ -31,7 +31,7 @@ const file = (id: string) => ({
 
 async function openIntake(page: Page) {
   await page.getByTestId("menu-open").click();
-  await page.getByTestId("nav-intake").click();
+  await clickNav(page, "intake");
   await expect(page.getByTestId("page-intake")).toBeVisible();
   await expect(page.getByTestId("context-age")).toBeVisible();
 }

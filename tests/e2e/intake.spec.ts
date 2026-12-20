@@ -1,6 +1,16 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { assetId, email, expect, freshIp, one, signIn, test, type RoleKey } from "../support/e2e";
+import {
+  assetId,
+  email,
+  expect,
+  freshIp,
+  one,
+  signIn,
+  test,
+  type RoleKey,
+  clickNav,
+} from "../support/e2e";
 import { PNG } from "../support/files";
 
 /**
@@ -19,7 +29,7 @@ const FENCING = `سور اختبار ${randomUUID().slice(0, 6)}`;
 async function openIntake(page: Page) {
   // On a phone the side menu folds behind the menu button.
   await page.getByTestId("menu-open").click();
-  await page.getByTestId("nav-intake").click();
+  await clickNav(page, "intake");
   await expect(page.getByTestId("page-intake")).toBeVisible();
   await expect(page.getByTestId("context-age")).toBeVisible();
 }

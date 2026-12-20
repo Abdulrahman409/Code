@@ -34,6 +34,7 @@ const PATHS = {
   printer: "M7 9V3h10v6M7 18H4v-7a2 2 0 012-2h12a2 2 0 012 2v7h-3M7 14h10v7H7z",
   download: "M12 3v12M7 10l5 5 5-5M4 17v3h16v-3",
   close: "M6 6l12 12M18 6L6 18",
+  chevronDown: "M6 9l6 6 6-6",
   signOut: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
   mail: "M3 6h18v12H3zM3 7l9 6 9-6",
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 018 0v4",

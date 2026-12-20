@@ -66,6 +66,16 @@ export async function signIn(page: Page, address: string, password = PASSWORD) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
 }
 
+/** Clicks a side menu link, opening its group first if the group is folded. */
+export async function clickNav(page: Page, key: string) {
+  const link = page.getByTestId(`nav-${key}`);
+  const toggle = link
+    .locator('xpath=ancestor::div[starts-with(@data-testid, "nav-group-")]')
+    .getByTestId("nav-group-toggle");
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await link.click();
+}
+
 /** Reads every named field of a server action form, as the browser would send it. */
 export async function formFields(page: Page, selector: string): Promise<Record<string, string>> {
   return page.$$eval(`${selector} [name]`, (els) =>

@@ -1,6 +1,16 @@
 import { randomUUID } from "node:crypto";
 import type { Browser, Page } from "@playwright/test";
-import { email, expect, freshIp, one, pool, signIn, test, type RoleKey } from "../support/e2e";
+import {
+  email,
+  expect,
+  freshIp,
+  one,
+  pool,
+  signIn,
+  test,
+  type RoleKey,
+  clickNav,
+} from "../support/e2e";
 import { PNG } from "../support/files";
 
 /**
@@ -80,7 +90,7 @@ test("an agent's phone entry goes through review and reaches the owner with its 
   ).ownerId;
   const agent = await as(browser, baseURL!, "agent", true);
   await agent.getByTestId("menu-open").click();
-  await agent.getByTestId("nav-intake").click();
+  await clickNav(agent, "intake");
   await expect(agent.getByTestId("page-intake")).toBeVisible();
   await agent.getByTestId("mode-new").click();
   await agent.getByTestId("intake-owner").selectOption(ownerId);

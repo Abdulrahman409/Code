@@ -1,4 +1,13 @@
-import { email, expect, freshIp, ROLE_KEYS, signIn, test, type RoleKey } from "../support/e2e";
+import {
+  clickNav,
+  email,
+  expect,
+  freshIp,
+  ROLE_KEYS,
+  signIn,
+  test,
+  type RoleKey,
+} from "../support/e2e";
 
 /**
  * Phase 1 acceptance: a test user for each role signs in and sees only what
@@ -194,8 +203,36 @@ test("on a phone the menu folds behind a button and marks the current page", asy
   await expect(page.getByTestId("nav-leases")).not.toBeInViewport();
   await page.getByTestId("menu-open").click();
   await expect(page.getByTestId("nav-assets")).toHaveAttribute("aria-current", "page");
-  await page.getByTestId("nav-leases").click();
+  await clickNav(page, "leases");
   await expect(page).toHaveURL(/\/leases$/);
   await expect(page.getByTestId("nav-leases")).not.toBeInViewport();
   await context.close();
+});
+
+test("menu groups fold under their headings, and the choice is kept", async ({ page }) => {
+  await signIn(page, email("manager"));
+  await page.goto("/assets");
+  const group = (key: string) =>
+    page.getByTestId(`nav-group-${key}`).getByTestId("nav-group-toggle");
+  // The current page's group is open; the others start folded.
+  await expect(group("assets")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("nav-assets")).toBeVisible();
+  await expect(group("finance")).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByTestId("nav-fees")).toBeHidden();
+
+  await group("finance").click();
+  await expect(page.getByTestId("nav-fees")).toBeVisible();
+  await group("assets").click();
+  await expect(page.getByTestId("nav-assets")).toBeHidden();
+
+  // Kept after a reload, and the group of the page being shown opens again.
+  await page.reload();
+  await expect(page.getByTestId("nav-fees")).toBeVisible();
+  await expect(group("assets")).toHaveAttribute("aria-expanded", "true");
+
+  // Going to a page in a folded group opens that group.
+  await group("finance").click();
+  await page.goto("/fees");
+  await expect(group("finance")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("nav-fees")).toHaveAttribute("aria-current", "page");
 });
