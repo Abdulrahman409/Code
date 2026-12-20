@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { hashPassword } from "@/lib/auth";
 import { deny, protectedAction } from "@/lib/authz/guard";
-import { InputError } from "@/lib/authz/types";
+import { assertEmailFree } from "@/lib/admin/email-free";
 import { writeAudit } from "@/lib/db/audit";
 import { rootDb } from "@/lib/db/client";
 import type { ScopedDb } from "@/lib/db/scoped";
@@ -39,10 +39,7 @@ export const grantOwnerAccessAction = protectedAction(
     // Scoped lookup: an owner from another organization is not found.
     const owner = await db.owner.findFirst({ where: { id: input.ownerId }, select: { id: true } });
     if (!owner) deny();
-    // Email addresses are unique across the whole server.
-    if (await rootDb.user.findUnique({ where: { email: input.email }, select: { id: true } })) {
-      throw new InputError({ email: "emailTaken" });
-    }
+    await assertEmailFree(input.email, user.organizationId);
 
     const password = generateTempPassword();
     const hash = await hashPassword(password);

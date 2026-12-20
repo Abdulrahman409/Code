@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { hashPassword } from "@/lib/auth";
 import { deny, protectedAction } from "@/lib/authz/guard";
-import { InputError } from "@/lib/authz/types";
+import { assertEmailFree } from "@/lib/admin/email-free";
 import { writeAudit } from "@/lib/db/audit";
 import { rootDb } from "@/lib/db/client";
 import { generateTempPassword } from "@/lib/temp-password";
@@ -60,10 +60,7 @@ export const addUserAction = protectedAction(
     role: z.enum(STAFF_ROLES, { message: "err.required" }),
   }),
   async ({ user, db, input }) => {
-    // Email addresses are unique across the whole server.
-    if (await rootDb.user.findUnique({ where: { email: input.email }, select: { id: true } })) {
-      throw new InputError({ email: "emailTaken" });
-    }
+    await assertEmailFree(input.email, user.organizationId);
     const agent =
       input.role === "AGENT"
         ? await db.agent.create({
@@ -77,19 +74,21 @@ export const addUserAction = protectedAction(
         : null;
     const password = generateTempPassword();
     const hash = await hashPassword(password);
-    const created = await db.user.create({
-      data: {
-        organizationId: user.organizationId,
-        name: input.name,
-        email: input.email,
-        emailVerified: true,
-        role: input.role,
-        agentId: agent?.id ?? null,
-        mustChangePassword: true,
-      },
-      select: { id: true },
-    });
+    let createdId: string | null = null;
     try {
+      const created = await db.user.create({
+        data: {
+          organizationId: user.organizationId,
+          name: input.name,
+          email: input.email,
+          emailVerified: true,
+          role: input.role,
+          agentId: agent?.id ?? null,
+          mustChangePassword: true,
+        },
+        select: { id: true },
+      });
+      createdId = created.id;
       // Authentication tables are not reachable through the scoped client.
       await rootDb.account.create({
         data: {
@@ -100,7 +99,10 @@ export const addUserAction = protectedAction(
         },
       });
     } catch (err) {
-      await rootDb.user.delete({ where: { id: created.id } });
+      // Nothing half made is left: neither a user who cannot sign in nor an
+      // agent record with no user behind it.
+      if (createdId) await rootDb.user.delete({ where: { id: createdId } });
+      if (agent) await db.agent.delete({ where: { id: agent.id } });
       throw err;
     }
     revalidatePath("/admin/users");

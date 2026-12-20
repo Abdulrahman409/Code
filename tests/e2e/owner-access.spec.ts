@@ -169,10 +169,19 @@ test("an email already used by another account is refused", async ({ page }) => 
   await page.goto(`/owners/${ownerId}/access`);
   const form = page.getByTestId("grant-access-form");
   await form.locator('input[name="name"]').fill("اسم");
-  await form.locator('input[name="email"]').fill(email("finance", "b"));
+  // An address of this company is named as taken.
+  await form.locator('input[name="email"]').fill(email("finance"));
   await page.getByTestId("grant-access").click();
   await expect(form.getByRole("alert").last()).toHaveText("هذا البريد مستخدم لحساب آخر.");
+  // Another company's address is refused without saying it exists there.
+  await form.locator('input[name="name"]').fill("اسم");
+  await form.locator('input[name="email"]').fill(email("finance", "b"));
+  await page.getByTestId("grant-access").click();
+  await expect(form.getByRole("alert").last()).toHaveText(
+    "لا يمكن استخدام هذا البريد. أدخل بريدًا آخر.",
+  );
   expect((await accountOf(email("finance", "b"))).role).toBe("FINANCE");
+  expect((await accountOf(email("finance"))).role).toBe("FINANCE");
 });
 
 test("another organization's owner cannot be given access", async ({ page }) => {
