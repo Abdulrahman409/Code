@@ -86,7 +86,9 @@ Backup: take one now.
    the image is read and the fields are suggested; otherwise the reviewer
    keys them by hand.
 2. The reviewer opens "المراجعة" and approves, corrects or returns each
-   draft with a reason. Nobody approves their own change.
+   draft with a reason. A change the portfolio manager made needs someone
+   else to approve it. Give the reviewer the Arabic guide first:
+   [client/pilot/reviewer-guide.md](client/pilot/reviewer-guide.md).
 
 Check: the review queue is empty; three assets picked at random have the
 deed number, area and city that the deed itself shows.

@@ -1544,3 +1544,15 @@ Done:
 Not checked here: a real iPhone or Android phone installing the certificate, and macOS's own name and address lookups (this machine is Linux). That is your check on the Mac.
 
 Next: your Mac check of the office network, then the Arabic onboarding guide for the client's reviewer and the full-cycle browser test. **Checked on the Mac and an iPhone, 20 December 2026: the office network works.**
+
+### Onboarding pack and full-cycle test (20 December 2026)
+
+Done:
+
+- Browser test of the whole cycle (tests/e2e/full-cycle.spec.ts): an agent on a phone-sized screen enters a new land plot with its deed image; it waits for review with its file attached; the manager sees its fee as awaiting approval; the reviewer approves it from the queue; the owner then sees the plot in the asset tree, its fee due on the fees page (SAR 300,000.00) and the same fee on the plot page; the change history names both the agent and the reviewer. The test gives agent A a default reviewer first, as the admin does on the agents page, and puts the old value back after. Passing, together with the intake, review and fee specs.
+- Arabic guide for the client's reviewer (docs/client/pilot/reviewer-guide.md): the office Wi-Fi, installing the certificate on each kind of device, first sign-in and the new password, how assets reach the queue, what to check against the deed and lease, the AI reading marks, approve, return with a clear reason (with examples), correcting directly, the messages that can appear, working rules, and a first-week plan. Every label matches the screens. Linked from docs/PILOT.md stage 3 and docs/client/README.md.
+- docs/PILOT.md stage 3 said nobody approves their own change. The code blocks only the portfolio manager from approving a change they made; a reviewer may correct a pending asset and then approve it. The document now says what the code does.
+
+Seen on the way: one test in review.spec (the change history shows a lease change) relies on the leases spec having run first, so it fails when review.spec runs alone. It passes in the full run. Not changed.
+
+Next: your read of the reviewer guide (wording, and whether the reviewer may approve their own corrections or must leave that to someone else). Then the hosting question.
