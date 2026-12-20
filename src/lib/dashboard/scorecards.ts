@@ -2,6 +2,7 @@ import type { ScopedDb } from "@/lib/db/scoped";
 import { fromDbDate, type DateText } from "@/lib/leases/dates";
 import { toHalalas } from "@/lib/leases/money";
 import { occupancyByUnit } from "@/lib/leases/queries";
+import { shortTermOn } from "@/lib/shortterm/occupancy";
 
 /**
  * Agent scorecards (FR-16), decided 16 December 2026. Each card covers the
@@ -141,6 +142,12 @@ export async function agentScorecards(db: ScopedDb, today: DateText) {
     }),
     occupancyByUnit(db, units, today),
   ]);
+  // Units let by the night are left out of vacancy (item 11).
+  const nightly = await shortTermOn(
+    db,
+    units.map((u) => u.id),
+    today,
+  );
 
   const text = (v: { toString(): string } | null | undefined) => (v == null ? null : v.toString());
   const landBy = new Map(land.map((l) => [l.assetId, l]));
@@ -169,7 +176,7 @@ export async function agentScorecards(db: ScopedDb, today: DateText) {
       continue;
     }
     const own = units
-      .filter((u) => u.assetId === a.id)
+      .filter((u) => u.assetId === a.id && !nightly.has(u.id))
       .map((u) => {
         const o = occupancy.get(u.id);
         return {

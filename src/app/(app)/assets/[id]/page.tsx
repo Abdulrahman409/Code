@@ -15,6 +15,7 @@ import { VacantStatus } from "@/components/fees/vacant-status";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar } from "@/lib/leases/format";
 import { occupancyByUnit } from "@/lib/leases/queries";
+import { shortTermOn } from "@/lib/shortterm/occupancy";
 import { mapSources } from "@/lib/map/files";
 import { maxUploadBytes } from "@/lib/storage/file-type";
 import { SendForReview } from "@/components/review/send-for-review";
@@ -106,6 +107,11 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
     ]);
   // Occupancy comes from the unit's leases when it has any (decided 15 December 2026).
   const occupancy = await occupancyByUnit(db, units, todayInRiyadh());
+  const nightlyUnits = await shortTermOn(
+    db,
+    units.map((u) => u.id),
+    todayInRiyadh(),
+  );
   const uploaders = new Map(
     (
       await db.user.findMany({
@@ -579,11 +585,17 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
                     </td>
                     <td className="p-1">{t(`unitForm.types.${u.type}`)}</td>
                     <td className="p-1">{number(u.areaSqm, 2) ?? "—"}</td>
-                    <td className="p-1" data-testid="unit-occupancy">
-                      {t(`unitForm.occupancyValues.${occupancy.get(u.id)!.occupancy}`)}
+                    <td
+                      className="p-1"
+                      data-testid="unit-occupancy"
+                      data-short-term={nightlyUnits.has(u.id) ? "yes" : "no"}
+                    >
+                      {nightlyUnits.has(u.id)
+                        ? t("shortTerm.title")
+                        : t(`unitForm.occupancyValues.${occupancy.get(u.id)!.occupancy}`)}
                     </td>
                     <td className="p-1" dir="ltr">
-                      {occupancy.get(u.id)!.vacancyStartDate ?? "—"}
+                      {(!nightlyUnits.has(u.id) && occupancy.get(u.id)!.vacancyStartDate) || "—"}
                     </td>
                     {canWrite && (
                       <td className="p-1">

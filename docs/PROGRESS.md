@@ -1448,3 +1448,18 @@ Done:
 - Tests: 10 unit tests for matching and the preview rules (463 unit tests in all, passing). E2e (5 tests): template columns; a platform-style CSV matched, previewed and confirmed with a guest name column that reaches neither the database nor the audit log; our template replacing one booking, leaving one and adding one; cancel; the page and both routes refused for owner, finance, agent, reviewer and administrator, all three actions refused and logged, and company B's manager does not find the upload. Short-term and roles specs still pass (19 of 19 together).
 
 Next: step 3, the short-term page (units by month, platform shares), Excel, links to net income and the frozen months, the unit choice on the expense form, and short-term units taken out of lease occupancy and the vacant fee.
+
+### Item 11 step 3: short-term page, net income, frozen months, expenses, occupancy and fee (20 December 2026)
+
+Done:
+
+- "Short-term rentals" page in the Finance menu (owner, manager, finance). For a chosen month: available and booked nights, occupancy, average nightly rate, revenue per available night, revenue, commission, unit expenses and net income per unit and in total; revenue by platform with each platform's share; the last twelve months. Print and Excel (three sheets: units, platforms, months), the Excel for the month on screen. An owner sees the money of a co-owned property by share; nights and rates stay the property's own.
+- Net income: short-term revenue after commission is added to rent collected, for the nights in the twelve months (a booking is shared by nights as across month ends). A "Short-term after commission" column appears when any property has some, on the page and in the Excel file.
+- Frozen months: income in the month includes short-term revenue after commission, and the twelve-month net income follows the net income page. No new columns; detail stays on the short-term page.
+- Expense form: on a property with short-term units, an expense can name one of those units or the whole property; a unit of another property is refused. The expenses table shows the unit. An expense counts for a unit on the short-term page only when it names the unit.
+- A unit let by the night on the day is taken out of the lease occupancy counts (owner page, classification, frozen let-unit counts, agent scorecards), shows "Short-term rental" in the property's unit list, and counts as in use for the vacant property fee, so a building with one never owes it (my reading of "out of the vacant fee"; the other reading would let one vacant flat among nine short-term ones charge the whole building).
+- Tests: 4 more unit tests (468 in all, passing). E2e: short-term report (7 tests: November figures worked by hand for manager, owner and finance, the December part of a stay crossing the month end, the Excel figures, other roles refused, company B sees nothing, net income with short-term, the frozen month's income equal to the page) and short-term effects (3 tests: fee due, then not once a unit is let by the night; expense unit choice and refusal; owner read only). Together with the dashboard, classification, fees, trends, export, roles and short-term specs: 84 of 84 passing.
+
+Noted: e2e specs that sign in as company B's finance user must run before the sign-in spec, which changes that password; the new specs use company B's manager and owner instead.
+
+Next: step 4, the rules document with worked examples, demo data, the full e2e run and the Mac check.
