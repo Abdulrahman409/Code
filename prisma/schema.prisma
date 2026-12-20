@@ -1458,6 +1458,8 @@ model SnapshotMonth {
   month          DateTime     @db.Date
   rebuilt        Boolean      @default(false)
   frozenAt       DateTime     @default(now())
+  /// False while the month's rows are being written. Readers see only ready months.
+  ready          Boolean      @default(false)
 
   assets AssetMonth[]
 

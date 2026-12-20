@@ -177,7 +177,33 @@ const maybe = (h: number | null) => (h === null ? null : fromHalalas(h));
 const isTaken = (err: unknown) =>
   err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
 
-/** Freezes one month for the company. Does nothing if it is already frozen. */
+/** A month left unfinished this long was abandoned (the server stopped mid-way). */
+const ABANDONED_MS = 120_000;
+const WAIT_STEP_MS = 200;
+const WAIT_MAX_MS = 20_000;
+
+/**
+ * Waits while another request writes this month. True once the month is
+ * ready, false if it went away or is still unfinished when the wait ends.
+ */
+async function waitForMonth(db: ScopedDb, start: DateText) {
+  for (let waited = 0; ; waited += WAIT_STEP_MS) {
+    const row = await db.snapshotMonth.findFirst({
+      where: { month: toDbDate(start) },
+      select: { ready: true },
+    });
+    if (!row) return false;
+    if (row.ready) return true;
+    if (waited >= WAIT_MAX_MS) return false;
+    await new Promise((r) => setTimeout(r, WAIT_STEP_MS));
+  }
+}
+
+/**
+ * Freezes one month for the company. The month is claimed first, its rows
+ * written, and only then marked ready, so no page ever sees a month with
+ * some of its rows. Returns whether the month is now frozen.
+ */
 async function freezeMonth(
   db: ScopedDb,
   organizationId: string,
@@ -191,13 +217,14 @@ async function freezeMonth(
   );
   let claimed: { id: string };
   try {
-    // The unique month is the claim: a second request at the same moment stops here.
+    // The unique month is the claim: a second request at the same moment
+    // stops here and waits for the first to finish.
     claimed = await db.snapshotMonth.create({
-      data: { organizationId, month: toDbDate(start), rebuilt },
+      data: { organizationId, month: toDbDate(start), rebuilt, ready: false },
       select: { id: true },
     });
   } catch (err) {
-    if (isTaken(err)) return;
+    if (isTaken(err)) return waitForMonth(db, start);
     throw err;
   }
   try {
@@ -232,11 +259,13 @@ async function freezeMonth(
         })),
       });
     }
+    await db.snapshotMonth.update({ where: { id: claimed.id }, data: { ready: true } });
   } catch (err) {
-    // Never leave a month frozen without its rows; the next request tries again.
+    // Never leave a month claimed without its rows; the next request tries again.
     await db.snapshotMonth.delete({ where: { id: claimed.id } });
     throw err;
   }
+  return true;
 }
 
 /**
@@ -247,12 +276,26 @@ async function freezeMonth(
  */
 export async function ensureSnapshots(organizationId: string, today: DateText) {
   const db = getSnapshotDb(organizationId);
-  const latest = await db.snapshotMonth.findFirst({
+  let latest = await db.snapshotMonth.findFirst({
     orderBy: { month: "desc" },
-    select: { month: true },
+    select: { id: true, month: true, ready: true, frozenAt: true },
   });
+  if (latest && !latest.ready) {
+    // Months are frozen in order, so an unfinished one is always the latest.
+    if (Date.now() - latest.frozenAt.getTime() > ABANDONED_MS) {
+      await db.snapshotMonth.deleteMany({ where: { id: latest.id, ready: false } });
+    } else if (!(await waitForMonth(db, fromDbDate(latest.month)))) {
+      return;
+    }
+    latest = await db.snapshotMonth.findFirst({
+      orderBy: { month: "desc" },
+      select: { id: true, month: true, ready: true, frozenAt: true },
+    });
+    if (latest && !latest.ready) return;
+  }
   const frozen = latest ? [fromDbDate(latest.month)] : [];
   for (const m of monthsToFreeze(frozen, today)) {
-    await freezeMonth(db, organizationId, m.month, m.rebuilt);
+    // Stop at a month that could not be finished, so no gap is left behind it.
+    if (!(await freezeMonth(db, organizationId, m.month, m.rebuilt))) return;
   }
 }

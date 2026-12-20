@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Role } from "@/generated/prisma/enums";
 import { AccessDeniedError, type UserContext } from "@/lib/authz/types";
 import { rootDb } from "@/lib/db/client";
-import { getScopedDb } from "@/lib/db/scoped";
+import { getScopedDb, getSnapshotDb } from "@/lib/db/scoped";
 
 /**
  * Tenant isolation at the data layer, against a real PostgreSQL database
@@ -95,6 +95,52 @@ describe("reads are limited to the organization and the role's scope", () => {
     const db = getScopedDb(managerA);
     const emails = (await db.user.findMany()).map((u) => u.email);
     expect(emails.every((e) => e.endsWith(".a@example.test"))).toBe(true);
+  });
+});
+
+describe("a frozen month is seen only once all its rows are written", () => {
+  it("hides a month still being written from every reader, not from the job writing it", async () => {
+    const month = new Date("2001-01-01T00:00:00Z");
+    const claim = await rootDb.snapshotMonth.create({
+      data: { organizationId: managerA.organizationId, month, ready: false },
+    });
+    await rootDb.assetMonth.create({
+      data: {
+        organizationId: managerA.organizationId,
+        snapshotMonthId: claim.id,
+        month,
+        assetId: aBuilding.id,
+        assetType: aBuilding.type,
+        ownerId: aBuilding.ownerId,
+        rentDue: 0,
+        rentCollected: 0,
+        unitCount: 0,
+        letUnitCount: 0,
+        arrearsUpTo90: 0,
+        arrearsUpTo365: 0,
+        arrearsOver365: 0,
+        whiteLandFee: 0,
+        vacantFee: 0,
+        incomeInMonth: 0,
+        expensesInMonth: 0,
+        netIncome12: 0,
+      },
+    });
+    try {
+      const db = getScopedDb(managerA);
+      const job = getSnapshotDb(managerA.organizationId);
+      expect(await db.snapshotMonth.findFirst({ where: { month } })).toBeNull();
+      expect(await db.assetMonth.count({ where: { month } })).toBe(0);
+      expect(await job.snapshotMonth.findFirst({ where: { month } })).not.toBeNull();
+
+      await rootDb.snapshotMonth.update({ where: { id: claim.id }, data: { ready: true } });
+      expect(await db.snapshotMonth.findFirst({ where: { month } })).not.toBeNull();
+      expect(await db.assetMonth.count({ where: { month } })).toBe(1);
+      const ownerB = await contextFor("OWNER", "b");
+      expect(await getScopedDb(ownerB).assetMonth.count({ where: { month } })).toBe(0);
+    } finally {
+      await rootDb.snapshotMonth.delete({ where: { id: claim.id } });
+    }
   });
 });
 

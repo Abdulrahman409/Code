@@ -102,6 +102,13 @@ test.beforeAll(async () => {
     org,
     start,
   ]);
+  // As if the server had stopped while writing the month: a claim with no
+  // rows, never marked ready. The next request must replace it.
+  await pool.query(
+    `INSERT INTO "SnapshotMonth" (id, "organizationId", month, rebuilt, "frozenAt", ready)
+     VALUES ('e2e-sht-abandoned', $1, $2::date, false, now() - interval '10 minutes', false)`,
+    [org, start],
+  );
 });
 
 test.afterAll(async () => {
@@ -131,12 +138,17 @@ test("the month is frozen with the deed's shares; staff see it whole", async ({
 }) => {
   const { context, page } = await as(browser, baseURL!, "manager");
   const row = page.locator(`[data-testid="month-row"][data-code="${CODE}"]`);
-  // The first request after a month ends freezes it; a page that loads while
-  // the rows are still being written shows the month empty until reloaded.
-  await expect(async () => {
-    await page.goto(`/trends/${MONTH}`);
-    await expect(row).toHaveAttribute("data-collected", "1000001", { timeout: 2000 });
-  }).toPass({ timeout: 15000 });
+  // The first request after a month ends freezes it, and a month is shown
+  // only once all its rows are written, so the first load is already whole.
+  await page.goto(`/trends/${MONTH}`);
+  await expect(row).toHaveAttribute("data-collected", "1000001");
+  expect(
+    await one<{ ready: boolean; n: string }>(
+      `SELECT bool_and(ready) AS ready, count(*) AS n FROM "SnapshotMonth"
+       WHERE "organizationId" = $1 AND month = $2::date`,
+      [org, `${MONTH}-01`],
+    ),
+  ).toEqual({ ready: true, n: "1" });
   await expect(row.getByTestId("share-tag")).toHaveCount(0);
   await expect(page.getByTestId("by-share-note")).toHaveCount(0);
 

@@ -50,6 +50,14 @@ export function rowScope(model: string, user: UserContext): object | null {
   switch (model) {
     case "Asset":
       return unrestricted ? null : asset;
+    case "SnapshotMonth":
+      // A month still being written is not there yet for anyone but the job writing it.
+      return user.snapshotJob ? null : { ready: true };
+    case "AssetMonth": {
+      if (user.snapshotJob) return null;
+      const ready = { snapshotMonth: { ready: true } };
+      return unrestricted ? ready : { AND: [{ asset }, ready] };
+    }
     case "LandDetails":
     case "WarehouseDetails":
     case "BuildingDetails":
@@ -61,7 +69,6 @@ export function rowScope(model: string, user: UserContext): object | null {
     case "CaseContact":
     case "MaintenanceRequest":
     case "ComplianceDocument":
-    case "AssetMonth":
     case "AssetShare":
     case "Scenario":
     case "ScenarioChoice":
