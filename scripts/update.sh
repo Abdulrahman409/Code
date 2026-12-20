@@ -46,6 +46,7 @@ main() {
   echo "3/5 Replacing the code (.env, storage, mapdata and backups stay as they are)..."
   rsync -a --delete \
     --exclude /.env --exclude /storage/ --exclude /mapdata/ --exclude /backups/ --exclude /.git/ \
+    --exclude '/storage.*/' --exclude /office-certificate/ \
     "$src/" ./
   chmod +x scripts/*.sh
 

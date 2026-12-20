@@ -25,6 +25,10 @@ set -euo pipefail
 FILE="${1:-}"
 MODE="${2:-check}"
 [ -f "$FILE" ] || { echo "usage: $0 <backup.dump> [--replace-live]"; exit 1; }
+if [ "${RESTORE_DIRECT:-}" != "1" ] && [ ! -f compose.yaml ]; then
+  echo "Run this from the project folder (the one with compose.yaml)."
+  exit 1
+fi
 
 # Read single keys from .env without executing it.
 # A key missing from .env gives an empty value, not a silent stop.
@@ -38,7 +42,7 @@ if [ "${RESTORE_DIRECT:-}" = "1" ]; then
   restore_into() { pg_restore --no-owner --exit-on-error -d "$1" < "$FILE"; }
 else
   psql_db() { docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$USER" -d "$1" -qtA "${@:2}"; }
-  restore_into() { docker compose exec -T db pg_restore --no-owner -U "$USER" -d "$1" < "$FILE"; }
+  restore_into() { docker compose exec -T db pg_restore --no-owner --exit-on-error -U "$USER" -d "$1" < "$FILE"; }
 fi
 
 if [ -f "$FILE.sha256" ]; then
@@ -82,6 +86,18 @@ if [ "$MODE" = "--replace-live" ]; then
   read -r -p "This replaces ALL live data in '$DB' with $FILE. Type RESTORE to continue: " answer
   [ "$answer" = "RESTORE" ] || { echo "Cancelled."; exit 1; }
   docker compose stop app
+  # Keep what is live now, so a wrong file can be undone.
+  if [ "${RESTORE_DIRECT:-}" != "1" ]; then
+    mkdir -p backups
+    safety="backups/before-restore-$(date +%Y%m%d-%H%M%S).dump"
+    if docker compose exec -T db pg_dump -Fc -U "$USER" -d "$DB" > "$safety" 2>/dev/null && [ -s "$safety" ]; then
+      echo "The live database as it was is kept in $safety."
+    else
+      rm -f "$safety"
+      read -r -p "The live database could not be saved first. Type RESTORE again to go on without a copy: " answer
+      [ "$answer" = "RESTORE" ] || { docker compose start app; echo "Cancelled."; exit 1; }
+    fi
+  fi
   psql_db postgres -c "DROP DATABASE IF EXISTS \"$DB\" WITH (FORCE)"
   psql_db postgres -c "CREATE DATABASE \"$DB\""
   restore_into "$DB"
@@ -94,6 +110,13 @@ if [ "$MODE" = "--replace-live" ]; then
     mkdir -p "$STORAGE"
     tar -xzf "$ARCHIVE" -C "$STORAGE"
     echo "Files restored into $STORAGE."
+  fi
+  if [ "${RESTORE_DIRECT:-}" != "1" ]; then
+    # An older backup may predate the current code: bring its tables up to date.
+    # SEED_ON_EMPTY=false: a restore never loads demo data.
+    docker compose run --rm -e SEED_ON_EMPTY=false migrate
+    # The backup container must see the restored files folder, not the one moved aside.
+    docker compose restart backup >/dev/null 2>&1 || true
   fi
   docker compose start app
   echo "Live database restored from $FILE."

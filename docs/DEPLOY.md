@@ -80,6 +80,7 @@ In `.env` set at least:
 | `PUBLIC_URL`         | `https://portfolio.example.sa`                               |
 | `SITE_ADDRESS`       | `portfolio.example.sa`                                       |
 | `TLS_DIRECTIVE`      | empty (`TLS_DIRECTIVE=`), so Caddy uses a public certificate |
+| `BIND_ADDRESS`       | `0.0.0.0`, so the server accepts connections from outside    |
 | `SEED_ON_EMPTY`      | `false`                                                      |
 
 Then:

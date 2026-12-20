@@ -20,6 +20,11 @@ if [ ! -f .env ]; then
   echo "Created .env with new random secrets."
 fi
 
+# Office access turned on before BIND_ADDRESS existed: keep it reachable.
+if grep -q '^SITE_ADDRESS=.*\.local' .env && ! grep -q '^BIND_ADDRESS=' .env; then
+  printf '\nBIND_ADDRESS=0.0.0.0\n' >> .env
+fi
+
 mkdir -p backups storage mapdata
 # No arrays here: macOS ships bash 3.2, which treats an empty array as unset.
 if [ "${1:-}" = "--demo" ]; then

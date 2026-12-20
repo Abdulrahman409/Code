@@ -191,7 +191,8 @@ It prints the address to open (the Mac's network name, such as
 `https://yourmac.local`, and its current number address as a fallback) and
 saves `office-certificate/portfolio-office.crt`. Run it again whenever the
 Mac's address changes. `./scripts/office-network.sh --off` goes back to
-this Mac only.
+this Mac only: the platform then stops accepting connections from other
+devices altogether.
 
 Each laptop and phone installs that certificate once, so the browser trusts
 the platform's HTTPS address. The file is public: it lets a device check the
@@ -264,9 +265,8 @@ included in backups.
 The `backup` container writes one database file and one archive of the
 uploaded files per night to `backups/` at 02:00
 Riyadh time (`BACKUP_HOUR`), keeps 14 days (`BACKUP_RETENTION_DAYS`), and
-writes a checksum next to each. If the Mac was asleep at 02:00, a
-backup is taken as soon as the stack starts and the newest one is more than
-a day old. To keep backups somewhere else, such as an external disk, set
+writes a checksum next to each. If the Mac was asleep at 02:00, the
+backup is taken within ten minutes of it waking. To keep backups somewhere else, such as an external disk, set
 `BACKUP_DIR` in `.env`.
 
 ### Restore test (do this once a month and after any change to backups)
@@ -294,10 +294,12 @@ restored into an empty one and compared table by table, row for row.
 ./scripts/restore.sh backups/<file>.dump --replace-live
 ```
 
-It stops the app, replaces the live database and the `storage` folder, and
-starts the app again. The current `storage` folder is not deleted: it is
-moved aside as `storage.before-restore-<time>` so you can remove it once you
-are satisfied. You must type `RESTORE` to confirm.
+It stops the app, replaces the live database and the `storage` folder,
+brings the restored tables up to date with the current code, and starts the
+app again. Nothing live is thrown away: the database as it was is saved first
+as `backups/before-restore-<time>.dump`, and the current `storage` folder is
+moved aside as `storage.before-restore-<time>`. Remove both once you are
+satisfied. You must type `RESTORE` to confirm.
 
 ## Demo for others (seed data only)
 
@@ -372,7 +374,9 @@ Anthropic API key and costs a little money. All the data in them is made up.
    ```
 
 The send step signs in as the demo agent (`agent.a@example.test`, password
-from `SEED_PASSWORD`). Use `CHECK_EMAIL` and `CHECK_PASSWORD` for another user,
-and `CHECK_OWNER` to pick the owner by name. The ten test assets it creates
+from `SEED_PASSWORD`). After a clean start that account no longer exists, so
+name another user and, if needed, the owner: add
+`-e CHECK_EMAIL=... -e CHECK_PASSWORD=... -e CHECK_OWNER=...` right after
+`--no-deps` in both commands. The ten test assets it creates
 (codes starting with `TEST-AI-`) stay in the register, as assets are never
 deleted.

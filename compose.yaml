@@ -99,12 +99,14 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    # This machine only, unless BIND_ADDRESS opens it: scripts/office-network.sh
+    # sets 0.0.0.0 for the office Wi-Fi, and the Oracle VM needs 0.0.0.0 too.
     ports:
-      - "80:80"
-      - "443:443"
+      - "${BIND_ADDRESS:-127.0.0.1}:80:80"
+      - "${BIND_ADDRESS:-127.0.0.1}:443:443"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
-      TLS_DIRECTIVE: ${TLS_DIRECTIVE:-tls internal}
+      TLS_DIRECTIVE: ${TLS_DIRECTIVE-tls internal}
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

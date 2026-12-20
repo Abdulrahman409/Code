@@ -44,15 +44,30 @@ fi
 
 # 1. The guard. Start the database alone if it is not running.
 docker compose up -d db >/dev/null 2>&1
+ready=no
 for _ in $(seq 1 30); do
-  docker compose exec -T db sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' </dev/null >/dev/null 2>&1 && break
+  if docker compose exec -T db sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' </dev/null >/dev/null 2>&1; then
+    ready=yes
+    break
+  fi
   sleep 2
 done
+if [ "$ready" != "yes" ]; then
+  echo "Stopped: the database did not answer, so its contents could not be checked."
+  echo "Nothing changed. Run ./scripts/up.sh, wait until it is up, and try again."
+  exit 1
+fi
 psql_main() {
   # </dev/null: docker would otherwise read the answer typed below.
   docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "$0"' "$1" </dev/null
 }
-has_users=$(psql_main "SELECT to_regclass('public.\"user\"') IS NOT NULL" 2>/dev/null || echo f)
+# If the check itself fails, stop: an unreadable database is never treated as empty.
+if ! has_users=$(psql_main "SELECT to_regclass('public.\"user\"') IS NOT NULL" 2>/dev/null) ||
+  { [ "$has_users" != "t" ] && [ "$has_users" != "f" ]; }; then
+  echo "Stopped: the database could not be read, so its contents could not be checked."
+  echo "Nothing changed. Check POSTGRES_USER and POSTGRES_DB in .env against the running database."
+  exit 1
+fi
 if [ "$has_users" = "t" ]; then
   real=$(psql_main "SELECT count(*) FROM \"user\" WHERE email NOT LIKE '%@example.test'")
   if [ "$real" != "0" ]; then

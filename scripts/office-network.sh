@@ -29,8 +29,9 @@ set_env() {
 if [ "${1:-}" = "--off" ]; then
   set_env SITE_ADDRESS localhost
   set_env AUTH_TRUSTED_ORIGINS ""
+  set_env BIND_ADDRESS 127.0.0.1
   docker compose up -d caddy app
-  echo "Office access is off. The platform answers only on this Mac: https://localhost"
+  echo "Office access is off. Other devices can no longer connect; this Mac uses https://localhost"
   exit 0
 fi
 
@@ -51,6 +52,8 @@ fi
 
 set_env SITE_ADDRESS "\"${sites}\""
 set_env AUTH_TRUSTED_ORIGINS "${origins}"
+# Accept connections from the office network, not only from this Mac.
+set_env BIND_ADDRESS 0.0.0.0
 docker compose up -d caddy app
 
 # The root certificate of the platform's own certificate authority. It is
