@@ -14,6 +14,8 @@ const TYPES: Record<string, string> = {
  * for signed-in users who may read assets. The tile file is read in slices
  * (HTTP range requests), so the browser never downloads all of it.
  */
+const MAX_REPLY_BYTES = 16 * 1024 * 1024;
+
 export const GET = protectedRoute<{ path: string[] }>(
   "map.get",
   "asset:read",
@@ -62,6 +64,17 @@ export const GET = protectedRoute<{ path: string[] }>(
       if (start > end || start >= size) {
         return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
       }
+      headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+    }
+
+    // One reply never holds more than this in memory. The map reads the tile
+    // file in small ranges; a request for the whole of a large file is refused,
+    // and an over-long range gets a shorter one, which the Range rules allow.
+    if (end - start + 1 > MAX_REPLY_BYTES) {
+      if (!range) {
+        return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+      }
+      end = start + MAX_REPLY_BYTES - 1;
       headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
     }
 

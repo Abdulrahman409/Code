@@ -1,4 +1,5 @@
 import type { ScopedDb } from "@/lib/db/scoped";
+import { todayInRiyadh } from "@/lib/leases/dates";
 
 /**
  * Priority categories the organization has white land rates for, as of today,
@@ -9,7 +10,9 @@ export async function priorityCategories(db: ScopedDb): Promise<Record<string, n
   const rows = await db.feeParameter.findMany({
     where: {
       key: "WHITE_LAND_RATE",
-      effectiveFrom: { lte: new Date() },
+      // Dates are stored as UTC midnight: compare with today's date in Riyadh,
+      // so a rate that starts today is offered from 00:00 local time, not 03:00.
+      effectiveFrom: { lte: new Date(`${todayInRiyadh()}T00:00:00Z`) },
       priorityCategory: { not: null },
     },
     select: { city: true, priorityCategory: true },

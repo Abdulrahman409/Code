@@ -527,7 +527,11 @@ export function getScopedDb(user: UserContext) {
               data: Array.isArray(a.data) ? prepared : prepared[0],
             } as typeof args);
             if (operation === "create") {
-              await audit(model, "CREATE", [{ after: result as Record<string, unknown> }]);
+              // What was written plus what came back: a create that selects
+              // only the id still records every value in the audit log.
+              await audit(model, "CREATE", [
+                { after: { ...prepared[0], ...(result as Record<string, unknown>) } },
+              ]);
             } else {
               await audit(
                 model,
