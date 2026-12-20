@@ -181,6 +181,9 @@ export async function submitEntry(
   // 1. Check the values exactly as the register forms do, before writing anything.
   let existing: { id: string; type: AssetType; reviewerId: string | null } | null = null;
   let valuesWritten = false;
+  // Photos alone on an approved asset: a file changes nothing in the review
+  // (src/lib/review/status.ts), so the asset stays approved and in the totals.
+  let filesOnly = false;
   let parsed;
   let entered: Record<string, string>;
   if (entry.assetId) {
@@ -204,6 +207,9 @@ export async function submitEntry(
     const current = toFormValues(land, warehouse, building, restHouse, asset);
     const merged: Record<string, string> = { type: asset.type, assetId: asset.id };
     for (const f of intakeFields(asset.type)) merged[f] = entered[f] ?? current[f] ?? "";
+    filesOnly =
+      asset.reviewStatus === "APPROVED" &&
+      Object.keys(entered).every((f) => entered[f] === (current[f] ?? ""));
     const result = updateAssetSchema.safeParse(merged);
     if (!result.success) throw new InputError(zodFieldErrors(result.error));
     parsed = result.data;
@@ -273,7 +279,7 @@ export async function submitEntry(
     };
     if (existing) {
       assetId = existing.id;
-      if (!valuesWritten) {
+      if (!valuesWritten && !filesOnly) {
         await db.asset.update({ where: { id: assetId }, data: { ...common, ...sent } });
         await upsertAssetDetails(db, assetId, parsed.type, details);
       }

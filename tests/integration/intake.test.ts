@@ -99,6 +99,25 @@ afterAll(async () => {
 describe("an entry for an assigned asset", () => {
   let first: IntakeEntry;
 
+  it("photos alone on an approved asset are attached and leave it approved", async () => {
+    const result = await submitEntry(getScopedDb(agent), agent, entry({}), [
+      { kind: "PHOTO", name: "gate.png", bytes: PNG },
+    ]);
+    expect(result).toMatchObject({ assetId, repeated: false });
+    const asset = await rootDb.asset.findUniqueOrThrow({ where: { id: assetId } });
+    // A file changes nothing in the review: the asset stays in the totals.
+    expect(asset).toMatchObject({ reviewStatus: "APPROVED", submittedById: null });
+    const files = await rootDb.attachment.findMany({
+      where: { submissionId: result.submissionId },
+    });
+    expect(files.map((f) => [f.kind, f.assetId])).toEqual([["PHOTO", assetId]]);
+    // The same value as on record is not a change either.
+    await submitEntry(getScopedDb(agent), agent, entry({ values: { district: "السلي" } }), []);
+    expect((await rootDb.asset.findUniqueOrThrow({ where: { id: assetId } })).reviewStatus).toBe(
+      "APPROVED",
+    );
+  });
+
   it("writes the filled-in fields, keeps the blank ones, attaches the files and joins the queue", async () => {
     first = entry({ values: { deedNumber: "DEED-INT-1", district: "", numberOfUnits: "4" } });
     const result = await submitEntry(getScopedDb(agent), agent, first, [
