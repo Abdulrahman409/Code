@@ -1572,3 +1572,41 @@ Done:
 Pilot preparation without a client is now complete: clean start, setup page, user management, loading runbook, open rules list, office network, reviewer guide, full-cycle test and the hosting wording.
 
 Next: waiting for a client. Open questions: the four rules in docs/OPEN-RULES.md.
+
+### Review and debugging of the pilot path (20 December 2026)
+
+Your request: review and debug the whole pilot path. Three independent reviews (scripts and backups; permissions and isolation; intake, review, fees, leases, uploads), each finding checked against the code before any change.
+
+No way was found for one company to see another's data, or for a role to do what it may not.
+
+Fixed:
+
+- Imported assets could not be approved by anyone. They arrive with no reviewer, a reviewer sees only their own assets, and the manager cannot approve what they imported. Your decision: an asset with no reviewer takes its agent's reviewer. It happens when the manager assigns the agent, and also when an agent's reviewer is set afterwards, so the order does not matter. A reviewer already on an asset is kept.
+- A phone entry could lose files. If saving stopped half way, the retry was told "arrived" and the phone dropped its copies. An entry now counts as arrived only when the asset and every file are saved (new column Submission.completedAt). A retry finishes what is missing and repeats nothing; while an earlier try may still be running, the phone is told to wait. A half-made new asset no longer comes back as "duplicate code".
+- One failing entry held up every later entry on the phone. Sending now stops only with no connection or no sign-in.
+- clean-start treated a database it could not read as empty, skipping the real-data check and the backup. It now stops and changes nothing.
+- A real restore dropped the live database with no copy. It now saves it first as backups/before-restore-<time>.dump, stops on any restore error, brings an older backup's tables up to date with the current code, and restarts the backup container so nightly file backups follow the restored folder.
+- The nightly backup used one long sleep, which stands still while the Mac sleeps, so backups drifted to every two or three days. It now checks every ten minutes.
+- update.sh deleted the restore safety copies (storage.before-restore-*) and the office certificate folder. Both are now kept.
+- "--off" did not close the platform to other devices: it only removed the office name. The platform now listens on this Mac only unless office access is on (BIND_ADDRESS). A setup with office access already on keeps it after an update; the Oracle script sets it for the server.
+- The audit log recorded only the id when a record was created with a narrow result (new users, phone entries, uploads). It now records what was written.
+- The map route could be asked for a whole large file at once and hold it in memory. Replies are capped at 16 MB.
+- Land priority categories for a rate starting today were not offered between midnight and 03:00 Riyadh time.
+- Oracle only: an empty TLS_DIRECTIVE was read as "not set". Documentation: how to name another user for the AI reading check after a clean start; the runbook said imports land as drafts (they go to the review queue).
+- Tests: the review history test no longer needs the lease tests to have run first (the check moved to where the lease is made); the co-owner trends test no longer fails when the page loads while a month is being frozen.
+
+Checked: 474 unit tests; full browser run 325 of 325 (4 new: reviewer follows the agent in both orders, and a half-saved entry finished on retry); review tests alone 7 of 7. On a real Docker stack: an update keeps office access on; "--off" refuses a connection by address and https://localhost still answers; a real restore of a backup older than today's table change kept a safety copy (which itself passes the restore test), brought the tables up to date and came back up. With a stand-in for Docker: clean-start stops in both failure cases and removes nothing; the backup timing in five cases.
+
+Not fixed, for your decision or a check on the Mac:
+
+1. Month freeze: the month record is written before its rows, so a page loading in that moment on the first day shows the month empty until reloaded.
+2. A phone entry with only a photo on an approved asset sends the asset back to review, out of the totals. Intended?
+3. An agent can change the co-owner shares of an asset assigned to them. Intended?
+4. Sign-in limit (5 tries a minute): behind Docker Desktop every device may count as one address, so the office could share one limit. To check on the Mac with two devices.
+5. The tenant's maintenance page shows the asset name.
+6. Whoever resets a password can sign in as that user; only the reset is in the audit log.
+7. Narrow timing gaps, none seen in practice: a correction landing just after an approval; approval before the AI reading finishes skips the marks; a lease edit against a collection at the same moment; two admins stopping each other.
+8. Smaller: adding a user can leave an agent record if the user step fails; "email taken" tells an admin that an address exists in another company; a user can change their own display name with no audit entry; a database error message in the server log could carry form values.
+9. update.sh follows the working branch, not a release. A custom storage or backup folder placed inside the project folder is not protected from an update (the default ones are).
+
+Next: your update on the Mac and a check (below), then your answers on items 1 to 6.
