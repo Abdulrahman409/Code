@@ -1521,4 +1521,4 @@ Done:
 - On the server: decline thresholds, scenario settings and classification rules now accept the manager (new permission settings:rules); the page opens with settings:read; every other action is as before.
 - Tests: new e2e spec (5 tests: the manager's forms and views, the manager saving a threshold, a scenario setting and a rule, the owner's read-only view without another owner's rule, the owner refused on four actions called directly, company B's manager unable to change company A's rule). Older specs updated where the manager or owner was expected to be refused. Full run: 321 of 321 passing; 474 unit tests passing.
 
-Next: your check on the Mac (sign in as the demo manager and the demo owner and open Settings), then the onboarding pack and the hosting question.
+Next: your check on the Mac (sign in as the demo manager and the demo owner and open Settings), then the onboarding pack and the hosting question. **Checked on the Mac, 20 December 2026: settings works for the manager and the owner.**
