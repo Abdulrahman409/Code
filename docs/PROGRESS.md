@@ -1627,3 +1627,5 @@ Checked: 476 unit and integration tests (2 new: a month being written is hidden 
 Still open: items 7 to 9 above, and the phone label in item 2.
 
 Next: your update on the Mac. The update adds one column by itself. Then check: (a) from the iPhone on office Wi-Fi, sign in; (b) assign an agent to an asset with no reviewer and see it in the reviewer's queue; (c) reset a test user's password and read the lines on the change-password page.
+
+Confirmed on the Mac (20 December 2026): update done, and all three checks work (iPhone sign-in over office Wi-Fi, the reviewer following the agent, the lines on the change-password page).
