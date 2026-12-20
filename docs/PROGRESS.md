@@ -1488,4 +1488,4 @@ Done:
 - docs/short-term-rentals.md updated with a worked example (rest house: 250.00 on the whole property plus 100.00 naming the unit = 350.00; 400.00 from before the period left out).
 - Tests: 1 unit test (469 in all, passing); 1 e2e test for the example. The short-term, net income and sign-in specs pass together (20 of 20).
 
-Next: the Mac check.
+Next: the Mac check. **Checked on the Mac, 20 December 2026: short-term works.**
