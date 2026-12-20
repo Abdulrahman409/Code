@@ -44,10 +44,12 @@ async function sendOne(entry: OutboxEntry): Promise<Sent> {
     return { entry: { ...tried, status: "waiting" }, stop: true };
   }
   if (res.status === 200 || res.status === 201) {
+    const body = (await res.json().catch(() => ({}))) as { review?: boolean };
     return {
       entry: {
         ...tried,
         status: "sent",
+        attachedOnly: body.review === false,
         sentAt: new Date().toISOString(),
         files: [],
         errors: undefined,

@@ -35,6 +35,8 @@ export type OutboxEntry = {
   attempts: number;
   lastTriedAt?: string;
   sentAt?: string;
+  /** Sent, and it only added files to an approved asset: nothing went to review. */
+  attachedOnly?: boolean;
 };
 
 export type IntakeContext = {

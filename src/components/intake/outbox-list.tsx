@@ -61,7 +61,9 @@ export function OutboxList({
                         : "text-amber-700"
                   }
                 >
-                  {t(`intake.status.${e.status}`)}
+                  {t(
+                    `intake.status.${e.status === "sent" && e.attachedOnly ? "attached" : e.status}`,
+                  )}
                 </span>
               </div>
               <p className="text-xs text-gray-600">

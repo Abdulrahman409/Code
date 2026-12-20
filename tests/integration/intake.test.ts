@@ -103,7 +103,8 @@ describe("an entry for an assigned asset", () => {
     const result = await submitEntry(getScopedDb(agent), agent, entry({}), [
       { kind: "PHOTO", name: "gate.png", bytes: PNG },
     ]);
-    expect(result).toMatchObject({ assetId, repeated: false });
+    // The phone is told nothing went to review, the first time and on a retry.
+    expect(result).toMatchObject({ assetId, repeated: false, review: false });
     const asset = await rootDb.asset.findUniqueOrThrow({ where: { id: assetId } });
     // A file changes nothing in the review: the asset stays in the totals.
     expect(asset).toMatchObject({ reviewStatus: "APPROVED", submittedById: null });
@@ -124,7 +125,7 @@ describe("an entry for an assigned asset", () => {
       { kind: "DEED", name: "صك.pdf", bytes: PDF },
       { kind: "PHOTO", name: "front.png", bytes: PNG },
     ]);
-    expect(result).toMatchObject({ assetId, repeated: false });
+    expect(result).toMatchObject({ assetId, repeated: false, review: true });
 
     const asset = await rootDb.asset.findUniqueOrThrow({ where: { id: assetId } });
     expect(asset).toMatchObject({
@@ -167,7 +168,7 @@ describe("an entry for an assigned asset", () => {
     const again = await submitEntry(getScopedDb(agent), agent, first, [
       { kind: "PHOTO", name: "front.png", bytes: PNG },
     ]);
-    expect(again).toMatchObject({ assetId, repeated: true });
+    expect(again).toMatchObject({ assetId, repeated: true, review: true });
     expect(
       await rootDb.submission.count({ where: { clientRequestId: first.clientRequestId } }),
     ).toBe(1);

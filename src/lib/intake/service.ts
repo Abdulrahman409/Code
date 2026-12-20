@@ -51,7 +51,13 @@ export type IntakeEntry = {
   values: Record<string, string>;
 };
 export type IntakeFile = { kind: string; name: string; bytes: Buffer };
-export type IntakeResult = { submissionId: string; assetId: string; repeated: boolean };
+export type IntakeResult = {
+  submissionId: string;
+  assetId: string;
+  repeated: boolean;
+  /** False when the entry only added files to an approved asset, which stays approved. */
+  review: boolean;
+};
 
 const COMMON_FIELDS = [
   "code",
@@ -167,7 +173,16 @@ export async function submitEntry(
   if (!REQUEST_ID.test(entry.clientRequestId)) throw new InputError({ _form: "invalid" });
   let claim = await findClaim(db, user, entry.clientRequestId);
   if (claim?.completedAt && claim.assetId) {
-    return { submissionId: claim.id, assetId: claim.assetId, repeated: true };
+    // The entry sent its asset to review if the asset was last sent by it.
+    const sent = await db.asset.findFirst({
+      where: {
+        id: claim.assetId,
+        submittedById: user.userId,
+        submittedAt: { gte: claim.createdAt },
+      },
+      select: { id: true },
+    });
+    return { submissionId: claim.id, assetId: claim.assetId, repeated: true, review: !!sent };
   }
   if (claim && Date.now() - claim.createdAt.getTime() < STALE_MS) throw new IntakeBusyError();
   if (claim && !claim.assetId && entry.assetId) {
@@ -361,7 +376,7 @@ export async function submitEntry(
       }
     }
     await db.submission.update({ where: { id: submissionId }, data: { completedAt: new Date() } });
-    return { submissionId, assetId, repeated: false };
+    return { submissionId, assetId, repeated: false, review: !filesOnly };
   } catch (err) {
     // Nothing lasting was written: drop the claim so the entry can start again.
     if (!assetId) {

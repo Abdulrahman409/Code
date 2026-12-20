@@ -456,6 +456,7 @@
       "months": "Enter a number of months from 1 to 12.",
       "restHouseOneUnit": "Units cannot be added to a rest house; it has one unit for the whole property.",
       "emailTaken": "This email is already used by another account.",
+      "emailUnavailable": "This email cannot be used. Enter another address.",
       "receiptType": "This receipt type is not accepted. Use a PDF or an image.",
       "receiptTooLarge": "The receipt is larger than the allowed size.",
       "expenseFuture": "The expense date cannot be after today.",
@@ -844,7 +845,8 @@
       "sending": "Sending",
       "sent": "Sent for review",
       "needsFix": "Needs fixing",
-      "refused": "Refused"
+      "refused": "Refused",
+      "attached": "Files added to the asset"
     },
     "fileCount": "Attachments: {count}",
     "fix": "Fix",

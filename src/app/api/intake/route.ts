@@ -77,7 +77,7 @@ export const POST = protectedRoute(
         });
       }
       return NextResponse.json(
-        { submissionId: result.submissionId, assetId: result.assetId },
+        { submissionId: result.submissionId, assetId: result.assetId, review: result.review },
         { status: result.repeated ? 200 : 201 },
       );
     } catch (err) {

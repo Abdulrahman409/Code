@@ -52,6 +52,7 @@ test("an agent sends a new asset; sending it again keeps one entry", async ({ pa
   const first = await page.request.post("/api/intake", { multipart: body(entry) });
   expect(first.status()).toBe(201);
   const created = await first.json();
+  expect(created.review).toBe(true);
   const again = await page.request.post("/api/intake", { multipart: body(entry) });
   expect(again.status()).toBe(200);
   expect(await again.json()).toEqual(created);
@@ -64,6 +65,37 @@ test("an agent sends a new asset; sending it again keeps one entry", async ({ pa
     [clientRequestId],
   );
   expect(row).toEqual({ n: "1", status: "PENDING", files: "1" });
+});
+
+test("photos alone on an approved asset: the phone is told nothing went to review", async ({
+  page,
+}) => {
+  const id = await assetId("A-LND-001");
+  const before = await one<{ s: string }>(
+    `SELECT "reviewStatus"::text AS s FROM "Asset" WHERE id = $1`,
+    [id],
+  );
+  await pool.query(`UPDATE "Asset" SET "reviewStatus" = 'APPROVED' WHERE id = $1`, [id]);
+  try {
+    await signIn(page, email("agent"));
+    const entry = { clientRequestId: randomUUID(), assetId: id, newAsset: null, values: {} };
+    const first = await page.request.post("/api/intake", { multipart: body(entry) });
+    expect(first.status()).toBe(201);
+    expect((await first.json()).review).toBe(false);
+    const again = await page.request.post("/api/intake", { multipart: body(entry) });
+    expect(again.status()).toBe(200);
+    expect((await again.json()).review).toBe(false);
+    const after = await one<{ s: string }>(
+      `SELECT "reviewStatus"::text AS s FROM "Asset" WHERE id = $1`,
+      [id],
+    );
+    expect(after.s).toBe("APPROVED");
+  } finally {
+    await pool.query(`UPDATE "Asset" SET "reviewStatus" = $2::"ReviewStatus" WHERE id = $1`, [
+      id,
+      before.s,
+    ]);
+  }
 });
 
 test("a try that stopped half way is finished by the next one, with no file lost", async ({
