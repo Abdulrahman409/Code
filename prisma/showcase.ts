@@ -9,6 +9,8 @@
  * Adds land in several priority zones, a warehouse, two buildings and two
  * rest houses, with units, leases, a year of payments (some late) and
  * vacancies, so the dashboards, fees and lists have something to show.
+ * A building of furnished apartments and a rest house are let by the night
+ * (item 11), with six months of bookings on three platforms.
  * Running it twice changes nothing.
  */
 import "dotenv/config";
@@ -36,6 +38,12 @@ type UnitSpec = {
     unpaid?: number;
   };
   vacantSince?: string;
+  /**
+   * Let by the night (item 11) from the first day of the month six months
+   * ago, with invented bookings up to a month ahead and a monthly cleaning
+   * expense. `rate` is the nightly price in riyals; weekend nights cost more.
+   */
+  shortTerm?: { rate: number; weekendRate: number };
 };
 
 type AssetSpec = {
@@ -245,6 +253,45 @@ const ASSETS: AssetSpec[] = [
     approved: false,
     units: [{ code: "1", type: "WHOLE_PROPERTY", area: "6000.00", vacantSince: "2026-06-01" }],
   },
+  // Short-term rentals (item 11): furnished apartments and a rest house let by the night.
+  {
+    code: "A-BLD-005",
+    type: "BUILDING",
+    district: "حطين",
+    lat: "24.765000",
+    lng: "46.600000",
+    area: "900.00",
+    value: "9800000.00",
+    floors: 3,
+    units: [
+      { code: "F1", type: "APARTMENT", area: "95.00", shortTerm: { rate: 380, weekendRate: 520 } },
+      { code: "F2", type: "APARTMENT", area: "95.00", shortTerm: { rate: 360, weekendRate: 480 } },
+      { code: "F3", type: "APARTMENT", area: "140.00", shortTerm: { rate: 520, weekendRate: 700 } },
+      {
+        code: "F4",
+        type: "APARTMENT",
+        area: "140.00",
+        lease: { tenant: "مستأجر وهمي 20", start: "2026-03-01", rent: 64000, every: "QUARTERLY" },
+      },
+    ],
+  },
+  {
+    code: "A-RST-003",
+    type: "REST_HOUSE",
+    district: "الدرعية",
+    lat: "24.745000",
+    lng: "46.560000",
+    area: "3200.00",
+    value: "3400000.00",
+    units: [
+      {
+        code: "1",
+        type: "WHOLE_PROPERTY",
+        area: "3200.00",
+        shortTerm: { rate: 900, weekendRate: 1800 },
+      },
+    ],
+  },
   // Jeddah and Dammam have no fee values yet, so these show as "no rates yet".
   {
     code: "A-LND-006",
@@ -312,6 +359,57 @@ const ASSETS: AssetSpec[] = [
   },
 ];
 
+const PLATFORMS = [
+  { name: "Airbnb", commission: 0.15 },
+  { name: "جاذر إن", commission: 0.1 },
+  { name: "Booking.com", commission: 0.18 },
+] as const;
+const DAY = 86_400_000;
+const dayText = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * Invented stays for one unit, the same on every run: stays of one to five
+ * nights with short gaps, the platform taken in turn, every ninth stay
+ * cancelled with half its amount kept. Friday and Saturday nights cost more.
+ */
+function demoStays(
+  seed: number,
+  from: Date,
+  until: Date,
+  spec: { rate: number; weekendRate: number },
+) {
+  let n = seed * 7919;
+  const next = (max: number) => {
+    n = (n * 1103515245 + 12345) % 2147483648;
+    return n % max;
+  };
+  const stays = [];
+  let day = new Date(from.getTime() + next(3) * DAY);
+  for (let k = 0; day < until; k++) {
+    const nights = 1 + next(5);
+    const out = new Date(day.getTime() + nights * DAY);
+    let gross = 0;
+    for (let d = day; d < out; d = new Date(d.getTime() + DAY)) {
+      const wd = d.getUTCDay();
+      gross += wd === 4 || wd === 5 ? spec.weekendRate : spec.rate;
+    }
+    const platform = PLATFORMS[(k + seed) % PLATFORMS.length];
+    const cancelled = k % 9 === 8;
+    const amount = cancelled ? Math.round(gross / 2) : gross;
+    stays.push({
+      platform: platform.name,
+      reference: `DEMO-${seed}-${String(k + 1).padStart(3, "0")}`,
+      checkIn: new Date(day),
+      checkOut: out,
+      gross: amount.toFixed(2),
+      commission: (Math.round(amount * platform.commission * 100) / 100).toFixed(2),
+      status: cancelled ? ("CANCELLED" as const) : ("CONFIRMED" as const),
+    });
+    day = new Date(out.getTime() + next(4) * DAY);
+  }
+  return stays;
+}
+
 function addMonths(d: Date, n: number) {
   const x = new Date(d);
   x.setUTCMonth(x.getUTCMonth() + n);
@@ -347,6 +445,12 @@ async function main() {
   const agentUser = await db.user.findFirstOrThrow({
     where: { organizationId: org.id, role: "AGENT" },
   });
+  const manager = await db.user.findFirstOrThrow({
+    where: { organizationId: org.id, role: "PORTFOLIO_MANAGER" },
+  });
+  // Short-term units are let by the night from the first day of the month six months ago.
+  const shortTermStart = new Date(Date.UTC(TODAY.getUTCFullYear(), TODAY.getUTCMonth() - 6, 1));
+  let shortTermSeed = 0;
 
   for (const a of toAdd) {
     const i = ASSETS.indexOf(a);
@@ -419,6 +523,54 @@ async function main() {
           vacancyStartDate: u.vacantSince ? new Date(u.vacantSince) : null,
         },
       });
+      if (u.shortTerm) {
+        shortTermSeed += 1;
+        await db.shortTermPeriod.create({
+          data: {
+            organizationId: org.id,
+            assetId: asset.id,
+            unitId: unit.id,
+            startDate: shortTermStart,
+            createdById: manager.id,
+          },
+        });
+        const until = new Date(TODAY.getTime() + 30 * DAY);
+        await db.booking.createMany({
+          data: demoStays(shortTermSeed, shortTermStart, until, u.shortTerm).map((b) => ({
+            organizationId: org.id,
+            assetId: asset.id,
+            unitId: unit.id,
+            platform: b.platform,
+            reference: b.reference,
+            checkIn: b.checkIn,
+            checkOut: b.checkOut,
+            grossAmount: b.gross,
+            commission: b.commission,
+            status: b.status,
+            createdById: manager.id,
+          })),
+        });
+        // Cleaning and supplies on the 5th of each month so far, named to the unit.
+        for (
+          let m = new Date(shortTermStart.getTime() + 4 * DAY);
+          m <= TODAY;
+          m = addMonths(m, 1)
+        ) {
+          await db.expense.create({
+            data: {
+              organizationId: org.id,
+              assetId: asset.id,
+              unitId: unit.id,
+              type: "MAINTENANCE",
+              date: m,
+              amount: u.type === "WHOLE_PROPERTY" ? "1500.00" : "450.00",
+              note: `تنظيف ومستلزمات ${dayText(m).slice(0, 7)}`,
+              createdById: manager.id,
+            },
+          });
+        }
+        continue;
+      }
       if (!u.lease) continue;
       const start = new Date(`${u.lease.start}T00:00:00Z`);
       const end = new Date(addMonths(start, 12).getTime() - 86_400_000);
