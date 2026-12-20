@@ -404,11 +404,11 @@ export default async function AssetPage({ params }: PageProps<"/assets/[id]">) {
         </dl>
       </div>
 
-      {(shares || canWrite) && (
+      {(shares || can(user.role, "asset:shares")) && (
         <div className={card} data-testid="asset-shares">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="panel-title">{t("shares.panel")}</h2>
-            {canWrite && (
+            {can(user.role, "asset:shares") && (
               <Link
                 href={`/assets/${id}/shares`}
                 data-testid="edit-shares"

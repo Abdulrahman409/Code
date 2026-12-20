@@ -193,10 +193,12 @@ test("the wrong role and another company cannot change the shares", async ({
   const fields = await formFields(manager, '[data-testid="shares-form"]');
   const changed = { ...fields, total: "4", parts_0: "1", parts_1: "3" };
 
-  // Owners and finance may not write assets; company B cannot see company A's property.
+  // Only the portfolio manager records shares; company B cannot see company A's property.
   for (const [role, org] of [
     ["owner", "a"],
     ["finance", "a"],
+    ["agent", "a"],
+    ["reviewer", "a"],
     ["manager", "b"],
   ] as const) {
     const page = await pageFor(browser, baseURL, role, org);

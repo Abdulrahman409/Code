@@ -50,6 +50,12 @@ export const PERMISSIONS = {
   "ai:report": ["PORTFOLIO_MANAGER"],
   /** Register a new owner in the organization. */
   "owner:manage": ["PORTFOLIO_MANAGER"],
+  /**
+   * Record a property's co-owners and their parts. A share lets that owner
+   * see the whole property, so it is the manager's to record, like
+   * assignments (decided 20 December 2026).
+   */
+  "asset:shares": ["PORTFOLIO_MANAGER"],
   /** Assign assets to agents and reviewers. */
   "asset:assign": ["PORTFOLIO_MANAGER"],
   /** Upload a spreadsheet and import it into the register (decided 15 Dec 2026). */

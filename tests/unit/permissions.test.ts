@@ -48,6 +48,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "asset:create",
     "owner:manage",
     "asset:assign",
+    "asset:shares",
     "review:act",
     "review:read",
     "census:read",

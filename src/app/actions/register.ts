@@ -203,7 +203,7 @@ const sharesSchema = z.object({ assetId: z.string().min(1).max(64) }).catchall(z
 
 export const saveSharesAction = protectedAction(
   "saveShares",
-  "asset:write",
+  "asset:shares",
   sharesSchema,
   async ({ db, user, input }) => {
     const assetId = await saveShares(db, user, input.assetId, input);

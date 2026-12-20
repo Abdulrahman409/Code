@@ -10,7 +10,7 @@ import { assetShares } from "@/lib/shares/service";
 /** Co-owners of a property and their parts (decided 19 December 2026). */
 export default async function AssetSharesPage({ params }: PageProps<"/assets/[id]/shares">) {
   const { id } = await params;
-  const { user, allowed, db } = await pageAccess("asset:write", "assetShares");
+  const { user, allowed, db } = await pageAccess("asset:shares", "assetShares");
   if (!allowed) return <AccessDenied />;
   const asset = await db.asset.findFirst({
     where: { id },
