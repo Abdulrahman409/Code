@@ -42,7 +42,8 @@
     "scenarios": "Scenarios",
     "statements": "Booking statements",
     "shortTerm": "Short-term rentals",
-    "setup": "Setup before real data"
+    "setup": "Setup before real data",
+    "calendar": "Booking calendars"
   },
   "roles": {
     "OWNER": "Owner",
@@ -503,7 +504,12 @@
       "shortTermNotOpen": "This unit is not let by the night.",
       "shortTermOverlap": "These dates overlap a time when the unit is let by the night.",
       "leaseInForce": "This unit has a lease on or after this date. A unit with a lease cannot be let by the night over the same days.",
-      "bookingsAfterEnd": "There are confirmed bookings with nights on or after this date. Choose a later date."
+      "bookingsAfterEnd": "There are confirmed bookings with nights on or after this date. Choose a later date.",
+      "calendarNotShortTerm": "Only a unit let by the night can take a calendar link.",
+      "calendarHost": "This link is not from a booking app on the allowed list.",
+      "calendarFormat": "Paste the full calendar link from the app, starting with https://.",
+      "calendarDuplicate": "This link is already saved for the unit.",
+      "calendarTooMany": "This unit has reached the most links it can hold."
     }
   },
   "attachments": {
@@ -2204,6 +2210,61 @@
       "monthsSheet": "Months",
       "monthNote": "Month: {month}",
       "rulesNote": "A booking crossing a month end is split by nights. A cancelled booking counts no nights; any amount paid counts in its check-in month. Occupancy = booked nights / available nights."
+    },
+    "calendar": {
+      "title": "Booking calendars",
+      "lead": "The nights each booking app shows as taken for your short-term units, read from the apps' calendar links every few hours.",
+      "note": "Dates only. A calendar link carries no prices, and guest names are never saved. Income and the official occupancy figure still come from the booking statements.",
+      "none": "No calendar links have been added yet.",
+      "noneManager": "No calendar links yet. Add the first one below.",
+      "linkedUnits": "Units with a calendar",
+      "linksCount": "{count, plural, one {# link} other {# links}}",
+      "takenNext": "Nights taken in the next {days} days",
+      "takenOf": "Out of {nights} nights",
+      "clashes": "Possible double bookings",
+      "failing": "{count, plural, one {# link could not be read} other {# links could not be read}}",
+      "allRead": "All links were read",
+      "clashTitle": "Possible double bookings",
+      "clashLead": "Two apps both show a booking for the same unit on these nights. Check both apps.",
+      "comingTitle": "Current and coming nights",
+      "comingLead": "As each app's calendar shows them. Some apps show a booking only as closed days.",
+      "noNights": "The calendars show no taken nights from today.",
+      "unit": "Unit",
+      "app": "App",
+      "apps": "Apps",
+      "from": "From",
+      "to": "Until",
+      "nights": "Nights",
+      "kind": "Shown as",
+      "kinds": {
+        "RESERVED": "Booked",
+        "CLOSED": "Closed",
+        "UNKNOWN": "Taken"
+      },
+      "linksTitle": "Calendar links",
+      "linksLead": "One link per app for each unit.",
+      "link": "Calendar link",
+      "linkHint": "From the app's calendar export or sync page. The address ends in .ics on most apps.",
+      "lastRead": "Last read",
+      "state": "State",
+      "read": "Read",
+      "notYet": "Not read yet",
+      "problems": {
+        "refused": "Link refused",
+        "unreachable": "App not reachable",
+        "tooLarge": "File too large",
+        "notFound": "Link no longer works",
+        "format": "Not a calendar file"
+      },
+      "readNow": "Read now",
+      "reading": "Reading...",
+      "remove": "Remove",
+      "removeConfirm": "Remove this link and the nights read from it?",
+      "addTitle": "Add a calendar link",
+      "addLead": "Copy the calendar link from the booking app and paste it against the unit. Treat it as private: anyone holding it can see the unit's taken dates.",
+      "chooseUnit": "Choose a unit",
+      "add": "Add and read",
+      "noUnits": "No unit is let by the night. Mark a unit as short-term on its page first."
     }
   },
   "setup": {

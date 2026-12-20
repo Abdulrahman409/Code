@@ -9,7 +9,7 @@ import {
   removeCalendarLink,
 } from "@/lib/calendar/service";
 import { rootDb } from "@/lib/db/client";
-import { getScopedDb } from "@/lib/db/scoped";
+import { getCalendarDb, getScopedDb } from "@/lib/db/scoped";
 
 /**
  * Calendar links against a real database with the seed (organizations A and
@@ -50,8 +50,9 @@ function file(events: [string, string, string, string][]) {
 let managerA: UserContext;
 let unitA: { id: string; assetId: string };
 let plainUnitA: { id: string };
-let unitB: { id: string };
+let unitB: { id: string; organizationId: string };
 let periodId: string;
+let otherOrg: string;
 
 beforeAll(async () => {
   managerA = await context("manager", "a");
@@ -64,8 +65,9 @@ beforeAll(async () => {
   plainUnitA = apartments[1]!;
   unitB = await rootDb.unit.findFirstOrThrow({
     where: { organizationId: { not: managerA.organizationId } },
-    select: { id: true },
+    select: { id: true, organizationId: true },
   });
+  otherOrg = unitB.organizationId;
   const period = await rootDb.shortTermPeriod.create({
     data: {
       organizationId: managerA.organizationId,
@@ -201,6 +203,39 @@ describe("calendar links", () => {
     const agent = getScopedDb(await context("agent", "a"));
     const assigned = await agent.asset.count({ where: { id: unitA.assetId } });
     expect(await agent.calendarLink.count()).toBe(assigned);
+  });
+
+  it("the refresh client only records downloads and replaces nights, without audit entries", async () => {
+    const job = getCalendarDb(managerA.organizationId);
+    const link = await rootDb.calendarLink.findFirstOrThrow({ where: { unitId: unitA.id } });
+    const audited = () => rootDb.auditLog.count({ where: { entity: "CalendarLink" } });
+    const before = await audited();
+    const at = new Date("2027-01-18T09:00:00Z");
+    expect(await refreshCalendarLink(job, link.id, async () => file([]), at)).toBe("ok");
+    expect(await audited()).toBe(before);
+
+    await expect(job.calendarLink.delete({ where: { id: link.id } })).rejects.toBeInstanceOf(
+      AccessDeniedError,
+    );
+    await expect(
+      job.calendarLink.create({
+        data: {
+          organizationId: managerA.organizationId,
+          assetId: unitA.assetId,
+          unitId: unitA.id,
+          host: "airbnb.com",
+          url: "https://www.airbnb.com/other.ics",
+          createdById: managerA.userId,
+        },
+      }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(
+      job.unit.updateMany({ where: { id: unitA.id }, data: { code: "X" } }),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
+    // Another company's refresh client cannot reach this link.
+    await expect(
+      refreshCalendarLink(getCalendarDb(otherOrg), link.id, async () => file([])),
+    ).rejects.toBeInstanceOf(AccessDeniedError);
   });
 
   it("removing a link removes its nights", async () => {

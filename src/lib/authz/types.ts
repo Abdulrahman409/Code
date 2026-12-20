@@ -19,6 +19,12 @@ export type UserContext = {
    * only add frozen months. See getSnapshotDb in src/lib/db/scoped.ts.
    */
   snapshotJob?: boolean;
+  /**
+   * Set only for the calendar refresh: reads the whole company and may only
+   * record a download on a calendar link and replace its nights. See
+   * getCalendarDb in src/lib/db/scoped.ts.
+   */
+  calendarJob?: boolean;
 };
 
 /** Thrown when a user tries to read or change something outside their scope. */

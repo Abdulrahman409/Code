@@ -29,6 +29,7 @@ x-app-env: &app-env
   AUTH_SIGNIN_ADDRESS_RATE_MAX: ${AUTH_SIGNIN_ADDRESS_RATE_MAX:-30}
   CALENDAR_REFRESH_MINUTES: ${CALENDAR_REFRESH_MINUTES:-180}
   CALENDAR_ALLOWED_HOSTS: ${CALENDAR_ALLOWED_HOSTS:-}
+  CALENDAR_SOURCE: ${CALENDAR_SOURCE:-}
   STORAGE_DIR: /data/storage
   MAP_DATA_DIR: /data/map
   ATTACHMENT_MAX_MB: ${ATTACHMENT_MAX_MB:-15}
@@ -188,6 +189,8 @@ services:
       BETTER_AUTH_SECRET: ${DEMO_AUTH_SECRET:-demo-only-secret-not-for-real-data-0123456789}
       # A quick tunnel gets a random *.trycloudflare.com address each time.
       AUTH_TRUSTED_ORIGINS: https://*.trycloudflare.com
+      # The demo never downloads a calendar link: it shows invented calendars.
+      CALENDAR_SOURCE: sample
       # Uploads in the demo are kept in memory and lost when it stops.
       STORAGE_DIR: /data/storage
       MAP_DATA_DIR: /data/map

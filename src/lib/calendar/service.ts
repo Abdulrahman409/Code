@@ -10,7 +10,13 @@
 import { z } from "zod";
 import { AccessDeniedError, InputError } from "@/lib/authz/types";
 import type { ScopedDb } from "@/lib/db/scoped";
-import { fromDbDate, toDbDate, todayInRiyadh, type DateText } from "@/lib/leases/dates";
+import {
+  daysBetween,
+  fromDbDate,
+  toDbDate,
+  todayInRiyadh,
+  type DateText,
+} from "@/lib/leases/dates";
 import { CalendarFetchError, type CalendarFetcher } from "./fetch";
 import { calendarHost, checkCalendarUrl } from "./hosts";
 import { CalendarFormatError, readCalendar, type BlockKind } from "./ical";
@@ -237,4 +243,21 @@ export function findClashes(nights: Night[]): Clash[] {
     }
   }
   return clashes;
+}
+
+/**
+ * Nights of each unit that any app shows as taken (booked or closed), from
+ * `from` up to but not including `to`. A night shown by two apps counts once.
+ */
+export function takenNights(nights: Night[], from: DateText, to: DateText): Map<string, number> {
+  const days = new Map<string, Set<number>>();
+  for (const n of nights) {
+    const start = Math.max(0, daysBetween(from, n.start));
+    const end = Math.min(daysBetween(from, to), daysBetween(from, n.end));
+    if (end <= start) continue;
+    const set = days.get(n.unitId) ?? new Set<number>();
+    for (let d = start; d < end; d++) set.add(d);
+    days.set(n.unitId, set);
+  }
+  return new Map([...days].map(([unitId, set]) => [unitId, set.size]));
 }

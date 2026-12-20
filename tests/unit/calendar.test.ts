@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { isPrivateAddress } from "@/lib/calendar/fetch";
 import { allowedCalendarHosts, calendarHost, checkCalendarUrl } from "@/lib/calendar/hosts";
 import { CalendarFormatError, readCalendar } from "@/lib/calendar/ical";
-import { findClashes, maskedLink, refreshMinutes, type Night } from "@/lib/calendar/service";
+import {
+  findClashes,
+  maskedLink,
+  refreshMinutes,
+  takenNights,
+  type Night,
+} from "@/lib/calendar/service";
+import { sampleCalendar } from "@/lib/calendar/source";
 
 // Invented calendar files in the shape the apps export. The names in the
 // notes are made up, to show that nothing of them is returned.
@@ -173,6 +180,50 @@ describe("possible double bookings", () => {
     expect(findClashes([night({}), night({ linkId: "l2", kind: "UNKNOWN" })])).toEqual([]);
     expect(findClashes([night({}), night({ linkId: "l2", unitId: "u2" })])).toEqual([]);
     expect(findClashes([night({}), night({})])).toEqual([]);
+  });
+});
+
+describe("taken nights in a window", () => {
+  it("counts each night once per unit, inside the window only", () => {
+    const n = (over: Partial<Night>): Night => ({
+      unitId: "u1",
+      linkId: "l1",
+      host: "airbnb.com",
+      start: "2027-01-05",
+      end: "2027-01-08",
+      kind: "RESERVED",
+      ...over,
+    });
+    const taken = takenNights(
+      [
+        n({}), // 5, 6, 7
+        n({ linkId: "l2", kind: "CLOSED", start: "2027-01-07", end: "2027-01-10" }), // 7, 8, 9
+        n({ start: "2026-12-30", end: "2027-01-02" }), // only 1 January is inside
+        n({ start: "2027-01-30", end: "2027-02-03" }), // only 30 January is inside
+        n({ unitId: "u2", start: "2027-02-01", end: "2027-02-05" }), // outside
+      ],
+      "2027-01-01",
+      "2027-01-31",
+    );
+    expect(taken.get("u1")).toBe(7);
+    expect(taken.has("u2")).toBe(false);
+  });
+});
+
+describe("the sample source for the demo", () => {
+  it("makes a calendar from the link, with no download", () => {
+    const text = sampleCalendar(
+      "https://www.airbnb.com/calendar/ical/1.ics?stays=2+3&closed=10+2",
+      "2027-01-01",
+    );
+    expect(readCalendar(text).map((b) => [b.start, b.end, b.kind])).toEqual([
+      ["2027-01-03", "2027-01-06", "RESERVED"],
+      ["2027-01-11", "2027-01-13", "CLOSED"],
+    ]);
+    expect(readCalendar(sampleCalendar("https://www.airbnb.com/a.ics", "2027-01-01"))).toHaveLength(
+      4,
+    );
+    expect(() => sampleCalendar("https://www.airbnb.com/missing.ics")).toThrow();
   });
 });
 

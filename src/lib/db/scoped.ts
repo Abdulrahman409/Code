@@ -390,6 +390,31 @@ export function getSnapshotDb(organizationId: string) {
   });
 }
 
+/**
+ * Calendar refresh (after-pilot item 14): links are downloaded every few
+ * hours for the whole company, whoever opens the page first. This client
+ * reads the whole company and may only record a download on a link and
+ * replace the nights read from it. Those writes are not audited: they copy
+ * what the app's calendar says. Adding and removing links goes through the
+ * signed-in user's own client and is audited.
+ */
+export function getCalendarDb(organizationId: string) {
+  return getScopedDb({
+    userId: "",
+    organizationId,
+    role: "PORTFOLIO_MANAGER",
+    ownerId: null,
+    agentId: null,
+    calendarJob: true,
+  });
+}
+
+/** What the calendar refresh may write. */
+const CALENDAR_JOB_WRITES: Record<string, Set<string>> = {
+  CalendarLink: new Set(["updateMany"]),
+  CalendarBlock: new Set(["createMany", "deleteMany"]),
+};
+
 export function getScopedDb(user: UserContext) {
   async function assertParentsVisible(model: string, data: Record<string, unknown>) {
     const keys = PARENT_KEYS[model];
@@ -457,7 +482,7 @@ export function getScopedDb(user: UserContext) {
     action: "CREATE" | "UPDATE" | "DELETE",
     pairs: { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null }[],
   ) {
-    if (UNAUDITED_MODELS.has(model) || pairs.length === 0) return;
+    if (UNAUDITED_MODELS.has(model) || user.calendarJob || pairs.length === 0) return;
     await rootDb.auditLog.createMany({
       data: pairs.map((pair) => {
         const { before, after } = maskPersonal(
@@ -512,6 +537,10 @@ export function getScopedDb(user: UserContext) {
                 ? `The snapshot job cannot change ${model}`
                 : `${model} is written only by the snapshot job`,
             );
+          }
+
+          if (isWrite && user.calendarJob && !CALENDAR_JOB_WRITES[model]?.has(operation)) {
+            throw new AccessDeniedError(`The calendar refresh cannot change ${model}`);
           }
 
           if (NO_DELETE_MODELS.has(model) && operation.startsWith("delete")) {

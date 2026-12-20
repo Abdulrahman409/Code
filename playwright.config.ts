@@ -38,6 +38,8 @@ export default defineConfig({
       NEXT_TELEMETRY_DISABLED: "1",
       STORAGE_DIR: E2E_STORAGE_DIR,
       MAP_DATA_DIR: E2E_MAP_DIR,
+      // Calendar links are never downloaded in tests: an invented calendar is made from the link.
+      CALENDAR_SOURCE: "sample",
     },
   },
 });
