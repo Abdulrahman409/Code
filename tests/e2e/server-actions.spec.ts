@@ -115,7 +115,10 @@ test("a non-admin calling the password reset action directly is refused", async 
   await signIn(adminPage, email("admin"));
   await adminPage.goto("/admin/users");
   const target = email("owner");
-  const fields = await formFields(adminPage, `[data-testid="user-row-${target}"] form`);
+  const fields = await formFields(
+    adminPage,
+    `[data-testid="user-row-${target}"] [data-testid="reset-password"]`,
+  );
   await adminContext.close();
 
   const managerContext = await browser.newContext({
@@ -139,7 +142,10 @@ test("a non-admin calling the password reset action directly is refused", async 
 test("an admin cannot reset a password in another organization", async ({ page, baseURL }) => {
   await signIn(page, email("admin"));
   await page.goto("/admin/users");
-  const fields = await formFields(page, `[data-testid="user-row-${email("owner")}"] form`);
+  const fields = await formFields(
+    page,
+    `[data-testid="user-row-${email("owner")}"] [data-testid="reset-password"]`,
+  );
   const target = email("owner", "b");
   const admin = await userId(email("admin"));
   const before = await deniedCount(admin, "action:resetPassword");

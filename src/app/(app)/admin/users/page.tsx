@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, Panel } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
 import { ResetPasswordForm } from "./reset-password-form";
+import { AddUserForm, SetUserActiveForm } from "./user-forms";
 
 export default async function UsersPage() {
   const { allowed, db, user } = await pageAccess("users:manage", "users");
@@ -11,11 +12,21 @@ export default async function UsersPage() {
   const t = await getTranslations();
   const users = await db.user.findMany({
     orderBy: { email: "asc" },
-    select: { id: true, name: true, email: true, role: true, mustChangePassword: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      mustChangePassword: true,
+      active: true,
+    },
   });
   return (
     <section data-testid="page-users" className="flex flex-col gap-6">
       <PageHeader title={t("users.title")} />
+      <Panel title={t("users.addTitle")} lead={t("users.addLead")}>
+        <AddUserForm />
+      </Panel>
       <div className="card overflow-x-auto">
         <table className="data-table">
           <thead>
@@ -35,6 +46,11 @@ export default async function UsersPage() {
                 </td>
                 <td className="p-2">
                   {t(`roles.${u.role}`)}
+                  {!u.active && (
+                    <span className="badge badge-danger ms-2" data-testid="user-stopped">
+                      {t("users.stopped")}
+                    </span>
+                  )}
                   {u.mustChangePassword && (
                     <span className="badge badge-warning ms-2">{t("users.mustChange")}</span>
                   )}
@@ -51,7 +67,10 @@ export default async function UsersPage() {
                       {t("users.changeOwn")}
                     </Link>
                   ) : (
-                    <ResetPasswordForm userId={u.id} />
+                    <div className="flex flex-col gap-1">
+                      <ResetPasswordForm userId={u.id} />
+                      <SetUserActiveForm userId={u.id} active={u.active} />
+                    </div>
                   )}
                 </td>
               </tr>

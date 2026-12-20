@@ -245,7 +245,16 @@
     "tempPassword": "Temporary password for the user: {password}",
     "tempPasswordNote": "Shown once only. Give it to the user securely; they must change it at sign-in.",
     "mustChange": "Password change pending",
-    "changeOwn": "Change my password"
+    "changeOwn": "Change my password",
+    "addTitle": "Add a user",
+    "addLead": "The user gets a one-time password, shown once here, and sets their own at the first sign-in.",
+    "add": "Add user",
+    "addedFor": "User {email} added. One-time password:",
+    "ownerNote": "Owners get their sign-in from the owners page, linked to their properties. An agent also gets an agent record under the same name.",
+    "stop": "Stop sign-in",
+    "restore": "Restore sign-in",
+    "stopped": "Sign-in stopped",
+    "status": "Status"
   },
   "settings": {
     "title": "Settings",

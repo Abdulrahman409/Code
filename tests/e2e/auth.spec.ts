@@ -65,7 +65,7 @@ test("admin reset issues a temporary password that must be changed at next sign-
   await signIn(adminPage, email("admin", "b"));
   await adminPage.goto("/admin/users");
   const row = adminPage.getByTestId(`user-row-${target}`);
-  await row.getByRole("button").click();
+  await row.getByTestId("reset-password-button").click();
   const temp = await row.getByTestId("temp-password").getAttribute("data-password");
   expect(temp).toMatch(/^[A-Za-z2-9]{14}$/);
   await adminContext.close();
@@ -147,7 +147,10 @@ test("an admin cannot reset their own password on the users page", async ({ page
   await expect(own.getByRole("button")).toHaveCount(0);
 
   // Calling the action directly with their own id is refused and logged.
-  const fields = await formFields(page, `[data-testid="user-row-${email("finance")}"] form`);
+  const fields = await formFields(
+    page,
+    `[data-testid="user-row-${email("finance")}"] [data-testid="reset-password"]`,
+  );
   const uid = await userId(self);
   const before = await deniedCount(uid, "action:resetPassword");
   await postAction(page.request, "/admin/users", { ...fields, userId: uid }, baseURL!);

@@ -8,9 +8,14 @@ export function ResetPasswordForm({ userId }: { userId: string }) {
   const t = useTranslations();
   const [state, action, pending] = useActionState(resetPasswordAction, null);
   return (
-    <form action={action} className="flex flex-col gap-1">
+    <form action={action} data-testid="reset-password" className="flex flex-col gap-1">
       <input type="hidden" name="userId" value={userId} />
-      <button type="submit" disabled={pending} className="text-sm link">
+      <button
+        type="submit"
+        disabled={pending}
+        data-testid="reset-password-button"
+        className="text-sm link"
+      >
         {t("users.reset")}
       </button>
       {state?.ok && (

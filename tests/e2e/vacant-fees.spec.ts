@@ -38,6 +38,7 @@ async function as(browser: Browser, baseURL: string, role: RoleKey, org: "a" | "
 
 async function clean() {
   const ids = [BUILDING, PARTLY_LET];
+  await pool.query(`DELETE FROM "AssetMonth" WHERE "assetId" = ANY($1)`, [ids]);
   await pool.query(`DELETE FROM "Unit" WHERE "assetId" = ANY($1)`, [ids]);
   await pool.query(`DELETE FROM "BuildingDetails" WHERE "assetId" = ANY($1)`, [ids]);
   await pool.query(`DELETE FROM "Asset" WHERE id = ANY($1)`, [ids]);
