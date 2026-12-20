@@ -175,6 +175,57 @@ The download only fetches public map data; nothing about your portfolio is
 sent anywhere. Map data © OpenStreetMap contributors (ODbL), credited on the
 map itself.
 
+## Office network (pilot users on other devices)
+
+The pilot runs on this Mac and is reached over the office Wi-Fi only
+(decided 20 December 2026). Nothing is opened to the internet: a laptop or
+phone must be on the same office network as the Mac.
+
+Turn it on once, after `./scripts/up.sh`:
+
+```bash
+./scripts/office-network.sh
+```
+
+It prints the address to open (the Mac's network name, such as
+`https://yourmac.local`, and its current number address as a fallback) and
+saves `office-certificate/portfolio-office.crt`. Run it again whenever the
+Mac's address changes. `./scripts/office-network.sh --off` goes back to
+this Mac only.
+
+Each laptop and phone installs that certificate once, so the browser trusts
+the platform's HTTPS address. The file is public: it lets a device check the
+platform's certificate and cannot be used to sign in. Send it by AirDrop or
+email, then:
+
+- iPhone or iPad: open the file and allow the profile. Settings > General >
+  VPN & Device Management > install it. Then Settings > General > About >
+  Certificate Trust Settings > turn on "Caddy Local Authority".
+- Android: Settings > Security > Encryption & credentials (names differ by
+  maker) > Install a certificate > CA certificate > choose the file. Many
+  Android phones cannot find `.local` names: use the number address.
+- Another Mac: double-click the file, open it in Keychain Access, Trust >
+  Always Trust.
+- Windows: double-click the file > Install Certificate > Local Machine >
+  "Trusted Root Certification Authorities".
+
+Things to know:
+
+- The Mac must stay on and awake during working hours: System Settings >
+  Energy (or Battery > Options) > prevent automatic sleeping when the display
+  is off. If macOS asks whether Docker may accept incoming connections, allow
+  it.
+- Use the office's own Wi-Fi, not a guest network: guest networks usually
+  keep devices from reaching each other.
+- Ask whoever runs the office router to keep the Mac's address fixed, so the
+  number address in the printout stays valid.
+- Agents in the field can fill the phone form without a connection; it
+  keeps the entries on the phone and sends them when the phone is back on the
+  office Wi-Fi. Open the form once on the office Wi-Fi before going out.
+- Tenant maintenance links and their QR sheets need an address tenants can
+  reach from their own phones, so do not hand them out during this pilot.
+- The demo copy (`--demo`) is separate and not affected.
+
 ## Uploaded files
 
 Deeds and photos attached to assets are saved in `storage/` (change it with

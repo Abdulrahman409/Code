@@ -30,6 +30,10 @@ fi
 
 echo
 echo "Open https://localhost (accept the local certificate once, see docs/LOCAL.md)."
+office=$(grep -o '[A-Za-z0-9-]*\.local' .env | head -n 1 || true)
+if [ -n "$office" ]; then
+  echo "On the office Wi-Fi: https://${office} (./scripts/office-network.sh --off to stop)."
+fi
 if grep -q '^SEED_ON_EMPTY=false' .env; then
   echo "Real data mode: demo data never loads here (SEED_ON_EMPTY=false)."
 else

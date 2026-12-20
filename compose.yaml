@@ -22,6 +22,8 @@ x-app-env: &app-env
   DATABASE_URL: postgresql://${POSTGRES_USER:-portfolio}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-portfolio}
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
   BETTER_AUTH_URL: ${PUBLIC_URL:-https://localhost}
+  # Office network (scripts/office-network.sh): the Mac's name and address.
+  AUTH_TRUSTED_ORIGINS: ${AUTH_TRUSTED_ORIGINS:-}
   AUTH_SIGNIN_RATE_MAX: ${AUTH_SIGNIN_RATE_MAX:-5}
   AUTH_SIGNIN_RATE_WINDOW_SECONDS: ${AUTH_SIGNIN_RATE_WINDOW_SECONDS:-60}
   STORAGE_DIR: /data/storage

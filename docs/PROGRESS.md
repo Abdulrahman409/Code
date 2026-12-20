@@ -1528,3 +1528,19 @@ Next: your check on the Mac (sign in as the demo manager and the demo owner and 
 Your decision: the pilot runs on the Mac for now (`./scripts/up.sh`, https://localhost, nightly backups to the host folder). The Oracle documents and scripts stay as they are for later.
 
 Open question: how the client's other users (reviewer, agents on phones, owner) reach the Mac, since https://localhost answers only on the Mac itself.
+
+### Office network for the pilot (20 December 2026)
+
+Your decision: the client's users reach the Mac over the office Wi-Fi only; nothing is opened to the internet.
+
+Done:
+
+- `scripts/office-network.sh`: adds the Mac's network name (yourmac.local) and its current address to the HTTPS certificate and to the addresses allowed to sign in, restarts the web front and the app, and saves the certificate each device installs once into `office-certificate/` (not committed). `--off` goes back to this Mac only. Running it again is safe and keeps the same certificate, so devices do not install it twice.
+- Fixed on the way: the list of addresses allowed to sign in was never passed to the app in Docker, so sign-in from any address other than https://localhost would have been refused. compose.yaml now passes it.
+- `up.sh` prints the office address when it is on.
+- docs/LOCAL.md "Office network": the command, installing the certificate on iPhone, Android, Mac and Windows, keeping the Mac awake, a fixed address from the router, no guest Wi-Fi, the phone form offline outside the office, and no tenant QR links during this pilot. docs/PILOT.md stage 0 now includes it.
+- Checked on a real Docker stack here, with a stand-in name: the certificate is valid for the office name; sign-in from the office address is accepted and from a foreign address refused (403); on a phone-sized browser through the office address, the admin signed in, changed the one-time password, opened the setup page and saved a setting; `--off` stops the office name and keeps https://localhost working with the same certificate.
+
+Not checked here: a real iPhone or Android phone installing the certificate, and macOS's own name and address lookups (this machine is Linux). That is your check on the Mac.
+
+Next: your Mac check of the office network, then the Arabic onboarding guide for the client's reviewer and the full-cycle browser test.

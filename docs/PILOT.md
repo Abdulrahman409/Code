@@ -24,8 +24,13 @@ https://localhost.
    `./scripts/restore.sh backups/<newest file>.dump`. It must end with
    "Restore test passed."
 
+4. Turn on office access: `./scripts/office-network.sh` (docs/LOCAL.md,
+   "Office network"). Install the certificate it saves on each laptop and
+   phone that will use the platform.
+
 Check: signing in with the demo password fails; the admin signs in with the
-one-time password and is sent to change it.
+one-time password and is sent to change it, from a laptop on the office
+Wi-Fi using the address the script printed.
 
 ## Stage 1: setup (admin)
 
