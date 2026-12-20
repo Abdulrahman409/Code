@@ -12,6 +12,7 @@ import {
   monthOf,
   monthsBetween,
   shareFigures,
+  shortTermOnDay,
   type MonthFigures,
   type MonthText,
   type MonthTotals,
@@ -24,7 +25,9 @@ import {
  * every short-term unit of the approved properties the user may see, for one
  * month, with the platform split and the twelve months up to that month.
  * Rules: src/lib/shortterm/calc.ts. An expense counts for a unit when it names
- * the unit. An owner account sees the money of a co-owned property by share;
+ * the unit. On a property with only one unit, an expense left on the whole
+ * property also counts for that unit when dated on a day the unit is
+ * short-term (decided 20 December 2026). An owner account sees the money of a co-owned property by share;
  * nights and rates stay the property's own.
  */
 
@@ -79,7 +82,18 @@ export async function shortTermReport(
   const own = periods.filter((p) => approved.has(p.assetId));
   const unitIds = [...new Set(own.map((p) => p.unitId))];
 
-  const [units, bookings, expenses] = await Promise.all([
+  // Properties with a single unit: their whole-property expenses count for it.
+  const allUnits = await db.unit.findMany({
+    where: { assetId: { in: [...new Set(own.map((p) => p.assetId))] } },
+    select: { id: true, assetId: true },
+  });
+  const unitsOfAsset = new Map<string, string[]>();
+  for (const u of allUnits)
+    unitsOfAsset.set(u.assetId, [...(unitsOfAsset.get(u.assetId) ?? []), u.id]);
+  const soleUnit = new Map<string, string>();
+  for (const [assetId, ids] of unitsOfAsset) if (ids.length === 1) soleUnit.set(assetId, ids[0]);
+
+  const [units, bookings, expenses, wholeExpenses] = await Promise.all([
     db.unit.findMany({
       where: { id: { in: unitIds } },
       select: { id: true, assetId: true, code: true },
@@ -104,6 +118,16 @@ export async function shortTermReport(
       where: { unitId: { in: unitIds }, date: { gte: toDbDate(from), lt: toDbDate(to) } },
       select: { unitId: true, date: true, amount: true },
     }),
+    soleUnit.size > 0
+      ? db.expense.findMany({
+          where: {
+            assetId: { in: [...soleUnit.keys()] },
+            unitId: null,
+            date: { gte: toDbDate(from), lt: toDbDate(to) },
+          },
+          select: { assetId: true, date: true, amount: true },
+        })
+      : Promise.resolve([]),
   ]);
 
   const periodsOf = new Map<string, Period[]>();
@@ -131,6 +155,13 @@ export async function shortTermReport(
   const spent = new Map<string, number>();
   for (const e of expenses) {
     const key = `${e.unitId}|${monthOf(fromDbDate(e.date))}`;
+    spent.set(key, (spent.get(key) ?? 0) + toHalalas(e.amount));
+  }
+  for (const e of wholeExpenses) {
+    const unitId = soleUnit.get(e.assetId);
+    const day = fromDbDate(e.date);
+    if (!unitId || !shortTermOnDay(periodsOf.get(unitId) ?? [], day)) continue;
+    const key = `${unitId}|${monthOf(day)}`;
     spent.set(key, (spent.get(key) ?? 0) + toHalalas(e.amount));
   }
 

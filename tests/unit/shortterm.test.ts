@@ -9,6 +9,7 @@ import {
   monthsBetween,
   rangesOverlap,
   shareFigures,
+  shortTermOnDay,
   unitMonth,
   type StayBooking,
 } from "@/lib/shortterm/calc";
@@ -263,5 +264,16 @@ describe("a booking within a range of days", () => {
       commission: 0,
     });
     expect(bookingWithin(b, "2026-11-21", "2026-12-01").gross).toBe(0);
+  });
+});
+
+describe("short-term on a day", () => {
+  it("counts the start day and not the end day", () => {
+    const periods = [{ startDate: "2026-11-16", endDate: "2027-01-01" }];
+    expect(shortTermOnDay(periods, "2026-11-15")).toBe(false);
+    expect(shortTermOnDay(periods, "2026-11-16")).toBe(true);
+    expect(shortTermOnDay(periods, "2026-12-31")).toBe(true);
+    expect(shortTermOnDay(periods, "2027-01-01")).toBe(false);
+    expect(shortTermOnDay([{ startDate: "2026-11-16", endDate: null }], "2030-01-01")).toBe(true);
   });
 });

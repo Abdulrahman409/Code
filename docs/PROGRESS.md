@@ -1474,7 +1474,18 @@ Done:
 Open questions:
 
 - Vacant property fee: a short-term unit counts as in use (my reading). To confirm against the official fee text before the pilot.
-- A rest house expense left on the whole property does not count for its unit on the short-term page unless the unit is named. Fine for now; say if you would rather a single-unit property's expenses count for its unit automatically.
 - Still open from earlier: the co-owned land threshold rule, the official vacant fee text, and the official Jeddah and Dammam fee values.
 
 Next: the Mac check (`./scripts/update.sh && ./scripts/up.sh --demo`, then Finance > Short-term rentals: A-BLD-005 and A-RST-003 for the last six months).
+
+### Item 11: single-unit expenses (20 December 2026)
+
+Your decision: on a property with only one unit, expenses left on the whole property count for that unit.
+
+Done:
+
+- The short-term page and its Excel file count such an expense for the unit when it is dated on a day the unit is short-term; earlier expenses stay with the property only. Properties with several units are unchanged. Net income and the frozen months were already counting these expenses for the property, so they do not change.
+- docs/short-term-rentals.md updated with a worked example (rest house: 250.00 on the whole property plus 100.00 naming the unit = 350.00; 400.00 from before the period left out).
+- Tests: 1 unit test (469 in all, passing); 1 e2e test for the example. The short-term, net income and sign-in specs pass together (20 of 20).
+
+Next: the Mac check.

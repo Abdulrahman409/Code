@@ -221,6 +221,11 @@ export function rangesOverlap(
   return before(aStart, bEnd) && before(bStart, aEnd);
 }
 
+/** The unit is short-term on the day: a period starts on or before it and has not ended. */
+export function shortTermOnDay(periods: Period[], day: DateText): boolean {
+  return periods.some((p) => rangesOverlap(p.startDate, p.endDate, day, addDays(day, 1)));
+}
+
 /**
  * Figures where the money is one owner's share of a co-owned property: the
  * nights and the rates (occupancy, average nightly rate, revenue per

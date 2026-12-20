@@ -143,7 +143,10 @@ Example: one third of a unit with 10 of 20 nights booked, 3,000.00 revenue, 450.
 ## Expenses that name a unit
 
 - An expense on a property with short-term units may name one of them. It then counts in that unit's net income on the short-term page.
-- An expense left on the whole property counts in net income for the property, not for any unit on the short-term page. A rest house's cleaning bill counts for its unit only when the unit is named.
+- An expense left on the whole property always counts in net income for the property.
+- On a property with only one unit, such as a rest house, an expense left on the whole property also counts for that unit on the short-term page when it is dated on a day the unit is short-term (decided 20 December 2026). Before the unit became short-term, it stays with the property only.
+- On a property with several units, an expense left on the whole property counts for no unit on the short-term page.
+- Example: a rest house short-term from 11 October. Expenses on the whole property of 400.00 on 5 October and 250.00 on 20 October, and 100.00 naming the unit on 25 October. The unit's October expenses are 250.00 + 100.00 = 350.00.
 - A unit of another property is refused.
 
 ## Occupancy and the vacant property fee

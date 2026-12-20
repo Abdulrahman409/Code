@@ -352,3 +352,67 @@ test("the frozen month's income matches the short-term page", async ({ browser, 
     }
   }
 });
+
+test("a single-unit property's whole-property expenses count for its unit while it is short-term", async ({
+  browser,
+  baseURL,
+}) => {
+  // A rest house with one unit, short-term from 11 October 2026.
+  //   5 October, whole property, 400.00: before the period, not counted.
+  //   20 October, whole property, 250.00: counted for the unit.
+  //   25 October, naming the unit, 100.00: counted as before.
+  // October expenses for the unit: 350.00 = 35000 halalas.
+  const REST = "e2e-str-rest";
+  const drop = async () => {
+    for (const table of ["Expense", "ShortTermPeriod", "Unit", "RestHouseDetails"]) {
+      await pool.query(`DELETE FROM "${table}" WHERE "assetId" = $1`, [REST]);
+    }
+    await pool.query(`DELETE FROM "Asset" WHERE id = $1`, [REST]);
+  };
+  const ref = await one<{ org: string; owner: string }>(
+    `SELECT "organizationId" AS org, "ownerId" AS owner FROM "user" WHERE email = $1`,
+    [email("owner")],
+  );
+  const manager = await userId(email("manager"));
+  await drop();
+  try {
+    await pool.query(
+      `INSERT INTO "Asset" (id, "organizationId", "ownerId", code, type, "reviewStatus", "updatedAt")
+       VALUES ($1, $2, $3, 'A-E2E-STR-R', 'REST_HOUSE', 'APPROVED', now())`,
+      [REST, ref.org, ref.owner],
+    );
+    await pool.query(
+      `INSERT INTO "RestHouseDetails" ("assetId", "organizationId") VALUES ($1, $2)`,
+      [REST, ref.org],
+    );
+    await pool.query(
+      `INSERT INTO "Unit" (id, "organizationId", "assetId", code, type, occupancy, "updatedAt")
+       VALUES ('e2e-str-rest-u', $1, $2, '1', 'WHOLE_PROPERTY', 'VACANT', now())`,
+      [ref.org, REST],
+    );
+    await pool.query(
+      `INSERT INTO "ShortTermPeriod" (id, "organizationId", "assetId", "unitId", "startDate", "createdById", "updatedAt")
+       VALUES ('e2e-str-rest-p', $1, $2, 'e2e-str-rest-u', '2026-10-11', $3, now())`,
+      [ref.org, REST, manager],
+    );
+    await pool.query(
+      `INSERT INTO "Expense" (id, "organizationId", "assetId", "unitId", type, amount, date, "createdById", "updatedAt")
+       VALUES ('e2e-str-rest-e1', $1, $2, NULL, 'MAINTENANCE', 400, '2026-10-05', $3, now()),
+              ('e2e-str-rest-e2', $1, $2, NULL, 'MAINTENANCE', 250, '2026-10-20', $3, now()),
+              ('e2e-str-rest-e3', $1, $2, 'e2e-str-rest-u', 'MAINTENANCE', 100, '2026-10-25', $3, now())`,
+      [ref.org, REST, manager],
+    );
+
+    const page = await as(browser, baseURL!, "manager");
+    await page.goto("/short-term?month=2026-10");
+    const rest = page.locator(
+      '[data-testid="st-unit-row"][data-property="A-E2E-STR-R"][data-unit="1"]',
+    );
+    await expect(rest.getByTestId("st-available")).toHaveText("21");
+    await expect(rest.getByTestId("st-expenses")).toHaveAttribute("data-value", "35000");
+    await expect(rest.getByTestId("st-net")).toHaveAttribute("data-value", "-35000");
+    await page.context().close();
+  } finally {
+    await drop();
+  }
+});
