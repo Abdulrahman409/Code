@@ -54,8 +54,8 @@ async function activeTiles(db: ScopedDb) {
 
 /**
  * What the public page shows for a working link, or null: the company, the
- * property's type and district (never its code, owner or address) and the
- * unit, so the tenant can tell the link is right, and the tiles.
+ * property's type and district (never its name, code, owner or address: a
+ * name often carries the owner's) and the unit, so the tenant can tell the link is right, and the tiles.
  */
 export async function publicLinkInfo(token: string) {
   const link = await findTenantLink(token);
@@ -65,13 +65,12 @@ export async function publicLinkInfo(token: string) {
     companyBrand(db),
     db.asset.findFirst({
       where: { id: link.assetId },
-      select: { name: true, type: true, city: true, district: true },
+      select: { type: true, city: true, district: true },
     }),
     activeTiles(db),
   ]);
   return {
     unitCode: link.code,
-    assetName: asset?.name ?? null,
     assetType: asset?.type ?? null,
     city: asset?.city ?? null,
     district: asset?.district ?? null,

@@ -19,19 +19,16 @@ export default async function TenantLinkPage({ params }: PageProps<"/m/[token]">
   const ta = await getTranslations("assets");
   const tApp = await getTranslations("app");
   const locale = await getLocale();
-  // The property's name, or "Building in Al Olaya" when it has none, then the
-  // unit: enough for the tenant to know the link is theirs, never the
-  // property's code, owner or address.
+  // "Building in Al Olaya", then the unit: enough for the tenant to know the
+  // link is theirs, never the property's name, code, owner or address.
   const place = !info
     ? ""
-    : info.assetName
-      ? info.assetName
-      : [
-          info.assetType ? ta(`types.${info.assetType}`) : null,
-          info.district || (info.city ? cityName(info.city, locale) : null),
-        ]
-          .filter(Boolean)
-          .join(t("in"));
+    : [
+        info.assetType ? ta(`types.${info.assetType}`) : null,
+        info.district || (info.city ? cityName(info.city, locale) : null),
+      ]
+        .filter(Boolean)
+        .join(t("in"));
 
   return (
     <main className="min-h-screen bg-surface px-4 py-4" data-testid="page-tenant-link">

@@ -148,8 +148,12 @@ test("a tenant reports without signing in; staff accept it", async ({ browser, b
   const tenant = await pageFor(browser, baseURL, null);
   await tenant.goto(`/m/${firstToken}`);
   await expect(tenant.getByTestId("tenant-unit")).toContainText(unit.code);
-  // The header names the property (its name here), never its code.
-  await expect(tenant.getByTestId("tenant-place")).toContainText("عمارة العليا A");
+  // The header gives the property's type and district, never its name or code.
+  const { district } = await one<{ district: string }>(
+    `SELECT district FROM "Asset" WHERE code = 'A-BLD-001'`,
+  );
+  await expect(tenant.getByTestId("tenant-place")).toContainText(district);
+  await expect(tenant.getByTestId("tenant-header")).not.toContainText("عمارة العليا A");
   await expect(tenant.getByTestId("tenant-header")).not.toContainText("A-BLD-001");
   await expect(tenant.getByTestId("tenant-footer")).toBeVisible();
   // Six tiles in the fixed order, each mapped by the company (seed mapping).
