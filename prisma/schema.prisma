@@ -252,6 +252,8 @@ model Organization {
   shortTermPeriods    ShortTermPeriod[]
   bookings            Booking[]
   statementBatches    StatementBatch[]
+  calendarLinks       CalendarLink[]
+  calendarBlocks      CalendarBlock[]
   statementMapping    StatementMapping?
   expenses            Expense[]
   arrearsCases        ArrearsCase[]
@@ -341,6 +343,7 @@ model User {
   scenariosCreated     Scenario[]           @relation("ScenarioCreatedBy")
   shortTermCreated     ShortTermPeriod[]    @relation("ShortTermPeriodCreatedBy")
   bookingsCreated      Booking[]            @relation("BookingCreatedBy")
+  calendarLinksCreated CalendarLink[]       @relation("CalendarLinkCreatedBy")
   statementsCreated    StatementBatch[]     @relation("StatementCreatedBy")
   casesOpened          ArrearsCase[]        @relation("CaseOpenedBy")
   casesClosed          ArrearsCase[]        @relation("CaseClosedBy")
@@ -537,6 +540,8 @@ model Asset {
   scenarioChoices  ScenarioChoice[]
   shortTermPeriods ShortTermPeriod[]
   bookings         Booking[]
+  calendarLinks    CalendarLink[]
+  calendarBlocks   CalendarBlock[]
 
   @@unique([organizationId, code])
   @@index([organizationId, ownerId])
@@ -649,12 +654,14 @@ model Unit {
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
-  leases      Lease[]
-  maintenance MaintenanceRequest[]
-  compliance  ComplianceDocument[]
-  shortTerm   ShortTermPeriod[]
-  bookings    Booking[]
-  expenses    Expense[]
+  leases         Lease[]
+  maintenance    MaintenanceRequest[]
+  compliance     ComplianceDocument[]
+  shortTerm      ShortTermPeriod[]
+  bookings       Booking[]
+  calendarLinks  CalendarLink[]
+  calendarBlocks CalendarBlock[]
+  expenses       Expense[]
 
   @@unique([assetId, code])
   @@index([organizationId])
@@ -1618,4 +1625,63 @@ model StatementMapping {
   columns        Json
   statuses       Json
   updatedAt      DateTime     @updatedAt
+}
+
+/// A booking app's calendar link for one short-term unit (after-pilot item
+/// 14). The link is a secret given by the app: anyone holding it can read the
+/// unit's calendar, so it is masked in the audit log and shown only in part.
+model CalendarLink {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id])
+  unitId         String
+  unit           Unit         @relation(fields: [unitId], references: [id])
+  /// The app's host, for display (for example airbnb.com).
+  host           String
+  url            String
+  /// Last attempt, whether it worked or not.
+  lastTriedAt    DateTime?
+  /// Last download that was read in full.
+  lastFetchedAt  DateTime?
+  /// Null when the last attempt worked; otherwise a short code, never the app's own text.
+  lastProblem    String?
+  createdById    String
+  createdBy      User         @relation("CalendarLinkCreatedBy", fields: [createdById], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  blocks CalendarBlock[]
+
+  @@unique([unitId, url])
+  @@index([organizationId])
+  @@index([unitId])
+}
+
+/// Nights a booking app's calendar shows as taken. Dates only: the entry's
+/// title and notes are read once to tell a booking from closed days and are
+/// never kept, so no guest name or phone number is stored. No money either;
+/// income comes only from statements (Booking).
+model CalendarBlock {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  assetId        String
+  asset          Asset        @relation(fields: [assetId], references: [id])
+  unitId         String
+  unit           Unit         @relation(fields: [unitId], references: [id])
+  linkId         String
+  link           CalendarLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  /// The app's own id for the entry.
+  uid            String
+  startDate      DateTime     @db.Date
+  /// The day the block ends: the last night is the day before.
+  endDate        DateTime     @db.Date
+  /// RESERVED, CLOSED or UNKNOWN (what the app's entry says it is).
+  kind           String
+
+  @@index([organizationId])
+  @@index([unitId, startDate])
+  @@index([linkId])
 }

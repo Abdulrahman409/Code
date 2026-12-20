@@ -75,6 +75,8 @@ const TENANT_MODELS = new Set([
   "Booking",
   "StatementBatch",
   "StatementMapping",
+  "CalendarLink",
+  "CalendarBlock",
 ]);
 
 /** Authentication tables: only Better Auth may touch them, through rootDb. */
@@ -128,6 +130,8 @@ const PERSONAL_FIELDS: Record<string, string[]> = {
   Contractor: ["phone"],
   Owner: ["contactPhone"],
   Agent: ["contactPhone"],
+  // A calendar link is a secret: whoever holds it can read the unit's calendar.
+  CalendarLink: ["url"],
   // AI lease readings hold the tenant's name.
   Submission: ["suggestedValues"],
 };
@@ -166,7 +170,8 @@ function withoutBytes(row: Record<string, unknown> | null | undefined) {
 /** Not audited: logs of their own. */
 // AssetMonth: one frozen row per property per month, written only by the
 // snapshot job; its month (SnapshotMonth) is audited instead.
-const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall", "AssetMonth"]);
+// CalendarBlock: nights copied from a booking app on every refresh; the link is audited instead.
+const UNAUDITED_MODELS = new Set(["AuditLog", "AiReadingCall", "AssetMonth", "CalendarBlock"]);
 
 /** Frozen monthly figures: only the snapshot job writes them, and it writes nothing else. */
 const SNAPSHOT_MODELS = new Set(["SnapshotMonth", "AssetMonth"]);
@@ -237,6 +242,8 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   ShortTermPeriod: { assetId: "Asset", unitId: "Unit", createdById: "User" },
   Booking: { assetId: "Asset", unitId: "Unit", createdById: "User", batchId: "StatementBatch" },
   StatementBatch: { createdById: "User" },
+  CalendarLink: { assetId: "Asset", unitId: "Unit", createdById: "User" },
+  CalendarBlock: { assetId: "Asset", unitId: "Unit", linkId: "CalendarLink" },
   ScenarioChoice: { assetId: "Asset", ownerId: "Owner", scenarioId: "Scenario" },
 };
 

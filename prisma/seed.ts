@@ -56,6 +56,8 @@ async function wipe() {
   await db.jobType.deleteMany();
   await db.scenarioChoice.deleteMany();
   await db.scenario.deleteMany();
+  await db.calendarBlock.deleteMany();
+  await db.calendarLink.deleteMany();
   await db.booking.deleteMany();
   await db.statementBatch.deleteMany();
   await db.statementMapping.deleteMany();

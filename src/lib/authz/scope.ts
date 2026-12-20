@@ -74,6 +74,8 @@ export function rowScope(model: string, user: UserContext): object | null {
     case "ScenarioChoice":
     case "ShortTermPeriod":
     case "Booking":
+    case "CalendarLink":
+    case "CalendarBlock":
       return under((a) => ({ asset: a }));
     case "Lease":
       return under((a) => ({ unit: { asset: a } }));
