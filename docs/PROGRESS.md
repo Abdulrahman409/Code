@@ -1556,3 +1556,5 @@ Done:
 Seen on the way: one test in review.spec (the change history shows a lease change) relies on the leases spec having run first, so it fails when review.spec runs alone. It passes in the full run. Not changed.
 
 Next: your read of the reviewer guide (wording, and whether the reviewer may approve their own corrections or must leave that to someone else). Then the hosting question.
+
+**Decision, 20 December 2026:** the reviewer may approve an asset they corrected themselves. Only the portfolio manager needs someone else to approve their own change. The app and the reviewer guide already work this way; nothing changed. Still to come: your read of the guide's wording, then the hosting question.
