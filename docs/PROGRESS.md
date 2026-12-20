@@ -1507,3 +1507,18 @@ Done:
 Next: the onboarding pack for the client's reviewer, with a browser test of the full cycle from field entry to the owner page. Then the hosting question.
 
 Open questions: the four items in docs/OPEN-RULES.md.
+
+### Settings for the manager and the owner (20 December 2026)
+
+Your decision: the split I proposed. The manager changes the working rules; the owner sees them and changes nothing; fee values, the AI threshold, the company identity and users stay with the admin.
+
+Done:
+
+- Settings now appears in the menu for the manager and the owner. The page shows each section as a form to those who may change it and as a plain view to the others, with a line at the top saying what they can do.
+- Manager: changes case days, the maintenance approval limit, job types and tenant tiles, document types, decline thresholds, scenario settings and classification rules. Sees fee values, the AI threshold, the logo and the maintenance phone.
+- Owner: sees all of the above except the AI threshold, and only company-wide rules and their own (not a rule set for another owner). No forms, no edit links.
+- Admin: unchanged; the setup page stays admin only.
+- On the server: decline thresholds, scenario settings and classification rules now accept the manager (new permission settings:rules); the page opens with settings:read; every other action is as before.
+- Tests: new e2e spec (5 tests: the manager's forms and views, the manager saving a threshold, a scenario setting and a rule, the owner's read-only view without another owner's rule, the owner refused on four actions called directly, company B's manager unable to change company A's rule). Older specs updated where the manager or owner was expected to be refused. Full run: 321 of 321 passing; 474 unit tests passing.
+
+Next: your check on the Mac (sign in as the demo manager and the demo owner and open Settings), then the onboarding pack and the hosting question.
