@@ -1629,3 +1629,21 @@ Still open: items 7 to 9 above, and the phone label in item 2.
 Next: your update on the Mac. The update adds one column by itself. Then check: (a) from the iPhone on office Wi-Fi, sign in; (b) assign an agent to an asset with no reviewer and see it in the reviewer's queue; (c) reset a test user's password and read the lines on the change-password page.
 
 Confirmed on the Mac (20 December 2026): update done, and all three checks work (iPhone sign-in over office Wi-Fi, the reviewer following the agent, the lines on the change-password page).
+
+### Phone label and the smaller items (20 December 2026)
+
+Your request: the phone label and item 8 together.
+
+- Phone label. An entry that only added files to an approved asset now shows "Files added to the asset" on the phone, not "Sent for review". The server tells the phone which it was, also on a retry.
+- User add. If adding a user fails part way, neither a user who cannot sign in nor an agent record with no user is left. Not tested by a browser test (the failure cannot be caused from the screen); read and type-checked only.
+- "Email taken". An address used in the same company is still named as taken. One used in another company gets "This email cannot be used", so the message does not confirm who else is on the platform. Same on the owner access form.
+- Name change. The sign-in service's own "update user" call is refused: it let a user change their own name with no audit entry and has no screen. Found on the way: a password changed by calling the sign-in service directly was not logged and did not clear "must change password". The log entry and the mark now happen inside the sign-in service, so both ways are covered.
+- Server log. A database error leaving an action or a route keeps its kind, code, table and place in our code, and drops the library's message, which can quote form values. The monthly snapshot's failure line is cleaned the same way.
+
+Checked: 478 unit and integration tests (2 new on the cleaned error). Full browser run: 328 of 328 (3 new: photos alone told as not sent to review, the name change refused, a direct password change logged). tsc and eslint clean.
+
+Also noted, no code: your questions on live booking feeds and on features beyond the rules are in docs/DIRECTION.md as after-pilot items 14 to 20. Each needs an outside service or sends data out, so each is your decision.
+
+Still open from the review: item 7 (four narrow timing gaps) and item 9 (update.sh follows the working branch; custom folders inside the project folder).
+
+Next: your update on the Mac, then a separate build branch for the after-pilot features, as you asked, and your choice of the first feature.
