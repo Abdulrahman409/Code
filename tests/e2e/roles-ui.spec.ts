@@ -62,6 +62,7 @@ const ALLOWED: Record<RoleKey, PageKey[]> = {
     "fees",
     "classification",
     "reports",
+    "settings",
   ],
   manager: [
     "overview",
@@ -88,6 +89,7 @@ const ALLOWED: Record<RoleKey, PageKey[]> = {
     "classification",
     "reports",
     "aiReading",
+    "settings",
   ],
   agent: ["intake", "assets", "leases", "cases", "maintenance", "compliance", "import"],
   reviewer: ["assets", "review"],

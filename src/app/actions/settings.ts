@@ -106,7 +106,7 @@ export const saveFeeParameterAction = protectedAction(
 /** The administrator adds or corrects a decline alert threshold from a date (item 6). */
 export const saveDeclineThresholdAction = protectedAction(
   "saveDeclineThreshold",
-  "settings:manage",
+  "settings:rules",
   declineThresholdSchema,
   async ({ db, user, input }) => {
     await saveDeclineThreshold(db, user.organizationId, input);
@@ -118,7 +118,7 @@ export const saveDeclineThresholdAction = protectedAction(
 /** The administrator adds or corrects a scenario setting from a date (item 7). */
 export const saveScenarioSettingAction = protectedAction(
   "saveScenarioSetting",
-  "settings:manage",
+  "settings:rules",
   scenarioSettingSchema,
   async ({ db, user, input }) => {
     await saveScenarioSetting(db, user.organizationId, input);
@@ -130,7 +130,7 @@ export const saveScenarioSettingAction = protectedAction(
 /** The administrator adds or edits a classification rule. */
 export const saveClassificationRuleAction = protectedAction(
   "saveClassificationRule",
-  "settings:manage",
+  "settings:rules",
   ruleFormSchema,
   async ({ db, user, input }) => {
     const id = await saveRule(db, user.organizationId, input);
@@ -144,7 +144,7 @@ export const saveClassificationRuleAction = protectedAction(
 /** The administrator loads the starting rule set into an organization that has none. */
 export const loadStartingRulesAction = protectedAction(
   "loadStartingRules",
-  "settings:manage",
+  "settings:rules",
   z.object({}),
   async ({ db, user }) => {
     const locale = (await getLocale()) === "en" ? "en" : "ar";

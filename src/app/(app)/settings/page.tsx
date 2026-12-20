@@ -32,6 +32,14 @@ import { listDocumentTypes } from "@/lib/compliance/document-types";
 import { ThresholdForm } from "@/components/settings/threshold-form";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { pageAccess } from "@/lib/authz/guard";
+import { can } from "@/lib/authz/permissions";
+import {
+  AiThresholdView,
+  BrandView,
+  CaseDaysView,
+  DocumentTypesView,
+  MaintenanceView,
+} from "@/components/settings/settings-view";
 import { feeParameterHistory, inForce, standing } from "@/lib/fees/parameters";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { isolateDate } from "@/lib/leases/format";
@@ -41,15 +49,25 @@ import { ruleList, type RuleRow } from "@/lib/classification/service";
 const TONE = { inForce: "success", upcoming: "info", replaced: "neutral" } as const;
 
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
-  const { allowed, db } = await pageAccess("settings:manage", "settings");
+  const { user, allowed, db } = await pageAccess("settings:read", "settings");
   if (!allowed) return <AccessDenied />;
+  // Who may change what (decided 20 December 2026): the admin everything, the
+  // manager the working rules, the owner nothing. The actions check again.
+  const may = {
+    admin: can(user.role, "settings:manage"),
+    rules: can(user.role, "settings:rules"),
+    caseDays: can(user.role, "case:threshold"),
+    maintenance: can(user.role, "maintenance:setup"),
+    documents: can(user.role, "compliance:setup"),
+    seeAi: can(user.role, "settings:aiRead"),
+  };
   const t = await getTranslations();
   const locale = await getLocale();
   const today = todayInRiyadh();
   const [
     threshold,
     history,
-    rules,
+    allRules,
     brand,
     daysLate,
     limit,
@@ -59,7 +77,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     declines,
     scenarioRows,
   ] = await Promise.all([
-    aiThreshold(db),
+    may.seeAi ? aiThreshold(db) : null,
     feeParameterHistory(db),
     ruleList(db),
     companyBrand(db),
@@ -71,8 +89,13 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     declineThresholdHistory(db),
     scenarioSettingHistory(db),
   ]);
+  // An owner sees the company-wide rules and their own, not another owner's.
+  const rules =
+    user.role === "OWNER"
+      ? allRules.filter((r) => r.ownerId === null || r.ownerId === user.ownerId)
+      : allRules;
   const ruleParam = (await searchParams).rule;
-  const editing = rules.find((r) => r.id === ruleParam);
+  const editing = may.rules ? rules.find((r) => r.id === ruleParam) : undefined;
   const conditionText = (r: RuleRow) => {
     if (!r.condition) return t("rules.unreadable");
     const c = r.condition;
@@ -104,17 +127,32 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     <section data-testid="page-settings" className="flex flex-col gap-6">
       <PageHeader
         title={t("settings.title")}
+        lead={
+          may.admin ? undefined : (
+            <span data-testid="settings-lead">
+              {t(may.rules ? "settings.managerLead" : "settings.ownerLead")}
+            </span>
+          )
+        }
         actions={
-          <Link href="/settings/setup" className="btn" data-testid="settings-setup-link">
-            {t("nav.setup")}
-          </Link>
+          may.admin ? (
+            <Link href="/settings/setup" className="btn" data-testid="settings-setup-link">
+              {t("nav.setup")}
+            </Link>
+          ) : undefined
         }
       />
 
       <div id="logo" />
       <Panel title={t("branding.title")} lead={t("branding.lead", { name: brand.name })}>
-        <LogoForm logoUrl={brand.logoUrl} maxKb={maxLogoBytes() / 1024} />
-        <MaintenancePhoneForm phone={brand.maintenancePhone} />
+        {may.admin ? (
+          <>
+            <LogoForm logoUrl={brand.logoUrl} maxKb={maxLogoBytes() / 1024} />
+            <MaintenancePhoneForm phone={brand.maintenancePhone} />
+          </>
+        ) : (
+          <BrandView logoUrl={brand.logoUrl} phone={brand.maintenancePhone} />
+        )}
       </Panel>
 
       <div id="fees" />
@@ -160,9 +198,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         )}
       </Panel>
 
-      <Panel title={t("fees.addTitle")} lead={t("fees.addLead")}>
-        <FeeForm today={today} />
-      </Panel>
+      {may.admin && (
+        <Panel title={t("fees.addTitle")} lead={t("fees.addLead")}>
+          <FeeForm today={today} />
+        </Panel>
+      )}
 
       {history.length > 0 && (
         <Panel title={t("fees.historyTitle")} flush>
@@ -233,9 +273,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         )}
       </Panel>
 
-      <Panel title={t("decline.addTitle")} lead={t("decline.addLead")}>
-        <DeclineForm today={today} />
-      </Panel>
+      {may.rules && (
+        <Panel title={t("decline.addTitle")} lead={t("decline.addLead")}>
+          <DeclineForm today={today} />
+        </Panel>
+      )}
 
       {declines.length > 0 && (
         <Panel title={t("decline.historyTitle")} flush>
@@ -304,9 +346,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         )}
       </Panel>
 
-      <Panel title={t("scenarioSettings.addTitle")} lead={t("scenarioSettings.addLead")}>
-        <ScenarioSettingForm today={today} />
-      </Panel>
+      {may.rules && (
+        <Panel title={t("scenarioSettings.addTitle")} lead={t("scenarioSettings.addLead")}>
+          <ScenarioSettingForm today={today} />
+        </Panel>
+      )}
 
       {scenarioRows.length > 0 && (
         <Panel title={t("scenarioSettings.historyTitle")} flush>
@@ -345,7 +389,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       <Panel
         title={t("rules.title")}
         lead={t("rules.lead")}
-        actions={rules.length === 0 ? <LoadStartingRules /> : undefined}
+        actions={rules.length === 0 && may.rules ? <LoadStartingRules /> : undefined}
         flush
       >
         <div id="rules" />
@@ -389,13 +433,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
                     <td>{t(`classification.statuses.${r.status}`)}</td>
                     <td className="min-w-48">{r.proposedAction}</td>
                     <td>
-                      <Link
-                        href={`/settings?rule=${r.id}#rule-form`}
-                        className="link"
-                        data-testid="rule-edit"
-                      >
-                        {t("rules.edit")}
-                      </Link>
+                      {may.rules && (
+                        <Link
+                          href={`/settings?rule=${r.id}#rule-form`}
+                          className="link"
+                          data-testid="rule-edit"
+                        >
+                          {t("rules.edit")}
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -405,62 +451,77 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         )}
       </Panel>
 
-      <Panel title={editing ? t("rules.editing") : t("rules.new")}>
-        <RuleForm
-          key={editing?.id ?? "new"}
-          initial={
-            editing
-              ? {
-                  ruleId: editing.id,
-                  priority: String(editing.priority),
-                  name: editing.name,
-                  check: editing.condition?.check ?? "ANY",
-                  days:
-                    editing.condition?.check === "ARREARS_OLDER_THAN"
-                      ? String(editing.condition.days)
-                      : "",
-                  assetType:
-                    editing.condition?.check === "ASSET_TYPE" ? editing.condition.type : "",
-                  status: editing.status,
-                  proposedAction: editing.proposedAction,
-                  active: editing.active,
-                  effectiveFrom: editing.effectiveFrom,
-                }
-              : {
-                  ruleId: "",
-                  priority: String(nextPriority),
-                  name: "",
-                  check: "ARREARS_OLDER_THAN",
-                  days: "",
-                  assetType: "",
-                  status: "COLLECTION_DISTRESSED",
-                  proposedAction: "",
-                  active: true,
-                  effectiveFrom: today,
-                }
-          }
-        />
-      </Panel>
+      {may.rules && (
+        <Panel title={editing ? t("rules.editing") : t("rules.new")}>
+          <RuleForm
+            key={editing?.id ?? "new"}
+            initial={
+              editing
+                ? {
+                    ruleId: editing.id,
+                    priority: String(editing.priority),
+                    name: editing.name,
+                    check: editing.condition?.check ?? "ANY",
+                    days:
+                      editing.condition?.check === "ARREARS_OLDER_THAN"
+                        ? String(editing.condition.days)
+                        : "",
+                    assetType:
+                      editing.condition?.check === "ASSET_TYPE" ? editing.condition.type : "",
+                    status: editing.status,
+                    proposedAction: editing.proposedAction,
+                    active: editing.active,
+                    effectiveFrom: editing.effectiveFrom,
+                  }
+                : {
+                    ruleId: "",
+                    priority: String(nextPriority),
+                    name: "",
+                    check: "ARREARS_OLDER_THAN",
+                    days: "",
+                    assetType: "",
+                    status: "COLLECTION_DISTRESSED",
+                    proposedAction: "",
+                    active: true,
+                    effectiveFrom: today,
+                  }
+            }
+          />
+        </Panel>
+      )}
 
       <div id="case-days" />
-      <CaseDaysForm days={daysLate} />
+      {may.caseDays ? <CaseDaysForm days={daysLate} /> : <CaseDaysView days={daysLate} />}
 
       <div id="maintenance" />
       <Panel title={t("maintenanceSetup.title")} lead={t("maintenanceSetup.lead")}>
-        <div className="flex flex-col gap-6" data-testid="maintenance-setup">
-          <ApprovalLimitForm limit={limit} />
-          <JobTypesForm rows={jobTypes} />
-          <TenantTilesForm mapping={tiles} jobTypes={jobTypes} />
-        </div>
+        {may.maintenance ? (
+          <div className="flex flex-col gap-6" data-testid="maintenance-setup">
+            <ApprovalLimitForm limit={limit} />
+            <JobTypesForm rows={jobTypes} />
+            <TenantTilesForm mapping={tiles} jobTypes={jobTypes} />
+          </div>
+        ) : (
+          <MaintenanceView limit={limit} jobTypes={jobTypes} tiles={tiles} />
+        )}
       </Panel>
 
       <div id="compliance" />
       <Panel title={t("complianceSetup.title")} testId="compliance-setup">
-        <DocumentTypesForm rows={docTypes} />
+        {may.documents ? (
+          <DocumentTypesForm rows={docTypes} />
+        ) : (
+          <DocumentTypesView rows={docTypes} />
+        )}
       </Panel>
 
-      <div id="ai" />
-      <ThresholdForm percent={threshold === null ? null : Math.round(threshold * 100)} />
+      {may.seeAi && <div id="ai" />}
+      {may.seeAi &&
+        (may.admin ? (
+          <ThresholdForm percent={threshold === null ? null : Math.round(threshold * 100)} />
+        ) : (
+          <AiThresholdView percent={threshold === null ? null : Math.round(threshold * 100)} />
+        ))}
     </section>
   );
 }

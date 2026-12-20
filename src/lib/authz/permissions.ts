@@ -74,8 +74,20 @@ export const PERMISSIONS = {
   "users:manage": ["ADMIN"],
   /** See the company's name and logo (every signed-in user of the company). */
   "branding:read": ["OWNER", "PORTFOLIO_MANAGER", "AGENT", "REVIEWER", "FINANCE", "ADMIN"],
-  /** Edit organization settings, fee parameters, classification rules. */
+  /**
+   * Edit fee values, the AI threshold, the company name, logo and maintenance
+   * phone, and see the setup page.
+   */
   "settings:manage": ["ADMIN"],
+  /**
+   * Open the settings page (decided 20 December 2026): the owner sees the
+   * rules in force and changes nothing; the manager changes the working rules.
+   */
+  "settings:read": ["OWNER", "PORTFOLIO_MANAGER", "ADMIN"],
+  /** Decline thresholds, scenario settings and classification rules. */
+  "settings:rules": ["PORTFOLIO_MANAGER", "ADMIN"],
+  /** See the AI reading threshold (the owner does not). */
+  "settings:aiRead": ["PORTFOLIO_MANAGER", "ADMIN"],
   /**
    * Set the days late before an arrears case opens by itself. The admin in
    * Settings, and the portfolio manager on the cases page (decided 17 December 2026).

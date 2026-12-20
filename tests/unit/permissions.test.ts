@@ -20,6 +20,7 @@ const EXPECTED: Record<Role, Permission[]> = {
     "reports:read",
     "reports:export",
     "leases:lists",
+    "settings:read",
   ],
   PORTFOLIO_MANAGER: [
     "branding:read",
@@ -61,6 +62,9 @@ const EXPECTED: Record<Role, Permission[]> = {
     "intake:submit",
     "ai:report",
     "scorecards:read",
+    "settings:read",
+    "settings:rules",
+    "settings:aiRead",
   ],
   AGENT: [
     "branding:read",
@@ -102,6 +106,9 @@ const EXPECTED: Record<Role, Permission[]> = {
     "case:threshold",
     "maintenance:setup",
     "compliance:setup",
+    "settings:read",
+    "settings:rules",
+    "settings:aiRead",
   ],
 };
 

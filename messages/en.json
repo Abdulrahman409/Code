@@ -268,7 +268,11 @@
     "caseDaysHelp": "A case opens by itself for a lease once its oldest unpaid instalment is this many days late. A case can be opened by hand before that.",
     "caseDaysMissing": "Not set yet. No case opens by itself until it is set.",
     "caseDays": "Days late",
-    "caseDaysSaved": "The number of days was saved."
+    "caseDaysSaved": "The number of days was saved.",
+    "managerLead": "You can change the working rules on this page: case days, maintenance, document types, decline thresholds, scenario settings and classification rules. Fee values, the AI threshold and the company identity are set by the system administrator.",
+    "ownerLead": "The rules your portfolio is managed by. To change one, ask your portfolio manager.",
+    "notSet": "Not set",
+    "caseDaysValue": "{days} days late"
   },
   "register": {
     "title": "Asset register",
@@ -1393,7 +1397,8 @@
     "tilesHelp": "The six tiles a tenant picks the type of problem from on the report page. Choose the job type each report becomes; an empty tile is not shown to tenants.",
     "tileHidden": "Not shown",
     "tileInvalid": "Choose a job type that is switched on.",
-    "tilesSaved": "Tiles saved."
+    "tilesSaved": "Tiles saved.",
+    "notInUse": "not in use"
   },
   "maintenance": {
     "title": "Maintenance",

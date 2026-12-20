@@ -111,7 +111,13 @@ test("other roles and other organizations cannot change fee parameters", async (
   for (const role of ["manager", "reviewer", "agent", "owner", "finance"] as const) {
     const page = await as(browser, baseURL!, role);
     await page.goto("/settings");
-    await expect(page.getByTestId("access-denied")).toBeVisible();
+    if (role === "manager" || role === "owner") {
+      // They see the fee values in force but have no form to change them.
+      await expect(page.getByTestId("fees-in-force")).toBeVisible();
+      await expect(page.getByTestId("fee-form")).toHaveCount(0);
+    } else {
+      await expect(page.getByTestId("access-denied")).toBeVisible();
+    }
     const uid = await userId(email(role));
     const before = await deniedCount(uid, "action:saveFeeParameter");
     await postAction(page.request, "/settings", fields, baseURL!);

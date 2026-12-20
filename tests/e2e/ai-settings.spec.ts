@@ -115,7 +115,13 @@ test("only the administrator can change the threshold", async ({ browser, baseUR
   for (const role of ["manager", "reviewer", "agent"] as const) {
     const page = await as(browser, baseURL!, role);
     await page.goto("/settings");
-    await expect(page.getByTestId("access-denied")).toBeVisible();
+    if (role === "manager") {
+      // The manager sees the threshold but cannot change it.
+      await expect(page.getByTestId("threshold-value")).toBeVisible();
+      await expect(page.getByTestId("threshold-form")).toHaveCount(0);
+    } else {
+      await expect(page.getByTestId("access-denied")).toBeVisible();
+    }
     const uid = await userId(email(role));
     const before = await deniedCount(uid, "action:updateAiThreshold");
     await postAction(page.request, "/settings", fields, baseURL!);

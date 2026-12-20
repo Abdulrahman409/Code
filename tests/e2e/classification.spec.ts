@@ -160,7 +160,8 @@ test("other roles cannot see classification or change rules", async ({ browser, 
   };
   await admin.context().close();
 
-  for (const role of ["manager", "reviewer", "agent", "owner", "finance"] as const) {
+  // The manager may change this too (decided 20 December 2026): settings-roles.spec.
+  for (const role of ["reviewer", "agent", "owner", "finance"] as const) {
     const page = await as(browser, baseURL!, role);
     const uid = await userId(email(role));
     const before = await deniedCount(uid, "action:saveClassificationRule");

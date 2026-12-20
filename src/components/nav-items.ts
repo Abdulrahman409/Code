@@ -81,7 +81,7 @@ export const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
     items: [
       { href: "/ai-reading", key: "aiReading", permission: "ai:report", icon: "sparkle" },
       { href: "/admin/users", key: "users", permission: "users:manage", icon: "userCog" },
-      { href: "/settings", key: "settings", permission: "settings:manage", icon: "cog" },
+      { href: "/settings", key: "settings", permission: "settings:read", icon: "cog" },
       { href: "/settings/setup", key: "setup", permission: "settings:manage", icon: "check" },
     ],
   },
