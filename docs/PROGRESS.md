@@ -1332,7 +1332,6 @@ Done:
 
 Next: step 2, the comparison page grouped by type against the type median, the list of decline alerts and its Excel file, with an owner seeing only their properties, by share.
 
-
 ### Item 6 step 2: comparison page, decline alerts, Excel (19 December 2026)
 
 Done:
@@ -1463,3 +1462,19 @@ Done:
 Noted: e2e specs that sign in as company B's finance user must run before the sign-in spec, which changes that password; the new specs use company B's manager and owner instead.
 
 Next: step 4, the rules document with worked examples, demo data, the full e2e run and the Mac check.
+
+### Item 11 step 4: rules document, demo data and full run (20 December 2026)
+
+Done:
+
+- docs/short-term-rentals.md: where it shows, who does what, marking units, the statement file and its columns, every preview reason, replace-not-double, the figures with the November example worked by hand (two units, a stay crossing the month end, a cancelled booking kept as revenue, totals from sums, platform shares), rounding, owners with a share, net income and frozen months, expenses naming a unit, occupancy and the vacant fee, and what is not done.
+- Demo data (demo profile only, on top of the seed): building A-BLD-005 in Hittin with three furnished apartments let by the night and one leased, and rest house A-RST-003 in Diriyah let by the night. Six months of invented bookings up to 30 days ahead on Airbnb, Gathern and Booking.com (higher rates on Thursday and Friday nights, every ninth stay cancelled with half kept), about 300 in all, and a monthly cleaning expense naming each unit. No guest names. Running it twice changes nothing.
+- Full run: 307 of 307 e2e tests passing in one go; 468 unit tests passing; type check and lint clean.
+
+Open questions:
+
+- Vacant property fee: a short-term unit counts as in use (my reading). To confirm against the official fee text before the pilot.
+- A rest house expense left on the whole property does not count for its unit on the short-term page unless the unit is named. Fine for now; say if you would rather a single-unit property's expenses count for its unit automatically.
+- Still open from earlier: the co-owned land threshold rule, the official vacant fee text, and the official Jeddah and Dammam fee values.
+
+Next: the Mac check (`./scripts/update.sh && ./scripts/up.sh --demo`, then Finance > Short-term rentals: A-BLD-005 and A-RST-003 for the last six months).
