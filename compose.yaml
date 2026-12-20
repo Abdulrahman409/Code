@@ -51,6 +51,8 @@ services:
     environment:
       <<: *app-env
       SEED_PASSWORD: ${SEED_PASSWORD:-Demo-Pass-2027}
+      # Passed in so that SEED_ON_EMPTY=false in .env reaches the command below.
+      SEED_ON_EMPTY: ${SEED_ON_EMPTY:-true}
     command:
       [
         "sh",

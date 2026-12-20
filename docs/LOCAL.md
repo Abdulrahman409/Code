@@ -72,8 +72,33 @@ Every role exists in two organizations, A and B, with the password from
 | Finance           | finance.a@example.test  | finance.b@example.test  |
 | System admin      | admin.a@example.test    | admin.b@example.test    |
 
-Demo data loads only when the database is empty. Before loading real data,
-set `SEED_ON_EMPTY=false` in `.env`.
+Demo data loads only when the database is empty and `SEED_ON_EMPTY` is not
+`false` in `.env`.
+
+## Starting a real company (clean start)
+
+Before a pilot's real data goes in, the main copy at https://localhost must
+hold no demo data, because the demo accounts' password is public. One command
+does it:
+
+```bash
+cd ~/Documents/portfolio
+./scripts/clean-start.sh --org "اسم الجهة" --email admin@company.sa --name "اسم المسؤول"
+```
+
+It checks that only demo accounts are in the database (if anyone else is, it
+stops and deletes nothing), asks you to type `CLEAN`, takes a backup into
+`backups`, sets `SEED_ON_EMPTY=false` in `.env`, empties the main database,
+moves `storage` aside into `backups`, starts the app and creates the
+company's first administrator. It prints a one-time password: give it to the
+admin in person; they set their own at the first sign-in.
+
+The admin then opens Settings > "الإعداد قبل البيانات الحقيقية", which lists what
+the company still has to set (users, fee values, classification rules and so
+on), each with a button to the place where it is set.
+
+The demo copy (`./scripts/up.sh --demo`) has its own database and keeps
+working with demo data; only use the demo address for demos from then on.
 
 ## Updating the code
 

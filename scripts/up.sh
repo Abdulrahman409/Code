@@ -30,7 +30,11 @@ fi
 
 echo
 echo "Open https://localhost (accept the local certificate once, see docs/LOCAL.md)."
-echo "Demo users: <role>.a@example.test, password from SEED_PASSWORD in .env."
+if grep -q '^SEED_ON_EMPTY=false' .env; then
+  echo "Real data mode: demo data never loads here (SEED_ON_EMPTY=false)."
+else
+  echo "Demo users: <role>.a@example.test, password from SEED_PASSWORD in .env."
+fi
 if [ "${1:-}" = "--demo" ]; then
   # A quick tunnel can stop answering after some hours while its container
   # keeps running, so start a fresh one each time and read only its new address.
