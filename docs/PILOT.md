@@ -69,8 +69,8 @@ Backup: take one now (see "Taking a backup" below).
 3. Confirm. The assets go to the review queue, each to be approved on its
    own. Settle duplicate codes on the import page.
 4. Repeat for the other owners, one file at a time.
-5. Mark co-owned assets and their shares, and give rest houses and
-   short-term units their settings, on each asset page.
+5. Mark co-owned assets and their shares (the portfolio manager only), and
+   give rest houses and short-term units their settings, on each asset page.
 6. Assign an agent to each asset, and a reviewer to each agent on the
    agents page, in either order. An imported asset has no reviewer of its
    own: it takes its agent's reviewer, and only then does it show in that

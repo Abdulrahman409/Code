@@ -1610,3 +1610,20 @@ Not fixed, for your decision or a check on the Mac:
 9. update.sh follows the working branch, not a release. A custom storage or backup folder placed inside the project folder is not protected from an update (the default ones are).
 
 Next: your update on the Mac and a check (below), then your answers on items 1 to 6.
+
+### The six open items fixed (20 December 2026)
+
+Your request: "fix all", meaning items 1 to 6 above.
+
+1. Month freeze. A month now carries a "ready" mark, set only after all its rows are written. Until then nobody sees the month or any of its rows (enforced in the scoped client, so no page can forget). A second request arriving meanwhile waits for the first, up to 20 seconds. A month left unfinished for more than 2 minutes (the server stopped mid-way) is removed and frozen again by the next request. New column SnapshotMonth.ready; months frozen before are marked ready by the migration.
+2. Photo-only phone entry. An entry on an approved asset that changes no value (photos alone, or values equal to those on record) attaches its files and leaves the asset approved and in the totals. This follows the existing review rule "uploading a file changes nothing". Any changed value still sends the asset to review. Assets that are draft, returned or waiting behave as before. Known small gap: the phone still labels such an entry "Sent for review".
+3. Co-owner shares. Only the portfolio manager records them now (new permission asset:shares). Reason: a share lets that owner see the whole property, so it is an access decision like assigning agents. This replaces the 19 December wording "roles that edit properties"; docs/co-owned-shares.md is updated. Say so if agents should keep it.
+4. Sign-in limit. Now per account: after 5 failed tries in a minute that account waits, from any address. The limit per address is raised to 30 a minute (AUTH_SIGNIN_ADDRESS_RATE_MAX), so an office that reaches the server as one address no longer shares 5 tries. Trade-off to know: someone who knows a user's email can keep that account waiting by failing on purpose; inside the office network this is a small risk.
+5. Tenant page. It shows the property's type and district and the unit, never the property's name (a name often carries the owner's).
+6. Password reset. The reset cannot be made impossible to misuse while the admin hands over a temporary password, so the fix is that misuse shows: every sign-in with a temporary password is marked in the audit log, and the change-password page shows the account's holder when the password was reset, the previous sign-in, and a red line if the temporary password was already used before them, with "tell the portfolio manager".
+
+Checked: 476 unit and integration tests (2 new: a month being written is hidden from readers and visible to the job; photos alone leave an approved asset approved). Browser tests extended: an abandoned month claim is replaced on first load; agents and reviewers are refused on shares; the account limit holds from another address while a colleague on the same address signs in; the temporary sign-in mark and the warning on second use; the tenant page without the name. Full browser run: 325 of 325. tsc and eslint clean.
+
+Still open: items 7 to 9 above, and the phone label in item 2.
+
+Next: your update on the Mac. The update adds one column by itself. Then check: (a) from the iPhone on office Wi-Fi, sign in; (b) assign an agent to an asset with no reviewer and see it in the reviewer's queue; (c) reset a test user's password and read the lines on the change-password page.
