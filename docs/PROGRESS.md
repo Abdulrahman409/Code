@@ -1662,3 +1662,21 @@ Branches: the pilot stays on claude/confident-einstein-didvl7. After-pilot featu
 Next: your update on the Mac and a look at the menu, then your choice of the first after-pilot feature (docs/DIRECTION.md items 14 to 20, or an earlier one).
 
 Confirmed on the Mac (20 December 2026): the update succeeded.
+
+### Build branch: live booking feed, access research (20 December 2026)
+
+Your request: start with the live booking feed (DIRECTION item 14), for all the apps used in Saudi Arabia. Work is on claude/after-pilot-build. No code yet; this is what access each app grants, from public sources only. Nothing here was confirmed with an app or a provider directly.
+
+Apps found: Airbnb, Booking.com, Gathern, Agoda, Expedia, Almosafer, Mubeet, Darz, Qotoon.
+
+- Airbnb: its API is by invitation only and is reported as not accepting new requests.
+- Booking.com: reported as pausing new connectivity providers until further notice.
+- Gathern and the other Saudi apps: no public API found. One Saudi management system (StayHub) lists a Gathern link, shown as live on one page and "coming soon" on another.
+
+So a direct link from our platform to the apps is not open to us today. Three routes remain:
+
+1. A channel manager's API (for example Channex: about USD 130 a month plus USD 0.50 per unit; Airbnb, Booking.com, Expedia, Agoda; Gathern not confirmed). Bookings with money, near live. A paid outside service outside the Kingdom that would handle guest data.
+2. The API of the management system a client already uses (Hostaway, Guesty, StayHub and others). Depends on each client; nothing to build until a client names one.
+3. Calendar links (iCal) that the apps give each host. Free, no partnership, refreshed every few hours. Dates only: live occupancy, no amounts and no guest data. Money still comes from the monthly statement. Whether Gathern gives such a link is not confirmed.
+
+Open question for you: which route to build first.
