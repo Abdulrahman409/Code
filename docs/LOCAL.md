@@ -324,6 +324,41 @@ again and send the new address. Stop the demo with:
 docker compose --profile demo stop demo-tunnel demo-app demo-db
 ```
 
+## A second copy for the build branch
+
+The pilot copy in `~/Documents/portfolio` follows the pilot branch. New
+features are built on `claude/after-pilot-build`. To look at them without
+touching the pilot's database, set up a second folder once:
+
+```bash
+mkdir -p ~/Documents/portfolio-build && cd ~/Documents/portfolio-build \
+  && curl -fsSL https://github.com/abdulrahman409/code/archive/refs/heads/claude/after-pilot-build.zip -o build.zip \
+  && ditto -x -k build.zip unpacked && rsync -a unpacked/*/ ./ && rm -rf build.zip unpacked \
+  && chmod +x scripts/*.sh && ./scripts/build-copy.sh
+```
+
+What the script does (`scripts/build-copy.sh`): it writes a `.env` for this
+folder with new secrets and its own settings, then starts it with the demo.
+
+|                 | Pilot copy              | Second copy                   |
+| --------------- | ----------------------- | ----------------------------- |
+| Folder          | `~/Documents/portfolio` | `~/Documents/portfolio-build` |
+| Address         | `https://localhost`     | `https://localhost:8443`      |
+| Branch followed | pilot                   | `claude/after-pilot-build`    |
+| Database, files | its own                 | its own, demo data only       |
+| Office network  | as set up               | this Mac only                 |
+
+- Both can run at the same time. The second copy has its own sign-in cookie,
+  so signing in to one does not sign you out of the other.
+- Safari asks once more to accept the certificate for the new address.
+- The map is read from the pilot folder, so nothing is downloaded twice.
+- To update the second copy, run `./scripts/update.sh` in its folder: it
+  follows the build branch because of `UPDATE_BRANCH` in its `.env`.
+- To stop it: `docker compose stop` in its folder (add `--profile demo` to
+  stop its demo too). To remove it for good, including its database:
+  `docker compose --profile demo down -v`, then delete the folder.
+- Never load real data into the second copy; it is for looking at features.
+
 ## Developing without Docker
 
 For quick code changes you can run the app directly on the Mac:

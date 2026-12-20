@@ -80,6 +80,10 @@ export const auth = betterAuth({
   advanced: {
     // Caddy sets X-Forwarded-For and replaces any value sent by the client.
     ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+    // Two copies on one machine (https://localhost and https://localhost:8443)
+    // share the browser's cookies for "localhost". A different prefix keeps a
+    // sign-in to one from ending the session on the other.
+    ...(process.env.AUTH_COOKIE_PREFIX ? { cookiePrefix: process.env.AUTH_COOKIE_PREFIX } : {}),
   },
   databaseHooks: {
     session: {

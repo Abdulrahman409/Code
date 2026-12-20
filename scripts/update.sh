@@ -16,11 +16,17 @@ main() {
     exit 1
   fi
 
-  url="${UPDATE_ZIP_URL:-https://github.com/abdulrahman409/code/archive/refs/heads/claude/confident-einstein-didvl7.zip}"
+  # The branch this folder follows: UPDATE_BRANCH in .env (a second copy for
+  # the build branch sets it), otherwise the pilot branch.
+  branch=$(grep '^UPDATE_BRANCH=' .env 2>/dev/null | head -n 1 | cut -d= -f2- || true)
+  branch=${branch:-claude/confident-einstein-didvl7}
+  site=$(grep '^PUBLIC_URL=' .env 2>/dev/null | head -n 1 | cut -d= -f2- || true)
+  site=${site:-https://localhost}
+  url="${UPDATE_ZIP_URL:-https://github.com/abdulrahman409/code/archive/refs/heads/${branch}.zip}"
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
 
-  echo "1/5 Downloading the latest code..."
+  echo "1/5 Downloading the latest code (${branch})..."
   curl -fsSL "$url" -o "$tmp/code.zip"
   # ditto (built into macOS) keeps non-English file names intact; the Mac's
   # unzip mangles them and stops with a false "disk full" error.
@@ -54,18 +60,18 @@ main() {
   ./scripts/up.sh
 
   # Caddy keeps running across updates and can hold on to the old app
-  # container, so https://localhost stops answering. A restart clears that.
+  # container, so the site stops answering. A restart clears that.
   echo
-  echo "5/5 Restarting Caddy and checking https://localhost..."
+  echo "5/5 Restarting Caddy and checking ${site}..."
   docker compose restart caddy >/dev/null
   for _ in $(seq 1 45); do
-    if [ "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/login || true)" = "200" ]; then
-      echo "    Ready: open https://localhost (quit and reopen Safari if it still shows an error)."
+    if [ "$(curl -sk -o /dev/null -w '%{http_code}' "${site}/login" || true)" = "200" ]; then
+      echo "    Ready: open ${site} (quit and reopen Safari if it still shows an error)."
       return 0
     fi
     sleep 2
   done
-  echo "    https://localhost is not answering yet. Wait a minute and reload."
+  echo "    ${site} is not answering yet. Wait a minute and reload."
   echo "    If it still fails, send the output of: docker compose ps; docker compose logs --tail=40 app caddy"
 }
 

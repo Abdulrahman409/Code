@@ -1706,3 +1706,17 @@ Checked: 499 unit and integration tests (21 new). Full browser run: 328 passed a
 Not checked: a real link from any app. This container cannot reach the apps, so the real download path (redirects, timeouts, size limit) is covered by unit tests of its checks only, not by a live read. Gathern's link is still unconfirmed.
 
 Next: your update on the Mac from the build branch, then one real Airbnb or Booking.com calendar link pasted on the main app to see a live read. Open question: does a Gathern host get a calendar link.
+
+### A second folder on the Mac for the build branch (20 December 2026)
+
+Your request: keep the Mac's pilot copy on the pilot branch and set up a second folder for the build branch.
+
+- New script scripts/build-copy.sh, on the build branch. Run once in a new folder, it writes that folder's own settings and starts it: its own database and uploads, address https://localhost:8443, its own image name and sign-in cookie. The pilot folder, its database and https://localhost are not touched. Steps are in docs/LOCAL.md under "A second copy for the build branch".
+- To let two copies run together, compose.yaml takes the ports and the image name from .env (defaults unchanged), the sign-in service takes an optional cookie prefix, and update.sh follows the branch named in the folder's .env (default: the pilot branch) and checks the folder's own address.
+- These changes are on the build branch only. The pilot branch's files are as they were.
+
+Checked here: the script run twice in a scratch folder (second run refuses), the settings it writes, and the resulting compose configuration (ports 8080 and 8443, images tagged "build", project name from the folder). Sign-in with the separate cookie: the menu and sign-in browser file, 11 of 11. tsc clean.
+
+Not checked: the script on the Mac itself, two copies running side by side under Docker, and Safari with the second address. This container has no Docker service to start the stack.
+
+Next: run the one command from docs/LOCAL.md on the Mac and tell me what it prints.

@@ -34,7 +34,9 @@ else
 fi
 
 echo
-echo "Open https://localhost (accept the local certificate once, see docs/LOCAL.md)."
+site=$(grep '^PUBLIC_URL=' .env | head -n 1 | cut -d= -f2- || true)
+site=${site:-https://localhost}
+echo "Open ${site} (accept the local certificate once, see docs/LOCAL.md)."
 office=$(grep -o '[A-Za-z0-9-]*\.local' .env | head -n 1 || true)
 if [ -n "$office" ]; then
   echo "On the office Wi-Fi: https://${office} (./scripts/office-network.sh --off to stop)."
