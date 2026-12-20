@@ -74,7 +74,12 @@
     "submit": "Save",
     "mismatch": "The passwords do not match.",
     "tooShort": "The password must be at least 10 characters.",
-    "failed": "The password could not be changed. Check the current password."
+    "failed": "The password could not be changed. Check the current password.",
+    "resetAt": "This password was reset on {date}.",
+    "previousSignIn": "Previous sign-in to this account: {date}.",
+    "noPreviousSignIn": "No earlier sign-in to this account.",
+    "temporaryUsedBefore": "The temporary password was used to sign in {count, plural, one {# time} other {# times}} before this one.",
+    "trailNote": "If a sign-in here was not yours, tell the portfolio manager."
   },
   "common": {
     "accessDenied": "You do not have access to this page.",

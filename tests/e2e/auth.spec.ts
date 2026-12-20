@@ -6,6 +6,7 @@ import {
   freshIp,
   one,
   PASSWORD,
+  pool,
   postAction,
   signIn,
   test,
@@ -21,10 +22,7 @@ async function auditCount(action: string, address: string) {
   return Number(row.n);
 }
 
-test("sign-in is rate limited per address, and failures are logged", async ({
-  playwright,
-  baseURL,
-}) => {
+test("sign-in is limited per account, and failures are logged", async ({ playwright, baseURL }) => {
   const ip = freshIp();
   const api = await playwright.request.newContext({
     baseURL,
@@ -43,13 +41,37 @@ test("sign-in is rate limited per address, and failures are logged", async ({
   expect(statuses.slice(0, 5).every((s) => s === 401)).toBe(true);
   expect(statuses[5]).toBe(429);
 
-  // Even the right password is refused from this address until the window passes.
+  // Even the right password is refused for this account until the window
+  // passes, from this address or any other.
   const blocked = await api.post("/api/auth/sign-in/email", {
     data: { email: target, password: PASSWORD },
   });
   expect(blocked.status()).toBe(429);
+  const elsewhere = await playwright.request.newContext({
+    baseURL,
+    extraHTTPHeaders: { "x-forwarded-for": freshIp(), Origin: baseURL! },
+  });
+  const moved = await elsewhere.post("/api/auth/sign-in/email", {
+    data: { email: target, password: PASSWORD },
+  });
+  expect(moved.status()).toBe(429);
+  await elsewhere.dispose();
+  // Refused tries are not counted as more failures.
   expect(await auditCount("SIGN_IN_FAILED", target)).toBe(failedBefore + 5);
+
+  // A colleague behind the same address (one office, one address) still signs in.
+  const colleague = await api.post("/api/auth/sign-in/email", {
+    data: { email: email("finance", "a"), password: PASSWORD },
+  });
+  expect(colleague.status()).toBe(200);
   await api.dispose();
+
+  // Let the window pass for the next tests.
+  await pool.query(
+    `UPDATE "AuditLog" SET "createdAt" = "createdAt" - interval '10 minutes'
+     WHERE action = 'SIGN_IN_FAILED' AND "entityId" = $1`,
+    [await userId(target)],
+  );
 });
 
 test("admin reset issues a temporary password that must be changed at next sign-in", async ({
@@ -82,6 +104,22 @@ test("admin reset issues a temporary password that must be changed at next sign-
   // With the temporary password the user is held on the change-password page.
   await signIn(page, target, temp!);
   await expect(page).toHaveURL(/\/change-password$/);
+  // The holder is shown the reset and that nobody used the temporary password before them.
+  await expect(page.getByTestId("trail-reset")).toBeVisible();
+  await expect(page.getByTestId("trail-warning")).toHaveCount(0);
+  const marked = await one<{ n: string }>(
+    `SELECT count(*) AS n FROM "AuditLog"
+     WHERE action = 'SIGN_IN' AND "entityId" = $1 AND after->>'temporaryPassword' = 'true'`,
+    [await userId(target)],
+  );
+  expect(marked.n).toBe("1");
+  // A second sign-in with the temporary password is called out to whoever signs in next.
+  const second = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": freshIp() } });
+  const secondPage = await second.newPage();
+  await signIn(secondPage, target, temp!);
+  await expect(secondPage.getByTestId("trail-warning")).toBeVisible();
+  await expect(secondPage.getByTestId("trail-previous")).toBeVisible();
+  await second.close();
   await page.goto("/reports");
   await expect(page).toHaveURL(/\/change-password$/);
   const api = await page.request.get("/api/assets");

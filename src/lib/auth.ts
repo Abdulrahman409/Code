@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { writeAudit } from "@/lib/db/audit";
 import { rootDb } from "@/lib/db/client";
@@ -10,11 +10,35 @@ import { rootDb } from "@/lib/db/client";
  * No third-party identity provider, no telemetry.
  *
  * Users cannot sign themselves up: accounts are created by the seed script
- * or by an admin. Sign-in is rate limited per IP address.
+ * or by an admin.
+ *
+ * Sign-in is limited twice. Per account: after `AUTH_SIGNIN_RATE_MAX` failed
+ * tries in the window, that account waits, whatever address the tries came
+ * from. Per address: a higher ceiling, because a whole office can reach the
+ * server as one address (Docker Desktop on the Mac, or one office router).
  */
 
 const signInMax = Number(process.env.AUTH_SIGNIN_RATE_MAX ?? 5);
 const signInWindow = Number(process.env.AUTH_SIGNIN_RATE_WINDOW_SECONDS ?? 60);
+const signInAddressMax = Number(process.env.AUTH_SIGNIN_ADDRESS_RATE_MAX ?? 30);
+
+/** True when this account has used up its failed tries for the window. */
+async function accountMustWait(email: string) {
+  const user = await rootDb.user.findUnique({
+    where: { email: email.toLowerCase() },
+    select: { id: true },
+  });
+  if (!user) return false;
+  const failed = await rootDb.auditLog.count({
+    where: {
+      action: "SIGN_IN_FAILED",
+      entity: "User",
+      entityId: user.id,
+      createdAt: { gt: new Date(Date.now() - signInWindow * 1000) },
+    },
+  });
+  return failed >= signInMax;
+}
 
 export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
@@ -50,7 +74,7 @@ export const auth = betterAuth({
     window: 60,
     max: 100,
     customRules: {
-      "/sign-in/email": { window: signInWindow, max: signInMax },
+      "/sign-in/email": { window: signInWindow, max: signInAddressMax },
     },
   },
   advanced: {
@@ -71,7 +95,7 @@ export const auth = betterAuth({
         after: async (session) => {
           const user = await rootDb.user.findUnique({
             where: { id: session.userId },
-            select: { organizationId: true },
+            select: { organizationId: true, mustChangePassword: true },
           });
           await writeAudit({
             organizationId: user?.organizationId ?? null,
@@ -79,6 +103,9 @@ export const auth = betterAuth({
             action: "SIGN_IN",
             entity: "User",
             entityId: session.userId,
+            // A sign-in with the temporary password from a reset is marked,
+            // so the log shows every use of it between the reset and the change.
+            after: user?.mustChangePassword ? { temporaryPassword: true } : undefined,
           });
         },
       },
@@ -86,6 +113,13 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-in/email") {
+        const email = typeof ctx.body?.email === "string" ? ctx.body.email : "";
+        if (email && (await accountMustWait(email))) {
+          throw new APIError("TOO_MANY_REQUESTS", { message: "Too many sign-in attempts" });
+        }
+        return;
+      }
       if (ctx.path !== "/sign-out") return;
       const session = await auth.api.getSession({ headers: ctx.headers ?? new Headers() });
       if (!session) return;
@@ -102,6 +136,8 @@ export const auth = betterAuth({
       if (ctx.path !== "/sign-in/email") return;
       const returned = ctx.context.returned;
       if (!(returned instanceof Error)) return;
+      // A try refused by the limit is not another failed try.
+      if (returned instanceof APIError && returned.status === "TOO_MANY_REQUESTS") return;
       // Record the failed attempt without the typed email or password.
       const email = typeof ctx.body?.email === "string" ? ctx.body.email : undefined;
       const user = email
