@@ -6,6 +6,7 @@ import type { z } from "zod";
 import { auth } from "@/lib/auth";
 import { writeAudit } from "@/lib/db/audit";
 import { rootDb } from "@/lib/db/client";
+import { withoutValues } from "@/lib/db/errors";
 import { getScopedDb, type ScopedDb } from "@/lib/db/scoped";
 import { can, type Permission } from "./permissions";
 import { AccessDeniedError, InputError, type UserContext } from "./types";
@@ -72,7 +73,8 @@ async function freezeEndedMonths(user: UserContext) {
     ]);
     await ensureSnapshots(user.organizationId, todayInRiyadh());
   } catch (err) {
-    console.error("monthly snapshot failed:", err instanceof Error ? err.message : err);
+    const safe = withoutValues(err);
+    console.error("monthly snapshot failed:", safe instanceof Error ? safe.message : "error");
   }
 }
 
@@ -153,7 +155,7 @@ export function protectedAction<S extends z.ZodType, T>(
         await logDenied(user, `action:${name}`);
         return { ok: false, error: "forbidden" };
       }
-      throw err;
+      throw withoutValues(err);
     }
   };
 }
@@ -197,7 +199,7 @@ export function protectedRoute<P = Record<string, string>>(
         await logDenied(user, `route:${name}`);
         return NextResponse.json({ error: "forbidden" }, { status: 403 });
       }
-      throw err;
+      throw withoutValues(err);
     }
   };
 }
