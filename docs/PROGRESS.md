@@ -1558,3 +1558,17 @@ Seen on the way: one test in review.spec (the change history shows a lease chang
 Next: your read of the reviewer guide (wording, and whether the reviewer may approve their own corrections or must leave that to someone else). Then the hosting question.
 
 **Decision, 20 December 2026:** the reviewer may approve an asset they corrected themselves. Only the portfolio manager needs someone else to approve their own change. The app and the reviewer guide already work this way; nothing changed. Still to come: your read of the guide's wording, then the hosting question.
+
+### Hosting for the pilot and after (20 December 2026)
+
+Your decisions: the whole pilot stays on the Mac over the office Wi-Fi; the move to Oracle in Riyadh comes after the pilot, once the client signs on. The client materials state both stages.
+
+Done:
+
+- The three demo scripts, the trust slide and its notes in the three decks, and the three pilot offers now say: during the pilot the data stays on a device on the office network and cannot be reached from the internet; after the pilot it moves to a data centre in Riyadh; nightly tested backups in both. Before, they said only that hosting in Riyadh was the plan.
+- Decks and offers rebuilt from docs/client/source; the decks pass the file checks and the trust slide was checked as an image for fit.
+- docs/PILOT.md stage 0 records when the move to Oracle happens.
+
+Pilot preparation without a client is now complete: clean start, setup page, user management, loading runbook, open rules list, office network, reviewer guide, full-cycle test and the hosting wording.
+
+Next: waiting for a client. Open questions: the four rules in docs/OPEN-RULES.md.

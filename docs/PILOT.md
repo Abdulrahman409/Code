@@ -14,7 +14,8 @@ data.
 ## Stage 0: a clean copy
 
 The pilot runs on the Mac (decided 20 December 2026), with the main copy at
-https://localhost.
+https://localhost. The whole pilot stays there; the move to Oracle in Riyadh
+(docs/DEPLOY.md) comes after the pilot, once the client signs on.
 
 1. Update the code: `./scripts/update.sh`.
 2. Run the clean start (docs/LOCAL.md, "Starting a real company"). It
