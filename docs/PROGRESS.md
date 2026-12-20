@@ -1502,7 +1502,7 @@ Done:
 - The admin can now add users (one-time password shown once, handed over in person; an agent also gets an agent record under the same name) and stop or restore a user's sign-in. Users are never deleted. The real-stack test showed the admin had no way to add the manager and reviewer the setup page asks for.
 - docs/PILOT.md: the order for loading a company's data (setup, owners and assets, documents and review, leases and money), the check after each stage and a backup after each.
 - docs/OPEN-RULES.md: the four rules waiting for an official source, what the app does meanwhile and where each source goes in.
-- Tests: 5 unit tests for the setup page (474 in all, passing). E2e: setup page, and adding and stopping users (7 tests: first sign-in forced to change the password, agent record, duplicate email, stop and restore, not your own account, other roles refused, company B's admin refused). Full run 316 of 316 after fixing four older tests that now see two forms per user row, and a vacant fee test that did not clear frozen months.
+- Tests: 5 unit tests for the setup page (474 in all, passing). E2e: setup page, and adding and stopping users (7 tests: first sign-in forced to change the password, agent record, duplicate email, stop and restore, not your own account, other roles refused, company B's admin refused). Full run: 312 of 316 passed; the 4 failures were older tests that now see two forms per user row. After fixing them, those specs pass again (25 of 25, with the new spec and the vacant fee spec, which now clears frozen months before removing its buildings).
 
 Next: the onboarding pack for the client's reviewer, with a browser test of the full cycle from field entry to the owner page. Then the hosting question.
 
