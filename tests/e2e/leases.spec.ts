@@ -134,6 +134,11 @@ test("agent records a lease and collections; arrears match the hand calculation"
   await expect(page.getByTestId("unit-occupancy")).toContainText("شاغرة");
   await expect(page.getByTestId("unit-occupancy")).toContainText("⁦2021-01-01⁩");
   await expect(page.getByTestId("lease-arrears")).toHaveText("27,500.00 ر.س");
+
+  // The building's change history records the lease, with the tenant's name masked.
+  await page.goto(`/assets/${await assetId("A-BLD-001")}/history`);
+  await expect(page.locator('[data-testid="change"][data-entity="Lease"]').first()).toBeVisible();
+  await expect(page.getByText(TENANT)).toHaveCount(0);
 });
 
 test("after a collection only the allowed fields change; overlaps are refused", async ({

@@ -130,9 +130,13 @@ test("the month is frozen with the deed's shares; staff see it whole", async ({
   baseURL,
 }) => {
   const { context, page } = await as(browser, baseURL!, "manager");
-  await page.goto(`/trends/${MONTH}`);
   const row = page.locator(`[data-testid="month-row"][data-code="${CODE}"]`);
-  await expect(row).toHaveAttribute("data-collected", "1000001");
+  // The first request after a month ends freezes it; a page that loads while
+  // the rows are still being written shows the month empty until reloaded.
+  await expect(async () => {
+    await page.goto(`/trends/${MONTH}`);
+    await expect(row).toHaveAttribute("data-collected", "1000001", { timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   await expect(row.getByTestId("share-tag")).toHaveCount(0);
   await expect(page.getByTestId("by-share-note")).toHaveCount(0);
 

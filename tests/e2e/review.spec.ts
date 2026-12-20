@@ -243,7 +243,7 @@ test("done when: every review step is in the audit log with who did it", async (
   );
 });
 
-test("the change history shows review steps and hides tenant names; other organizations are refused", async ({
+test("the change history shows review steps; other organizations are refused", async ({
   page,
   browser,
   baseURL,
@@ -258,13 +258,6 @@ test("the change history shows review steps and hides tenant names; other organi
   await expect(
     page.locator('[data-testid="change-field"][data-field="reviewStatus"]').first(),
   ).toBeVisible();
-
-  // A-BLD-001 has a lease entered on screen by the lease tests: its tenant
-  // name is masked in the log, so it never appears in the history.
-  const building = await assetId("A-BLD-001");
-  await page.goto(`/assets/${building}/history`);
-  await expect(page.locator('[data-testid="change"][data-entity="Lease"]').first()).toBeVisible();
-  await expect(page.getByText("مستأجر اختبار")).toHaveCount(0);
 
   const other = await as(browser, baseURL!, "manager", "b");
   await other.goto(`/assets/${id}/history`);
