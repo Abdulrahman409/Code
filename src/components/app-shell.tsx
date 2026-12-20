@@ -53,7 +53,13 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const matches = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // The most specific entry wins: on /settings/setup only "Setup" is lit, not "Settings".
+  const current = groups
+    .flatMap((g) => g.items.map((i) => i.href))
+    .filter(matches)
+    .sort((a, b) => b.length - a.length)[0];
+  const isActive = (href: string) => href === current;
 
   // The highlight behind the current page slides to the new entry when the
   // page changes. Until the scripts run, the entry itself carries the

@@ -102,13 +102,22 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
   return (
     <section data-testid="page-settings" className="flex flex-col gap-6">
-      <PageHeader title={t("settings.title")} />
+      <PageHeader
+        title={t("settings.title")}
+        actions={
+          <Link href="/settings/setup" className="btn" data-testid="settings-setup-link">
+            {t("nav.setup")}
+          </Link>
+        }
+      />
 
+      <div id="logo" />
       <Panel title={t("branding.title")} lead={t("branding.lead", { name: brand.name })}>
         <LogoForm logoUrl={brand.logoUrl} maxKb={maxLogoBytes() / 1024} />
         <MaintenancePhoneForm phone={brand.maintenancePhone} />
       </Panel>
 
+      <div id="fees" />
       <Panel title={t("fees.title")} lead={t("fees.lead", { date: isolateDate(today) })} flush>
         {current.length === 0 ? (
           <p data-testid="fees-missing" className="p-5 text-sm text-amber-800">
@@ -191,6 +200,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </Panel>
       )}
 
+      <div id="decline" />
       <Panel
         title={t("decline.title")}
         lead={t("decline.lead", { date: isolateDate(today) })}
@@ -261,6 +271,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </Panel>
       )}
 
+      <div id="scenarios" />
       <Panel
         title={t("scenarioSettings.title")}
         lead={t("scenarioSettings.lead", { date: isolateDate(today) })}
@@ -431,8 +442,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         />
       </Panel>
 
+      <div id="case-days" />
       <CaseDaysForm days={daysLate} />
 
+      <div id="maintenance" />
       <Panel title={t("maintenanceSetup.title")} lead={t("maintenanceSetup.lead")}>
         <div className="flex flex-col gap-6" data-testid="maintenance-setup">
           <ApprovalLimitForm limit={limit} />
@@ -441,10 +454,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </div>
       </Panel>
 
+      <div id="compliance" />
       <Panel title={t("complianceSetup.title")} testId="compliance-setup">
         <DocumentTypesForm rows={docTypes} />
       </Panel>
 
+      <div id="ai" />
       <ThresholdForm percent={threshold === null ? null : Math.round(threshold * 100)} />
     </section>
   );

@@ -41,7 +41,8 @@
     "compare": "Compare",
     "scenarios": "Scenarios",
     "statements": "Booking statements",
-    "shortTerm": "Short-term rentals"
+    "shortTerm": "Short-term rentals",
+    "setup": "Setup before real data"
   },
   "roles": {
     "OWNER": "Owner",
@@ -2182,6 +2183,104 @@
       "monthsSheet": "Months",
       "monthNote": "Month: {month}",
       "rulesNote": "A booking crossing a month end is split by nights. A cancelled booking counts no nights; any amount paid counts in its check-in month. Occupancy = booked nights / available nights."
+    }
+  },
+  "setup": {
+    "title": "Setup before real data",
+    "lead": "What the company still has to set before the pilot's data goes in. Each line opens the place where it is set.",
+    "ready": "Ready for real data: every required item is set.",
+    "notReady": "Not ready for real data yet: set the items marked missing first.",
+    "requiredTitle": "Required",
+    "requiredLead": "The pilot cannot run properly without these.",
+    "recommendedTitle": "Recommended",
+    "recommendedLead": "Until set, the feature it belongs to stays off. Set them before the feature is used.",
+    "go": "Open",
+    "state": {
+      "done": "Set",
+      "missing": "Missing",
+      "notSet": "Not set"
+    },
+    "items": {
+      "manager": {
+        "title": "Portfolio manager",
+        "done": "{count} active.",
+        "todo": "Add at least one portfolio manager on the users page."
+      },
+      "reviewer": {
+        "title": "Reviewer",
+        "done": "{count} active.",
+        "todo": "Add at least one reviewer: no record enters the totals before a reviewer approves it."
+      },
+      "demoAccounts": {
+        "title": "No demo accounts",
+        "done": "No @example.test accounts in the company.",
+        "todo": "{count} demo account(s) with a public password are in the company. Real data must not go in next to them; start from a clean database."
+      },
+      "fees": {
+        "title": "Fee values",
+        "done": "Complete for: {cities}.",
+        "todo": "Enter the white land rates for all five categories, the area threshold, the vacant property fee rate and the months of non-use, from the official decisions, for each city of the pilot."
+      },
+      "rules": {
+        "title": "Classification rules",
+        "done": "{count} active rule(s).",
+        "todo": "Load the starting rules or add your own: until then no property gets a status."
+      },
+      "agent": {
+        "title": "Field agents",
+        "done": "{count} active.",
+        "todo": "Add the agents who send properties and documents from their phones."
+      },
+      "finance": {
+        "title": "Finance",
+        "done": "{count} active.",
+        "todo": "Add a finance user if someone reads the money reports without managing the portfolio."
+      },
+      "logo": {
+        "title": "Company logo",
+        "done": "Shown on screens and printed reports.",
+        "todo": "Upload the company's logo for screens and printed reports."
+      },
+      "caseDays": {
+        "title": "Days late before a case opens",
+        "done": "Set.",
+        "todo": "Until set, no arrears case opens by itself."
+      },
+      "approvalLimit": {
+        "title": "Maintenance approval limit",
+        "done": "Set.",
+        "todo": "Until set, every work order waits for the portfolio manager."
+      },
+      "jobTypes": {
+        "title": "Maintenance job types",
+        "done": "{count} in use.",
+        "todo": "Add the kinds of maintenance work (plumbing, electrical and so on)."
+      },
+      "tenantTiles": {
+        "title": "Tenant request tiles",
+        "done": "All {total} tiles have a job type.",
+        "todo": "{count} of {total} tiles have a job type. Give each one a job type for the tenant link."
+      },
+      "documentTypes": {
+        "title": "Compliance document types",
+        "done": "{count} in use.",
+        "todo": "Add the licences and certificates to track."
+      },
+      "declineThresholds": {
+        "title": "Decline alert thresholds",
+        "done": "In force.",
+        "todo": "Enter the thresholds for decline alerts."
+      },
+      "scenarioSettings": {
+        "title": "Scenario discount rate and period",
+        "done": "In force.",
+        "todo": "Enter the discount rate and period for improvement scenarios."
+      },
+      "aiThreshold": {
+        "title": "AI reading threshold",
+        "done": "Set. AI reading still runs only for owners who gave written consent.",
+        "todo": "Only needed if an owner consents to AI reading. Until set, AI reading does not run."
+      }
     }
   }
 }

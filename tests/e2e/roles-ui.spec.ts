@@ -32,6 +32,7 @@ const PAGES = {
   aiReading: "/ai-reading",
   users: "/admin/users",
   settings: "/settings",
+  setup: "/settings/setup",
 } as const;
 type PageKey = keyof typeof PAGES;
 /** Page test ids mostly follow the address, so "aiReading" is "page-ai-reading". */
@@ -105,7 +106,7 @@ const ALLOWED: Record<RoleKey, PageKey[]> = {
     "classification",
     "reports",
   ],
-  admin: ["users", "settings"],
+  admin: ["users", "settings", "setup"],
 };
 
 const VISIBLE_ASSETS: Partial<Record<RoleKey, string[]>> = {
