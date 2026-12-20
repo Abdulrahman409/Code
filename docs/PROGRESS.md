@@ -1489,3 +1489,21 @@ Done:
 - Tests: 1 unit test (469 in all, passing); 1 e2e test for the example. The short-term, net income and sign-in specs pass together (20 of 20).
 
 Next: the Mac check. **Checked on the Mac, 20 December 2026: short-term works.**
+
+### Pilot preparation, without a client yet (20 December 2026)
+
+Your choice: prepare everything that does not need a client. Plan in five parts: clean start, setup page, loading runbook, onboarding pack with a full-cycle test, and the open rules with the hosting question.
+
+Done:
+
+- Clean start (`scripts/clean-start.sh`, docs/LOCAL.md): empties the main copy for a real company, after a backup and only when nothing but demo accounts is in it, then creates the company's first admin with a one-time password. Tested on a real Docker stack: wrong arguments and a "no" answer change nothing; a second run is refused.
+- Bug found by that test and fixed: `SEED_ON_EMPTY=false` never reached the database setup container, so demo data loaded into an empty database every time. compose.yaml now passes it, and `up.sh` says when real data mode is on.
+- Setup page (Settings > "الإعداد قبل البيانات الحقيقية", admin only): what the company still has to set before real data, required (manager, reviewer, no demo accounts, a full fee set for at least one city, classification rules) and recommended (agent, finance, logo, case days, approval limit, job types, tenant tiles, document types, decline thresholds, scenario settings, AI threshold), each with a button to where it is set.
+- The admin can now add users (one-time password shown once, handed over in person; an agent also gets an agent record under the same name) and stop or restore a user's sign-in. Users are never deleted. The real-stack test showed the admin had no way to add the manager and reviewer the setup page asks for.
+- docs/PILOT.md: the order for loading a company's data (setup, owners and assets, documents and review, leases and money), the check after each stage and a backup after each.
+- docs/OPEN-RULES.md: the four rules waiting for an official source, what the app does meanwhile and where each source goes in.
+- Tests: 5 unit tests for the setup page (474 in all, passing). E2e: setup page, and adding and stopping users (7 tests: first sign-in forced to change the password, agent record, duplicate email, stop and restore, not your own account, other roles refused, company B's admin refused). Full run 316 of 316 after fixing four older tests that now see two forms per user row, and a vacant fee test that did not clear frozen months.
+
+Next: the onboarding pack for the client's reviewer, with a browser test of the full cycle from field entry to the owner page. Then the hosting question.
+
+Open questions: the four items in docs/OPEN-RULES.md.

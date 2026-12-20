@@ -95,7 +95,9 @@ admin in person; they set their own at the first sign-in.
 
 The admin then opens Settings > "الإعداد قبل البيانات الحقيقية", which lists what
 the company still has to set (users, fee values, classification rules and so
-on), each with a button to the place where it is set.
+on), each with a button to the place where it is set. The order for loading
+the company's data after that, with a check and a backup after each stage,
+is in docs/PILOT.md.
 
 The demo copy (`./scripts/up.sh --demo`) has its own database and keeps
 working with demo data; only use the demo address for demos from then on.
