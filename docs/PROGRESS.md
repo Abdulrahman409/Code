@@ -1660,3 +1660,5 @@ Checked: the 8 browser spec files that use the menu, 30 of 30 (1 new: folding, k
 Branches: the pilot stays on claude/confident-einstein-didvl7. After-pilot features are built on claude/after-pilot-build, started from this point, so the pilot copy you show around does not change under you. Pilot fixes go to the pilot branch first and are then brought into the build branch.
 
 Next: your update on the Mac and a look at the menu, then your choice of the first after-pilot feature (docs/DIRECTION.md items 14 to 20, or an earlier one).
+
+Confirmed on the Mac (20 December 2026): the update succeeded.
