@@ -1522,3 +1522,9 @@ Done:
 - Tests: new e2e spec (5 tests: the manager's forms and views, the manager saving a threshold, a scenario setting and a rule, the owner's read-only view without another owner's rule, the owner refused on four actions called directly, company B's manager unable to change company A's rule). Older specs updated where the manager or owner was expected to be refused. Full run: 321 of 321 passing; 474 unit tests passing.
 
 Next: your check on the Mac (sign in as the demo manager and the demo owner and open Settings), then the onboarding pack and the hosting question. **Checked on the Mac, 20 December 2026: settings works for the manager and the owner.**
+
+### Where the pilot runs (20 December 2026)
+
+Your decision: the pilot runs on the Mac for now (`./scripts/up.sh`, https://localhost, nightly backups to the host folder). The Oracle documents and scripts stay as they are for later.
+
+Open question: how the client's other users (reviewer, agents on phones, owner) reach the Mac, since https://localhost answers only on the Mac itself.

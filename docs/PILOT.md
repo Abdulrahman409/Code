@@ -13,6 +13,9 @@ data.
 
 ## Stage 0: a clean copy
 
+The pilot runs on the Mac (decided 20 December 2026), with the main copy at
+https://localhost.
+
 1. Update the code: `./scripts/update.sh`.
 2. Run the clean start (docs/LOCAL.md, "Starting a real company"). It
    refuses to run if anyone other than the demo accounts is in the
