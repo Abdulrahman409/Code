@@ -23,6 +23,8 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "public/vendor/**",
+    // Third-party design skill for the coding assistant, not app code.
+    ".claude/**",
     "mapdata/**",
     "storage/**",
     // Generators for the client decks and offers, run outside the app.

@@ -1741,3 +1741,14 @@ Seen and left: the overview map shows no base map here (this container has only 
 Checked: tsc and eslint clean; 499 unit and integration tests; new browser file tests/e2e/reports-index.spec.ts (7 tests: rows per role, each page opens, each Excel downloads, three roles refused, no sideways scroll on a phone) with the menu file, 18 of 18. Full browser run after the changes: 338 of 338. Before and after screenshots compared at 1366 wide and on an iPhone 13 size.
 
 Next: update the second copy on the Mac and look at the owner page on your iPhone, the Reports page and the Scenarios page.
+
+### Build branch: Impeccable design skill added (27 December 2026)
+
+Your request: install Impeccable on the build branch so the `/impeccable` command works.
+
+- Added `.claude/skills/impeccable` (the skill, its reference pages and launcher scripts) and five helper agent files under `.claude/agents`, copied from the public project at commit 6e77654, version 4.13.21, Apache 2.0, with its LICENSE and NOTICE beside it. Build branch only. It is a tool for the coding assistant; nothing in it is part of the app, and it is left out of the Docker image, formatting and lint.
+- Not added: the project's hook settings, which would run its checker after every file edit and at the start and end of every session.
+- To know before using it: the launcher script is not the whole tool. On first use it downloads a ready-built program (the "engine") from the project's GitHub releases into `~/.impeccable` on the machine it runs on, and checks it against a recorded checksum. That program cannot be read as source here. Some commands also fetch fonts from Google; our rule of no external font CDNs in the app still stands, so fonts it suggests must be self-hosted or declined.
+- The command appears in a new session opened on this branch. It was not run in this session.
+
+Not checked: the command itself, since this session cannot load a skill added mid-way.
