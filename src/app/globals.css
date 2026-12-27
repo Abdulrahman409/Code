@@ -559,60 +559,45 @@ main > * > :nth-child(n + 6) {
 }
 
 /*
- * Sign-in brand panel: a faint plot-grid pattern, modular parcel outlines at
- * 4% white, drawn in CSS (no image).
+ * The district plan: a drawn piece of a neighbourhood (streets, blocks, plots,
+ * a park, one plot filled in), served from our own server in two inks. It sits
+ * behind the sign-in panel, behind the brand mark in the side menu and behind
+ * each page title, fading into the plain surface. It takes no space, does not
+ * move and does not print.
  */
 .login-brand {
+  /* Drawn large and once down the panel; the foot is plain for the value line. */
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size:
-    96px 64px,
-    96px 64px,
-    24px 16px,
-    24px 16px;
-}
-
-/*
- * The same plot grid, carried lightly through the app (no movement, no image):
- * - the side menu shows it behind the brand mark, fading out down the menu;
- * - the page canvas shows it as a survey sheet behind the page title, fading
- *   into the plain surface before the content.
- * Nothing here takes space, and none of it prints.
- */
-.plot-grid-dark {
-  background-image:
-    linear-gradient(180deg, rgb(13 43 50 / 0) 0, var(--color-brand) 22rem),
-    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px),
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    linear-gradient(0deg, var(--color-brand) 0, var(--color-brand) 24%, rgb(13 43 50 / 0) 72%),
+    url("/brand/district-plan-on-dark.svg");
   background-size:
     auto,
-    96px 64px,
-    96px 64px,
-    24px 16px,
-    24px 16px;
+    1680px 560px;
+  background-repeat: no-repeat, repeat-x;
 }
-.survey-sheet {
+.plan-dark {
   background-image:
-    linear-gradient(180deg, rgb(247 246 243 / 0) 0, var(--color-surface) 15rem),
-    linear-gradient(rgb(13 43 50 / 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(13 43 50 / 0.1) 1px, transparent 1px),
-    linear-gradient(rgb(13 43 50 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(13 43 50 / 0.045) 1px, transparent 1px);
+    linear-gradient(180deg, rgb(13 43 50 / 0) 0, var(--color-brand) 20rem),
+    url("/brand/district-plan-on-dark.svg");
   background-size:
     auto,
-    96px 64px,
-    96px 64px,
-    24px 16px,
-    24px 16px;
+    960px 320px;
+  background-position:
+    0 0,
+    -40px -12px;
+}
+.plan-sheet {
+  background-image:
+    linear-gradient(180deg, rgb(247 246 243 / 0) 0, var(--color-surface) 13rem),
+    url("/brand/district-plan-on-light.svg");
+  background-size:
+    auto,
+    960px 320px;
+  background-repeat: no-repeat, repeat-x;
 }
 @media print {
-  .survey-sheet,
-  .plot-grid-dark {
+  .plan-sheet,
+  .plan-dark {
     background-image: none;
   }
 }

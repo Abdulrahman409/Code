@@ -76,7 +76,7 @@ Because management companies run portfolios for multiple owners under their own 
 
 - **Structure (Desktop):** 55 / 45 split screen (`100vh`, zero scroll).
   - **Form Side (Right in RTL / Left in LTR):** Pure `#FFFFFF` canvas. Top inline-end holds a quiet `العربية / EN` toggle. Centered form block (`max-width: 380px`): stacked Platform logo, clear heading (`تسجيل الدخول إلى محفظتك`), Email/Phone + Password or OTP fields (`42px` height), single full-width `#0D2B32` submit button, and subtle support link below.
-  - **Brand Side (Left in RTL / Right in LTR):** Solid Deep Teal-Navy (`#0D2B32`) panel overlaid with a subtle `4%` opacity geometric plot-grid line pattern (repeating modular parcel outlines). Bottom inline-start carries one restrained value line (`إدارة أصولك وعقودك وتحصيلك في سجل واحد موثوق`)—zero stock photos of glass towers or Riyadh skylines.
+  - **Brand Side (Left in RTL / Right in LTR):** Solid Deep Teal-Navy (`#0D2B32`) panel overlaid with a faint drawn district plan (streets, blocks and plots in thin white lines, one plot filled; the same drawing sits behind the side menu's brand mark and behind page titles). Bottom inline-start carries one restrained value line (`إدارة أصولك وعقودك وتحصيلك في سجل واحد موثوق`)—zero stock photos of glass towers or Riyadh skylines.
 - **Mobile:** Drops the teal side panel into a compact `6px` top accent bar above the stacked logo and form.
 
 ### 2) App Shell, Side Menu & Core Workspace

@@ -76,7 +76,7 @@ test("on a phone the folded menu is out of the keyboard's reach until it is open
   await page.context().close();
 });
 
-test("the plot grid sits behind the menu and the page, takes no space and does not print", async ({
+test("the district plan sits behind the menu and the page, takes no space and does not print", async ({
   browser,
   baseURL,
 }) => {
@@ -84,8 +84,12 @@ test("the plot grid sits behind the menu and the page, takes no space and does n
   await page.goto("/classification");
   const image = (selector: string) =>
     page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundImage);
-  expect(await image(".survey-sheet")).toContain("linear-gradient");
-  expect(await image("aside.plot-grid-dark")).toContain("linear-gradient");
+  expect(await image(".plan-sheet")).toContain("district-plan-on-light.svg");
+  expect(await image("aside.plan-dark")).toContain("district-plan-on-dark.svg");
+  // The drawing comes from this server and is a real picture.
+  const plan = await page.request.get("/brand/district-plan-on-light.svg");
+  expect(plan.status()).toBe(200);
+  expect(plan.headers()["content-type"]).toContain("image/svg+xml");
   // Summary figures carry the survey corner mark.
   const mark = await page
     .locator(".stat-card")
@@ -99,6 +103,6 @@ test("the plot grid sits behind the menu and the page, takes no space and does n
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 
   await page.emulateMedia({ media: "print" });
-  expect(await image(".survey-sheet")).toBe("none");
+  expect(await image(".plan-sheet")).toBe("none");
   await page.context().close();
 });
