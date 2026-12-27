@@ -1749,6 +1749,49 @@ Your request: install Impeccable on the build branch so the `/impeccable` comman
 - Added `.claude/skills/impeccable` (the skill, its reference pages and launcher scripts) and five helper agent files under `.claude/agents`, copied from the public project at commit 6e77654, version 4.13.21, Apache 2.0, with its LICENSE and NOTICE beside it. Build branch only. It is a tool for the coding assistant; nothing in it is part of the app, and it is left out of the Docker image, formatting and lint.
 - Not added: the project's hook settings, which would run its checker after every file edit and at the start and end of every session.
 - To know before using it: the launcher script is not the whole tool. On first use it downloads a ready-built program (the "engine") from the project's GitHub releases into `~/.impeccable` on the machine it runs on, and checks it against a recorded checksum. That program cannot be read as source here. Some commands also fetch fonts from Google; our rule of no external font CDNs in the app still stands, so fonts it suggests must be self-hosted or declined.
-- The command appears in a new session opened on this branch. It was not run in this session.
+- The command appears in a new session opened on this branch. It was run later the same day; see the next entry.
 
-Not checked: the command itself, since this session cannot load a skill added mid-way.
+### Build branch: Impeccable critique of the owner page, and its fixes (27 December 2026)
+
+Your requests: "run it", "run critique on the owner page", then your answers (fix the 4 major ones, show two figures, include the app-wide items), then "more fixes".
+
+What the critique was. Two separate reviews of `/dashboard`, as the tool's method requires: a design review from screenshots, code and the live page, and a set of measurements (the tool's detector, contrast, tap sizes, keyboard order, reduced motion). Score 22 of 40, 36 findings: 4 major, 19 minor, 13 polish. The tool's own save step was not used, because I could not confirm it keeps the report on this machine; the findings are in the session, not in the repository.
+
+Decided by you:
+
+- The owner page leads with two figures, arrears due and expected yearly fees, and no combined total. Recorded in `src/lib/dashboard/owner.ts`. The Excel file and the classification ranking still use the sum (value at risk); only the headline changed.
+
+Fixed, first batch (the 4 major findings and the app-wide items):
+
+- Action rows name the property (its name, or type and district when it has none) with the code beside it.
+- On a phone each row shows its proposed action under the name.
+- The drawer opened from a row has a "why it is on the action list" block: status, proposed action and the amounts at risk. Only roles with `reports:read` get it (owner, manager, finance); checked on the server.
+- App-wide: a loading placeholder and an Arabic error page with "try again" for every signed-in page, a "skip to content" link as the first Tab stop, the folded phone menu is out of the keyboard's reach, the focus ring in the dark menu is light and no longer clipped, and the menu footer text is darker.
+
+Fixed, second batch:
+
+- Wording: "أهم الإجراءات" (no fixed ten), "الوثائق: 32 ناقصة", decline alerts say the indicators fell, type tiles use Arabic singular, dual and plural.
+- A "كيف تُحسب؟" note under the causes explains the two figures and that they are not added.
+- Links that stand alone are underlined and 44 px tall on touch screens; the export buttons move to the foot of the page on a phone.
+- The table is named, its columns are marked for screen readers, very small bars keep a minimum width, the owner column folds under the name on phones, and rows no longer light up when only the name is a link.
+- Empty states: a new portfolio is told that figures appear after approval, with a link; a portfolio with nothing at risk gets a plain all-clear.
+- Contrast: the zero amounts and the rest-house line now pass 4.5:1.
+
+Something to know about the loading placeholder. Pages now arrive in two steps (frame first, then content). Three older tests that change a form field in the browser straight after opening a page began to fail, because the change was overwritten when the form came alive. They now wait for that moment (`hydrated` in tests/support/e2e.ts). The server refused nothing wrongly; this was test timing. A side effect not tested: a page that reports "not found" after the frame has been sent answers with status 200 instead of 404, as the Next.js documentation describes.
+
+Checks: tsc and eslint clean; vitest 499 of 499; full browser run 344 of 344 (12.6 minutes) on the final code. I looked at the owner page on desktop and iPhone size and at the drawer after the first batch. Not checked: screenshots after the second batch (covered by tests only), the error page in a browser (no test forces a failure), your own iPhone, and the Mac's second copy.
+
+Left for your decision (not changed):
+
+1. Amounts end in `.00` everywhere; the design guide's example has none. Dropping zero halalas on summary screens is an app-wide change.
+2. Compliance and decline alerts still sit in the table's title bar. Moving them to a strip of their own adds a row, and the page has no spare height on one desktop screen.
+3. Type tiles look like buttons but are not links; the register has no filter by type to link to.
+4. The count-up plays on every visit (0.9 s).
+5. No sort or filter on the action list.
+6. "أصول" and "عقارات" are both used for the same thing.
+7. Which side of the figure the currency mark sits on, for Arabic readers.
+8. Browser tab titles are the same on every page.
+
+Also open: a commit hook asks for commits to be re-authored as "Claude" so GitHub shows them as verified. Not done, since the rule here is no AI attribution; the commits are yours and show as unverified.
+
+Next: update the Mac's second copy (`./scripts/update.sh` in `~/Documents/portfolio-build`) and look at the owner page on the Mac and the iPhone.
