@@ -1738,6 +1738,6 @@ Reference used: the public Impeccable design skill (Apache 2.0), read for its ch
 
 Seen and left: the overview map shows no base map here (this container has only the test map files; the Mac has the real ones); the trends charts mark every rebuilt month with a star, which is busy; the review queue and agent cards look thin on a small demo.
 
-Checked: tsc and eslint clean; 499 unit and integration tests; new browser file tests/e2e/reports-index.spec.ts (7 tests: rows per role, each page opens, each Excel downloads, three roles refused, no sideways scroll on a phone) with the menu file, 18 of 18. Before and after screenshots compared at 1366 wide and on an iPhone 13 size.
+Checked: tsc and eslint clean; 499 unit and integration tests; new browser file tests/e2e/reports-index.spec.ts (7 tests: rows per role, each page opens, each Excel downloads, three roles refused, no sideways scroll on a phone) with the menu file, 18 of 18. Full browser run after the changes: 338 of 338. Before and after screenshots compared at 1366 wide and on an iPhone 13 size.
 
 Next: update the second copy on the Mac and look at the owner page on your iPhone, the Reports page and the Scenarios page.
