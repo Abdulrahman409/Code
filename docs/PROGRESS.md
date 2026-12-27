@@ -1814,3 +1814,18 @@ Checks: tsc and eslint clean; vitest 499 of 499. Full browser run: 344 passed, 1
 Seen by me: owner page, overview and classification on desktop, and the owner page at iPhone size, before the grid was made slightly stronger. Not seen after that. Not seen at all: the plot mark on the error and empty states, the corner marks on a phone, the Mac and the iPhone.
 
 The grid is faint on purpose. Making it stronger is a one-line change in globals.css (`.survey-sheet`, `.plot-grid-dark`).
+
+### Build branch: the grid replaced by a district plan (27 December 2026)
+
+Your request: "replace the grid with a relevant visual". Your answers: a district plan; menu, page titles and the sign-in panel too.
+
+- The drawing: a piece of a neighbourhood plan in thin lines (streets, blocks split into plots of different sizes, a park, two large single plots, one plot filled in). Two files in `public/brand/`, one ink for dark surfaces and one for light, served by the app itself. No photo, no outside file.
+- Where: the sign-in panel (drawn large, once, plain at the foot for the value line), behind the company name in the side menu, and behind every page title. It fades into the plain surface, takes no space and does not print.
+- The design guide's sign-in description now names the district plan in place of the plot grid.
+- Unchanged from the earlier entry: corner marks on summary figures, palette selection and scrollbars, the plot mark on the error and empty states.
+
+Checks: tsc and eslint clean; full browser run 345 of 345 (12.5 minutes) on the final code. Seen by me after the last change: sign-in, owner page and classification on desktop, classification at iPhone size. Not seen: the plot mark on the error and empty states, the Mac and the iPhone.
+
+Strength is set in the two SVG files (`stroke-opacity`); it is faint on purpose.
+
+Next: `./scripts/update.sh` in `~/Documents/portfolio-build`, then look at sign-in, the menu and a few pages on the Mac and the iPhone.
