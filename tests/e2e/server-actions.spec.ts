@@ -4,6 +4,7 @@ import {
   email,
   expect,
   formFields,
+  hydrated,
   one,
   postAction,
   signIn,
@@ -32,6 +33,7 @@ test("portfolio manager cannot assign another organization's asset", async ({ pa
 
   await signIn(page, email("manager"));
   await page.goto(`/assets/${await assetId("A-BLD-001")}`);
+  await hydrated(page, `${ASSIGN_FORM} input[name="assetId"]`);
   // Tamper with the hidden asset ID in the browser, then submit.
   await page
     .locator(`${ASSIGN_FORM} input[name="assetId"]`)
@@ -53,6 +55,7 @@ test("portfolio manager cannot assign another organization's agent", async ({ pa
 
   await signIn(page, email("manager"));
   await page.goto(`/assets/${await assetId("A-WHS-001")}`);
+  await hydrated(page, `${ASSIGN_FORM} select[name="agentId"]`);
   await page.locator(`${ASSIGN_FORM} select[name="agentId"]`).evaluate((el, id) => {
     const option = document.createElement("option");
     option.value = id;

@@ -61,8 +61,11 @@ test("the owner page counts rest houses under buildings, in three tiles", async 
   await expect(tiles.nth(0)).toHaveAttribute("data-type", "LAND");
   await expect(tiles.nth(1)).toHaveAttribute("data-type", "WAREHOUSE");
   const building = page.locator('[data-testid="type-tile"][data-type="BUILDING"]');
-  await expect(building).toContainText(String(c.BUILDING + c.REST));
-  await expect(building).toContainText("مبانٍ");
+  // Arabic counts one and two by the word's own form, without a digit.
+  const n = c.BUILDING + c.REST;
+  await expect(building).toContainText(
+    n === 1 ? "مبنى واحد" : n === 2 ? "مبنيان" : n <= 10 ? `${n} مبانٍ` : `${n}`,
+  );
   await expect(building.getByTestId("rest-house-share")).toContainText("منها");
 });
 

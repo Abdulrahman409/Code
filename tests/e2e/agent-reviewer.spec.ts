@@ -5,6 +5,7 @@ import {
   email,
   expect,
   formFields,
+  hydrated,
   one,
   pool,
   postAction,
@@ -253,6 +254,7 @@ test("a user who is not a reviewer cannot be set", async ({ page }) => {
   const finance = await userId(email("finance"));
   await signIn(page, email("manager"));
   await page.goto("/agents");
+  await hydrated(page, `[data-agent-id="${agent}"] ${FORM} select`);
   await rowForm(page, agent)
     .locator("select")
     .evaluate((el, id) => {

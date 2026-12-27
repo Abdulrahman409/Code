@@ -100,3 +100,15 @@ export async function postAction(
 ) {
   return request.post(path, { multipart: fields, headers: { Origin: baseURL } });
 }
+
+/**
+ * Waits until React has taken over an element. Pages now stream in behind a
+ * loading placeholder, so a test that changes a form in the browser must wait
+ * for this first, or the change is overwritten when the form comes alive.
+ */
+export async function hydrated(page: Page, selector: string) {
+  await page.waitForFunction((sel) => {
+    const el = document.querySelector(sel);
+    return !!el && Object.keys(el).some((key) => key.startsWith("__reactFiber"));
+  }, selector);
+}
