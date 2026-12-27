@@ -160,7 +160,7 @@
   },
   "census": {
     "title": "Census progress",
-    "note": "Progress by agent and district is completed in Phase 5.",
+    "note": "The number of assets in each review status, as of today.",
     "byStatus": "Assets by review status",
     "count": "Count",
     "share": "Share",
@@ -240,7 +240,22 @@
   },
   "reports": {
     "title": "Reports",
-    "note": "Arrears and fee reports are built in Phases 4, 7 and 9."
+    "lead": "Open a report on screen and print it to PDF from its page, or download it as Excel here. The figures are the ones on the page itself.",
+    "leadNoExport": "Open a report on screen. The figures are the ones on the page itself.",
+    "report": "Report",
+    "answers": "What it shows",
+    "about": {
+      "dashboard": "Where money is leaking, and the top proposed actions.",
+      "net-income": "Income, expenses and net return for each property.",
+      "leases": "Arrears, leases ending soon and uncollected rent.",
+      "fees": "Estimated white land and vacant property fees for each property.",
+      "classification": "Each property's status and its proposed action.",
+      "compare": "Properties against each other, with decline alerts.",
+      "scenarios": "Improvement options for each property against keeping it as it is.",
+      "short-term": "Nights, income and occupancy of units let by the night.",
+      "scorecards": "Each agent's collection, vacancy and data completeness.",
+      "census": "The number of assets in each review status."
+    }
   },
   "users": {
     "title": "Users",

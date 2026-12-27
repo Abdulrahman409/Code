@@ -537,6 +537,8 @@ main > * > :nth-child(n + 6) {
   font-family: var(--font-mono);
   font-size: 0.93em;
   letter-spacing: 0;
+  /* A code is one token: it never breaks at its hyphens. */
+  white-space: nowrap;
 }
 
 /* The record drawer (design gaps D16): slides in from the inline-end edge. */

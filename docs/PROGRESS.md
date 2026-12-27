@@ -1722,3 +1722,22 @@ Not checked: the script on the Mac itself, two copies running side by side under
 Next: run the one command from docs/LOCAL.md on the Mac and tell me what it prints.
 
 Confirmed on the Mac (20 December 2026): the second copy runs from its own folder and the booking calendars show. Still not checked: a live read of a real link from an app, and whether Gathern gives hosts a calendar link.
+
+### Build branch: review as a buyer sees it (27 December 2026)
+
+Your request: review the app and fix the weakest parts. You chose the lens "what a buyer sees". I photographed 28 screens in Arabic with the demo portfolio (manager and owner on a laptop, agent and owner on a phone) and fixed the four weakest.
+
+1. Owner page on a phone: it scrolled sideways and the greeting was cut off, because the causes list and the header had fixed widths. The header now wraps, each cause puts its bar under its label on a narrow screen, and the top actions table shows property, status and amount (rank and proposed action stay on wider screens). The laptop layout is unchanged.
+2. Reports page: it was one sentence about project phases. It now lists each report the signed-in role may open, what it shows, a link to its page and its Excel file. No new permission: a row appears only when the role may open that report's page, and the download still goes through the existing export route and its checks.
+3. Wording: the census page's lead also named a project phase. It now says what the page shows.
+4. Scenarios page was empty in the demo. The showcase data now adds invented options on three properties (sell the costliest white land, let or renovate empty units) and one owner choice. Demo data only; the seed and the tests do not use it.
+
+Also: a property code no longer breaks across lines at its hyphens, anywhere.
+
+Reference used: the public Impeccable design skill (Apache 2.0), read for its checklist only. It is not installed in the repository and none of its scripts were run.
+
+Seen and left: the overview map shows no base map here (this container has only the test map files; the Mac has the real ones); the trends charts mark every rebuilt month with a star, which is busy; the review queue and agent cards look thin on a small demo.
+
+Checked: tsc and eslint clean; 499 unit and integration tests; new browser file tests/e2e/reports-index.spec.ts (7 tests: rows per role, each page opens, each Excel downloads, three roles refused, no sideways scroll on a phone) with the menu file, 18 of 18. Before and after screenshots compared at 1366 wide and on an iPhone 13 size.
+
+Next: update the second copy on the Mac and look at the owner page on your iPhone, the Reports page and the Scenarios page.

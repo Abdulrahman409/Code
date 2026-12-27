@@ -78,8 +78,8 @@ export default async function DashboardPage() {
         ]}
       />
       <ByShareNote lens={lens} />
-      <div className="flex items-baseline justify-between gap-4">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="page-title" data-testid="greeting">
             {t(greeting, { name: user.name })}
           </h1>
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card flex flex-col p-5 lg:col-span-2">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             <div>
               <h2 className="card-title">{t("byCause")}</h2>
               <p className="text-xs text-gray-500">{t("atRisk")}</p>
@@ -108,21 +108,24 @@ export default async function DashboardPage() {
               <CountUp value={d.atRiskHalalas} kind="sar" locale={locale} testId="at-risk" />
             </p>
           </div>
-          <ul className="mt-3 flex flex-col gap-1" data-testid="causes">
+          <ul className="mt-3 flex flex-col gap-2.5 sm:gap-1" data-testid="causes">
             {d.causes.map((c, i) => {
               const lead = i === 0 && c.halalas > 0;
               const share = d.atRiskHalalas === 0 ? 0 : (c.halalas / d.atRiskHalalas) * 100;
               return (
                 <li
                   key={c.cause}
-                  className="grid grid-cols-[11rem_1fr_8.5rem_2.5rem] items-center gap-3 text-sm"
+                  className="grid grid-cols-[1fr_auto_2.5rem] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[11rem_1fr_8.5rem_2.5rem]"
                   data-testid="cause"
                   data-cause={c.cause}
                 >
                   <span className={lead ? "font-semibold text-gray-900" : "text-gray-600"}>
                     {t(`causes.${c.cause}`)}
                   </span>
-                  <span className="h-2.5" aria-hidden>
+                  <span
+                    className="order-last col-span-3 h-1.5 sm:order-none sm:col-span-1 sm:h-2.5"
+                    aria-hidden
+                  >
                     {c.halalas > 0 && (
                       <span
                         className={`bar block h-full rounded-sm ${lead ? "bg-brand" : "bg-gray-300"}`}
@@ -203,7 +206,7 @@ export default async function DashboardPage() {
       </div>
 
       <section className="card overflow-hidden">
-        <div className="flex items-baseline justify-between gap-3 border-b border-line px-5 py-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line px-5 py-3">
           <h2 className="card-title">{t("topActions")}</h2>
           <div className="flex flex-wrap items-baseline gap-x-4">
             {cc && complianceDue > 0 && (
@@ -242,18 +245,18 @@ export default async function DashboardPage() {
             <table className="data-table data-table-compact" data-testid="top-actions">
               <thead>
                 <tr>
-                  <th className="w-8">{tc("rank")}</th>
+                  <th className="hidden w-8 sm:table-cell">{tc("rank")}</th>
                   <th>{tc("asset")}</th>
                   {manyOwners && <th>{tc("owner")}</th>}
                   <th>{tc("status")}</th>
-                  <th>{tc("action")}</th>
-                  <th className="w-64">{tc("valueAtRisk")}</th>
+                  <th className="hidden sm:table-cell">{tc("action")}</th>
+                  <th className="sm:w-64">{tc("valueAtRisk")}</th>
                 </tr>
               </thead>
               <tbody>
                 {d.topActions.map((a, i) => (
                   <tr key={a.assetId} data-testid="top-action" data-code={a.code}>
-                    <td className="text-gray-500">{i + 1}</td>
+                    <td className="hidden text-gray-500 sm:table-cell">{i + 1}</td>
                     <td>
                       <PeekLink
                         kind="asset"
@@ -270,16 +273,21 @@ export default async function DashboardPage() {
                     <td>
                       <StatusBadge status={a.status} />
                     </td>
-                    <td>{a.proposedAction ?? tc("unclassified")}</td>
+                    <td className="hidden sm:table-cell">
+                      {a.proposedAction ?? tc("unclassified")}
+                    </td>
                     <td>
                       <div className="flex items-center gap-3">
-                        <div className="h-2 flex-1" aria-hidden>
+                        <div className="hidden h-2 flex-1 sm:block" aria-hidden>
                           <div
                             className="bar h-full rounded-sm bg-brand/70"
                             style={{ width: `${(a.valueAtRiskHalalas / topRisk) * 100}%` }}
                           />
                         </div>
-                        <span dir="ltr" className="w-32 text-end tabular-nums">
+                        <span
+                          dir="ltr"
+                          className="ms-auto text-end whitespace-nowrap tabular-nums sm:w-32"
+                        >
                           {sar(a.valueAtRiskHalalas)}
                         </span>
                       </div>

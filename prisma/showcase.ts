@@ -15,6 +15,7 @@
  */
 import "dotenv/config";
 import { rootDb as db } from "../src/lib/db/client";
+import type { Prisma } from "../src/generated/prisma/client";
 import type { PaymentFrequency, UnitType } from "../src/generated/prisma/enums";
 
 const TODAY = new Date();
@@ -628,7 +629,79 @@ async function main() {
       });
     }
   }
+  await demoScenarios(org.id, owner.id, manager.id);
   console.log(`Showcase data added: ${toAdd.length} invented assets in organization A.`);
+}
+
+/**
+ * Invented improvement options, so the scenarios page has something to show:
+ * selling the costliest white land, and letting or renovating the empty units
+ * of two buildings. The owner has picked one of them.
+ */
+async function demoScenarios(organizationId: string, ownerId: string, createdById: string) {
+  const assets = await db.asset.findMany({
+    where: { organizationId, code: { in: ["A-LND-002", "A-BLD-003", "A-WHS-002"] } },
+    select: { id: true, code: true, units: { select: { id: true, code: true } } },
+  });
+  const find = (code: string) => assets.find((x) => x.code === code);
+  const plans = (code: string, rows: [unit: string, rent: string, from: number][]) =>
+    rows.flatMap(([unit, annualRent, fromMonth]) => {
+      const id = find(code)?.units.find((u) => u.code === unit)?.id;
+      return id ? [{ unitId: id, annualRent, fromMonth }] : [];
+    });
+  const add = async (
+    code: string,
+    data: Omit<Prisma.ScenarioUncheckedCreateInput, "organizationId" | "assetId" | "createdById">,
+  ) => {
+    const asset = find(code);
+    if (!asset) return null;
+    if (await db.scenario.findFirst({ where: { assetId: asset.id, name: data.name } })) return null;
+    return db.scenario.create({
+      data: { ...data, organizationId, assetId: asset.id, createdById },
+    });
+  };
+
+  await add("A-LND-002", {
+    kind: "SELL",
+    name: "بيع الأرض بسعر السوق",
+    salePrice: "18480000.00",
+    sellingCosts: "462000.00",
+    note: "السعي ورسوم البيع 2.5% من السعر.",
+  });
+  const let3 = await add("A-BLD-003", {
+    kind: "LEASE",
+    name: "تأجير المحل والمكتب الشاغرين",
+    rentGrowthPercent: "3",
+    unitPlans: plans("A-BLD-003", [
+      ["S3", "60000.00", 3],
+      ["102", "95000.00", 4],
+    ]),
+  });
+  await add("A-BLD-003", {
+    kind: "RENOVATE",
+    name: "تجديد الواجهة ثم التأجير",
+    rentGrowthPercent: "3",
+    worksCost: "350000.00",
+    worksMonths: 4,
+    unitPlans: plans("A-BLD-003", [
+      ["S3", "80000.00", 5],
+      ["102", "120000.00", 5],
+    ]),
+  });
+  await add("A-WHS-002", {
+    kind: "LEASE",
+    name: "تأجير المستودع W4",
+    rentGrowthPercent: "2",
+    unitPlans: plans("A-WHS-002", [["W4", "180000.00", 2]]),
+  });
+  const building = find("A-BLD-003");
+  if (let3 && building) {
+    await db.scenarioChoice.upsert({
+      where: { assetId_ownerId: { assetId: building.id, ownerId } },
+      create: { organizationId, assetId: building.id, ownerId, scenarioId: let3.id },
+      update: { scenarioId: let3.id },
+    });
+  }
 }
 
 main()
