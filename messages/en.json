@@ -109,8 +109,8 @@
     "letOf": "{let} of {total}",
     "noUnits": "No units",
     "pending": "{count, plural, one {One asset awaiting approval} other {# assets awaiting approval}}",
-    "topActions": "Top ten actions",
-    "noActions": "No assets have value at risk.",
+    "topActions": "Top actions",
+    "noActions": "Nothing needs action today: no arrears due and no expected fees.",
     "footnote": "Approved assets only. Fees are yearly estimates at today's rates.",
     "byCause": "Where the money is leaking",
     "causes": {
@@ -130,10 +130,26 @@
       "REST_HOUSE": "Rest houses"
     },
     "restHousesOf": "including {count, plural, one {# rest house} other {# rest houses}}",
-    "compliance": "Compliance:",
-    "declines": "Decline alerts: {count, plural, one {# property} other {# properties}} fell from their three-month average",
+    "compliance": "Documents:",
+    "declines": "Decline alerts: {count, plural, one {# property} other {# properties}} fell below the average of the previous three months",
     "arrearsDue": "Arrears due",
-    "feesExpected": "Expected yearly fees (estimate)"
+    "feesExpected": "Expected yearly fees (estimate)",
+    "noAssets": "No approved assets yet. Figures appear here once assets are approved.",
+    "noAssetsReview": "Assets awaiting approval",
+    "noAssetsRegister": "Asset register",
+    "portfolio": "Portfolio",
+    "howCalculated": "How is this calculated?",
+    "how": {
+      "arrears": "Arrears due: rent past its due date and not collected as of today, split by how late it is.",
+      "whiteLand": "White land fees: a yearly estimate for plots the fee applies to.",
+      "vacant": "Vacant property fees: a yearly estimate for buildings the fee applies to.",
+      "apart": "The two amounts are not added: the first is owed now, the second is an estimate."
+    },
+    "typeCount": {
+      "LAND": "{count, plural, one {<n>#</n> plot of land} other {<n>#</n> plots of land}}",
+      "WAREHOUSE": "{count, plural, one {<n>#</n> warehouse} other {<n>#</n> warehouses}}",
+      "BUILDING": "{count, plural, one {<n>#</n> building} other {<n>#</n> buildings}}"
+    }
   },
   "assets": {
     "title": "Assets",
@@ -1102,7 +1118,8 @@
     "assetAwaiting": "Classified once approved",
     "totalAtRisk": "Total value at risk",
     "approvedCount": "Classified assets",
-    "seeAll": "Full list"
+    "seeAll": "Full list",
+    "rankLabel": "Rank"
   },
   "rules": {
     "title": "Classification rules",

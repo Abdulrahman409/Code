@@ -82,7 +82,8 @@ export default async function DashboardPage() {
         ]}
       />
       <ByShareNote lens={lens} />
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3">
+      {/* On a phone the two parts join the page column, so the export buttons go to its foot. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3 max-sm:contents">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="page-title" data-testid="greeting">
             {t(greeting, { name: user.name })}
@@ -91,12 +92,12 @@ export default async function DashboardPage() {
             {t("today", dates)}
           </p>
           {d.awaitingApproval > 0 && (
-            <Link href="/review" className="link text-sm" data-testid="pending-count">
+            <Link href="/review" className="link tap text-sm underline" data-testid="pending-count">
               {t("pending", { count: d.awaitingApproval })}
             </Link>
           )}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 max-sm:order-last" data-testid="page-exports">
           {can(user.role, "reports:export") && <ExportButtons excel="dashboard" />}
         </div>
       </div>
@@ -149,14 +150,14 @@ export default async function DashboardPage() {
                   >
                     {c.halalas > 0 && (
                       <span
-                        className={`bar block h-full rounded-sm ${lead ? "bg-brand" : "bg-gray-300"}`}
+                        className={`bar block h-full min-w-0.5 rounded-sm ${lead ? "bg-brand" : "bg-gray-300"}`}
                         style={{ width: `${(c.halalas / biggest) * 100}%` }}
                       />
                     )}
                   </span>
                   <span
                     dir="ltr"
-                    className={`text-end tabular-nums ${lead ? "font-semibold text-brand" : c.halalas > 0 ? "text-gray-800" : "text-gray-500"}`}
+                    className={`text-end tabular-nums ${lead ? "font-semibold text-brand" : c.halalas > 0 ? "text-gray-800" : "text-gray-600 [&_.currency]:opacity-100"}`}
                     data-testid="cause-amount"
                   >
                     {sar(c.halalas)}
@@ -165,17 +166,27 @@ export default async function DashboardPage() {
               );
             })}
           </ul>
-          <p className="mt-auto pt-2 text-xs text-gray-500">{t("footnote")}</p>
+          <details className="mt-auto pt-2 text-xs text-gray-600" data-testid="how-calculated">
+            <summary className="cursor-pointer">
+              {t("footnote")} <span className="link underline">{t("howCalculated")}</span>
+            </summary>
+            <ul className="mt-1.5 flex list-disc flex-col gap-1 ps-4">
+              {(["arrears", "whiteLand", "vacant", "apart"] as const).map((k) => (
+                <li key={k}>{t(`how.${k}`)}</li>
+              ))}
+            </ul>
+          </details>
         </div>
 
         <div className="card flex flex-col p-5">
-          <dl className="flex flex-col gap-2 text-sm">
-            <div className="flex items-baseline justify-between gap-2">
+          <h2 className="sr-only">{t("portfolio")}</h2>
+          <div className="flex flex-col gap-2 text-sm">
+            <dl className="flex items-baseline justify-between gap-2">
               <dt className="text-gray-600">{t("totalAssets")}</dt>
               <dd className="text-lg font-semibold text-gray-900 tabular-nums">
                 <CountUp value={d.assetCount} locale={locale} testId="approved-count" />
               </dd>
-            </div>
+            </dl>
             <ul className="-mt-1 grid grid-cols-2 gap-2" aria-label={t("byType", groups)}>
               {TYPE_GROUPS.map((type) => (
                 <li
@@ -185,52 +196,60 @@ export default async function DashboardPage() {
                   data-type={type}
                 >
                   <TypeIcon type={type} size="sm" />
-                  <span className="text-sm font-semibold text-gray-900 tabular-nums">
-                    {groups[type]}
+                  <span>
+                    {t.rich(`typeCount.${type}`, {
+                      count: groups[type],
+                      n: (chunks) => (
+                        <span className="text-sm font-semibold text-gray-900 tabular-nums">
+                          {chunks}
+                        </span>
+                      ),
+                    })}
                   </span>
-                  {t(`types.${type}`)}
                   {type === "BUILDING" && groups.restHouses > 0 && (
-                    <span className="text-gray-500" data-testid="rest-house-share">
+                    <span data-testid="rest-house-share">
                       {t("restHousesOf", { count: groups.restHouses })}
                     </span>
                   )}
                 </li>
               ))}
             </ul>
-            <div className="flex items-baseline justify-between gap-2">
+            <dl className="flex items-baseline justify-between gap-2">
               <dt className="text-gray-600">{t("marketValue")}</dt>
               <dd className="font-semibold text-gray-900 tabular-nums">
                 <CountUp value={d.valueHalalas} kind="sar" locale={locale} testId="market-value" />
               </dd>
-            </div>
+            </dl>
             {d.missingValue > 0 && (
               <p className="-mt-2 text-xs text-amber-800" data-testid="missing-value">
                 {t("missingValue", { count: d.missingValue })}
               </p>
             )}
             <div>
-              <div className="flex items-baseline justify-between gap-2">
+              <dl className="flex items-baseline justify-between gap-2">
                 <dt className="text-gray-600">{t("occupancy")}</dt>
                 <dd className="text-gray-900 tabular-nums" data-testid="units-let">
                   {d.units === 0 ? t("noUnits") : t("letOf", { let: d.letUnits, total: d.units })}
                 </dd>
-              </div>
+              </dl>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-sm bg-gray-200" aria-hidden>
                 <div className="bar h-full bg-gray-500" style={{ width: `${letShare}%` }} />
               </div>
             </div>
-          </dl>
+          </div>
         </div>
       </div>
 
       <section className="card overflow-hidden">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line px-5 py-3">
-          <h2 className="card-title">{t("topActions")}</h2>
+          <h2 className="card-title" id="top-actions-title">
+            {t("topActions")}
+          </h2>
           <div className="flex flex-wrap items-baseline gap-x-4">
             {cc && complianceDue > 0 && (
               <Link
                 href="/compliance"
-                className={`text-sm underline-offset-2 hover:underline ${cc.expired + cc.missing > 0 ? "text-red-700" : "text-amber-800"}`}
+                className={`tap text-sm underline underline-offset-2 ${cc.expired + cc.missing > 0 ? "text-red-700" : "text-amber-800"}`}
                 data-testid="compliance-count"
               >
                 {t("compliance")}{" "}
@@ -243,32 +262,58 @@ export default async function DashboardPage() {
             {declining > 0 && (
               <Link
                 href="/compare"
-                className="text-sm text-amber-800 underline-offset-2 hover:underline"
+                className="tap text-sm text-amber-800 underline underline-offset-2"
                 data-testid="decline-count"
               >
                 {t("declines", { count: declining })}
               </Link>
             )}
-            <Link href="/classification" className="link text-sm">
+            <Link href="/classification" className="link tap text-sm underline">
               {tc("seeAll")}
             </Link>
           </div>
         </div>
         {d.topActions.length === 0 ? (
           <p className="p-5 text-sm text-gray-600" data-testid="no-actions">
-            {t("noActions")}
+            {d.assetCount === 0 ? (
+              <>
+                {t("noAssets")}{" "}
+                <Link
+                  href={d.awaitingApproval > 0 ? "/review" : "/assets"}
+                  className="link tap underline"
+                >
+                  {t(d.awaitingApproval > 0 ? "noAssetsReview" : "noAssetsRegister")}
+                </Link>
+              </>
+            ) : (
+              t("noActions")
+            )}
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="data-table data-table-compact" data-testid="top-actions">
+            <table
+              className="data-table data-table-compact data-table-still"
+              data-testid="top-actions"
+              aria-labelledby="top-actions-title"
+            >
               <thead>
                 <tr>
-                  <th className="hidden w-8 sm:table-cell">{tc("rank")}</th>
-                  <th>{tc("asset")}</th>
-                  {manyOwners && <th>{tc("owner")}</th>}
-                  <th>{tc("status")}</th>
-                  <th className="hidden sm:table-cell">{tc("action")}</th>
-                  <th className="sm:w-64">{tc("valueAtRisk")}</th>
+                  <th scope="col" className="hidden w-8 sm:table-cell" aria-label={tc("rankLabel")}>
+                    {tc("rank")}
+                  </th>
+                  <th scope="col">{tc("asset")}</th>
+                  {manyOwners && (
+                    <th scope="col" className="hidden sm:table-cell">
+                      {tc("owner")}
+                    </th>
+                  )}
+                  <th scope="col">{tc("status")}</th>
+                  <th scope="col" className="hidden sm:table-cell">
+                    {tc("action")}
+                  </th>
+                  <th scope="col" className="text-end! sm:w-64">
+                    {tc("valueAtRisk")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -280,7 +325,7 @@ export default async function DashboardPage() {
                         kind="asset"
                         id={a.assetId}
                         href={`/assets/${a.assetId}`}
-                        className="link"
+                        className="link tap"
                       >
                         <span data-testid="top-action-name">
                           {a.name ??
@@ -291,6 +336,9 @@ export default async function DashboardPage() {
                         </span>
                       </PeekLink>
                       <ShareTag share={a.share} />
+                      {manyOwners && (
+                        <span className="block text-xs text-gray-600 sm:hidden">{a.ownerName}</span>
+                      )}
                       {/* On a phone the action column is folded under the name. */}
                       <p
                         className="mt-0.5 text-xs text-gray-600 sm:hidden"
@@ -299,7 +347,7 @@ export default async function DashboardPage() {
                         {a.proposedAction ?? tc("unclassified")}
                       </p>
                     </td>
-                    {manyOwners && <td>{a.ownerName}</td>}
+                    {manyOwners && <td className="hidden sm:table-cell">{a.ownerName}</td>}
                     <td>
                       <StatusBadge status={a.status} />
                     </td>
@@ -310,7 +358,7 @@ export default async function DashboardPage() {
                       <div className="flex items-center gap-3">
                         <div className="hidden h-2 flex-1 sm:block" aria-hidden>
                           <div
-                            className="bar h-full rounded-sm bg-brand/70"
+                            className="bar h-full min-w-0.5 rounded-sm bg-brand/70"
                             style={{ width: `${(a.valueAtRiskHalalas / topRisk) * 100}%` }}
                           />
                         </div>

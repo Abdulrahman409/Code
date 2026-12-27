@@ -167,3 +167,44 @@ test("on a phone the folded menu is out of the keyboard's reach until it is open
   await expect(page.getByTestId("main-nav")).toBeInViewport();
   await page.context().close();
 });
+
+test("the owner page explains its figures and names its table", async ({ browser, baseURL }) => {
+  const page = await pageFor(browser, baseURL, "owner");
+  await page.goto("/dashboard");
+  const table = page.getByTestId("top-actions");
+  await expect(table).toBeVisible();
+  // The title promises no fixed number of rows.
+  await expect(page.locator("#top-actions-title")).not.toContainText("عشرة");
+  await expect(table).toHaveAttribute("aria-labelledby", "top-actions-title");
+  expect(await table.locator("thead th:not([scope=col])").count()).toBe(0);
+
+  const how = page.getByTestId("how-calculated");
+  await expect(how.locator("li").first()).toBeHidden();
+  await how.locator("summary").click();
+  await expect(how.locator("li")).toHaveCount(4);
+  await expect(how.locator("li").first()).toBeVisible();
+  await page.context().close();
+});
+
+test("on a phone the links are finger-sized and the export buttons sit at the foot", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await pageFor(browser, baseURL, "owner", "a", true);
+  await page.goto("/dashboard");
+  const links = [
+    page.getByTestId("top-action").first().getByRole("link"),
+    page.locator('a[href="/classification"].tap'),
+  ];
+  for (const link of links) {
+    const box = (await link.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  const exportsTop = (await page.getByTestId("page-exports").boundingBox())!.y;
+  const tableBottom = await page
+    .getByTestId("top-actions")
+    .boundingBox()
+    .then((b) => b!.y + b!.height);
+  expect(exportsTop).toBeGreaterThanOrEqual(tableBottom);
+  await page.context().close();
+});
