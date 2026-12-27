@@ -2,11 +2,14 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
+import { StatusBadge } from "@/components/classification/status-badge";
 import { Money } from "@/components/money";
 import { RecordActivity } from "@/components/review/activity-sections";
 import { Badge, ReviewBadge } from "@/components/ui";
 import { logPageDenied, pageAccess } from "@/lib/authz/guard";
-import type { Permission } from "@/lib/authz/permissions";
+import { can, type Permission } from "@/lib/authz/permissions";
+import { classificationReport } from "@/lib/classification/service";
+import { shareLens } from "@/lib/shares/lens";
 import { cityName } from "@/lib/cities/list";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { isolateDate } from "@/lib/leases/format";
@@ -57,8 +60,50 @@ export async function PeekContent({ kind, id }: { kind: PeekKind; id: string }) 
   if (kind === "asset") {
     const a = await assetSummary(db, user, id, today);
     if (!a) return denied();
+    // Why the property is on the action list: its status, the proposed action
+    // and what is at risk. Only for the roles that may open the classification.
+    const ranked = can(user.role, "reports:read")
+      ? (await classificationReport(db, today, a.id, await shareLens(user))).assets[0]
+      : undefined;
+    const atRisk: [string, number][] = ranked
+      ? (
+          [
+            [t("peek.whyArrears"), ranked.arrearsHalalas],
+            [t("peek.whyWhiteLand"), ranked.whiteLandFeeHalalas],
+            [t("peek.whyVacant"), ranked.vacantFeeHalalas],
+          ] as [string, number][]
+        ).filter(([, halalas]) => halalas > 0)
+      : [];
     return (
       <Summary
+        lead={
+          ranked && (
+            <section
+              className="rounded-md border border-line bg-gray-50 p-3 text-sm"
+              data-testid="peek-why"
+            >
+              <h3 className="text-xs font-semibold text-gray-600">{t("peek.why")}</h3>
+              <p className="mt-1.5 flex flex-wrap items-center gap-2">
+                <StatusBadge status={ranked.status} />
+                <span data-testid="peek-action">
+                  {ranked.proposedAction ?? t("classification.unclassified")}
+                </span>
+              </p>
+              {atRisk.length > 0 && (
+                <dl className="mt-2 flex flex-col gap-1" data-testid="peek-at-risk">
+                  {atRisk.map(([label, halalas]) => (
+                    <div key={label} className="flex items-baseline justify-between gap-3">
+                      <dt className="text-gray-600">{label}</dt>
+                      <dd dir="ltr" className="tabular-nums">
+                        {sar(halalas)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </section>
+          )
+        }
         kind={t("peek.kinds.asset")}
         title={
           a.name ? (
@@ -310,7 +355,10 @@ function Summary({
   fullHref,
   openLabel,
   activity,
+  lead,
 }: {
+  /** Shown above the fields: what the reader came to this record for. */
+  lead?: ReactNode;
   kind: string;
   title: ReactNode;
   badge?: ReactNode;
@@ -330,6 +378,7 @@ function Summary({
           {badge}
         </div>
       </div>
+      {lead}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
         {fields.map(([label, value, testId]) => (
           <div key={label} className="flex flex-col gap-0.5">

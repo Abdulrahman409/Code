@@ -23,6 +23,14 @@ import type { Brand } from "@/lib/branding";
  */
 const noSubscribe = () => () => {};
 
+/** Below the "lg" width the side menu folds away. */
+const NARROW = "(max-width: 63.999rem)";
+function watchNarrow(onChange: () => void) {
+  const query = window.matchMedia(NARROW);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 /** Which menu groups the user left open, kept on this device. */
 const OPEN_GROUPS_KEY = "menu-open-groups";
 
@@ -56,6 +64,13 @@ export function AppShell({
   const ready = useSyncExternalStore(
     noSubscribe,
     () => true,
+    () => false,
+  );
+
+  // True on screens where the menu folds behind the menu button.
+  const narrow = useSyncExternalStore(
+    watchNarrow,
+    () => window.matchMedia(NARROW).matches,
     () => false,
   );
 
@@ -131,6 +146,9 @@ export function AppShell({
 
   return (
     <div className="min-h-screen lg:flex print:block">
+      <a href="#main" className="skip-link" data-testid="skip-link">
+        {t("nav.skipToContent")}
+      </a>
       <header className="sticky top-0 z-30 flex print:hidden items-center justify-between bg-brand px-4 py-3 text-white lg:hidden">
         <Link href="/" className="truncate font-semibold">
           {brand.name || t("app.shortName")}
@@ -157,6 +175,8 @@ export function AppShell({
       )}
 
       <aside
+        // Folded away on a phone, the menu is out of reach of the keyboard and screen readers.
+        inert={narrow && !open}
         className={`print:hidden fixed inset-y-0 start-0 z-50 flex w-62 flex-col bg-brand text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen ${
           open ? "" : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
@@ -281,7 +301,7 @@ export function AppShell({
           {footer}
           <p
             data-testid="platform-mark"
-            className="mt-3 flex items-center gap-1.5 text-xs text-white/45"
+            className="mt-3 flex items-center gap-1.5 text-xs text-white/60"
           >
             <Icon name="building" className="size-3.5" />
             {t("app.name")}
@@ -289,7 +309,11 @@ export function AppShell({
         </div>
       </aside>
 
-      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 outline-none sm:p-6 lg:p-8 print:max-w-none print:p-0"
+      >
         {brand.name && (
           <div
             data-testid="print-brand"

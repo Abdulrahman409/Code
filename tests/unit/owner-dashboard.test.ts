@@ -12,6 +12,8 @@ function asset(code: string, over: Partial<DashboardAsset> = {}): DashboardAsset
   return {
     assetId: code,
     code,
+    name: null,
+    district: null,
     type: "BUILDING",
     ownerName: "Owner",
     share: null,
@@ -82,6 +84,8 @@ describe("summary", () => {
     expect(s.arrearsHalalas).toBe(3_000_000);
     expect(s.whiteLandFeeHalalas).toBe(69_750_000);
     expect(s.vacantFeeHalalas).toBe(500_000);
+    // The two fee estimates together, shown apart from the arrears.
+    expect(s.feesHalalas).toBe(70_250_000);
     expect(s.atRiskHalalas).toBe(73_250_000);
     // Largest first; the two zero bands keep their fixed order at the end.
     expect(s.causes).toEqual([

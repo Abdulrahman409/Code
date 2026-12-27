@@ -89,7 +89,10 @@ test("the file's totals match the screen", async ({ browser, baseURL }) => {
   const page = await as(browser, baseURL!, "manager");
 
   await page.goto("/dashboard");
-  const atRisk = riyals(await page.getByTestId("at-risk").innerText());
+  // The screen shows arrears and fee estimates apart; the file keeps their sum.
+  const atRisk =
+    riyals(await page.getByTestId("arrears-due").innerText()) +
+    riyals(await page.getByTestId("fees-expected").innerText());
   const dash = await workbook(page, "dashboard");
   expect(lastRow(dash.worksheets[0])[1]).toBe(atRisk);
   const causes = await page.getByTestId("cause-amount").allInnerTexts();

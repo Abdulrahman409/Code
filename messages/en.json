@@ -43,7 +43,8 @@
     "statements": "Booking statements",
     "shortTerm": "Short-term rentals",
     "setup": "Setup before real data",
-    "calendar": "Booking calendars"
+    "calendar": "Booking calendars",
+    "skipToContent": "Skip to content"
   },
   "roles": {
     "OWNER": "Owner",
@@ -90,7 +91,11 @@
     "none": "None",
     "save": "Save",
     "welcome": "Welcome, {name}",
-    "signedInAs": "Role: {role}"
+    "signedInAs": "Role: {role}",
+    "loading": "Loading",
+    "errorTitle": "This page could not be shown",
+    "errorBody": "Something unexpected went wrong. Try again, and tell the system administrator if it keeps happening.",
+    "retry": "Try again"
   },
   "dashboard": {
     "title": "Owner dashboard",
@@ -126,7 +131,9 @@
     },
     "restHousesOf": "including {count, plural, one {# rest house} other {# rest houses}}",
     "compliance": "Compliance:",
-    "declines": "Decline alerts: {count, plural, one {# property} other {# properties}} fell from their three-month average"
+    "declines": "Decline alerts: {count, plural, one {# property} other {# properties}} fell from their three-month average",
+    "arrearsDue": "Arrears due",
+    "feesExpected": "Expected yearly fees (estimate)"
   },
   "assets": {
     "title": "Assets",
@@ -1805,7 +1812,11 @@
     "annualRent": "Annual rent",
     "case": "Arrears case",
     "noCase": "No open case",
-    "property": "Property"
+    "property": "Property",
+    "why": "Why it is on the action list",
+    "whyArrears": "Unpaid rent",
+    "whyWhiteLand": "White land fee (yearly estimate)",
+    "whyVacant": "Vacant property fee (yearly estimate)"
   },
   "qrSheet": {
     "unit": "Unit",
@@ -1828,9 +1839,10 @@
     "of": "of",
     "dashboard": {
       "atRisk": "Total value at risk",
-      "assets": "Approved properties",
       "value": "Market value",
-      "occupancy": "Units let"
+      "occupancy": "Units let",
+      "arrears": "Arrears due",
+      "fees": "Expected yearly fees (estimate)"
     },
     "leases": {
       "arrears": "Total arrears",

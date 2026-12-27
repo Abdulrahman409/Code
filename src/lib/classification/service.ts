@@ -125,8 +125,10 @@ export async function classificationReport(
       select: {
         id: true,
         code: true,
+        name: true,
         type: true,
         city: true,
+        district: true,
         ownerId: true,
         reviewStatus: true,
         underDispute: true,
@@ -224,8 +226,10 @@ export async function classificationReport(
     classified.push({
       assetId: a.id,
       code: a.code,
+      name: a.name,
       type: a.type,
       city: a.city,
+      district: a.district,
       ownerName: ownerName.get(a.ownerId) ?? lens.name(a.ownerId) ?? "",
       share: lens.share(a.id),
       status: rule?.status ?? null,

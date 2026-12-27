@@ -13,7 +13,9 @@ import { WHOLE, type ShareLens } from "@/lib/shares/lens";
  * - Market value: buildings and warehouses use their market value field; land
  *   uses area x price per m2, the same value as the white land fee. An asset
  *   without a value is counted as missing, never as zero.
- * - Losses are unpaid rent only (nothing estimated). Fees are shown apart.
+ * - Losses are unpaid rent only (nothing estimated). Fees are shown apart:
+ *   the page leads with two figures, arrears due and expected yearly fees,
+ *   and no combined total (decided 27 December 2026).
  * - Top ten actions: the classification ranking by value at risk, leaving out
  *   assets with nothing at risk.
  * - Where the money is lost, by cause, largest first: unpaid rent in the age
@@ -39,6 +41,9 @@ export function assetValueHalalas(input: ValueInput): number | null {
 export type DashboardAsset = {
   assetId: string;
   code: string;
+  /** What the owner calls the property; many records have only a district. */
+  name: string | null;
+  district: string | null;
   type: AssetType;
   ownerName: string;
   /** The viewer's parts of a co-owned property; its amounts are this share. */
@@ -106,6 +111,8 @@ export function summarize(assets: DashboardAsset[]) {
     arrearsHalalas,
     whiteLandFeeHalalas,
     vacantFeeHalalas,
+    /** The two yearly fee estimates together; never added to arrears on screen. */
+    feesHalalas: whiteLandFeeHalalas + vacantFeeHalalas,
     atRiskHalalas: arrearsHalalas + whiteLandFeeHalalas + vacantFeeHalalas,
     topActions: assets.filter((a) => a.valueAtRiskHalalas > 0).slice(0, TOP_ACTIONS),
   };
@@ -144,6 +151,8 @@ export async function dashboardAssets(db: ScopedDb, day: DateText, lens: ShareLe
     return {
       assetId: a.assetId,
       code: a.code,
+      name: a.name,
+      district: a.district,
       type: a.type,
       ownerName: a.ownerName,
       share: a.share,
