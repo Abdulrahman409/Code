@@ -1795,3 +1795,22 @@ Left for your decision (not changed):
 Also open: a commit hook asks for commits to be re-authored as "Claude" so GitHub shows them as verified. Not done, since the rule here is no AI attribution; the commits are yours and show as unverified.
 
 Next: update the Mac's second copy (`./scripts/update.sh` in `~/Documents/portfolio-build`) and look at the owner page on the Mac and the iPhone.
+
+### Build branch: a touch of visual character across the app (27 December 2026)
+
+Your request: "add a touch of bizzaz", then your answers: whole app, lightly; visual character, no added movement.
+
+The idea: one motif, the plot grid from the design guide, which until now showed only on the sign-in panel. Nothing moves and nothing takes space.
+
+- Side menu: the grid sits faintly behind the company name and fades out down the menu.
+- Page canvas: every signed-in page has the grid behind its title, fading into the plain surface before the content.
+- Summary figures (classification, fees, net income, compliance, short-term, calendars): a small survey corner mark on each figure card.
+- Text selection, the typing caret and scrollbars use the brand colours.
+- A small drawn plot mark on the error page and on the owner page when it has nothing to list.
+- None of it prints; PDF reports are unchanged.
+
+Checks: tsc and eslint clean; vitest 499 of 499. Full browser run: 344 passed, 1 failed. The failure was the same test timing problem as before (a form changed in the browser before the page was ready, in owner-access.spec.ts); the remaining three tests of that kind now wait as well. Those specs then passed twice in a row (52 of 52). The full suite was not run again after that last test change.
+
+Seen by me: owner page, overview and classification on desktop, and the owner page at iPhone size, before the grid was made slightly stronger. Not seen after that. Not seen at all: the plot mark on the error and empty states, the corner marks on a phone, the Mac and the iPhone.
+
+The grid is faint on purpose. Making it stronger is a one-line change in globals.css (`.survey-sheet`, `.plot-grid-dark`).

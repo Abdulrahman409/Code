@@ -209,6 +209,7 @@ test("a reviewer from another organization cannot be set", async ({ page }) => {
 
   await signIn(page, email("manager"));
   await page.goto("/agents");
+  await hydrated(page, `[data-agent-id="${agent}"] ${FORM} select`);
   await rowForm(page, agent)
     .locator("select")
     .evaluate((el, id) => {
@@ -234,6 +235,7 @@ test("another organization's agent cannot be changed", async ({ page }) => {
 
   await signIn(page, email("manager"));
   await page.goto("/agents");
+  await hydrated(page, `[data-agent-id="${agent}"] ${FORM} input[name="agentId"]`);
   await rowForm(page, agent)
     .locator('input[name="agentId"]')
     .evaluate((el, id) => ((el as HTMLInputElement).value = id), agentB);

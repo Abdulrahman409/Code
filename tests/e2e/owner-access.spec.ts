@@ -6,6 +6,7 @@ import {
   expect,
   formFields,
   freshIp,
+  hydrated,
   one,
   pool,
   postAction,
@@ -193,6 +194,7 @@ test("another organization's owner cannot be given access", async ({ page }) => 
 
   await signIn(page, email("manager"));
   await page.goto(`/owners/${ownerA}/access`);
+  await hydrated(page, '[data-testid="grant-access-form"] input[name="ownerId"]');
   await page
     .locator('[data-testid="grant-access-form"] input[name="ownerId"]')
     .evaluate((el, id) => ((el as HTMLInputElement).value = id), ownerB);
