@@ -100,12 +100,35 @@ export function Stat({
   note?: ReactNode;
 }) {
   return (
-    <div className="card p-5">
+    <div className="card stat-card p-5">
       <p className="stat-label">{label}</p>
       <p className="stat-value" data-testid={testId}>
         {value}
       </p>
       {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}
     </div>
+  );
+}
+
+/**
+ * A plot of land on a plan: an outline split into parcels, one of them pegged.
+ * Used where a page has nothing to list yet, or could not be read.
+ */
+export function PlotMark({ className = "size-10" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      aria-hidden
+      className={`shrink-0 text-brand-300 ${className}`}
+    >
+      <path d="M4.75 9.75h30.5v20.5H4.75z" />
+      <path d="M4.75 20h30.5M15 9.75V20M25.5 20v10.25" />
+      <path d="M15 9.75h10.5V20H15z" fill="var(--color-brand-50)" />
+      <path d="M2 9.75h2.75M9.75 7V9.75M35.25 30.25H38M30.25 33v-2.75" strokeLinecap="square" />
+    </svg>
   );
 }

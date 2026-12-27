@@ -145,7 +145,7 @@ export function AppShell({
   }, [pathname, openGroups]);
 
   return (
-    <div className="min-h-screen lg:flex print:block">
+    <div className="survey-sheet min-h-screen lg:flex print:block">
       <a href="#main" className="skip-link" data-testid="skip-link">
         {t("nav.skipToContent")}
       </a>
@@ -177,7 +177,7 @@ export function AppShell({
       <aside
         // Folded away on a phone, the menu is out of reach of the keyboard and screen readers.
         inert={narrow && !open}
-        className={`print:hidden fixed inset-y-0 start-0 z-50 flex w-62 flex-col bg-brand text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen ${
+        className={`print:hidden fixed inset-y-0 start-0 z-50 flex w-62 flex-col plot-grid-dark bg-brand text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen ${
           open ? "" : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >

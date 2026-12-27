@@ -75,3 +75,30 @@ test("on a phone the folded menu is out of the keyboard's reach until it is open
   await expect(page.getByTestId("main-nav")).toBeInViewport();
   await page.context().close();
 });
+
+test("the plot grid sits behind the menu and the page, takes no space and does not print", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await pageFor(browser, baseURL, "owner");
+  await page.goto("/classification");
+  const image = (selector: string) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(await image(".survey-sheet")).toContain("linear-gradient");
+  expect(await image("aside.plot-grid-dark")).toContain("linear-gradient");
+  // Summary figures carry the survey corner mark.
+  const mark = await page
+    .locator(".stat-card")
+    .first()
+    .evaluate((el) => getComputedStyle(el, "::after").borderTopWidth);
+  expect(parseFloat(mark)).toBeGreaterThan(0);
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+
+  await page.emulateMedia({ media: "print" });
+  expect(await image(".survey-sheet")).toBe("none");
+  await page.context().close();
+});

@@ -18,6 +18,7 @@ import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate, longDates, riyadhHour } from "@/lib/leases/format";
 import { groupCounts, TYPE_GROUPS } from "@/lib/register/constants";
 import { Money } from "@/components/money";
+import { PlotMark } from "@/components/ui";
 
 /**
  * The owner page (Phase 8, FR-17): what is at risk, where it comes from, and
@@ -274,20 +275,23 @@ export default async function DashboardPage() {
           </div>
         </div>
         {d.topActions.length === 0 ? (
-          <p className="p-5 text-sm text-gray-600" data-testid="no-actions">
-            {d.assetCount === 0 ? (
-              <>
-                {t("noAssets")}{" "}
-                <Link
-                  href={d.awaitingApproval > 0 ? "/review" : "/assets"}
-                  className="link tap underline"
-                >
-                  {t(d.awaitingApproval > 0 ? "noAssetsReview" : "noAssetsRegister")}
-                </Link>
-              </>
-            ) : (
-              t("noActions")
-            )}
+          <p className="flex items-center gap-3 p-5 text-sm text-gray-600" data-testid="no-actions">
+            <PlotMark className="size-9" />
+            <span>
+              {d.assetCount === 0 ? (
+                <>
+                  {t("noAssets")}{" "}
+                  <Link
+                    href={d.awaitingApproval > 0 ? "/review" : "/assets"}
+                    className="link tap underline"
+                  >
+                    {t(d.awaitingApproval > 0 ? "noAssetsReview" : "noAssetsRegister")}
+                  </Link>
+                </>
+              ) : (
+                t("noActions")
+              )}
+            </span>
           </p>
         ) : (
           <div className="overflow-x-auto">

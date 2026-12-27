@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { PlotMark } from "@/components/ui";
 
 /**
  * Shown when a page fails to load. It names no technical detail (and so no
@@ -15,6 +16,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
   }, [error]);
   return (
     <section role="alert" data-testid="page-error" className="card flex flex-col gap-3 p-6">
+      <PlotMark />
       <h1 className="page-title">{t("errorTitle")}</h1>
       <p className="text-sm text-gray-600">{t("errorBody")}</p>
       <button type="button" className="btn btn-primary self-start" onClick={() => retry()}>
