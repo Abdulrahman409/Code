@@ -653,38 +653,6 @@ main > * > :nth-child(n + 6) {
   white-space: nowrap;
 }
 
-/* The record drawer (design gaps D16): slides in from the inline-end edge. */
-@keyframes drawer-in-ltr {
-  from {
-    transform: translateX(100%);
-  }
-}
-@keyframes drawer-in-rtl {
-  from {
-    transform: translateX(-100%);
-  }
-}
-@keyframes drawer-fade {
-  from {
-    opacity: 0;
-  }
-}
-.drawer-panel {
-  animation: drawer-in-ltr 180ms ease-out;
-}
-[dir="rtl"] .drawer-panel {
-  animation-name: drawer-in-rtl;
-}
-.drawer-backdrop {
-  animation: drawer-fade 180ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .drawer-panel,
-  .drawer-backdrop {
-    animation: none;
-  }
-}
-
 /*
  * Unit QR sheet (design gap D19): black-first, A5 portrait 148 x 210 mm with
  * 14 mm margins and a 1 pt border inset 10 mm. A4 is the same layout scaled

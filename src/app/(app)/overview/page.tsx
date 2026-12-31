@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { TYPE_LOOK, TypeIcon, type AssetType } from "@/components/asset-type";
 import { StatusBadge } from "@/components/classification/status-badge";
-import { CountUp } from "@/components/count-up";
+import { FlowFigure } from "@/components/flow-figure";
 import { Icon } from "@/components/icons";
 import { PortfolioMap, type MapPin } from "@/components/map/portfolio-map";
 import { ByShareNote } from "@/components/shares/by-share-note";
@@ -82,7 +82,7 @@ export default async function OverviewPage() {
 
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon="building" label={t("properties")}>
-          <CountUp value={o.assetCount} kind="int" locale={locale} testId="property-count" />
+          <FlowFigure value={o.assetCount} kind="int" locale={locale} testId="property-count" />
           <span className="mt-1 flex flex-wrap gap-x-3 text-xs font-normal text-gray-600">
             {TYPE_GROUPS.map((type) => (
               <span key={type} className="inline-flex items-center gap-1">
@@ -96,7 +96,7 @@ export default async function OverviewPage() {
           </span>
         </Kpi>
         <Kpi icon="tag" label={t("marketValue")}>
-          <CountUp value={o.valueHalalas} kind="sar" locale={locale} testId="market-value" />
+          <FlowFigure value={o.valueHalalas} kind="sar" locale={locale} testId="market-value" />
         </Kpi>
         <li className="card flex items-center gap-4 p-4">
           <Ring percent={letShare ?? 0} />
@@ -111,7 +111,7 @@ export default async function OverviewPage() {
           </div>
         </li>
         <Kpi icon="receipt" label={t("collectedYear")}>
-          <CountUp
+          <FlowFigure
             value={o.year.collectedHalalas}
             kind="sar"
             locale={locale}

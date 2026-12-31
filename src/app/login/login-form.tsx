@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
+import { FILTER_PREFIX } from "@/components/filter-reveal";
+import { FLOW_PREFIX } from "@/components/flow-figure";
 
 export function LoginForm() {
   const t = useTranslations("login");
@@ -26,6 +28,17 @@ export function LoginForm() {
       setPending(false);
       setError(error.status === 429 ? t("rateLimited") : t("failed"));
       return;
+    }
+    // A new sign-in starts clean: no figure or filter remembered from the
+    // session before it, which may have been another person's.
+    try {
+      for (const key of Object.keys(window.sessionStorage)) {
+        if (key.startsWith(FLOW_PREFIX) || key.startsWith(FILTER_PREFIX)) {
+          window.sessionStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // Storage is closed: nothing was kept.
     }
     router.replace("/");
     router.refresh();

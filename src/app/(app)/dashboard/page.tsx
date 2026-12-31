@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccessDenied } from "@/components/access-denied";
 import { StatusBadge } from "@/components/classification/status-badge";
 import { TypeIcon } from "@/components/asset-type";
-import { CountUp } from "@/components/count-up";
+import { FlowFigure } from "@/components/flow-figure";
 import { ExportButtons } from "@/components/export/export-buttons";
 import { ReportLetterhead } from "@/components/export/report-letterhead";
 import { ByShareNote, ShareTag } from "@/components/shares/by-share-note";
@@ -111,7 +111,7 @@ export default async function DashboardPage() {
               <div>
                 <dt className="text-xs text-gray-600">{t("arrearsDue")}</dt>
                 <dd className="text-[1.75rem] leading-[1.2] font-semibold tracking-tight text-brand tabular-nums">
-                  <CountUp
+                  <FlowFigure
                     value={d.arrearsHalalas}
                     kind="sar"
                     locale={locale}
@@ -122,7 +122,7 @@ export default async function DashboardPage() {
               <div>
                 <dt className="text-xs text-gray-600">{t("feesExpected")}</dt>
                 <dd className="text-[1.75rem] leading-[1.2] font-semibold tracking-tight text-gray-800 tabular-nums">
-                  <CountUp
+                  <FlowFigure
                     value={d.feesHalalas}
                     kind="sar"
                     locale={locale}
@@ -185,7 +185,7 @@ export default async function DashboardPage() {
             <dl className="flex items-baseline justify-between gap-2">
               <dt className="text-gray-600">{t("totalAssets")}</dt>
               <dd className="text-lg font-semibold text-gray-900 tabular-nums">
-                <CountUp value={d.assetCount} locale={locale} testId="approved-count" />
+                <FlowFigure value={d.assetCount} locale={locale} testId="approved-count" />
               </dd>
             </dl>
             <ul className="-mt-1 grid grid-cols-2 gap-2" aria-label={t("byType", groups)}>
@@ -218,7 +218,12 @@ export default async function DashboardPage() {
             <dl className="flex items-baseline justify-between gap-2">
               <dt className="text-gray-600">{t("marketValue")}</dt>
               <dd className="font-semibold text-gray-900 tabular-nums">
-                <CountUp value={d.valueHalalas} kind="sar" locale={locale} testId="market-value" />
+                <FlowFigure
+                  value={d.valueHalalas}
+                  kind="sar"
+                  locale={locale}
+                  testId="market-value"
+                />
               </dd>
             </dl>
             {d.missingValue > 0 && (

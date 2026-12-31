@@ -15,6 +15,8 @@ import { classificationReport } from "@/lib/classification/service";
 import { todayInRiyadh } from "@/lib/leases/dates";
 import { formatSar, isolateDate } from "@/lib/leases/format";
 import { Money } from "@/components/money";
+import { FilterReveal } from "@/components/filter-reveal";
+import { FlowFigure } from "@/components/flow-figure";
 
 /**
  * Classification (Phase 7 step 4, FR-14 and FR-15): every approved asset with
@@ -81,80 +83,102 @@ export default async function ClassificationPage({
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Stat label={t("approvedCount")} value={report.assets.length} />
-        <Stat label={t("totalAtRisk")} value={sar(total)} testId="classification-total" />
-      </div>
-
-      {(report.awaitingApproval > 0 || report.unclassified > 0) && (
-        <div className="flex flex-col gap-1 text-sm text-gray-600">
-          {report.awaitingApproval > 0 && (
-            <p>{t("awaitingNote", { count: report.awaitingApproval })}</p>
-          )}
-          {report.unclassified > 0 && (
-            <p className="text-red-800" data-testid="unclassified-note">
-              {t("unclassifiedNote", { count: report.unclassified })}
-            </p>
-          )}
+      <FilterReveal filter={city ?? ""}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Stat
+            label={t("approvedCount")}
+            value={
+              <FlowFigure
+                value={report.assets.length}
+                locale={locale}
+                testId="classification-count"
+              />
+            }
+          />
+          <Stat
+            label={t("totalAtRisk")}
+            value={
+              <FlowFigure
+                value={total}
+                kind="sar"
+                locale={locale}
+                testId="classification-total-figure"
+              />
+            }
+            testId="classification-total"
+          />
         </div>
-      )}
 
-      {report.assets.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-gray-600">{t("empty")}</div>
-      ) : (
-        <Panel flush>
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>{t("rank")}</th>
-                  <th>{t("asset")}</th>
-                  <th>{t("owner")}</th>
-                  <th>{t("status")}</th>
-                  <th>{t("action")}</th>
-                  <th>{t("arrears")}</th>
-                  <th>{t("fees")}</th>
-                  <th>{t("valueAtRisk")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.assets.map((a, i) => (
-                  <tr
-                    key={a.assetId}
-                    data-testid="classified-asset"
-                    data-code={a.code}
-                    data-status={a.status ?? "NONE"}
-                  >
-                    <td>{i + 1}</td>
-                    <td>
-                      <PeekLink
-                        kind="asset"
-                        id={a.assetId}
-                        href={`/assets/${a.assetId}`}
-                        className="link"
-                        dir="ltr"
-                      >
-                        <span className="code">{a.code}</span>
-                      </PeekLink>
-                      <ShareTag share={a.share} />
-                    </td>
-                    <td>{a.ownerName}</td>
-                    <td>
-                      <StatusBadge status={a.status} />
-                    </td>
-                    <td className="min-w-48">{a.proposedAction ?? "—"}</td>
-                    <td dir="ltr">{sar(a.arrearsHalalas)}</td>
-                    <td dir="ltr">{sar(a.feesHalalas)}</td>
-                    <td dir="ltr" className="font-medium" data-testid="value-at-risk">
-                      {sar(a.valueAtRiskHalalas)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {(report.awaitingApproval > 0 || report.unclassified > 0) && (
+          <div className="flex flex-col gap-1 text-sm text-gray-600">
+            {report.awaitingApproval > 0 && (
+              <p>{t("awaitingNote", { count: report.awaitingApproval })}</p>
+            )}
+            {report.unclassified > 0 && (
+              <p className="text-red-800" data-testid="unclassified-note">
+                {t("unclassifiedNote", { count: report.unclassified })}
+              </p>
+            )}
           </div>
-        </Panel>
-      )}
+        )}
+
+        {report.assets.length === 0 ? (
+          <div className="card p-8 text-center text-sm text-gray-600">{t("empty")}</div>
+        ) : (
+          <Panel flush>
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{t("rank")}</th>
+                    <th>{t("asset")}</th>
+                    <th>{t("owner")}</th>
+                    <th>{t("status")}</th>
+                    <th>{t("action")}</th>
+                    <th>{t("arrears")}</th>
+                    <th>{t("fees")}</th>
+                    <th>{t("valueAtRisk")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.assets.map((a, i) => (
+                    <tr
+                      key={a.assetId}
+                      data-testid="classified-asset"
+                      data-code={a.code}
+                      data-status={a.status ?? "NONE"}
+                    >
+                      <td>{i + 1}</td>
+                      <td>
+                        <PeekLink
+                          kind="asset"
+                          id={a.assetId}
+                          href={`/assets/${a.assetId}`}
+                          className="link"
+                          dir="ltr"
+                        >
+                          <span className="code">{a.code}</span>
+                        </PeekLink>
+                        <ShareTag share={a.share} />
+                      </td>
+                      <td>{a.ownerName}</td>
+                      <td>
+                        <StatusBadge status={a.status} />
+                      </td>
+                      <td className="min-w-48">{a.proposedAction ?? "—"}</td>
+                      <td dir="ltr">{sar(a.arrearsHalalas)}</td>
+                      <td dir="ltr">{sar(a.feesHalalas)}</td>
+                      <td dir="ltr" className="font-medium" data-testid="value-at-risk">
+                        {sar(a.valueAtRiskHalalas)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+        )}
+      </FilterReveal>
     </section>
   );
 }
