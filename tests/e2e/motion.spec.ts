@@ -37,17 +37,18 @@ test("a headline figure stands still on a first visit and rolls only when its va
   const exact = await figure.innerText();
   // First visit: nothing rolls, and the exact figure is what is shown.
   await page.waitForTimeout(300);
-  await expect(page.getByTestId("market-value-rolling")).toHaveCount(0);
+  await expect(page.locator("[data-rolled]")).toHaveCount(0);
 
   // Same value again: still nothing.
   await page.reload();
   await page.waitForTimeout(300);
-  await expect(page.getByTestId("market-value-rolling")).toHaveCount(0);
+  await expect(page.locator("[data-rolled]")).toHaveCount(0);
 
   // A different value was seen before: the digits roll, then the exact figure stands.
   await page.evaluate(remember("flow:/dashboard:market-value", "100"));
   await page.reload();
-  await expect(page.getByTestId("market-value-rolling")).toHaveCount(1);
+  // The roll lasts 200 ms, too short to catch reliably; its mark stays.
+  await expect(page.locator("[data-rolled]:has([data-testid=market-value])")).toHaveCount(1);
   await expect(page.getByTestId("market-value-rolling")).toHaveCount(0, { timeout: 1500 });
   await expect(figure).toHaveText(exact);
   await expect(figure).toHaveCSS("opacity", "1");
@@ -61,7 +62,7 @@ test("with reduced motion nothing rolls, reveals or slides", async ({ browser, b
   await page.evaluate(remember("flow:/dashboard:market-value", "100"));
   await page.reload();
   await page.waitForTimeout(300);
-  await expect(page.getByTestId("market-value-rolling")).toHaveCount(0);
+  await expect(page.locator("[data-rolled]")).toHaveCount(0);
 
   await page.goto("/classification");
   await page.goto("/classification?city=riyadh");

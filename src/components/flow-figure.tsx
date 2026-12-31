@@ -34,6 +34,8 @@ export function FlowFigure({
   const pathname = usePathname();
   const key = `${FLOW_PREFIX}${pathname}:${testId}`;
   const [rolling, setRolling] = useState<number | null>(null);
+  // Stays set after a roll, so it can be told afterwards that one happened.
+  const [rolled, setRolled] = useState(false);
   const frames = useRef<number[]>([]);
 
   useEffect(() => {
@@ -56,6 +58,7 @@ export function FlowFigure({
     frames.current = [
       requestAnimationFrame(() => {
         setRolling(from);
+        setRolled(true);
         frames.current.push(requestAnimationFrame(() => setRolling(value)));
       }),
     ];
@@ -86,7 +89,7 @@ export function FlowFigure({
     />
   );
   return (
-    <span className="relative inline-block" dir="ltr">
+    <span className="relative inline-block" dir="ltr" data-rolled={rolled || undefined}>
       <span
         data-testid={testId}
         className={rolling !== null ? "opacity-0 print:opacity-100" : undefined}
