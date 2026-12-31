@@ -70,8 +70,9 @@ test("with reduced motion nothing rolls, reveals or slides", async ({ browser, b
   await expect(page.getByTestId("filter-results")).not.toHaveAttribute("data-revealed");
 
   // The drawer is in place at once.
-  await page.goto("/classification");
-  await page.getByTestId("classified-asset").first().getByRole("link").click();
+  // The register always lists this owner's properties, whatever other tests changed.
+  await page.goto("/assets");
+  await page.getByTestId("tree-asset").first().getByRole("link").first().click();
   const panel = page.getByTestId("drawer").getByRole("dialog");
   await expect(panel).toBeVisible();
   expect((await panel.boundingBox())!.x).toBe(0);
@@ -116,8 +117,9 @@ test("the drawer still opens from the inline-end edge, no page calls another ser
     const url = new URL(request.url());
     if (url.protocol.startsWith("http") && url.host !== own) outside.push(request.url());
   });
-  await page.goto("/classification");
-  await page.getByTestId("classified-asset").first().getByRole("link").click();
+  // The register always lists this owner's properties, whatever other tests changed.
+  await page.goto("/assets");
+  await page.getByTestId("tree-asset").first().getByRole("link").first().click();
   const panel = page.getByTestId("drawer").getByRole("dialog");
   await expect(panel).toBeVisible();
   // Arabic: the inline-end edge is the left; the panel comes to rest there.

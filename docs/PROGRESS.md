@@ -1829,3 +1829,29 @@ Checks: tsc and eslint clean; full browser run 345 of 345 (12.5 minutes) on the 
 Strength is set in the two SVG files (`stroke-opacity`); it is faint on purpose.
 
 Next: `./scripts/update.sh` in `~/Documents/portfolio-build`, then look at sign-in, the menu and a few pages on the Mac and the iPhone.
+
+### Build branch: Motion and NumberFlow added (31 December 2026)
+
+Your request: add the two UI libraries, with checks before installing and limits on their use. You approved the install command.
+
+Installed with npm, exact versions, in this project only:
+
+- `motion` 15.0.4 (MIT, github.com/motiondivision/motion), with `framer-motion`, `motion-dom` and `motion-utils` 15.0.4.
+- `@number-flow/react` 0.6.2 (MIT, github.com/barvian/number-flow), with `number-flow` 0.6.2 and `esm-env` 1.2.2.
+
+Where they are used:
+
+- NumberFlow (`src/components/flow-figure.tsx`): headline figures on the owner page, the overview and the classification page. A figure stands still when a page opens and rolls in 200 ms only when its value differs from the last time that page showed it.
+- Motion, filter change (`src/components/filter-reveal.tsx`): the classification results settle in 160 ms when the city filter changes.
+- Motion, panel opening (`src/components/peek/drawer.tsx`): the record drawer slides in over 180 ms; its hand-written CSS animation was removed.
+- All are off under reduced motion and in print. No data, calculation, status logic or colour was changed.
+
+Decisions made while doing it:
+
+- The count-up from zero on every visit was removed (`count-up.tsx` deleted): it is decorative under the rule you set, and it was a held critique item.
+- Rows reordering: not used. No list reorders on screen; sorts and filters reload the page.
+- Because filters reload the page, the last figure and filter per page are kept in the tab's session storage (amounts and a city id, no personal data) and cleared at each sign-in.
+
+Checks: tsc and eslint clean; vitest 499 of 499. Full browser run: 347 passed, 2 failed, both in the new motion tests, which opened the drawer from the classification list after other tests had emptied it. They now open it from the register, and passed twice in a row (8 of 8); the full suite was not run again after that. The tests confirm no request leaves for another server and no console error. Not seen by me: how the animations look. Not checked on the Mac or iPhone.
+
+To undo: `npm uninstall motion @number-flow/react`, then revert commit 32cd9ee and the test fix after it (`git revert`), which restores the count-up and the CSS drawer animation.
